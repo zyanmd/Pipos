@@ -115,12 +115,21 @@ class _IosCapsuleSearchBarState extends State<IosCapsuleSearchBar> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // Inside Leading: Magnifying Glass [🔍]
-                Padding(
-                  padding: const EdgeInsets.only(left: 12, right: 8),
-                  child: Icon(
-                    CupertinoIcons.search,
-                    size: 19,
-                    color: iconColor,
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (widget.controller.text.trim().isNotEmpty) {
+                      HapticFeedback.lightImpact();
+                      widget.onSubmitted?.call(widget.controller.text.trim());
+                    }
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12, right: 8),
+                    child: Icon(
+                      CupertinoIcons.search,
+                      size: 19,
+                      color: iconColor,
+                    ),
                   ),
                 ),
 

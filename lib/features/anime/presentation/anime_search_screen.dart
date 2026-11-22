@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,6 +33,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
   bool _hasSearched = false;
   String? _error;
   List<String> _history = [];
+  Timer? _debounceTimer;
 
   static const String _historyKey = 'recent_anime_searches';
   static const List<Map<String, dynamic>> _popularGenres = [
@@ -60,6 +62,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -103,15 +106,29 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
     }
   }
 
-  Future<void> _search([String? query]) async {
+  Future<void> _search([String? query, bool fromDebounce = false]) async {
+    _debounceTimer?.cancel();
     final q = (query ?? _controller.text).trim();
-    if (q.isEmpty) return;
+    if (q.isEmpty) {
+      if (mounted) {
+        setState(() {
+          _results = [];
+          _hasSearched = false;
+          _loading = false;
+          _error = null;
+        });
+      }
+      return;
+    }
 
-    if (query != null) {
+    if (query != null && _controller.text != query) {
       _controller.text = query;
     }
-    _addToHistory(q);
-    FocusScope.of(context).unfocus();
+
+    if (!fromDebounce) {
+      _addToHistory(q);
+      FocusScope.of(context).unfocus();
+    }
 
     setState(() {
       _loading = true;
@@ -133,6 +150,29 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
         _loading = false;
       });
     }
+  }
+
+  void _onSearchChanged(String val) {
+    _debounceTimer?.cancel();
+    final trimmed = val.trim();
+    if (trimmed.isEmpty) {
+      setState(() {
+        _results = [];
+        _hasSearched = false;
+        _loading = false;
+        _error = null;
+      });
+      return;
+    }
+
+    if (trimmed.length >= 2) {
+      _debounceTimer = Timer(const Duration(milliseconds: 380), () {
+        if (mounted) {
+          _search(trimmed, true);
+        }
+      });
+    }
+    setState(() {});
   }
 
   @override
@@ -159,13 +199,16 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                 controller: _controller,
                 hintText: 'Cari anime, karakter, genre...',
                 autoFocus: widget.initialQuery == null || widget.initialQuery!.isEmpty,
-                onSubmitted: (val) => _search(),
-                onChanged: (_) => setState(() {}),
+                onSubmitted: (val) => _search(val),
+                onChanged: _onSearchChanged,
                 onClear: () {
+                  _debounceTimer?.cancel();
                   _controller.clear();
                   setState(() {
                     _results.clear();
                     _hasSearched = false;
+                    _loading = false;
+                    _error = null;
                   });
                 },
               ),
@@ -359,7 +402,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
           runSpacing: 9,
           children: _popularGenres.map((genre) {
             final name = genre['name'] as String;
-            final icon = genre['icon'] as String;
+            final icon = genre['icon'] as IconData;
             final color = genre['color'] as Color;
 
             return Material(
@@ -383,7 +426,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(icon as IconData, size: 13, color: color),
+                      Icon(icon, size: 13, color: color),
                       const SizedBox(width: 6),
                       Text(
                         name,

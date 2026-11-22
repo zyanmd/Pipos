@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../core/network/api_client.dart';
@@ -42,6 +43,7 @@ class AuthProvider extends ChangeNotifier {
         );
         OneSignalService.instance.syncUserTags(u);
       }
+      unawaited(OneSignalService.syncBookmarksFromServer());
     } else {
       OneSignalService.instance.logout();
     }

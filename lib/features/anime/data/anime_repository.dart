@@ -405,9 +405,53 @@ class AnimeRepository {
     return null;
   }
 
-  Future<List<AnimeModel>> search(String q) async {
-    final resp = await ApiClient.instance.get(ApiEndpoints.animeSearch(q));
-    return _asList(resp.data).map((e) => AnimeModel.fromJson(e)).toList();
+  Future<List<AnimeModel>> search(String q, {int page = 1}) async {
+    final cleanQ = q.trim();
+    if (cleanQ.isEmpty) return [];
+
+    try {
+      final resp = await ApiClient.instance.get(
+        ApiEndpoints.animeSearch(cleanQ, page: page),
+      );
+      final raw = resp.data is Map && resp.data['data'] != null ? resp.data['data'] : resp.data;
+      final list = _asList(raw);
+      if (list.isNotEmpty) {
+        final seen = <String>{};
+        final results = <AnimeModel>[];
+        for (final item in list) {
+          final model = AnimeModel.fromJson(item);
+          if (model.id.isNotEmpty && seen.add(model.id)) {
+            results.add(model);
+          }
+        }
+        if (results.isNotEmpty) return results;
+      }
+    } catch (e) {
+      debugPrint('[AnimeRepository] search primary failed: $e');
+    }
+
+    // Fallback: If cleanQ matches or contains genre query (e.g. action, romance)
+    try {
+      final genreSlug = cleanQ.toLowerCase().replaceAll(RegExp(r'\s+'), '-');
+      final resp = await ApiClient.instance.get(
+        ApiEndpoints.animeByGenre(genreSlug, page: page),
+      );
+      final raw = resp.data is Map && resp.data['data'] != null ? resp.data['data'] : resp.data;
+      final list = _asList(raw);
+      if (list.isNotEmpty) {
+        final seen = <String>{};
+        final results = <AnimeModel>[];
+        for (final item in list) {
+          final model = AnimeModel.fromJson(item);
+          if (model.id.isNotEmpty && seen.add(model.id)) {
+            results.add(model);
+          }
+        }
+        if (results.isNotEmpty) return results;
+      }
+    } catch (_) {}
+
+    return [];
   }
 
   Future<List<AnimeModel>> animeList({int page = 1}) async {

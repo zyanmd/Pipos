@@ -8,6 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../network/api_client.dart';
 import '../../../features/anime/presentation/anime_detail_screen.dart';
 import '../../../features/comic/presentation/comic_detail_screen.dart';
+import '../../../features/comic/data/models/comic_model.dart';
+import '../../../features/anime/data/models/anime_model.dart';
+import '../../../features/anime/data/anime_repository.dart';
+import '../../../features/comic/data/comic_repository.dart';
 import '../../../features/notifications/presentation/universal_notification_modal.dart';
 import '../../../features/notifications/services/universal_notification_service.dart';
 import '../../../features/auth/data/models/user_model.dart';
@@ -35,6 +39,9 @@ class OneSignalService {
   Completer<void> _initCompleter = Completer<void>();
   String? _pendingExternalId;
   final Map<String, String> _pendingTags = {};
+
+  static Set<String> _cachedAnimeBookmarks = {};
+  static Set<String> _cachedComicBookmarks = {};
 
   Future<bool> _ensureInitialized() async {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return false;
@@ -107,9 +114,34 @@ class OneSignalService {
     }
   }
 
+  /// Cek apakah suatu comic slug ada di daftar bookmark (Synchronous & instant)
+  bool isComicBookmarkedSync(String comicSlug) {
+    if (comicSlug.isEmpty) return false;
+    final clean = comicSlug.toLowerCase().replaceAll('/', '').trim();
+    for (final s in _cachedComicBookmarks) {
+      if (s == clean || clean.contains(s) || s.contains(clean)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Cek apakah suatu series_key / anime_id ada di daftar bookmark (Synchronous & instant)
+  bool isAnimeBookmarkedSync(String animeKey) {
+    if (animeKey.isEmpty) return false;
+    final clean = animeKey.toLowerCase().replaceAll('/', '').trim();
+    for (final id in _cachedAnimeBookmarks) {
+      if (id == clean || clean.contains(id) || id.contains(clean)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   /// Cek apakah suatu series_key / anime_id ada di daftar bookmark
   Future<bool> isAnimeBookmarked(String animeKey) async {
     if (animeKey.isEmpty) return false;
+    if (isAnimeBookmarkedSync(animeKey)) return true;
     try {
       final prefs = await SharedPreferences.getInstance();
       final cachedList = prefs.getStringList('local_bookmarked_anime_ids') ?? [];
@@ -127,6 +159,7 @@ class OneSignalService {
   /// Cek apakah suatu comic slug ada di daftar bookmark
   Future<bool> isComicBookmarked(String comicSlug) async {
     if (comicSlug.isEmpty) return false;
+    if (isComicBookmarkedSync(comicSlug)) return true;
     try {
       final prefs = await SharedPreferences.getInstance();
       final cachedList = prefs.getStringList('local_bookmarked_comic_slugs') ?? [];
@@ -141,6 +174,19 @@ class OneSignalService {
     return false;
   }
 
+  String _computeCompositePreference() {
+    if (_animeNotifMode == 'off' && _comicNotifMode == 'off') {
+      return 'off';
+    }
+    if (_animeNotifMode == 'all' || _comicNotifMode == 'all') {
+      return 'all';
+    }
+    if (_animeNotifMode == 'bookmarked' || _comicNotifMode == 'bookmarked' || _notifMode == 'bookmarked') {
+      return 'bookmarked_only';
+    }
+    return 'all';
+  }
+
   /// Ubah preferensi notifikasi anime ('all', 'bookmarked', atau 'off')
   Future<void> setAnimeNotifMode(String mode) async {
     _animeNotifMode = mode;
@@ -149,13 +195,7 @@ class OneSignalService {
     await prefs.setString(kAnimeNotifModeKey, mode);
     await prefs.setString(kNotifModeKey, mode);
     await addTag('notif_anime', mode);
-    if (mode == 'bookmarked') {
-      await addTag('notif_preference', 'bookmarked_only');
-    } else if (mode == 'off') {
-      await addTag('notif_preference', 'off');
-    } else {
-      await addTag('notif_preference', 'all');
-    }
+    await addTag('notif_preference', _computeCompositePreference());
     _syncWithBackend();
   }
 
@@ -165,6 +205,7 @@ class OneSignalService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(kComicNotifModeKey, mode);
     await addTag('notif_comic', mode);
+    await addTag('notif_preference', _computeCompositePreference());
     _syncWithBackend();
   }
 
@@ -204,14 +245,8 @@ class OneSignalService {
       await addTag('notif_anime', _animeNotifMode);
       await addTag('notif_comic', _comicNotifMode);
       await addTag('notif_birthday', _birthdayNotifEnabled ? 'true' : 'false');
+      await addTag('notif_preference', _computeCompositePreference());
 
-      if (_animeNotifMode == 'bookmarked' || _notifMode == 'bookmarked') {
-        await addTag('notif_preference', 'bookmarked_only');
-      } else if (_animeNotifMode == 'off' && _comicNotifMode == 'off') {
-        await addTag('notif_preference', 'off');
-      } else {
-        await addTag('notif_preference', 'all');
-      }
       _syncWithBackend();
     } catch (e) {
       debugPrint('[OneSignal] syncFromServer error: $e');
@@ -228,13 +263,10 @@ class OneSignalService {
     await prefs.setString(kAnimeNotifModeKey, _animeNotifMode);
     await prefs.setString(kComicNotifModeKey, _comicNotifMode);
 
-    if (_notifMode == 'bookmarked') {
-      await addTag('notif_preference', 'bookmarked_only');
-    } else if (_notifMode == 'off') {
-      await addTag('notif_preference', 'off');
-    } else {
-      await addTag('notif_preference', 'all');
-    }
+    await addTag('notif_anime', _animeNotifMode);
+    await addTag('notif_comic', _comicNotifMode);
+    await addTag('notif_preference', _computeCompositePreference());
+
     _syncWithBackend();
   }
 
@@ -243,9 +275,11 @@ class OneSignalService {
       final token = await TokenStore.access;
       if (token != null && token.isNotEmpty) {
         final String effectiveMode;
-        if (_animeNotifMode == 'off') {
+        if (_animeNotifMode == 'off' && _comicNotifMode == 'off') {
           effectiveMode = 'off';
-        } else if (_animeNotifMode == 'bookmarked' || _notifMode == 'bookmarked') {
+        } else if (_animeNotifMode == 'all' || _comicNotifMode == 'all') {
+          effectiveMode = 'all';
+        } else if (_animeNotifMode == 'bookmarked' || _comicNotifMode == 'bookmarked' || _notifMode == 'bookmarked') {
           effectiveMode = 'bookmarked';
         } else {
           effectiveMode = 'all';
@@ -621,51 +655,85 @@ class OneSignalService {
   /// Simpan atau hapus anime ID dari cache bookmark notifikasi lokal
   static Future<void> syncBookmarkCache(String animeId, bool isAdded) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final list = prefs.getStringList('local_bookmarked_anime_ids') ?? [];
-      final clean = animeId.trim();
+      final clean = animeId.trim().toLowerCase();
       if (clean.isEmpty) return;
       if (isAdded) {
-        if (!list.contains(clean)) list.add(clean);
+        _cachedAnimeBookmarks.add(clean);
       } else {
-        list.remove(clean);
+        _cachedAnimeBookmarks.remove(clean);
       }
-      await prefs.setStringList('local_bookmarked_anime_ids', list);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('local_bookmarked_anime_ids', _cachedAnimeBookmarks.toList());
     } catch (_) {}
   }
 
   /// Sinkronkan seluruh list bookmark anime dari server ke lokal
   static Future<void> syncAllBookmarks(List<String> animeIds) async {
     try {
+      final cleanList = animeIds.map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toSet();
+      _cachedAnimeBookmarks = cleanList;
       final prefs = await SharedPreferences.getInstance();
-      final cleanList = animeIds.map((e) => e.trim()).where((e) => e.isNotEmpty).toSet().toList();
-      await prefs.setStringList('local_bookmarked_anime_ids', cleanList);
+      await prefs.setStringList('local_bookmarked_anime_ids', cleanList.toList());
     } catch (_) {}
   }
 
   /// Simpan atau hapus komik slug dari cache bookmark notifikasi lokal
   static Future<void> syncComicBookmarkCache(String slug, bool isAdded) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final list = prefs.getStringList('local_bookmarked_comic_slugs') ?? [];
       final clean = slug.trim().toLowerCase();
       if (clean.isEmpty) return;
       if (isAdded) {
-        if (!list.contains(clean)) list.add(clean);
+        _cachedComicBookmarks.add(clean);
       } else {
-        list.remove(clean);
+        _cachedComicBookmarks.remove(clean);
       }
-      await prefs.setStringList('local_bookmarked_comic_slugs', list);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('local_bookmarked_comic_slugs', _cachedComicBookmarks.toList());
     } catch (_) {}
   }
 
   /// Sinkronkan seluruh list bookmark komik dari server ke lokal
   static Future<void> syncAllComicBookmarks(List<String> slugs) async {
     try {
+      final cleanList = slugs.map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toSet();
+      _cachedComicBookmarks = cleanList;
       final prefs = await SharedPreferences.getInstance();
-      final cleanList = slugs.map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toSet().toList();
-      await prefs.setStringList('local_bookmarked_comic_slugs', cleanList);
+      await prefs.setStringList('local_bookmarked_comic_slugs', cleanList.toList());
     } catch (_) {}
+  }
+
+  /// Sinkronkan seluruh bookmark anime & komik dari server di background
+  static Future<void> syncBookmarksFromServer() async {
+    try {
+      final token = await TokenStore.access;
+      if (token == null || token.isEmpty) return;
+
+      final results = await Future.wait([
+        AnimeRepository.instance.bookmarks().catchError((_) => <AnimeModel>[]),
+        ComicRepository.instance.bookmarks().catchError((_) => <ComicModel>[]),
+      ]);
+
+      final animeList = results[0] as List<AnimeModel>;
+      final animeKeys = <String>[];
+      for (final a in animeList) {
+        if (a.id.isNotEmpty) animeKeys.add(a.id);
+        if (a.url != null && a.url!.isNotEmpty) {
+          final sKey = a.url!.split('series=').last.split('&').first;
+          if (sKey.isNotEmpty) animeKeys.add(sKey);
+        }
+      }
+      if (animeKeys.isNotEmpty) await syncAllBookmarks(animeKeys);
+
+      final comicList = results[1] as List<ComicModel>;
+      final comicSlugs = <String>[];
+      for (final c in comicList) {
+        if (c.slug.isNotEmpty) comicSlugs.add(c.slug);
+      }
+      if (comicSlugs.isNotEmpty) await syncAllComicBookmarks(comicSlugs);
+      debugPrint('[OneSignal] Successfully preloaded ${animeKeys.length} anime & ${comicSlugs.length} comic bookmarks');
+    } catch (e) {
+      debugPrint('[OneSignal] syncBookmarksFromServer error: $e');
+    }
   }
 
   /// Inisialisasi OneSignal (Aman di Android, iOS, Desktop, dan Web)
@@ -702,6 +770,19 @@ class OneSignalService {
       _animeNotifMode = prefs.getString(kAnimeNotifModeKey) ?? _notifMode;
       _comicNotifMode = prefs.getString(kComicNotifModeKey) ?? _notifMode;
       _birthdayNotifEnabled = prefs.getBool(kBirthdayNotifEnabledKey) ?? true;
+
+      // Sinkronkan cache in-memory bookmark agar pengecekan instan (0ms)
+      _cachedAnimeBookmarks = (prefs.getStringList('local_bookmarked_anime_ids') ?? [])
+          .map((e) => e.trim().toLowerCase())
+          .where((e) => e.isNotEmpty)
+          .toSet();
+      _cachedComicBookmarks = (prefs.getStringList('local_bookmarked_comic_slugs') ?? [])
+          .map((e) => e.trim().toLowerCase())
+          .where((e) => e.isNotEmpty)
+          .toSet();
+
+      // Sinkronkan bookmark segar dari server di background
+      unawaited(syncBookmarksFromServer());
 
       // 1. Set log level debug agar terlihat jelas proses registrasi di logcat
       OneSignal.Debug.setLogLevel(OSLogLevel.debug);
@@ -746,21 +827,64 @@ class OneSignalService {
           return;
         }
 
+        final isComicNotif = type == 'comic_chapter' ||
+            type == 'comic' ||
+            type == 'comic_release' ||
+            type == 'comic_update' ||
+            type == 'chapter_release' ||
+            type == 'chapter' ||
+            type == 'manga' ||
+            type == 'manhwa' ||
+            type == 'manhua' ||
+            category == 'comic' ||
+            category == 'manga' ||
+            (data?['comic_slug'] != null) ||
+            (data?['comic_id'] != null) ||
+            (data?['chapter_id'] != null) ||
+            title.contains('komik') ||
+            title.contains('chapter') ||
+            title.contains('manga') ||
+            title.contains('manhwa') ||
+            body.contains('komik') ||
+            body.contains('chapter');
+
+        // Filter notifikasi Komik
+        if (isComicNotif) {
+          if (_comicNotifMode == 'off') {
+            debugPrint('[OneSignal] Notifikasi komik diblokir karena dinonaktifkan');
+            event.preventDefault();
+            return;
+          }
+          if (_comicNotifMode == 'bookmarked') {
+            final slug = _extractComicSlug(data);
+            if (slug.isNotEmpty && !isComicBookmarkedSync(slug)) {
+              debugPrint('[OneSignal] Notifikasi komik diblokir karena komik tidak di-bookmark ($slug)');
+              event.preventDefault();
+              return;
+            }
+          }
+        }
+
         // Filter notifikasi Anime
-        if (type == 'anime_episode' || category == 'anime') {
+        final isAnimeNotif = type == 'anime_episode' ||
+            type == 'anime' ||
+            category == 'anime' ||
+            data?['series_key'] != null ||
+            data?['anime_id'] != null;
+
+        if (isAnimeNotif && !isComicNotif) {
           if (_animeNotifMode == 'off') {
             debugPrint('[OneSignal] Notifikasi anime diblokir karena dinonaktifkan');
             event.preventDefault();
             return;
           }
-        }
-
-        // Filter notifikasi Komik
-        if (type == 'comic_chapter' || type == 'comic' || category == 'comic') {
-          if (_comicNotifMode == 'off') {
-            debugPrint('[OneSignal] Notifikasi komik diblokir karena dinonaktifkan');
-            event.preventDefault();
-            return;
+          if (_animeNotifMode == 'bookmarked') {
+            final key = _extractAnimeKey(data);
+            if (key.isNotEmpty && !isAnimeBookmarkedSync(key)) {
+              debugPrint('[OneSignal] Notifikasi anime diblokir karena anime tidak di-bookmark ($key)');
+              event.preventDefault();
+              return;
+            }
           }
         }
 
@@ -768,7 +892,7 @@ class OneSignalService {
         event.notification.display();
       });
 
-      // 4. Listener saat notifikasi DIKETUK/DIKLIK oleh pengguna (Langsung buka anime)
+      // 4. Listener saat notifikasi DIKETUK/DIKLIK oleh pengguna (Langsung buka anime/komik)
       OneSignal.Notifications.addClickListener(_handleNotificationClicked);
 
       // 5. Observer perubahan status push subscription (Player ID v5)
@@ -793,15 +917,11 @@ class OneSignalService {
       );
 
       // 8. Sinkronkan preferensi tag awal
-      if (_notifMode == 'bookmarked' || _animeNotifMode == 'bookmarked' || _comicNotifMode == 'bookmarked') {
-        addTag('notif_preference', 'bookmarked_only');
-      } else {
-        addTag('notif_preference', 'all');
-      }
-      addTag('notif_anime', _animeNotifMode);
-      addTag('notif_comic', _comicNotifMode);
-      addTag('notif_birthday', _birthdayNotifEnabled ? 'true' : 'false');
-      addTag('birthday_notif_enabled', _birthdayNotifEnabled ? 'true' : 'false');
+      await addTag('notif_preference', _computeCompositePreference());
+      await addTag('notif_anime', _animeNotifMode);
+      await addTag('notif_comic', _comicNotifMode);
+      await addTag('notif_birthday', _birthdayNotifEnabled ? 'true' : 'false');
+      await addTag('birthday_notif_enabled', _birthdayNotifEnabled ? 'true' : 'false');
 
       // Flush pending login jika dipanggil sebelum inisialisasi selesai
       if (_pendingExternalId != null) {
@@ -833,6 +953,52 @@ class OneSignalService {
         _initCompleter.complete();
       }
     }
+  }
+
+  static String _extractComicSlug(Map? data) {
+    if (data == null) return '';
+    var slug = (data['comic_slug'] ??
+            data['slug'] ??
+            data['comic_id'] ??
+            data['comicSlug'] ??
+            data['comicId'] ??
+            data['series_slug'] ??
+            data['id'] ??
+            '')
+        .toString()
+        .trim();
+    if (slug.isEmpty && data['endpoint'] != null) {
+      slug = ComicModel.extractCleanSlug(data['endpoint'].toString());
+    }
+    if (slug.isEmpty && data['url'] != null) {
+      slug = ComicModel.extractCleanSlug(data['url'].toString());
+    }
+    if (slug.isEmpty && data['chapter_id'] != null) {
+      final chId = data['chapter_id'].toString().trim();
+      final m = RegExp(r'^(.*?)(?:-chapter|\/chapter)', caseSensitive: false).firstMatch(chId);
+      if (m != null && m.group(1) != null) {
+        slug = m.group(1)!;
+      }
+    }
+    return ComicModel.extractCleanSlug(slug);
+  }
+
+  static String _extractAnimeKey(Map? data) {
+    if (data == null) return '';
+    var key = (data['series_key'] ??
+            data['seriesKey'] ??
+            data['anime_id'] ??
+            data['animeId'] ??
+            data['id'] ??
+            '')
+        .toString()
+        .trim();
+    if (key.isEmpty && data['url'] != null) {
+      final urlStr = data['url'].toString();
+      final m = RegExp(r'series=([^&]+)').firstMatch(urlStr);
+      if (m != null) key = m.group(1)!;
+    }
+    return key;
   }
 
   /// Menangani aksi klik notifikasi (Membuka anime, komik, atau modal ulang tahun)
@@ -899,16 +1065,40 @@ class OneSignalService {
         return;
       }
 
-      // Navigasi ke Komik jika type adalah comic_chapter
-      if (type == 'comic_chapter' || type == 'comic') {
-        final slug = data['slug']?.toString() ?? '';
-        if (slug.isNotEmpty) {
+      // Deteksi dan navigasi notifikasi Komik (mencegah komik salah dibuka sebagai anime)
+      final isComic = type == 'comic_chapter' ||
+          type == 'comic' ||
+          type == 'comic_release' ||
+          type == 'comic_update' ||
+          type == 'chapter_release' ||
+          type == 'chapter' ||
+          type == 'manga' ||
+          type == 'manhwa' ||
+          type == 'manhua' ||
+          category == 'comic' ||
+          category == 'manga' ||
+          data.containsKey('comic_slug') ||
+          data.containsKey('comic_id') ||
+          data.containsKey('chapter_id') ||
+          notifTitle.contains('komik') ||
+          notifTitle.contains('chapter') ||
+          notifTitle.contains('manga') ||
+          notifTitle.contains('manhwa') ||
+          notifBody.contains('komik') ||
+          notifBody.contains('chapter') ||
+          (data['url']?.toString().contains('/comic/') ?? false) ||
+          (data['url']?.toString().contains('/komik/') ?? false) ||
+          (data['url']?.toString().contains('/manga/') ?? false);
+
+      if (isComic) {
+        final cleanSlug = _extractComicSlug(data);
+        if (cleanSlug.isNotEmpty) {
           Future.delayed(const Duration(milliseconds: 300), () {
             final nav = navigatorKey.currentState;
             if (nav != null) {
               nav.push(
                 CupertinoPageRoute(
-                  builder: (_) => ComicDetailScreen(slug: slug),
+                  builder: (_) => ComicDetailScreen(slug: cleanSlug),
                 ),
               );
             }
@@ -923,6 +1113,25 @@ class OneSignalService {
       final targetId = (seriesKey != null && seriesKey.isNotEmpty) ? seriesKey : url;
 
       if (targetId != null && targetId.isNotEmpty) {
+        // Double check jangan sampai URL komik dibuka di player/detail anime
+        final lowerTarget = targetId.toLowerCase();
+        if (lowerTarget.contains('/comic/') || lowerTarget.contains('/komik/') || lowerTarget.contains('/manga/')) {
+          final cleanSlug = ComicModel.extractCleanSlug(targetId);
+          if (cleanSlug.isNotEmpty) {
+            Future.delayed(const Duration(milliseconds: 300), () {
+              final nav = navigatorKey.currentState;
+              if (nav != null) {
+                nav.push(
+                  CupertinoPageRoute(
+                    builder: (_) => ComicDetailScreen(slug: cleanSlug),
+                  ),
+                );
+              }
+            });
+            return;
+          }
+        }
+
         Future.delayed(const Duration(milliseconds: 300), () {
           final nav = navigatorKey.currentState;
           if (nav != null) {
