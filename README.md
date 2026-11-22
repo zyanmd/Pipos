@@ -4,7 +4,7 @@ Aplikasi streaming anime dan baca komik modern dengan desain Liquid Glass, pemut
 
 ---
 
-### 📥 Unduh Versi Terbaru (v1.2.9)
+### 📥 Unduh Versi Terbaru (v1.3.0)
 Unduh installer Windows dan file APK Android langsung di halaman:
 👉 **[Halaman Releases GitHub](https://github.com/zyanmd/Pipos/releases/latest)**
 

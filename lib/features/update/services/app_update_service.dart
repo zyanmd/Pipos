@@ -8,8 +8,8 @@ class AppUpdateService {
   AppUpdateService._();
   static final AppUpdateService instance = AppUpdateService._();
 
-  static const String currentVersion = '1.2.9';
-  static const int currentBuildNumber = 4080;
+  static const String currentVersion = '1.3.0';
+  static const int currentBuildNumber = 4090;
 
   /// Notifier untuk update yang tersedia (agar UI profil & navbar dapat merespons tanpa pop-up)
   final ValueNotifier<AppUpdateModel?> availableUpdateNotifier = ValueNotifier<AppUpdateModel?>(null);
@@ -283,6 +283,16 @@ class AppUpdateService {
     fileSize: '~98 MB',
     changelog: const [
       UpdateChangelogItem(
+        version: '1.3.0',
+        date: '2026-11-23',
+        changes:
+            '🚀 **Versi 1.3.0 - Pembaruan & Peningkatan Fitur Utama!**\n'
+            '• **Perbaikan Pencarian Anime** - Debounce pencarian dinamis (380ms) dan perbaikan pemilihan genre populer.\n'
+            '• **Optimalisasi Notifikasi Komik** - Ekstraksi slug otomatis dan routing langsung ke detail komik tanpa tertukar.\n'
+            '• **Sinkronisasi Bookmark Instan** - Cache bookmark komik & anime lokal tersinkronisasi 0ms untuk filter notifikasi akurat.\n'
+            '• **Pembaruan Stabilitas Nobar & Performa Pemutar** - Pengalaman watch party dan streaming yang lebih mulus.',
+      ),
+      UpdateChangelogItem(
         version: '1.2.9',
         date: '2026-11-22',
         changes:
@@ -338,6 +348,16 @@ class AppUpdateService {
     updateUrl: 'https://sfile.co/Dj19cVRkhLH',
     fileSize: '~98 MB',
     changelog: const [
+      UpdateChangelogItem(
+        version: '1.3.0',
+        date: '2026-11-23',
+        changes:
+            '🚀 **Versi 1.3.0 - Pembaruan & Peningkatan Fitur Utama!**\n'
+            '• **Perbaikan Pencarian Anime** - Debounce pencarian dinamis (380ms) dan perbaikan pemilihan genre populer.\n'
+            '• **Optimalisasi Notifikasi Komik** - Ekstraksi slug otomatis dan routing langsung ke detail komik tanpa tertukar.\n'
+            '• **Sinkronisasi Bookmark Instan** - Cache bookmark komik & anime lokal tersinkronisasi 0ms untuk filter notifikasi akurat.\n'
+            '• **Pembaruan Stabilitas Nobar & Performa Pemutar** - Pengalaman watch party dan streaming yang lebih mulus.',
+      ),
       UpdateChangelogItem(
         version: '1.2.9',
         date: '2026-11-22',
