@@ -7,20 +7,54 @@ class ForumRepository {
   ForumRepository._();
   static final ForumRepository instance = ForumRepository._();
 
-  static const String _kForumThreadsKey = 'forum_threads_cache_v2';
+  static const String _kForumThreadsKey = 'forum_threads_cache_v3';
   List<ForumThreadModel> _threads = [];
   bool _initialized = false;
+
+  static bool _isDummyThread(ForumThreadModel t) {
+    final id = t.id.toLowerCase();
+    final author = t.authorId.toLowerCase();
+    final video = (t.videoUrl ?? '').toLowerCase();
+    if (id.startsWith('t_reel_') ||
+        id == 't_onepiece_elbaf' ||
+        id == 't_frieren_rekomendasi' ||
+        id == 't_jjk_discussion' ||
+        id == 't_fanart_demon_slayer' ||
+        id == 't_sololeveling_ragnarok') {
+      return true;
+    }
+    if (author == 'u_frieren' ||
+        author == 'u_sakuga' ||
+        author == 'u_nakama' ||
+        author == 'u_jjk' ||
+        author == 'u_artist' ||
+        author == 'u_hunter') {
+      return true;
+    }
+    if (video.contains('commondatastorage.googleapis.com') ||
+        video.contains('forbiggerblazes') ||
+        video.contains('forbiggerescapes')) {
+      return true;
+    }
+    return false;
+  }
 
   Future<void> _init() async {
     if (_initialized) return;
     try {
       final prefs = await SharedPreferences.getInstance();
+      // Bersihkan cache dummy lama
+      await prefs.remove('forum_threads_cache_v2');
+      await prefs.remove('forum_threads_cache_v1');
+      await prefs.remove('forum_threads_cache');
+
       final raw = prefs.getString(_kForumThreadsKey);
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
         if (decoded is List) {
           _threads = decoded
               .map((e) => ForumThreadModel.fromJson(e as Map<String, dynamic>))
+              .where((t) => !_isDummyThread(t))
               .toList();
         }
       }
@@ -28,10 +62,6 @@ class ForumRepository {
       debugPrint('[ForumRepository] Error loading threads: $e');
     }
 
-    if (_threads.isEmpty) {
-      _threads = _generateInitialThreads();
-      await _persist();
-    }
     _initialized = true;
   }
 
@@ -95,14 +125,7 @@ class ForumRepository {
 
   Future<List<ForumThreadModel>> getVideoThreads() async {
     await _init();
-    final vids = _threads.where((t) => t.hasVideo).toList();
-    if (vids.isEmpty) {
-      final initial = _generateInitialThreads().where((t) => t.hasVideo).toList();
-      _threads.insertAll(0, initial);
-      await _persist();
-      return initial;
-    }
-    return vids;
+    return _threads.where((t) => t.hasVideo && !_isDummyThread(t)).toList();
   }
 
   Future<ForumThreadModel> createThread({
@@ -241,177 +264,5 @@ class ForumRepository {
 
     _threads[threadIndex] = thread.copyWith(comments: updatedComments);
     await _persist();
-  }
-
-  List<ForumThreadModel> _generateInitialThreads() {
-    return [
-      ForumThreadModel(
-        id: 't_reel_frieren_magic',
-        title: 'Momen Sihir Zoltraak Fern - Kecepatan Animasi Madhouse Luar Biasa!',
-        content: 'Animasi pertarungan Frieren vs Clone di dungeon terdalam adalah salah satu animasi terbaik tahun ini!',
-        authorId: 'u_frieren',
-        authorName: 'FernStaff',
-        authorAvatar: null,
-        authorLevel: 6,
-        category: 'Reels / Video',
-        relatedTitle: 'Sousou no Frieren',
-        relatedType: 'anime',
-        relatedSlug: 'sousou-no-frieren',
-        relatedPoster: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600',
-        imageUrl: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-        videoDuration: 15,
-        upvotes: 142,
-        userVote: 1,
-        commentCount: 18,
-        createdAt: DateTime.now().subtract(const Duration(hours: 1)),
-        comments: [],
-      ),
-      ForumThreadModel(
-        id: 't_reel_action_clip',
-        title: 'Kompilasi Sakuga Pertarungan Anime Terbaik',
-        content: 'Kombinasi efek suara dan pergerakan kamera dinamis yang memanjakan mata.',
-        authorId: 'u_sakuga',
-        authorName: 'SakugaLover',
-        authorAvatar: null,
-        authorLevel: 8,
-        category: 'Reels / Video',
-        relatedTitle: 'Jujutsu Kaisen',
-        relatedType: 'anime',
-        relatedSlug: 'jujutsu-kaisen',
-        relatedPoster: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600',
-        imageUrl: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-        videoDuration: 15,
-        upvotes: 98,
-        userVote: 0,
-        commentCount: 9,
-        createdAt: DateTime.now().subtract(const Duration(hours: 4)),
-        comments: [],
-      ),
-      ForumThreadModel(
-        id: 't_onepiece_elbaf',
-        title: 'Teori Joy Boy & Abad Kekosongan di Arc Elbaf: Hubungan Robot Kuno dengan Pohon Hawa',
-        content:
-            'Melihat chapter terbaru, sangat jelas bahwa raksasa Elbaf memiliki hubungan mendalam dengan peradaban 800 tahun lalu. Apakah sumber energi robot kuno yang digerakkan Gear 5 Luffy sebenarnya berasal dari getaran detak jantung Nika yang beresonansi dengan Pohon Hawa? Bagaimana menurut kalian?',
-        authorId: 'u_nakama',
-        authorName: 'RoronoaFan',
-        authorAvatar: null,
-        authorLevel: 6,
-        category: 'Teori Manga',
-        relatedTitle: 'One Piece',
-        relatedType: 'anime',
-        relatedSlug: 'one-piece',
-        relatedPoster: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600',
-        upvotes: 42,
-        userVote: 0,
-        commentCount: 4,
-        createdAt: DateTime.now().subtract(const Duration(hours: 3)),
-        comments: [
-          ForumCommentModel(
-            id: 'c_1',
-            threadId: 't_onepiece_elbaf',
-            authorName: 'LawKuning',
-            authorLevel: 4,
-            content: 'Setuju banget! Emeth di Egghead juga sempat bilang dia minta maaf ke Joy Boy. Berarti dulu Elbaf adalah tempat pertemuan sekutu Joy Boy.',
-            likes: 12,
-            userLiked: false,
-            createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-          ),
-          ForumCommentModel(
-            id: 'c_2',
-            threadId: 't_onepiece_elbaf',
-            authorName: 'SanjiCook',
-            authorLevel: 5,
-            content: 'Apalagi senjata kuno Pluton dan Poseidon sudah mulai terkuak. Uranus kemungkinan besar ada di tangan Imu.',
-            likes: 8,
-            userLiked: false,
-            createdAt: DateTime.now().subtract(const Duration(hours: 1)),
-          ),
-        ],
-      ),
-      ForumThreadModel(
-        id: 't_frieren_rekomendasi',
-        title: 'Rekomendasi Anime Serupa Sousou no Frieren: Perjalanan Tenang yang Menguras Emosi',
-        content:
-            'Bagi yang sedang hampa setelah tamat nonton Frieren, berikut beberapa judul dengan atmosfer serupa:\n1. Mushishi: Suasana alam mistis dan tenang.\n2. Kino no Tabi: Filosofi perjalanan antar negeri.\n3. Natsume Yuujinchou: Hubungan hangat antara manusia dan roh.\n4. Violet Evergarden: Memahami arti kata cinta dan penyesalan masa lalu.',
-        authorId: 'u_frieren',
-        authorName: 'HimmelTheHero',
-        authorAvatar: null,
-        authorLevel: 7,
-        category: 'Rekomendasi',
-        relatedTitle: 'Sousou no Frieren',
-        upvotes: 68,
-        userVote: 1,
-        commentCount: 5,
-        createdAt: DateTime.now().subtract(const Duration(hours: 7)),
-        comments: [
-          ForumCommentModel(
-            id: 'c_3',
-            threadId: 't_frieren_rekomendasi',
-            authorName: 'FernStaff',
-            authorLevel: 3,
-            content: 'Mushishi salah satu mahakarya yang wajib ditonton minimal sekali seumur hidup!',
-            likes: 15,
-            userLiked: false,
-            createdAt: DateTime.now().subtract(const Duration(hours: 5)),
-          ),
-        ],
-      ),
-      ForumThreadModel(
-        id: 't_jjk_discussion',
-        title: 'Analisis Domain Expansion & Binding Vow Terakhir di Manga Jujutsu Kaisen',
-        content:
-            'Penggunaan Binding Vow di babak akhir pertarungan Sukuna sempat menuai perdebatan. Menurut kalian apakah konsekuensi kehilangan lengan dan teknik kutukan Sukuna sudah sepadan dengan World Cutting Slash yang dilepaskan?',
-        authorId: 'u_jjk',
-        authorName: 'GojoHonored',
-        authorAvatar: null,
-        authorLevel: 5,
-        category: 'Teori Manga',
-        relatedTitle: 'Jujutsu Kaisen',
-        upvotes: 35,
-        userVote: 0,
-        commentCount: 6,
-        createdAt: DateTime.now().subtract(const Duration(hours: 12)),
-        comments: [],
-      ),
-      ForumThreadModel(
-        id: 't_fanart_demon_slayer',
-        title: 'Fan Art Zenitsu Thunderclap and Flash Rokuren - Digital Canvas 4K',
-        content:
-            'Menghabiskan waktu sekitar 14 jam membuat ilustrasi Zenitsu saat bertarung di Infinity Castle. Fokus pencahayaan ada pada petir emas yang membelah kegelapan ruangan. Silakan berikan masukan atau kritik untuk komposisi warnanya!',
-        authorId: 'u_artist',
-        authorName: 'ZenithArt',
-        authorAvatar: null,
-        authorLevel: 4,
-        category: 'Fan Art',
-        relatedTitle: 'Kimetsu no Yaiba',
-        upvotes: 51,
-        userVote: 0,
-        commentCount: 3,
-        createdAt: DateTime.now().subtract(const Duration(days: 1)),
-        comments: [],
-      ),
-      ForumThreadModel(
-        id: 't_sololeveling_ragnarok',
-        title: 'Solo Leveling: Ragnarok Chapter Terbaru - Potensi Sung Suho Melampaui Bayangan Jin-Woo',
-        content:
-            'Perkembangan kekuatan Suho di sekuel ini terasa sangat dinamis karena dia memadukan kekuatan Shadow Monarch dengan berkah dari para Monarch lainnya. Apakah Suho nantinya akan menciptakan pasukan bayangan jenis baru?',
-        authorId: 'u_hunter',
-        authorName: 'ShadowLord',
-        authorAvatar: null,
-        authorLevel: 5,
-        category: 'Review',
-        relatedTitle: 'Solo Leveling',
-        relatedType: 'comic',
-        relatedSlug: 'solo-leveling',
-        relatedPoster: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600',
-        upvotes: 29,
-        userVote: 0,
-        commentCount: 2,
-        createdAt: DateTime.now().subtract(const Duration(days: 1, hours: 4)),
-        comments: [],
-      ),
-    ];
   }
 }
