@@ -10,10 +10,16 @@ class UpdateChangelogItem {
   });
 
   factory UpdateChangelogItem.fromJson(Map<String, dynamic> json) {
+    // Backend mengirim changes sebagai daftar baris; model lama
+    // men-toString daftar itu sehingga tampil "[..., ...]" di dialog.
+    final rawChanges = json['changes'];
+    final changes = rawChanges is List
+        ? rawChanges.map((e) => '• ${e.toString()}').join('\n')
+        : rawChanges?.toString() ?? '';
     return UpdateChangelogItem(
       version: json['version']?.toString() ?? '',
       date: json['date']?.toString(),
-      changes: json['changes']?.toString() ?? '',
+      changes: changes,
     );
   }
 

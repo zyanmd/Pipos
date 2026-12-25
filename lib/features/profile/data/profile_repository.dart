@@ -41,14 +41,20 @@ class ProfileRepository {
     bool? is18Enabled,
   }) async {
     final cleanUsername = username?.trim().replaceAll('@', '');
+    final cleanDisplayName = displayName?.trim();
     final resp = await ApiClient.instance.put(
       ApiEndpoints.userProfileMe,
       data: {
-        if (cleanUsername != null && cleanUsername.isNotEmpty) ...{
+        if (cleanUsername != null && cleanUsername.isNotEmpty)
           'username': cleanUsername,
-          'name': cleanUsername,
+        // 'name' di server adalah NAMA LENGKAP, bukan username. Dulu client
+        // mengirim 'name': cleanUsername saat username berubah sehingga nama
+        // lengkap tertimpa username dan perubahan nama lengkap tidak tersimpan.
+        // Sekarang 'name' hanya dikirim bersama display_name (nama lengkap baru).
+        if (cleanDisplayName != null) ...{
+          'display_name': cleanDisplayName,
+          'name': cleanDisplayName,
         },
-        if (displayName != null) 'display_name': displayName,
         if (bio != null) 'bio': bio,
         if (email != null) 'email': email,
         if (location != null) 'location': location,

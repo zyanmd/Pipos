@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import '../../../core/utils/responsive.dart';
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -17,7 +16,6 @@ import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/widgets/common_widgets.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../shared/widgets/ad_banner_widget.dart';
-import '../../review/presentation/widgets/review_input_dialog.dart';
 
 class ComicReaderScreen extends StatefulWidget {
   const ComicReaderScreen({
@@ -75,6 +73,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
   @override
   void initState() {
     super.initState();
+    PipService.instance.acquireKeepScreenOn(this);
     PipService.instance.disablePipNow();
     WidgetsBinding.instance.addObserver(this);
     _focusNode = FocusNode();
@@ -103,6 +102,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
 
   @override
   void dispose() {
+    PipService.instance.releaseKeepScreenOn(this);
     _stopAutoScroll();
     _zoomAnimCtrl?.dispose();
     WidgetsBinding.instance.removeObserver(this);
@@ -283,19 +283,19 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
 
     final key = event.logicalKey;
 
-    // Arrow Down / Key J
+  // Arrow Down / Key J
     if (key == LogicalKeyboardKey.arrowDown || key == LogicalKeyboardKey.keyJ) {
       _scrollBy(160.0);
       return KeyEventResult.handled;
     }
 
-    // Arrow Up / Key K
+  // Arrow Up / Key K
     if (key == LogicalKeyboardKey.arrowUp || key == LogicalKeyboardKey.keyK) {
       _scrollBy(-160.0);
       return KeyEventResult.handled;
     }
 
-    // Page Down or Space: scroll down by 75% of viewport
+  // Page Down or Space: scroll down by 75% of viewport
     if (key == LogicalKeyboardKey.pageDown ||
         (key == LogicalKeyboardKey.space &&
             !HardwareKeyboard.instance.isShiftPressed)) {
@@ -306,7 +306,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
       return KeyEventResult.handled;
     }
 
-    // Page Up or Shift+Space: scroll up by 75% of viewport
+  // Page Up or Shift+Space: scroll up by 75% of viewport
     if (key == LogicalKeyboardKey.pageUp ||
         (key == LogicalKeyboardKey.space &&
             HardwareKeyboard.instance.isShiftPressed)) {
@@ -317,13 +317,13 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
       return KeyEventResult.handled;
     }
 
-    // Home: Top of chapter
+  // Home: Top of chapter
     if (key == LogicalKeyboardKey.home) {
       _scrollTo(0.0);
       return KeyEventResult.handled;
     }
 
-    // End: Bottom of chapter
+  // End: Bottom of chapter
     if (key == LogicalKeyboardKey.end) {
       if (_scrollCtrl.hasClients) {
         _scrollTo(_scrollCtrl.position.maxScrollExtent);
@@ -331,7 +331,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
       return KeyEventResult.handled;
     }
 
-    // Arrow Left / Key A: Previous chapter
+  // Arrow Left / Key A: Previous chapter
     if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.keyA) {
       if (_prevChapter != null) {
         _goPrevChapter();
@@ -339,7 +339,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
       }
     }
 
-    // Arrow Right / Key D: Next chapter
+  // Arrow Right / Key D: Next chapter
     if (key == LogicalKeyboardKey.arrowRight || key == LogicalKeyboardKey.keyD) {
       if (_nextChapter != null) {
         _goNextChapter();
@@ -347,7 +347,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
       }
     }
 
-    // Escape: Reset Zoom
+  // Escape: Reset Zoom
     if (key == LogicalKeyboardKey.escape) {
       if (_isZoomed) {
         _resetZoom();
@@ -593,7 +593,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
           builder: (sheetCtx, scrollController) {
             return Container(
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+                color: isDark ? AppColors.darkSurface : Colors.white,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: Column(
@@ -792,7 +792,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
       } catch (_) {}
     }
 
-    // MAL Auto-Scrobble: Lacak chapter komik/manga di MyAnimeList
+  // MAL Auto-Scrobble: Lacak chapter komik/manga di MyAnimeList
     if (MalService.instance.isConnected && MalService.instance.isAutoScrobbleEnabled) {
       final chapNum = _extractChapterNumber(widget.chapterLabel)?.toInt() ??
           _extractChapterNumber(widget.chapterId)?.toInt() ??
@@ -819,7 +819,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
     return idx;
   }
 
-  /// Extracts the chapter number from a label/slug (e.g. "Chapter 12.5" -> 12.5).
+ /// Extracts the chapter number from a label/slug (e.g. "Chapter 12.5" -> 12.5).
   double? _extractChapterNumber(String text) {
     if (text.trim().isEmpty) return null;
     final reg = RegExp(
@@ -833,9 +833,9 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
     return null;
   }
 
-  /// True when the chapter list is ordered newest-first (descending).
-  /// Most comic sources (e.g. Komiku) list chapters from latest to oldest,
-  /// so index-1 = newer/next chapter and index+1 = older/previous chapter.
+ /// True when the chapter list is ordered newest-first (descending).
+ /// Most comic sources (e.g. Komiku) list chapters from latest to oldest,
+ /// so index-1 = newer/next chapter and index+1 = older/previous chapter.
   bool get _isDescending {
     if (_chapters.length < 2) return true;
     final firstNum = _extractChapterNumber(_chapters.first.label) ??
@@ -848,7 +848,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
     return true;
   }
 
-  /// Index of the previous chapter (the older one) in the list, or -1.
+ /// Index of the previous chapter (the older one) in the list, or -1.
   int get _prevIndex {
     final idx = _currentIndex;
     if (idx < 0) return -1;
@@ -856,7 +856,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
     return (target >= 0 && target < _chapters.length) ? target : -1;
   }
 
-  /// Index of the next chapter (the newer one) in the list, or -1.
+ /// Index of the next chapter (the newer one) in the list, or -1.
   int get _nextIndex {
     final idx = _currentIndex;
     if (idx < 0) return -1;
@@ -912,7 +912,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
           onKeyEvent: (node, event) => _handleKeyEvent(event),
           child: Stack(
             children: [
-              // Reader
+       // Reader
               if (_loading)
                 Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black))
               else if (_error != null)
@@ -979,6 +979,14 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
                             if (notification is UserScrollNotification) {
                               _targetScrollOffset = null;
                             }
+              // Drag manual user: auto-scroll pause (10123).
+              // jumpTo timer tidak memicu ScrollStartNotification
+              // dengan dragDetails, jadi ini hanya untuk drag asli.
+                            if (notification is ScrollStartNotification &&
+                                notification.dragDetails != null &&
+                                _isAutoScrolling) {
+                              _stopAutoScroll();
+                            }
                             return false;
                           },
                           child: ListView.builder(
@@ -1007,7 +1015,8 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
                                 cacheWidth: readerCacheW,
                               );
                             },
-                          ),
+cacheExtent: 400,
+),
                       ),
                     ),
                   ),
@@ -1020,7 +1029,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
                 subtitle: 'Chapter ini tidak memiliki halaman.',
               ),
 
-            // Floating reset zoom pill
+      // Floating reset zoom pill
             if (_isZoomed)
               Positioned(
                 bottom: _showOverlay
@@ -1066,7 +1075,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
                 ),
               ),
 
-            // Floating Auto Scroll Controller Pill
+      // Floating Auto Scroll Controller Pill
             if (_isAutoScrolling)
               Positioned(
                 bottom: 24 + MediaQuery.paddingOf(context).bottom,
@@ -1133,7 +1142,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
                 ),
               ),
 
-            // Top bar overlay
+      // Top bar overlay
             AnimatedPositioned(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
@@ -1150,7 +1159,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
               ),
             ),
 
-            // Bottom bar overlay
+      // Bottom bar overlay
             AnimatedPositioned(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
@@ -1177,9 +1186,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
     return RepaintBoundary(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
+        child: Container(
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(16),
@@ -1219,43 +1226,12 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Ulas / Tandai Chapter',
-                  onPressed: () async {
-                    final auth = context.read<AuthProvider>();
-                    if (!auth.isAuthenticated) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Login untuk menulis ulasan')),
-                      );
-                      return;
-                    }
-                    final res = await ReviewInputDialog.show(
-                      context,
-                      itemType: 'comic',
-                      targetId: widget.comicSlug,
-                      targetTitle: widget.comicTitle,
-                      targetCover: widget.comicThumb,
-                      subId: widget.chapterId,
-                      subTitle: widget.chapterLabel,
-                    );
-                    if (res != null && mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Ulasan berhasil disimpan!'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    }
-                  },
-                  icon: const Icon(CupertinoIcons.square_pencil, color: Colors.white, size: 20),
-                ),
-                IconButton(
                   onPressed: _load,
                   icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                 ),
               ],
             ),
           ),
-        ),
       ),
     );
   }
@@ -1266,8 +1242,6 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
     return RepaintBoundary(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.65),
@@ -1278,7 +1252,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Slider for direct page jumping
+       // Slider for direct page jumping
               if (totalPages > 1)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1353,7 +1327,6 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
             ],
           ),
         ),
-      ),
     ),
   );
 }
@@ -1380,7 +1353,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
             ),
           ),
           const SizedBox(height: 12),
-          // Banner Ad
+     // Banner Ad
           const AdBannerWidget(
             margin: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             fallbackToSmartlink: true,
@@ -1513,7 +1486,7 @@ class _KeepAliveComicPageState extends State<_KeepAliveComicPage>
           fadeOutDuration: Duration.zero,
           placeholder: (context, url) => Container(
             height: 480,
-            color: isDark ? const Color(0xFF141416) : const Color(0xFFF2F2F7),
+            color: isDark ? const Color(0xFF1A1426) : AppColors.lightBackground,
             child: Center(
               child: SizedBox(
                 width: 26,
@@ -1527,7 +1500,7 @@ class _KeepAliveComicPageState extends State<_KeepAliveComicPage>
           ),
           errorWidget: (context, url, error) => Container(
             height: 220,
-            color: isDark ? const Color(0xFF141416) : const Color(0xFFF2F2F7),
+            color: isDark ? const Color(0xFF1A1426) : AppColors.lightBackground,
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

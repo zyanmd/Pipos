@@ -84,3 +84,61 @@
 -dontwarn com.google.android.play.core.tasks.OnFailureListener
 -dontwarn com.google.android.play.core.tasks.OnSuccessListener
 -dontwarn com.google.android.play.core.tasks.Task
+
+# --- tambahan 10135 ---
+# MOKO 10135 — R8 keep rules.
+# Plugin Flutter umumnya membawa consumer rules sendiri; file ini menjaga
+# permukaan refleksi/JNI yang tidak selalu tercakup, supaya minify tidak
+# memotong kelas yang dipanggil dari native/Dart/manifest.
+
+# Flutter engine + registrasi plugin (GeneratedPluginRegistrant dipanggil
+# refleksi oleh FlutterActivity).
+-keep class io.flutter.** { *; }
+-keep class io.flutter.plugins.** { *; }
+-dontwarn io.flutter.**
+
+# Aplikasi sendiri: MainActivity + kelas yang dirujuk manifest/widget.
+-keep class com.moko.app.** { *; }
+
+# fvp / libmdk: JNI callback dari native ke Java.
+-keep class com.mediadevkit.** { *; }
+-dontwarn com.mediadevkit.**
+
+# OneSignal (notifikasi) + dependensi WorkManager/Room di bawahnya.
+-keep class com.onesignal.** { *; }
+-dontwarn com.onesignal.**
+-keep class androidx.work.** { *; }
+-keep class androidx.room.** { *; }
+-dontwarn androidx.work.**
+-dontwarn androidx.room.**
+
+# Firebase + Google Play services (analytics, messaging, ads, sign-in).
+-keep class com.google.firebase.** { *; }
+-keep class com.google.android.gms.** { *; }
+-keep class com.google.ads.** { *; }
+-dontwarn com.google.firebase.**
+-dontwarn com.google.android.gms.**
+-dontwarn com.google.ads.**
+
+# Home widget (Glance/AppWidget) — receiver dirujuk dari manifest.
+-keep class androidx.glance.** { *; }
+-keep class es.antonborri.home_widget.** { *; }
+-dontwarn androidx.glance.**
+
+# WebView (embed player + login) — JavascriptInterface dipanggil refleksi.
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keep class androidx.webkit.** { *; }
+-dontwarn androidx.webkit.**
+
+# Kotlin coroutines/serialization metadata yang dibaca refleksi.
+-keepattributes Signature, InnerClasses, EnclosingMethod
+-keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
+-keep class kotlin.Metadata { *; }
+-dontwarn kotlin.**
+-dontwarn kotlinx.**
+
+# sqflite / datastore native bridge.
+-keep class com.tekartik.sqflite.** { *; }
+-dontwarn com.tekartik.**

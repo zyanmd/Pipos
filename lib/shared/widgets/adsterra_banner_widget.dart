@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/services/adsterra_service.dart';
+import '../../core/constants/app_colors.dart';
 
 /// Banner iklan sponsor Adsterra elegan bergaya Apple Monochrome (Moko).
 /// Nyaman dilihat, tidak mengganggu jalannya tontonan video.
@@ -28,10 +29,10 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
     if (_isDismissed) return const SizedBox.shrink();
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF16161A) : Colors.white;
+    final cardBg = isDark ? AppColors.chatChromeDark : Colors.white;
     final borderColor = isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000);
     final badgeBg = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.06);
-    final textColor = isDark ? Colors.white : const Color(0xFF1C1C1E);
+    final textColor = isDark ? Colors.white : AppColors.darkSurface;
     final subtextColor = isDark ? Colors.white60 : Colors.black54;
 
     return Container(

@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,10 +16,11 @@ import '../../genre/presentation/genre_detail_screen.dart';
 import '../../../shared/widgets/ad_banner_widget.dart';
 import '../../../core/services/onesignal_service.dart';
 import '../../profile/data/profile_repository.dart';
-import '../../review/presentation/widgets/review_input_dialog.dart';
 import '../../mal/presentation/widgets/mal_detail_card.dart';
 import '../../../shared/widgets/count_up_text.dart';
 import '../../nobar/presentation/widgets/watch_mode_sheet.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
+
 
 /// Pure Apple iOS HIG Styled Anime Detail Screen.
 /// Features:
@@ -33,7 +33,7 @@ import '../../nobar/presentation/widgets/watch_mode_sheet.dart';
 /// - Apple Books expandable synopsis card
 /// - Apple Settings inset grouped detail information
 /// - Apple Podcasts / Apple Music unified inset grouped episode list with
-///   playback progress bars, watched checkmarks, and Cupertino interactions
+///  playback progress bars, watched checkmarks, and Cupertino interactions
 class AnimeDetailScreen extends StatefulWidget {
   const AnimeDetailScreen({
     super.key,
@@ -108,6 +108,11 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
   static const int _pageSize = 30;
   Set<String> _watchedEpisodeIdentifiers = {};
   AnimeWatchProgress? _lastWatchedProgress;
+ // Progres per episode (10123, penanda setengah vs selesai):
+ // lokal (SharedPreferences, terbaru) + server (riwayat) — lokal
+ // menang bila keduanya punya episode yang sama.
+  List<AnimeWatchProgress> _localProgressList = [];
+  List<AnimeWatchProgress> _serverProgressList = [];
 
   String get _effectiveAnimeId {
     final raw = widget.animeId.trim();
@@ -134,7 +139,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
       }
     } catch (_) {}
 
-    // Fallback 1: search by title
+  // Fallback 1: search by title
     final title = widget.anime?.title.trim();
     if (title != null && title.isNotEmpty) {
       try {
@@ -149,7 +154,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
       } catch (_) {}
     }
 
-    // Fallback 2: if anime object was passed, construct graceful fallback
+  // Fallback 2: if anime object was passed, construct graceful fallback
     if (widget.anime != null) {
       return AnimeDetailModel(
         id: id.isNotEmpty ? id : (widget.anime!.id.isNotEmpty ? widget.anime!.id : 'anime'),
@@ -237,13 +242,23 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
         setState(() => _lastWatchedProgress = local);
       }
     } catch (_) {}
+    try {
+      final localList = await AnimeWatchProgressService.instance.getProgressForAnime(widget.animeId);
+      if (mounted) {
+        setState(() => _localProgressList = localList);
+      }
+    } catch (_) {}
     if (!mounted) return;
 
     final auth = context.read<AuthProvider>();
     if (!auth.isAuthenticated) return;
     try {
-      final history = await _repo.watchHistory();
+   // Muat riwayat khusus anime ini (bukan 50 riwayat terbaru global):
+   // anime yang terakhir ditontonnya sudah lewat dari 50 entri terbaru
+   // akan kehilangan semua penanda hijaunya kalau tanpa filter.
+      final history = await _repo.watchHistory(animeId: widget.animeId);
       final set = <String>{};
+      final serverList = <AnimeWatchProgress>[];
       for (final item in history) {
         final animeId = (item['anime_id'] ?? item['animeId'] ?? '').toString();
         final animeTitle = (item['anime_title'] ?? item['title'] ?? '').toString();
@@ -274,11 +289,36 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
             final m = RegExp(r'(?:Episode|Ep|Eps)\.?\s*(\d+)', caseSensitive: false).firstMatch(epTitle);
             if (m != null) set.add('ep_${m.group(1)!}');
           }
+     // Progres server per episode (10123): posisi+durasi untuk
+     // penanda setengah vs selesai (lokal tetap menang bila ada).
+          final hm = AnimeHistoryModel.fromJson(item);
+          final pos = hm.currentTime > 0 ? hm.currentTime : hm.watchDuration;
+          final dur = hm.totalDuration;
+          if (pos > 0 || dur > 0) {
+            serverList.add(
+              AnimeWatchProgress(
+                animeId: widget.animeId,
+                episodeId: (item['episode_id'] ?? item['episode_key'])?.toString() ?? '',
+                episodeLabel: epTitle,
+                episodeUrl: (item['episode_url'])?.toString(),
+                positionSeconds: pos,
+                totalDurationSeconds: dur,
+                updatedAtMillis:
+                    DateTime.tryParse(
+                      (item['watched_at'] ?? item['updated_at'])?.toString() ?? '',
+                    )?.millisecondsSinceEpoch ??
+                    0,
+              ),
+            );
+          }
         }
       }
       if (mounted) {
         _watchedCache.clear();
-        setState(() => _watchedEpisodeIdentifiers = set);
+        setState(() {
+          _watchedEpisodeIdentifiers = set;
+          _serverProgressList = serverList;
+        });
       }
     } catch (_) {}
   }
@@ -317,7 +357,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
   }
 
   bool _isMatchingProgressEpisode(EpisodeModel ep, AnimeWatchProgress p) {
-    // 1. Episode Number Comparison (Strict & definitive)
+  // 1. Episode Number Comparison (Strict & definitive)
     final currentEpNum = AnimeDetailScreen.parseEpisodeNumber(ep, -1);
 
     double pEpNum = -1;
@@ -328,20 +368,20 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
       pEpNum = double.tryParse(pNumStr) ?? -1;
     }
 
-    // If both have valid episode numbers:
+  // If both have valid episode numbers:
     if (currentEpNum != -1 && pEpNum != -1) {
-      // Must match numerically! If current is ep 2 and p is ep 1, they NEVER match.
+   // Must match numerically! If current is ep 2 and p is ep 1, they NEVER match.
       return (currentEpNum - pEpNum).abs() < 0.01;
     }
 
-    // 2. If episode numbers couldn't be resolved, fallback to EXACT URL match
+  // 2. If episode numbers couldn't be resolved, fallback to EXACT URL match
     if (ep.url != null && ep.url!.isNotEmpty && p.episodeUrl != null && p.episodeUrl!.isNotEmpty) {
       final u1 = ep.url!.trim().toLowerCase();
       final u2 = p.episodeUrl!.trim().toLowerCase();
       if (u1 == u2) return true;
     }
 
-    // 3. Exact non-generic Episode ID match (must NOT equal the anime/series ID)
+  // 3. Exact non-generic Episode ID match (must NOT equal the anime/series ID)
     final cleanAnime = AnimeWatchProgressService.cleanAnimeSlug(widget.animeId);
     final epId = ep.id.trim().toLowerCase();
     final pEpId = p.episodeId.trim().toLowerCase();
@@ -354,7 +394,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
       }
     }
 
-    // 4. Exact non-generic label match
+  // 4. Exact non-generic label match
     final epLabel = ep.label.trim().toLowerCase();
     final pLabel = p.episodeLabel?.trim().toLowerCase() ?? '';
     if (epLabel.isNotEmpty && pLabel.isNotEmpty && epLabel == pLabel) {
@@ -364,6 +404,48 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
     }
 
     return false;
+  }
+
+ /// Progres tonton satu episode (10123): lokal dulu (paling segar),
+ /// lalu riwayat server. Dipakai penanda setengah vs selesai.
+  AnimeWatchProgress? _progressForEpisode(EpisodeModel ep) {
+    for (final p in _localProgressList) {
+      if (_isMatchingProgressEpisode(ep, p)) return p;
+    }
+    for (final p in _serverProgressList) {
+      if (_isMatchingProgressEpisode(ep, p)) return p;
+    }
+    return null;
+  }
+
+ /// Ambang "selesai" (10123): sama dengan `AnimeWatchProgress.isCompleted`
+ /// — posisi ≥95% durasi atau sisa ≤20 dtk (durasi harus diketahui).
+ /// Di bawah itu = setengah (bar + mm:ss/total, BUKAN hijau penuh).
+  static bool _isProgressCompleted(AnimeWatchProgress p) {
+    if (p.totalDurationSeconds <= 0) return false;
+    return p.positionSeconds >= (p.totalDurationSeconds - 20) ||
+        (p.positionSeconds / p.totalDurationSeconds) >= 0.95;
+  }
+
+ /// Format menit:detik (menit tidak dibatasi 59 — tanpa jam).
+  static String _formatMmSs(int sec) {
+    if (sec <= 0) return '00:00';
+    final m = sec ~/ 60;
+    final s = sec % 60;
+    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+  }
+
+ /// Label episode terakhir ditonton untuk baris "Terakhir ditonton".
+  String get _lastWatchedEpisodeLabel {
+    final p = _lastWatchedProgress;
+    if (p == null) return 'Episode';
+    final num = AnimeWatchProgressService.extractEpisodeNumber(p.episodeId) ??
+        AnimeWatchProgressService.extractEpisodeNumber(p.episodeUrl) ??
+        AnimeWatchProgressService.extractEpisodeNumber(p.episodeLabel);
+    if (num != null && num.isNotEmpty) return 'Ep $num';
+    final label = (p.episodeLabel ?? '').trim();
+    if (label.isNotEmpty) return label;
+    return 'Episode';
   }
 
   Future<void> _checkBookmark() async {
@@ -389,7 +471,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
       if (_isBookmarked == true) {
         await _repo.removeBookmark(widget.animeId);
         OneSignalService.syncBookmarkCache(widget.animeId, false);
-        setState(() => _isBookmarked = false);
+        if (mounted) setState(() => _isBookmarked = false);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -412,7 +494,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
         if (seriesKey.isNotEmpty) {
           OneSignalService.syncBookmarkCache(seriesKey, true);
         }
-        setState(() => _isBookmarked = true);
+        if (mounted) setState(() => _isBookmarked = true);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -476,7 +558,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                     (isLiked ? 'Disukai dan dipajang di profil!' : 'Dihapus dari favorit profil'),
               ),
               behavior: SnackBarBehavior.floating,
-              backgroundColor: isLiked ? const Color(0xFFFF2E93) : null,
+              backgroundColor: isLiked ? const Color(0xFFFFB43A) : null,
             ),
           );
         }
@@ -632,14 +714,18 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
     final visibleEpisodes = episodes.take(_displayCount).toList();
     final thumb = d.thumb ?? widget.anime?.thumb;
 
-    // Fast O(1) episode index map and watched map
+  // Fast O(1) episode index map and watched map
     final epIndexMap = {for (int idx = 0; idx < episodes.length; idx++) episodes[idx].id: idx};
-    final watchedMap = {for (final ep in visibleEpisodes) ep.id: _isEpisodeWatched(ep)};
+  // Progres per episode (10123): dipakai penanda setengah vs selesai.
+    final progressMap = <String, AnimeWatchProgress>{};
+    for (final ep in visibleEpisodes) {
+      final p = _progressForEpisode(ep);
+      if (p != null) progressMap[ep.id] = p;
+    }
 
-    // Find resume or first episode
+  // Find resume or first episode
     int targetEpIndex = -1;
     EpisodeModel? targetEp;
-    String? matchingProgressEpId;
 
     if (_lastWatchedProgress != null) {
       for (int i = 0; i < episodes.length; i++) {
@@ -647,14 +733,13 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
         if (_isMatchingProgressEpisode(ep, _lastWatchedProgress!)) {
           targetEpIndex = i;
           targetEp = ep;
-          matchingProgressEpId = ep.id;
           break;
         }
       }
     }
 
     if (targetEp == null && episodes.isNotEmpty) {
-      // Find first unwatched episode in story order
+   // Find first unwatched episode in story order
       final storyOrder = _getStoryOrderEpisodes(d.episodes);
       for (final ep in storyOrder) {
         if (!_isEpisodeWatched(ep)) {
@@ -680,7 +765,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
       controller: _scrollController,
       physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
       slivers: [
-        // ── 1. APPLE TV+ PARALLAX BLUR BACKDROP APP BAR ────────────────
+    // ── 1. APPLE TV+ PARALLAX BLUR BACKDROP APP BAR ────────────────
         SliverAppBar(
           expandedHeight: 240,
           pinned: true,
@@ -705,7 +790,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                 icon: _isProfileLiked == true
                     ? CupertinoIcons.heart_fill
                     : CupertinoIcons.heart,
-                iconColor: _isProfileLiked == true ? const Color(0xFFFF2E93) : Colors.white70,
+                iconColor: _isProfileLiked == true ? const Color(0xFFFFB43A) : Colors.white70,
                 loading: _profileLikedLoading,
                 onTap: () => _toggleProfileLiked(d),
               ),
@@ -719,37 +804,6 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                 iconColor: _isBookmarked == true ? Colors.white : Colors.white70,
                 loading: _bookmarkLoading,
                 onTap: () => _toggleBookmark(d),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 6.0),
-              child: _circleGlassIcon(
-                icon: CupertinoIcons.square_pencil,
-                iconColor: Colors.white,
-                onTap: () async {
-                  final auth = context.read<AuthProvider>();
-                  if (!auth.isAuthenticated) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Login untuk menulis ulasan')),
-                    );
-                    return;
-                  }
-                  final res = await ReviewInputDialog.show(
-                    context,
-                    itemType: 'anime',
-                    targetId: widget.animeId,
-                    targetTitle: d.title,
-                    targetCover: d.thumb,
-                  );
-                  if (res != null && mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Ulasan berhasil disimpan!'),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  }
-                },
               ),
             ),
             Padding(
@@ -793,7 +847,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                 background: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Ambient backdrop image
+          // Ambient backdrop image
                     if (cleanThumb != null)
                       Image.network(
                         cleanThumb,
@@ -813,12 +867,10 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                         ),
                       ),
 
-                    // Multi-layer frosted glass blur
+          // Multi-layer frosted glass blur
                     RepaintBoundary(
                       child: ClipRect(
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                          child: Container(
+                        child: Container(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
@@ -834,7 +886,6 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                               ),
                             ),
                           ),
-                        ),
                       ),
                     ),
                   ],
@@ -844,7 +895,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
           ),
         ),
 
-        // ── 2. HERO POSTER & IDENTITY CARD (Apple Books Layout) ────────
+    // ── 2. HERO POSTER & IDENTITY CARD (Apple Books Layout) ────────
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
@@ -854,7 +905,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Floating Squircle Poster
+          // Floating Squircle Poster
                     Hero(
                       tag: 'anime_${widget.animeId}',
                       child: Container(
@@ -871,13 +922,13 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
-                              blurRadius: 20,
+                              blurRadius: 8,
                               offset: const Offset(0, 8),
                             ),
                           ],
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(17),
+                          borderRadius: BorderRadius.circular(21),
                           child: cleanThumb != null
                               ? Image.network(
                                   cleanThumb,
@@ -898,14 +949,14 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                     ),
                     const SizedBox(width: 16),
 
-                    // Title & Essential Metadata Column
+          // Title & Essential Metadata Column
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 2),
 
-                          // Genre Capsules
+             // Genre Capsules
                           if (d.genres.isNotEmpty)
                             Wrap(
                               spacing: 6,
@@ -926,13 +977,15 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                                     );
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                                     decoration: BoxDecoration(
-                                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(8),
+                                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                                      borderRadius: BorderRadius.circular(999),
                                       border: Border.all(
-                                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.35),
-                                        width: 0.7,
+                                        color: isDark
+                                            ? Colors.white.withValues(alpha: 0.14)
+                                            : Colors.black.withValues(alpha: 0.08),
+                                        width: 1.0,
                                       ),
                                     ),
                                     child: Text(
@@ -950,7 +1003,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
 
                           const SizedBox(height: 8),
 
-                          // Large iOS Title - generous lines, no arbitrary cut-off
+             // Large iOS Title - generous lines, no arbitrary cut-off
                           Text(
                             d.title,
                             maxLines: 4,
@@ -966,7 +1019,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
 
                           const SizedBox(height: 8),
 
-                          // Metadata Subtitle Dot-Separated
+             // Metadata Subtitle Dot-Separated
                           Text(
                             [
                               if (d.type != null && d.type!.isNotEmpty) d.type!,
@@ -987,7 +1040,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
 
                           const SizedBox(height: 8),
 
-                          // Rating Pill with Star
+             // Rating Pill with Star
                           if (d.score != null && d.score!.isNotEmpty)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -1023,94 +1076,69 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
 
                   const SizedBox(height: 18),
 
-                  // ── 3. PRIMARY PLAY CTA BUTTON (Welcome Screen Pill Style) ─────────
+         // ── 3. PRIMARY PLAY CTA BUTTON (Welcome Screen Pill Style) ─────────
                   if (targetEp != null)
-                    Container(
-                      width: double.infinity,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: isDark
-                              ? const [Colors.white, Color(0xFFF2F2F7)]
-                              : const [Color(0xFF000000), Color(0xFF1C1C1E)],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        ),
-                        borderRadius: BorderRadius.circular(28),
-                        boxShadow: [
-                          BoxShadow(
-                            color: (isDark ? Colors.white : Colors.black).withValues(alpha: isDark ? 0.35 : 0.25),
-                            blurRadius: 16,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                    BubbleCta(
+                      icon: CupertinoIcons.play_fill,
+                      label: isResuming
+                          ? 'Lanjutkan: ${targetEp.label.isNotEmpty ? targetEp.label : 'Episode ${targetEpIndex + 1}'}'
+                          : 'Tonton Sekarang (${targetEp.label.isNotEmpty ? targetEp.label : 'Episode 1'})',
+                      onTap: () => _playEpisode(
+                        episode: targetEp!,
+                        index: targetEpIndex,
+                        episodes: episodes,
+                        detail: d,
+                        startAt: Duration.zero,
                       ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(28),
-                          onTap: () => _playEpisode(
-                            episode: targetEp!,
-                            index: targetEpIndex,
-                            episodes: episodes,
-                            detail: d,
-                            startAt: Duration.zero,
+                    ),
+
+         // ── 3b. TERAKHIR DITONTON (10123): episode + posisi terakhir ──
+                  if (_lastWatchedProgress != null && _lastWatchedProgress!.positionSeconds > 3)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            CupertinoIcons.clock,
+                            size: 12,
+                            color: isDark ? Colors.white54 : Colors.black45,
                           ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.play_fill,
-                                  color: isDark ? Colors.black : Colors.white,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    isResuming
-                                        ? 'Lanjutkan: ${targetEp.label.isNotEmpty ? targetEp.label : 'Episode ${targetEpIndex + 1}'}'
-                                        : 'Tonton Sekarang (${targetEp.label.isNotEmpty ? targetEp.label : 'Episode 1'})',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: isDark ? Colors.black : Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.3,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                          const SizedBox(width: 5),
+                          Text(
+                            'Terakhir ditonton: $_lastWatchedEpisodeLabel — ${_formatMmSs(_lastWatchedProgress!.positionSeconds)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: isDark ? Colors.white54 : Colors.black45,
                             ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
 
                   const SizedBox(height: 12),
 
-                  // Secondary Quick Action Pills Row (Icon-only clean Apple style)
+         // Secondary Quick Action Pills Row (Icon-only clean Apple style)
                   Row(
                     children: [
-                      // Profile Liked Action Pill
+           // Profile Liked Action Pill
                       Expanded(
                         child: _buildSecondaryActionPill(
                           icon: _isProfileLiked == true
                               ? CupertinoIcons.heart_fill
                               : CupertinoIcons.heart,
                           isActive: _isProfileLiked == true,
-                          activeColor: const Color(0xFFFF2E93),
+                          activeColor: const Color(0xFFFFB43A),
                           activeTextColor: Colors.white,
-                          iconColor: _isProfileLiked == true ? Colors.white : const Color(0xFFFF2E93),
+                          iconColor: _isProfileLiked == true ? Colors.white : const Color(0xFFFFB43A),
                           isDark: isDark,
                           onTap: () => _toggleProfileLiked(d),
                         ),
                       ),
                       const SizedBox(width: 8),
 
-                      // Bookmark Action Pill
+           // Bookmark Action Pill
                       Expanded(
                         child: _buildSecondaryActionPill(
                           icon: _isBookmarked == true
@@ -1123,7 +1151,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                       ),
                       const SizedBox(width: 8),
 
-                      // Sort Episode Pill
+           // Sort Episode Pill
                       Expanded(
                         child: _buildSecondaryActionPill(
                           icon: CupertinoIcons.arrow_up_arrow_down,
@@ -1134,7 +1162,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                       ),
                       const SizedBox(width: 8),
 
-                      // Share Pill
+           // Share Pill
                       Expanded(
                         child: _buildSecondaryActionPill(
                           icon: CupertinoIcons.share,
@@ -1148,7 +1176,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
 
                   const SizedBox(height: 14),
 
-                  // ── MYANIMELIST SYNC CARD ─────────────────────────────
+         // ── MYANIMELIST SYNC CARD ─────────────────────────────
                   MalDetailCard(
                     animeTitle: d.title,
                     animeId: widget.animeId,
@@ -1156,7 +1184,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
 
                   const SizedBox(height: 14),
 
-                  // ── 4. APPLE APP STORE INSET GROUPED STATS CARD ──────────
+         // ── 4. APPLE APP STORE INSET GROUPED STATS CARD ──────────
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                     decoration: BoxDecoration(
@@ -1194,7 +1222,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                           label: 'STATUS',
                           topColor: (d.status?.toLowerCase().contains('selesai') == true ||
                                   d.status?.toLowerCase().contains('completed') == true)
-                              ? const Color(0xFF34C759)
+                              ? const Color(0xFFFFB43A)
                               : (isDark ? Colors.white : Colors.black),
                           isDark: isDark,
                         ),
@@ -1208,7 +1236,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                     ),
                   ),
 
-                  // ── 5. SYNOPSIS SECTION (Apple Books Inset Grouped) ───────
+         // ── 5. SYNOPSIS SECTION (Apple Books Inset Grouped) ───────
                   if (d.synopsis != null && d.synopsis!.trim().isNotEmpty) ...[
                     const SizedBox(height: 22),
                     _buildSectionHeader('Sinopsis', isDark),
@@ -1236,7 +1264,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                   ],
 
 
-                  // ── 6. METADATA DETAILS (Apple Settings Inset Grouped) ───
+         // ── 6. METADATA DETAILS (Apple Settings Inset Grouped) ───
                   if (d.studio != null || d.duration != null || d.releasedOn != null) ...[
                     const SizedBox(height: 22),
                     _buildSectionHeader('Informasi Detail', isDark),
@@ -1289,7 +1317,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                   ],
 
 
-                  // ── 7. EPISODES LIST (Apple Podcasts Inset Grouped) ──────
+         // ── 7. EPISODES LIST (Apple Podcasts Inset Grouped) ──────
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1323,7 +1351,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                   ),
                   const SizedBox(height: 10),
 
-                  // Unified Inset Grouped Card for all episodes
+         // Unified Inset Grouped Card for all episodes
                   Container(
                     decoration: BoxDecoration(
                       color: isDark ? AppColors.darkCard : Colors.white,
@@ -1335,7 +1363,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
-                          blurRadius: 12,
+                          blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
                       ],
@@ -1375,8 +1403,13 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                                   itemBuilder: (ctx, i) {
                                     final ep = visibleEpisodes[i];
                                     final epId = ep.id;
-                                    final isWatched = watchedMap[epId] ?? false;
-                                    final isMatching = matchingProgressEpId == epId;
+                  // 10123: hijau penuh HANYA bila selesai
+                  // (ambang isCompleted: 95% / sisa ≤20 dtk).
+                  // Setengah ditonton = bar + mm:ss/total.
+                                    final epProgress = progressMap[epId];
+                                    final isWatched = epProgress != null
+                                        ? _isProgressCompleted(epProgress)
+                                        : _isEpisodeWatched(ep);
                                     final realIndex = (epIndexMap[epId] ?? i) + 1;
 
                                     return RepaintBoundary(
@@ -1384,12 +1417,10 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                                         ep: ep,
                                         index: realIndex,
                                         isWatched: isWatched,
-                                        savedPositionSeconds: isMatching
-                                            ? _lastWatchedProgress?.positionSeconds
-                                            : null,
-                                        totalDurationSeconds: isMatching
-                                            ? _lastWatchedProgress?.totalDurationSeconds
-                                            : null,
+                                        savedPositionSeconds:
+                                            epProgress?.positionSeconds,
+                                        totalDurationSeconds:
+                                            epProgress?.totalDurationSeconds,
                                         isDark: isDark,
                                         onTap: () => _playEpisode(
                                           episode: ep,
@@ -1426,7 +1457,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                     ),
                   ),
 
-                  // ── 7. REKOMENDASI TERKAIT ──
+         // ── 7. REKOMENDASI TERKAIT ──
                   if (d.recommended.isNotEmpty) ...[
                     const SizedBox(height: 24),
                     _buildSectionHeader('Rekomendasi Terkait', isDark),
@@ -1464,11 +1495,12 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                             ),
                           );
                         },
-                      ),
+cacheExtent: 400,
+),
                     ),
                   ],
 
-                  // ── BOTTOM BANNER AD ──
+         // ── BOTTOM BANNER AD ──
                   const Padding(
                     padding: EdgeInsets.only(top: 16),
                     child: AdBannerWidget(
@@ -1746,49 +1778,19 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
   Widget _buildSecondaryActionPill({
     required IconData icon,
     required bool isActive,
-    required bool isDark,
+    required bool isDark, // dipertahankan agar call site lama tidak berubah
     required VoidCallback onTap,
     Color? activeColor,
     Color? activeTextColor,
     Color? iconColor,
   }) {
-    final effectiveActiveBg = activeColor ?? (isDark ? Colors.white : Colors.black);
-    final effectiveActiveFg = activeTextColor ?? (isDark ? Colors.black : Colors.white);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          height: 44,
-          decoration: BoxDecoration(
-            color: isActive
-                ? effectiveActiveBg
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.07)
-                    : Colors.black.withValues(alpha: 0.04)),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isActive
-                  ? effectiveActiveBg
-                  : (isDark
-                      ? Colors.white.withValues(alpha: 0.10)
-                      : Colors.black.withValues(alpha: 0.06)),
-              width: 0.7,
-            ),
-          ),
-          child: Center(
-            child: Icon(
-              icon,
-              size: 19,
-              color: isActive
-                  ? effectiveActiveFg
-                  : (iconColor ?? (isDark ? Colors.white70 : const Color(0xFF1C1C1E))),
-            ),
-          ),
-        ),
-      ),
+    return BubbleActionPill(
+      icon: icon,
+      isActive: isActive,
+      onTap: onTap,
+      activeColor: activeColor,
+      activeForeground: activeTextColor,
+      iconColor: iconColor,
     );
   }
 
@@ -1809,7 +1811,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
             style: TextStyle(
               fontSize: 14.5,
               fontWeight: FontWeight.w800,
-              color: topColor ?? (isDark ? Colors.white : const Color(0xFF1C1C1E)),
+              color: topColor ?? (isDark ? Colors.white : AppColors.darkSurface),
               letterSpacing: -0.3,
             ),
           ),
@@ -1899,45 +1901,42 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
   }) {
     return RepaintBoundary(
       child: ClipOval(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.40),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.25),
-              width: 0.7,
+        child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: const Color(0xCC1C1628),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.20),
+                width: 1.0,
+              ),
             ),
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onTap();
-              },
-              child: Center(
-                child: loading
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Icon(icon, color: iconColor ?? Colors.white, size: 18),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onTap();
+                },
+                child: Center(
+                  child: loading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Icon(icon, color: iconColor ?? Colors.white, size: 20),
+                ),
               ),
             ),
           ),
-        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _loadingView() {
     return const Center(
@@ -2036,7 +2035,7 @@ class _AppleEpisodeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const greenAccent = Color(0xFF34C759);
+    const amberAccent = Color(0xFFFFB43A);
     final epNum = _episodeNumber;
     final hasProgress = savedPositionSeconds != null && savedPositionSeconds! > 5;
     final double progressRatio = (hasProgress && totalDurationSeconds != null && totalDurationSeconds! > 0)
@@ -2051,20 +2050,20 @@ class _AppleEpisodeTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              // Episode Squircle Badge - Clean & Minimalist
+       // Episode Squircle Badge - Clean & Minimalist
               Container(
-                width: 44,
-                height: 44,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   color: isWatched
-                      ? greenAccent.withValues(alpha: isDark ? 0.12 : 0.08)
+                      ? amberAccent.withValues(alpha: isDark ? 0.12 : 0.08)
                       : (isDark
                           ? Colors.white.withValues(alpha: 0.08)
                           : Colors.black.withValues(alpha: 0.05)),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: isWatched
-                        ? greenAccent.withValues(alpha: isDark ? 0.40 : 0.30)
+                        ? amberAccent.withValues(alpha: isDark ? 0.40 : 0.30)
                         : (isDark
                             ? Colors.white.withValues(alpha: 0.14)
                             : Colors.black.withValues(alpha: 0.10)),
@@ -2077,7 +2076,7 @@ class _AppleEpisodeTile extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(
                       color: isWatched
-                          ? (isDark ? const Color(0xFF4CD964) : const Color(0xFF28A745))
+                          ? (isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030))
                           : (isDark ? Colors.white : Colors.black),
                       fontSize: epNum.length >= 4 ? 11 : (epNum.length >= 3 ? 13 : 16),
                       fontWeight: isWatched ? FontWeight.w800 : FontWeight.w700,
@@ -2087,7 +2086,7 @@ class _AppleEpisodeTile extends StatelessWidget {
               ),
               const SizedBox(width: 12),
 
-              // Title, Subtitle, & Progress Bar
+       // Title, Subtitle, & Progress Bar
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2114,10 +2113,10 @@ class _AppleEpisodeTile extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
                             decoration: BoxDecoration(
-                              color: greenAccent.withValues(alpha: isDark ? 0.12 : 0.09),
+                              color: amberAccent.withValues(alpha: isDark ? 0.12 : 0.09),
                               borderRadius: BorderRadius.circular(5),
                               border: Border.all(
-                                color: greenAccent.withValues(alpha: isDark ? 0.35 : 0.25),
+                                color: amberAccent.withValues(alpha: isDark ? 0.35 : 0.25),
                                 width: 0.6,
                               ),
                             ),
@@ -2127,7 +2126,7 @@ class _AppleEpisodeTile extends StatelessWidget {
                                 Icon(
                                   CupertinoIcons.checkmark_alt,
                                   size: 9.5,
-                                  color: isDark ? const Color(0xFF4CD964) : const Color(0xFF28A745),
+                                  color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030),
                                 ),
                                 const SizedBox(width: 2.5),
                                 Text(
@@ -2135,7 +2134,7 @@ class _AppleEpisodeTile extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.w600,
-                                    color: isDark ? const Color(0xFF4CD964) : const Color(0xFF28A745),
+                                    color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030),
                                     letterSpacing: -0.1,
                                     height: 1.1,
                                   ),
@@ -2149,13 +2148,16 @@ class _AppleEpisodeTile extends StatelessWidget {
 
                     const SizedBox(height: 3),
 
-                    // Subtitle / Date or Progress Info
+          // Subtitle / Date or Progress Info
                     Row(
                       children: [
                         if (hasProgress) ...[
                           Flexible(
                             child: Text(
-                              'Tersimpan di ${_formatTime(savedPositionSeconds!)}',
+               // 10123: "mm:ss / total" (bukan "Tersimpan di").
+                              totalDurationSeconds != null && totalDurationSeconds! > 0
+                                  ? '${_formatTime(savedPositionSeconds!)} / ${_formatTime(totalDurationSeconds!)}'
+                                  : _formatTime(savedPositionSeconds!),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -2205,7 +2207,7 @@ class _AppleEpisodeTile extends StatelessWidget {
                       ],
                     ),
 
-                    // Playback progress bar
+          // Playback progress bar
                     if (hasProgress && progressRatio > 0) ...[
                       const SizedBox(height: 6),
                       ClipRRect(
@@ -2227,7 +2229,7 @@ class _AppleEpisodeTile extends StatelessWidget {
               ),
               const SizedBox(width: 8),
 
-              // Trailing Play Icon in Circular Glass
+       // Trailing Play Icon in Circular Glass
               Container(
                 width: 32,
                 height: 32,

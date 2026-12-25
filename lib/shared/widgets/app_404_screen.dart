@@ -55,7 +55,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
       backgroundColor: isDark ? const Color(0xFF090A0F) : const Color(0xFFF7F8FA),
       body: Stack(
         children: [
-          // Background ambient gradient orbs
+     // Background ambient gradient orbs
           AnimatedBuilder(
             animation: _pulseController,
             builder: (context, child) {
@@ -72,8 +72,8 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          (isDark ? const Color(0xFF6C5CE7) : const Color(0xFF8E7CFF)).withValues(alpha: 0.28),
-                          (isDark ? const Color(0xFFFF2D55) : const Color(0xFFFF5252)).withValues(alpha: 0.15),
+                          (isDark ? const Color(0xFF6C5CE7) : const Color(0xFFFFB43A)).withValues(alpha: 0.28),
+                          (isDark ? const Color(0xFFFFB43A) : const Color(0xFFFF5252)).withValues(alpha: 0.15),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.55, 1.0],
@@ -85,7 +85,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
             },
           ),
 
-          // Main scrollable content
+     // Main scrollable content
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -95,7 +95,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Back button if navigation stack exists
+          // Back button if navigation stack exists
                     if (Navigator.canPop(context))
                       Align(
                         alignment: Alignment.centerLeft,
@@ -124,12 +124,12 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
 
                     const SizedBox(height: 16),
 
-                    // Stylized Glowing 404 Badge with Radar Icon
+          // Stylized Glowing 404 Badge with Radar Icon
                     Center(
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          // Outer glow ring
+             // Outer glow ring
                           Container(
                             width: 140,
                             height: 140,
@@ -138,12 +138,12 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                               border: Border.all(
                                 color: isDark
                                     ? const Color(0xFF6C5CE7).withValues(alpha: 0.25)
-                                    : const Color(0xFF8E7CFF).withValues(alpha: 0.35),
+                                    : const Color(0xFFFFB43A).withValues(alpha: 0.35),
                                 width: 1.5,
                               ),
                             ),
                           ),
-                          // Rotating radar sweep
+             // Rotating radar sweep
                           AnimatedBuilder(
                             animation: _pulseController,
                             builder: (context, _) {
@@ -167,7 +167,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                               );
                             },
                           ),
-                          // Central Icon Container
+             // Central Icon Container
                           Container(
                             width: 80,
                             height: 80,
@@ -176,8 +176,8 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                               color: isDark ? const Color(0xFF14151F) : Colors.white,
                               boxShadow: [
                                 BoxShadow(
-                                  color: (isDark ? const Color(0xFF6C5CE7) : const Color(0xFF8E7CFF)).withValues(alpha: 0.35),
-                                  blurRadius: 24,
+                                  color: (isDark ? const Color(0xFF6C5CE7) : const Color(0xFFFFB43A)).withValues(alpha: 0.35),
+                                  blurRadius: 8,
                                   spreadRadius: 2,
                                 ),
                               ],
@@ -189,7 +189,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                             child: const Icon(
                               CupertinoIcons.compass,
                               size: 40,
-                              color: Color(0xFF8E7CFF),
+                              color: Color(0xFFFFB43A),
                             ),
                           ),
                         ],
@@ -198,12 +198,12 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
 
                     const SizedBox(height: 24),
 
-                    // Big Bold Neon Gradient 404
+          // Big Bold Neon Gradient 404
                     ShaderMask(
                       shaderCallback: (bounds) => const LinearGradient(
                         colors: [
-                          Color(0xFF8E7CFF),
-                          Color(0xFFFF2D55),
+                          Color(0xFFFFB43A),
+                          Color(0xFFFFB43A),
                           Color(0xFFFF8A00),
                         ],
                         begin: Alignment.topLeft,
@@ -223,7 +223,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
 
                     const SizedBox(height: 12),
 
-                    // Title
+          // Title
                     Text(
                       widget.title,
                       textAlign: TextAlign.center,
@@ -237,7 +237,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
 
                     const SizedBox(height: 10),
 
-                    // Subtitle
+          // Subtitle
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 380),
                       child: Text(
@@ -254,7 +254,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
 
                     const SizedBox(height: 36),
 
-                    // Action Buttons Row / Column
+          // Action Buttons Row / Column
                     if (widget.showHomeButton || widget.showSearchButton)
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 320),
@@ -374,14 +374,14 @@ class AppNotFoundWidget extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: isDark ? const Color(0xFF1A1C24) : const Color(0xFFEDEBF5),
                 border: Border.all(
-                  color: const Color(0xFF8E7CFF).withValues(alpha: 0.3),
+                  color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
               child: const Icon(
                 CupertinoIcons.compass,
                 size: 40,
-                color: Color(0xFF8E7CFF),
+                color: Color(0xFFFFB43A),
               ),
             ),
             const SizedBox(height: 16),

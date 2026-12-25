@@ -8,19 +8,69 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
+import '../../../core/player/moko_player_backend.dart';
 import '../../../core/config/api_config.dart';
 import '../../../core/services/anime_watch_progress_service.dart';
 import '../../../core/services/mal_service.dart';
+import '../../../core/services/auto_rotate_service.dart';
 import '../../../core/services/pip_service.dart';
 import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../core/player/moko_player_buttons.dart';
 import '../../../shared/widgets/decorated_avatar.dart';
 import '../../../shared/widgets/ios_capsule_text_field.dart';
 import '../../anime/data/anime_repository.dart';
 import '../../anime/data/models/anime_model.dart';
+import '../../../core/theme/app_metrics.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../anime/presentation/anime_episode_player.dart';
+import '../../anime/presentation/widgets/desktop_pip_overlay.dart';
 import '../data/models/nobar_model.dart';
 import '../data/nobar_repository.dart';
+
+String _resolveNobarStreamUrl(String rawUrl) {
+  var url = rawUrl.trim();
+  if (url.isEmpty) return url;
+
+ // Handle relative endpoint
+  if (url.startsWith('/')) {
+    return '${ApiConfig.ipv4BaseUrl}$url';
+  }
+
+ // Force replace legacy IPs or domain names with current IPv4 VPS
+  url = url.replaceAll('103.119.237.37:2028', '31.59.119.142:2028')
+           .replaceAll('103.119.237.37:2026', '31.59.119.142:2026')
+           .replaceAll('https://api.pipinipon.site:2028', ApiConfig.ipv4BaseUrl)
+           .replaceAll('http://api.pipinipon.site:2028', ApiConfig.ipv4BaseUrl)
+           .replaceAll('https://api.pipinipon.site', ApiConfig.ipv4BaseUrl)
+           .replaceAll('http://api.pipinipon.site', ApiConfig.ipv4BaseUrl);
+
+ // Pixeldrain: Wajib proxy ke VPS IPv4 stream-proxy agar tidak diblokir ISP Indonesia
+  if (url.contains('pixeldrain.com/u/') || url.contains('pixeldrain.com/l/')) {
+    final pixelMatch = RegExp(r'pixeldrain\.com/(?:u|l)/([a-zA-Z0-9_-]+)', caseSensitive: false).firstMatch(url);
+    if (pixelMatch != null) {
+      final fileId = pixelMatch.group(1);
+      final pdUrl = 'https://pixeldrain.com/api/file/$fileId?download';
+      return '${ApiConfig.ipv4BaseUrl}/api/ylnime/stream-proxy?url=${Uri.encodeQueryComponent(pdUrl)}';
+    }
+  }
+  if (url.contains('pixeldrain.com/api/file/') && !url.contains('/stream-proxy')) {
+    return '${ApiConfig.ipv4BaseUrl}/api/ylnime/stream-proxy?url=${Uri.encodeQueryComponent(url)}';
+  }
+
+ // Direct S3 CDN: diputar langsung, JANGAN dipaksa lewat VPS stream-proxy.
+ // Hasil ukur: direct CDN ±3-4.5 MB/s vs proxy VPS ±0.25 MB/s (≈18x lebih lambat).
+
+  return url;
+}
+
+/// URL tercepat untuk diputar: direct CDN lebih dulu, proxy VPS hanya bila
+/// server memang tidak menyediakan URL direct (mis. pixeldrain).
+String preferFastStreamUrl(YlnimeServer? best) {
+  if (best == null) return '';
+  if (best.url.isNotEmpty) return best.url;
+  return best.proxyUrl ?? '';
+}
 
 class NobarRoomScreen extends StatefulWidget {
   final NobarRoomModel initialRoom;
@@ -36,25 +86,35 @@ class NobarRoomScreen extends StatefulWidget {
   State<NobarRoomScreen> createState() => _NobarRoomScreenState();
 }
 
-class _NobarRoomScreenState extends State<NobarRoomScreen> {
+class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
   late NobarRoomModel _room;
   late bool _isHost;
   VideoPlayerController? _videoController;
   bool _isVideoInitialized = false;
   bool _hasVideoError = false;
 
-  // Video position notifier for 60fps scrubber without full-screen rebuilds
+ // Video position notifier for 60fps scrubber without full-screen rebuilds
   final ValueNotifier<Duration> _positionNotifier = ValueNotifier(Duration.zero);
   bool _lastIsPlaying = false;
   bool _lastIsBuffering = false;
   bool _isPollingChat = false;
   bool _isHeartbeating = false;
 
-  // Host Away State (if host leaves, paused until host returns, max 1 min auto delete)
+ // Smooth Seek & Sync State
+  bool _isDraggingSlider = false;
+  double _dragSliderValueMs = 0.0;
+  Timer? _seekDebounceTimer;
+  int? _pendingHostSeekMs;
+  DateTime? _lastHostSeekSentAt;
+  DateTime? _syncCooldownUntil;
+  bool get _isInSyncCooldown =>
+      _syncCooldownUntil != null && DateTime.now().isBefore(_syncCooldownUntil!);
+
+ // Host Away State (if host leaves, paused until host returns, max 1 min auto delete)
   bool _isHostAway = false;
   int _hostTimeoutSec = 60;
 
-  // Controls Visibility & Fullscreen
+ // Controls Visibility & Fullscreen
   bool _showControls = true;
   Timer? _controlsHideTimer;
   bool _isFullscreen = false;
@@ -69,19 +129,23 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
   Timer? _heartbeatTimer;
   Timer? _chatPollingTimer;
   bool _isDisposing = false;
+ // Generasi init video: init lama yang kalah race dibuang, tidak
+ // bersuara dan tidak menimpa controller yang lebih baru.
+  int _videoInitSession = 0;
   bool _isSyncing = false;
 
-  // Floating reaction emojis & Danmaku / Bullet chat
+ // Floating reaction emojis & Danmaku / Bullet chat
   final List<_FloatingReaction> _reactions = [];
   bool _showFullscreenChat = true;
   final List<_DanmakuItem> _danmakuQueue = [];
   int _danmakuRowCounter = 0;
 
-  // Riwayat Tontonan & MyAnimeList Sync
+ // Riwayat Tontonan & MyAnimeList Sync
   int _lastHistoryRecordSeconds = 0;
   bool _isMalCompletedScrobbled = false;
+  DateTime? _lastPlayStartSaveAt;
 
-  // Video Resolution & Quality State (360p, 480p, 720p, 1080p)
+ // Video Resolution & Quality State (360p, 480p, 720p, 1080p)
   String _selectedResolution = '720p';
   bool _isLoadingResolution = false;
   List<String> _availableResolutions = ['1080p', '720p', '480p', '360p'];
@@ -90,7 +154,13 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
   String? _streamSwitchingStatus;
   Timer? _streamSwitchingTimer;
 
-  // Monotonic Host Sync Tracking
+ // Daftar Episode ala nonton sendiri (strip bubble + ganti episode host)
+  List<EpisodeModel> _roomEpisodes = [];
+  bool _loadingRoomEpisodes = false;
+  final ScrollController _episodeStripScrollCtrl = ScrollController();
+  String? _stripResolvingEpId;
+
+ // Monotonic Host Sync Tracking
   int _lastServerPos = 0;
   DateTime _lastServerPosReceivedAt = DateTime.now();
   bool _lastServerPlaying = true;
@@ -120,29 +190,128 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     _room = widget.initialRoom;
     _isHost = widget.isHost;
 
-    _initVideoPlayer();
-    _fetchAvailableResolutions();
+    PipService.instance.acquireKeepScreenOn(this);
+    PipService.instance.isInPip.addListener(_onPipChanged);
+    PipService.instance.registerActivePlayer(onPause: _pauseForPipConflict);
+    _syncPipState();
+
+  // Daftar resolusi ditunda sampai player selesai init: fetch stream-nya
+  // tidak boleh berebut jaringan/proses dengan inisialisasi video pertama.
+    _initVideoPlayer().whenComplete(() {
+      if (mounted && !_isDisposing) {
+        _fetchAvailableResolutions();
+      }
+    });
     _startTimers();
     _fetchInitialMessages();
+    _fetchRoomEpisodes();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      PipService.routeObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void didPushNext() {
+    PipService.instance.setAutoPip(false);
+  }
+
+  @override
+  void didPopNext() {
+    _syncPipState();
+  }
+
+  void _syncPipState() {
+    if (!mounted || _isDisposing) {
+      PipService.instance.disablePipNow();
+      return;
+    }
+    final isPlaying = _videoController?.value.isPlaying == true;
+    PipService.instance.updateVideoPlaybackState(
+      isVideoScreen: true,
+      isPlaying: isPlaying,
+    );
+  }
+
+  void _onPipChanged() {
+    if (!mounted || _isDisposing) return;
+    setState(() {});
+  }
+
+  void _pauseForPipConflict() {
+    if (!mounted || _isDisposing) return;
+    try {
+      if (_videoController != null && _videoController!.value.isPlaying) {
+        _videoController!.pause();
+        if (_isHost) {
+          unawaited(
+            NobarRepository.instance.syncPlayback(
+              _room.code,
+              currentPositionMs: _videoController!.value.position.inMilliseconds,
+              isPlaying: false,
+              action: 'pause',
+            ),
+          );
+        }
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _enterPip() async {
+    if (_videoController == null || !_isVideoInitialized) return;
+    try {
+      if (_isFullscreen) {
+        await _toggleFullscreen();
+      }
+      _syncPipState();
+      await PipService.instance.enterPip();
+    } catch (e) {
+      debugPrint('[Nobar] enterPip error: $e');
+    }
   }
 
   Future<void> _initVideoPlayer() async {
+    if (!mounted || _isDisposing) return;
+    final session = ++_videoInitSession;
+    bool isStale() =>
+        !mounted || _isDisposing || session != _videoInitSession;
+    PipService.instance.acquireKeepScreenOn(this);
     var streamUrl = _resolveNobarStreamUrl(_room.streamUrl);
 
-    // Dynamic resolution fallback if streamUrl is empty
+  // Dynamic resolution fallback if streamUrl is empty
     if (streamUrl.isEmpty) {
       try {
         final epUrl = await _resolveWorkingEpisodeUrl();
+        if (isStale()) return;
         if (epUrl != null && epUrl.isNotEmpty) {
           final seriesSlug = (_room.animeId.isNotEmpty && !_room.animeId.startsWith('http')) ? _room.animeId : null;
           final fetchedStream = await AnimeRepository.instance.ylnimeEpisode(
             epUrl,
             seriesSlug: seriesSlug,
           );
-          final freshUrl = fetchedStream?.bestPlayable?.proxyUrl ?? fetchedStream?.bestPlayable?.url;
-          if (freshUrl != null && freshUrl.isNotEmpty) {
+          if (isStale()) return;
+          final freshUrl = preferFastStreamUrl(fetchedStream?.bestPlayable);
+          if (freshUrl.isNotEmpty) {
             _room = _room.copyWith(streamUrl: freshUrl);
             streamUrl = _resolveNobarStreamUrl(freshUrl);
+            if (_isHost) {
+       // Room dibuat sebelum stream siap: siarkan URL hasil resolve
+       // ke server supaya penonton dan yang baru gabung ikut dapat.
+              unawaited(
+                NobarRepository.instance.changeEpisode(
+                  _room.code,
+                  episodeNumber: _room.episodeNumber,
+                  episodeKey: _room.episodeKey,
+                  streamUrl: streamUrl,
+                  username: _hostUsername(),
+                ),
+              );
+            }
           }
         }
       } catch (e) {
@@ -151,11 +320,12 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     }
 
     if (streamUrl.isEmpty) {
-      if (mounted) setState(() => _hasVideoError = true);
+      if (!isStale()) setState(() => _hasVideoError = true);
       return;
     }
+    if (isStale()) return;
 
-    // Clean up old controller safely
+  // Clean up old controller safely
     final oldController = _videoController;
     _videoController = null;
     if (mounted) {
@@ -166,27 +336,42 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     }
     if (oldController != null) {
       oldController.removeListener(_onVideoControllerUpdate);
-      await oldController.dispose();
+      await mokoDisposePlayer(oldController);
     }
+    if (isStale()) return;
 
     try {
+      final initStartTime = DateTime.now();
       final uri = Uri.parse(streamUrl);
-      final controller = VideoPlayerController.networkUrl(
-        uri,
+      final controller = await mokoCreatePlayer(
+        url: uri,
         httpHeaders: _getHeadersForUrl(streamUrl),
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false),
+        options: VideoPlayerOptions(mixWithOthers: false),
+        initTimeout: const Duration(seconds: 12),
       );
 
-      _videoController = controller;
-
-      await controller.initialize().timeout(
-        const Duration(seconds: 15),
-        onTimeout: () => throw TimeoutException('Inisialisasi video nobar timeout setelah 15 detik'),
-      );
-      if (!mounted || _isDisposing) {
-        controller.dispose();
+      if (isStale()) {
+        await mokoDisposePlayer(controller);
         return;
       }
+      _videoController = controller;
+
+   // Compute accurate join position compensating for initialization time
+      var targetInitialMs = _room.currentPositionMs;
+      if (!_isHost && _room.isPlaying && targetInitialMs > 0) {
+        final initElapsed = DateTime.now().difference(initStartTime).inMilliseconds.clamp(0, 15000);
+        targetInitialMs += initElapsed;
+      }
+      final durMs = controller.value.duration.inMilliseconds;
+      if (durMs > 0 && targetInitialMs >= durMs) {
+        targetInitialMs = (durMs - 1000).clamp(0, durMs);
+      }
+
+   // Give initial seek/buffer a 2.5s grace period before heartbeat re-syncs
+      _syncCooldownUntil = DateTime.now().add(const Duration(milliseconds: 2500));
+      _lastServerPos = targetInitialMs;
+      _lastServerPosReceivedAt = DateTime.now();
+      _lastServerPlaying = _room.isPlaying;
 
       setState(() {
         _isVideoInitialized = true;
@@ -195,58 +380,108 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       });
       _streamSwitchingTimer?.cancel();
 
-      if (_room.currentPositionMs > 0) {
-        await controller.seekTo(Duration(milliseconds: _room.currentPositionMs));
+      if (targetInitialMs > 0) {
+        await controller.seekTo(Duration(milliseconds: targetInitialMs));
+      }
+      if (isStale()) {
+        if (_videoController == controller) {
+          _videoController = null;
+          await mokoDisposePlayer(controller);
+        }
+        return;
       }
 
-      // Always play video automatically on join for both host and viewers!
-      await controller.play();
+      if (_isHost || _room.isPlaying) {
+        await controller.play();
+      }
+      if (isStale()) {
+        if (_videoController == controller) {
+          _videoController = null;
+          await mokoDisposePlayer(controller);
+        }
+        return;
+      }
 
       if (_isHost) {
         unawaited(
           NobarRepository.instance.syncPlayback(
             _room.code,
-            currentPositionMs: _room.currentPositionMs,
+            currentPositionMs: targetInitialMs,
             isPlaying: true,
           ),
         );
       }
 
-      controller.addListener(_onVideoControllerUpdate);
+      if (_videoController == controller) {
+        controller.addListener(_onVideoControllerUpdate);
+      }
+      _syncPipState();
       _startControlsHideTimer();
     } catch (e) {
       debugPrint('[Nobar] Video init error: $e');
+      if (isStale()) return;
 
-      // Attempt fallback if initial stream failed to initialize
+   // Attempt fallback if initial stream failed to initialize
       try {
         final epUrl = await _resolveWorkingEpisodeUrl();
+        if (isStale()) return;
         if (epUrl != null && epUrl.isNotEmpty) {
           final seriesSlug = (_room.animeId.isNotEmpty && !_room.animeId.startsWith('http')) ? _room.animeId : null;
           final fetchedStream = await AnimeRepository.instance.ylnimeEpisode(
             epUrl,
             seriesSlug: seriesSlug,
           );
-          final freshUrl = fetchedStream?.bestPlayable?.proxyUrl ?? fetchedStream?.bestPlayable?.url;
-          if (freshUrl != null && freshUrl.isNotEmpty && freshUrl != _room.streamUrl) {
+          if (isStale()) return;
+          final freshUrl = preferFastStreamUrl(fetchedStream?.bestPlayable);
+          if (freshUrl.isNotEmpty && freshUrl != _room.streamUrl) {
             _room = _room.copyWith(streamUrl: freshUrl);
             final fallbackUrl = _resolveNobarStreamUrl(freshUrl);
-            final fallbackController = VideoPlayerController.networkUrl(
-              Uri.parse(fallbackUrl),
+            final initStartTime = DateTime.now();
+            final fallbackController = await mokoCreatePlayer(
+              url: Uri.parse(fallbackUrl),
               httpHeaders: _getHeadersForUrl(fallbackUrl),
-              videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false),
+              options: VideoPlayerOptions(mixWithOthers: false),
+              initTimeout: const Duration(seconds: 12),
             );
+            if (isStale()) {
+              await mokoDisposePlayer(fallbackController);
+              return;
+            }
             _videoController = fallbackController;
-            await fallbackController.initialize().timeout(const Duration(seconds: 15));
-            if (mounted && !_isDisposing) {
+            if (!isStale()) {
+              var targetInitialMs = _room.currentPositionMs;
+              if (!_isHost && _room.isPlaying && targetInitialMs > 0) {
+                targetInitialMs += DateTime.now().difference(initStartTime).inMilliseconds.clamp(0, 15000);
+              }
+              _syncCooldownUntil = DateTime.now().add(const Duration(milliseconds: 2500));
               setState(() {
                 _isVideoInitialized = true;
                 _hasVideoError = false;
               });
-              if (_room.currentPositionMs > 0) {
-                await fallbackController.seekTo(Duration(milliseconds: _room.currentPositionMs));
+              if (targetInitialMs > 0) {
+                await fallbackController.seekTo(Duration(milliseconds: targetInitialMs));
               }
-              await fallbackController.play();
-              fallbackController.addListener(_onVideoControllerUpdate);
+              if (isStale()) {
+                if (_videoController == fallbackController) {
+                  _videoController = null;
+                  await mokoDisposePlayer(fallbackController);
+                }
+                return;
+              }
+              if (_isHost || _room.isPlaying) {
+                await fallbackController.play();
+              }
+              if (isStale()) {
+                if (_videoController == fallbackController) {
+                  _videoController = null;
+                  await mokoDisposePlayer(fallbackController);
+                }
+                return;
+              }
+              if (_videoController == fallbackController) {
+                fallbackController.addListener(_onVideoControllerUpdate);
+              }
+              _syncPipState();
               _startControlsHideTimer();
               return;
             }
@@ -256,48 +491,10 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
         debugPrint('[Nobar] Video init fallback error: $fallbackErr');
       }
 
-      if (mounted) {
+      if (!isStale()) {
         setState(() => _hasVideoError = true);
       }
     }
-  }
-
-  String _resolveNobarStreamUrl(String rawUrl) {
-    var url = rawUrl.trim();
-    if (url.isEmpty) return url;
-
-    // Handle relative endpoint
-    if (url.startsWith('/')) {
-      return '${ApiConfig.ipv4BaseUrl}$url';
-    }
-
-    // Force replace legacy IPs or domain names with current IPv4 VPS
-    url = url.replaceAll('103.119.237.37:2028', '31.59.119.142:2028')
-             .replaceAll('103.119.237.37:2026', '31.59.119.142:2026')
-             .replaceAll('https://api.pipinipon.site:2028', ApiConfig.ipv4BaseUrl)
-             .replaceAll('http://api.pipinipon.site:2028', ApiConfig.ipv4BaseUrl)
-             .replaceAll('https://api.pipinipon.site', ApiConfig.ipv4BaseUrl)
-             .replaceAll('http://api.pipinipon.site', ApiConfig.ipv4BaseUrl);
-
-    // Pixeldrain: Wajib proxy ke VPS IPv4 stream-proxy agar tidak diblokir ISP Indonesia
-    if (url.contains('pixeldrain.com/u/') || url.contains('pixeldrain.com/l/')) {
-      final pixelMatch = RegExp(r'pixeldrain\.com/(?:u|l)/([a-zA-Z0-9_-]+)', caseSensitive: false).firstMatch(url);
-      if (pixelMatch != null) {
-        final fileId = pixelMatch.group(1);
-        final pdUrl = 'https://pixeldrain.com/api/file/$fileId?download';
-        return '${ApiConfig.ipv4BaseUrl}/api/ylnime/stream-proxy?url=${Uri.encodeQueryComponent(pdUrl)}';
-      }
-    }
-    if (url.contains('pixeldrain.com/api/file/') && !url.contains('/stream-proxy')) {
-      return '${ApiConfig.ipv4BaseUrl}/api/ylnime/stream-proxy?url=${Uri.encodeQueryComponent(url)}';
-    }
-
-    // Direct S3 CDN: Proxy ke VPS stream-proxy sama seperti pemutar anime reguler agar Content-Type dipaksa video/mp4
-    if (url.contains('s3.animeverse.id') && !url.contains('/stream-proxy')) {
-      return '${ApiConfig.ipv4BaseUrl}/api/ylnime/stream-proxy?url=${Uri.encodeQueryComponent(url)}';
-    }
-
-    return url;
   }
 
   Map<String, String> _getHeadersForUrl(String url) {
@@ -321,9 +518,11 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
   void _onVideoControllerUpdate() {
     if (!mounted || _videoController == null || !_videoController!.value.isInitialized) return;
     final val = _videoController!.value;
-    _positionNotifier.value = val.position;
+    if (!_isDraggingSlider && _pendingHostSeekMs == null) {
+      _positionNotifier.value = val.position;
+    }
 
-    // Detect completion and scrobble to MAL
+  // Detect completion and scrobble to MAL
     final dur = val.duration;
     final pos = val.position;
     if (dur > Duration.zero) {
@@ -335,10 +534,24 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       }
     }
 
-    // Only trigger full setState when play/pause or buffering state changes
+  // Only trigger full setState when play/pause or buffering state changes
     if (_lastIsPlaying != val.isPlaying || _lastIsBuffering != val.isBuffering) {
+      final playChanged = _lastIsPlaying != val.isPlaying;
       _lastIsPlaying = val.isPlaying;
       _lastIsBuffering = val.isBuffering;
+      if (playChanged) {
+        _syncPipState();
+    // Simpan riwayat begitu episode mulai diputar (bukan hanya dari
+    // heartbeat): bila heartbeat sempat terlewat, tontonan tetap tercatat.
+        if (val.isPlaying) {
+          final now = DateTime.now();
+          if (_lastPlayStartSaveAt == null ||
+              now.difference(_lastPlayStartSaveAt!).inSeconds >= 30) {
+            _lastPlayStartSaveAt = now;
+            unawaited(_recordHistory(force: true));
+          }
+        }
+      }
       setState(() {});
     }
   }
@@ -368,15 +581,23 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     final animeId = _room.animeId;
     if (animeId.isEmpty) return;
 
-    final vp = _videoController;
-    final currentPosSec = (vp != null && vp.value.isInitialized)
-        ? vp.value.position.inSeconds
-        : (_room.currentPositionMs ~/ 1000);
-    final totalDurSec = (vp != null && vp.value.isInitialized)
-        ? vp.value.duration.inSeconds
-        : 0;
+  // Controller bisa sudah di-dispose saat dipanggil dari dispose():
+  // baca posisinya secara aman, jangan sampai throw menggagalkan save.
+    int currentPosSec;
+    int totalDurSec;
+    try {
+      final vp = _videoController;
+      final initialized = vp != null && vp.value.isInitialized;
+      currentPosSec = initialized
+          ? vp.value.position.inSeconds
+          : (_room.currentPositionMs ~/ 1000);
+      totalDurSec = initialized ? vp.value.duration.inSeconds : 0;
+    } catch (_) {
+      currentPosSec = _room.currentPositionMs ~/ 1000;
+      totalDurSec = 0;
+    }
 
-    // Rate-limit record to once every 8 seconds unless forced
+  // Rate-limit record to once every 8 seconds unless forced
     if (!force && (currentPosSec - _lastHistoryRecordSeconds).abs() < 8) {
       return;
     }
@@ -387,41 +608,54 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     final epKey = _room.episodeKey;
     final epNumStr = _room.episodeNumber.isNotEmpty ? _room.episodeNumber : '1';
 
-    // 1. Simpan progress lokal agar muncul di Home "Lanjut Nonton"
-    await AnimeWatchProgressService.instance.saveProgress(
-      animeId: animeId,
-      episodeId: epKey.isNotEmpty ? epKey : 'ep_$epNumStr',
-      positionSeconds: currentPosSec,
-      totalDurationSeconds: totalDurSec,
-      episodeLabel: epLabel,
-      episodeUrl: epKey,
-      animeTitle: title,
-      thumb: _room.animePoster,
-    );
-
-    // 2. Simpan ke database riwayat akun pengguna
+  // 1. Simpan progress lokal agar muncul di Home "Lanjut Nonton".
+  //  Dibungkus try/catch: bila penyimpanan lokal gagal, penyimpanan
+  //  remote tetap jalan (dulu throw di sini menggagalkan semuanya diam-diam).
     try {
-      await AnimeRepository.instance.addToHistory(
+      await AnimeWatchProgressService.instance.saveProgress(
         animeId: animeId,
         episodeId: epKey.isNotEmpty ? epKey : 'ep_$epNumStr',
-        title: title,
-        seriesKey: animeId,
+        positionSeconds: currentPosSec,
+        totalDurationSeconds: totalDurSec,
         episodeLabel: epLabel,
         episodeUrl: epKey,
-        seriesUrl: 'https://ylnime.com/?series=$animeId',
+        animeTitle: title,
         thumb: _room.animePoster,
-        position: currentPosSec,
-        duration: totalDurSec,
-        watchDuration: currentPosSec,
-        episodeNumber: epNumStr,
-        isCompleted: isCompleted,
-        force: force,
       );
     } catch (e) {
-      debugPrint('[Nobar] History remote sync error: $e');
+      debugPrint('[Nobar] History local save error: $e');
     }
 
-    // 3. Sinkronisasi MyAnimeList
+  // 2. Simpan ke database riwayat akun pengguna (coba ulang 1x bila gagal:
+  //  kegagalan tidak boleh hilang tanpa jejak seperti sebelumnya).
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        await AnimeRepository.instance.addToHistory(
+          animeId: animeId,
+          episodeId: epKey.isNotEmpty ? epKey : 'ep_$epNumStr',
+          title: title,
+          seriesKey: animeId,
+          episodeLabel: epLabel,
+          episodeUrl: epKey,
+          seriesUrl: 'https://ylnime.com/?series=$animeId',
+          thumb: _room.animePoster,
+          position: currentPosSec,
+          duration: totalDurSec,
+          watchDuration: currentPosSec,
+          episodeNumber: epNumStr,
+          isCompleted: isCompleted,
+          force: force,
+        );
+        break;
+      } catch (e) {
+        debugPrint('[Nobar] History remote sync error (attempt ${attempt + 1}/2): $e');
+        if (attempt == 0) {
+          await Future.delayed(const Duration(seconds: 2));
+        }
+      }
+    }
+
+  // 3. Sinkronisasi MyAnimeList
     _triggerMalScrobble(isCompleted: isCompleted == true);
   }
 
@@ -478,12 +712,12 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
   }
 
   void _startTimers() {
-    // 1. Heartbeat & Sync polling every 1 second (Responsif & Real-time)
+  // 1. Heartbeat & Sync polling every 1 second (Responsif & Real-time)
     _heartbeatTimer = Timer.periodic(const Duration(milliseconds: 1000), (_) {
       _performHeartbeat();
     });
 
-    // 2. Chat polling every 1.8 seconds
+  // 2. Chat polling every 1.8 seconds
     _chatPollingTimer = Timer.periodic(const Duration(milliseconds: 1800), (_) {
       _pollChatMessages();
     });
@@ -494,19 +728,23 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     _isHeartbeating = true;
     try {
       if (_isHost && _videoController != null && _videoController!.value.isInitialized) {
-        final currentPos = _videoController!.value.position.inMilliseconds;
-        final isPlaying = _videoController!.value.isPlaying;
+        final recentlySeeked = _lastHostSeekSentAt != null &&
+            DateTime.now().difference(_lastHostSeekSentAt!).inMilliseconds < 2000;
+        if (!_isDraggingSlider && _pendingHostSeekMs == null && !recentlySeeked) {
+          final currentPos = _videoController!.value.position.inMilliseconds;
+          final isPlaying = _videoController!.value.isPlaying;
 
-        unawaited(
-          NobarRepository.instance.syncPlayback(
-            _room.code,
-            currentPositionMs: currentPos,
-            isPlaying: isPlaying,
-          ),
-        );
+          unawaited(
+            NobarRepository.instance.syncPlayback(
+              _room.code,
+              currentPositionMs: currentPos,
+              isPlaying: isPlaying,
+            ),
+          );
+        }
       }
 
-      // Ping to stay active and get room state
+   // Ping to stay active and get room state
       final pingRes = await NobarRepository.instance.ping(_room.code);
       if (!mounted || _isDisposing) return;
 
@@ -527,7 +765,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           });
         }
 
-        // Check host away status
+    // Check host away status
         final isHostAwayServer = pingRes['host_away'] == true;
         final timeoutSec = (pingRes['host_timeout_sec'] as num?)?.toInt() ?? 60;
         if (isHostAwayServer != _isHostAway || timeoutSec != _hostTimeoutSec) {
@@ -537,9 +775,9 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           });
         }
 
-        // If viewer: sync episode and playback state
+    // If viewer: sync episode and playback state
         if (!_isHost) {
-          // If host is away, force video pause!
+     // If host is away, force video pause!
           if (isHostAwayServer) {
             if (_videoController != null && _videoController!.value.isPlaying) {
               _videoController!.pause();
@@ -548,7 +786,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             return;
           }
 
-          // Detect episode OR resolution/stream change from host
+     // Detect episode OR resolution/stream change from host
           final serverEpNumber = pingRes['episode_number']?.toString();
           final serverStreamUrl = pingRes['stream_url']?.toString();
           final serverEpKey = pingRes['episode_key']?.toString();
@@ -558,7 +796,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               : int.tryParse('${pingRes['current_position_ms']}') ?? _room.currentPositionMs;
           final serverPlaying = pingRes['is_playing'] == true;
 
-          // Estimasi posisi host yang sebenarnya saat ini (memperhitungkan waktu berjalan sejak update terakhir)
+     // Estimasi posisi host yang sebenarnya saat ini (memperhitungkan waktu berjalan sejak update terakhir)
           final now = DateTime.now();
           if (serverPos != _lastServerPos || serverPlaying != _lastServerPlaying) {
             _lastServerPos = serverPos;
@@ -573,11 +811,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           final bool epChanged = serverEpNumber != null &&
               serverEpNumber.isNotEmpty &&
               serverEpNumber != _room.episodeNumber;
-          final bool streamChanged = serverStreamUrl != null &&
-              serverStreamUrl.isNotEmpty &&
-              serverStreamUrl != _room.streamUrl;
+          final normalizedServerUrl = _resolveNobarStreamUrl(serverStreamUrl ?? '');
+          final normalizedCurrentUrl = _resolveNobarStreamUrl(_room.streamUrl);
+     // Termasuk transisi stream awal kosong -> terisi (room dibuat
+     // sebelum resolve host selesai).
+          final bool streamChanged = normalizedServerUrl.isNotEmpty &&
+              normalizedServerUrl != normalizedCurrentUrl;
 
-          // 1. Host ganti episode atau ganti resolusi / server -> Penonton wajib ikut!
+     // 1. Host ganti episode atau ganti resolusi / server -> Penonton wajib ikut!
           if (epChanged || streamChanged) {
             _setStreamSwitchingStatus(
               epChanged ? 'Host berpindah episode...' : 'Host sedang mengubah resolusi/server video...',
@@ -585,7 +826,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             setState(() {
               _room = _room.copyWith(
                 episodeNumber: serverEpNumber ?? _room.episodeNumber,
-                streamUrl: serverStreamUrl,
+                streamUrl: normalizedServerUrl.isNotEmpty ? normalizedServerUrl : serverStreamUrl,
                 episodeKey: serverEpKey ?? _room.episodeKey,
                 currentPositionMs: epChanged ? 0 : serverPos,
                 isPlaying: serverPlaying,
@@ -598,52 +839,57 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             return;
           }
 
-          // 2. Playback sync ketat (Penonton dilarang mendahului host, toleransi lambat maks 5 detik)
+     // 2. Playback sync ketat (Penonton dilarang mendahului host, toleransi lambat maks 5 detik)
           if (_videoController != null && _videoController!.value.isInitialized) {
-            final localPos = _videoController!.value.position.inMilliseconds;
-            final localPlaying = _videoController!.value.isPlaying;
+            final vc = _videoController!;
+            final localPos = vc.value.position.inMilliseconds;
+            final localPlaying = vc.value.isPlaying;
+            final isBuffering = vc.value.isBuffering;
 
-            // Play/Pause sync
-            if (serverPlaying != localPlaying && !_isSyncing) {
+      // Play/Pause sync
+            if (serverPlaying != localPlaying && !_isSyncing && !_isInSyncCooldown) {
               _isSyncing = true;
-              if (serverPlaying) {
-                // Jika saat play posisi penonton lebih maju dari host, tarik mundur seketika!
-                if (localPos > estimatedHostPos) {
-                  _videoController!.seekTo(Duration(milliseconds: estimatedHostPos));
+              _syncCooldownUntil = DateTime.now().add(const Duration(milliseconds: 1800));
+              try {
+                if (serverPlaying) {
+         // Jika saat play posisi penonton lebih maju atau jauh tertinggal, sinkronkan dulu
+                  if (localPos > estimatedHostPos + 500 || (estimatedHostPos - localPos) > 4000) {
+                    await vc.seekTo(Duration(milliseconds: estimatedHostPos));
+                  }
+                  await vc.play();
+                  _startControlsHideTimer();
+                } else {
+                  await vc.pause();
+                  if ((localPos - serverPos).abs() > 800) {
+                    await vc.seekTo(Duration(milliseconds: serverPos));
+                  }
+                  if (mounted) setState(() => _showControls = true);
                 }
-                _videoController!.play();
-                _startControlsHideTimer();
-              } else {
-                _videoController!.pause();
-                _videoController!.seekTo(Duration(milliseconds: serverPos));
-                setState(() => _showControls = true);
+              } finally {
+                _isSyncing = false;
               }
-              Future.delayed(const Duration(milliseconds: 400), () => _isSyncing = false);
             }
 
-            // Aturan Ketat: Penonton TIDAK BOLEH mendahului host!
-            // - Jika penonton lebih maju dari host (> 1500ms): tarik mundur seketika ke menit host
-            // - Jika penonton tertinggal lebih dari 5 detik (> 5000ms): tarik maju ke menit host
-            // - Jika penonton dalam rentang [0 sampai 5 detik di belakang host]: biarkan berputar mulus!
-            if (!_isSyncing && serverPlaying) {
+      // Aturan Ketat: Penonton TIDAK BOLEH mendahului host!
+      // Hindari memanggil seekTo berulang kali saat video masih buffering hasil seek sebelumnya.
+            if (!_isSyncing && !_isInSyncCooldown && serverPlaying) {
               final diff = localPos - estimatedHostPos;
-              if (diff > 1500) {
-                // Penonton mendahului host lebih dari 1.5 detik -> Tarik mundur seketika ke posisi host!
+              final needsSeek = diff > 2000 || diff < -5000;
+              if (needsSeek && (!isBuffering || diff.abs() > 15000)) {
                 _isSyncing = true;
-                _videoController!.seekTo(Duration(milliseconds: estimatedHostPos));
-                Future.delayed(const Duration(milliseconds: 500), () => _isSyncing = false);
-              } else if (diff < -5000) {
-                // Penonton tertinggal lebih dari 5 detik -> Tarik maju ke posisi host!
-                _isSyncing = true;
-                _videoController!.seekTo(Duration(milliseconds: estimatedHostPos));
-                Future.delayed(const Duration(milliseconds: 500), () => _isSyncing = false);
+                _syncCooldownUntil = DateTime.now().add(const Duration(milliseconds: 2500));
+                try {
+                  await vc.seekTo(Duration(milliseconds: estimatedHostPos));
+                } finally {
+                  _isSyncing = false;
+                }
               }
             }
           }
         }
       }
 
-      // Throttled history save
+   // Throttled history save
       if (_videoController != null && _videoController!.value.isInitialized && _videoController!.value.isPlaying) {
         _recordHistory();
       }
@@ -769,8 +1015,8 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: const Duration(milliseconds: 1400),
-        backgroundColor: _showFullscreenChat ? const Color(0xFF007AFF) : Colors.grey[850],
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        backgroundColor: _showFullscreenChat ? const Color(0xFFFFB43A) : Colors.grey[850],
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.cardRadius)),
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -820,14 +1066,15 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () {
+              final text = controller.text;
               Navigator.of(ctx).pop();
-              _sendChatMessage(explicitMsg: controller.text);
+              _sendChatMessage(explicitMsg: text);
             },
             child: const Text('Kirim'),
           ),
         ],
       ),
-    );
+    ).whenComplete(controller.dispose);
   }
 
   void _scrollToBottom() {
@@ -1010,22 +1257,39 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     HapticFeedback.selectionClick();
     _startControlsHideTimer();
 
-    final cur = _videoController!.value.position;
-    final dur = _videoController!.value.duration;
-    var target = cur + Duration(seconds: seconds);
-    if (target < Duration.zero) {
-      target = Duration.zero;
-    } else if (target > dur) {
-      target = dur;
-    }
+    final baseMs = _pendingHostSeekMs ?? _videoController!.value.position.inMilliseconds;
+    final durMs = _videoController!.value.duration.inMilliseconds;
+    final targetMs = (baseMs + seconds * 1000).clamp(0, durMs > 0 ? durMs : baseMs + seconds * 1000);
 
-    _videoController!.seekTo(target);
+    _pendingHostSeekMs = targetMs;
+    _positionNotifier.value = Duration(milliseconds: targetMs);
 
-    NobarRepository.instance.syncPlayback(
-      _room.code,
-      currentPositionMs: target.inMilliseconds,
-      isPlaying: _videoController!.value.isPlaying,
-      action: 'seek',
+    _seekDebounceTimer?.cancel();
+    _seekDebounceTimer = Timer(const Duration(milliseconds: 220), () {
+      final finalTarget = _pendingHostSeekMs;
+      _pendingHostSeekMs = null;
+      if (finalTarget != null) {
+        unawaited(_performHostSeek(finalTarget));
+      }
+    });
+  }
+
+  Future<void> _performHostSeek(int targetMs) async {
+    final vc = _videoController;
+    if (vc == null || !vc.value.isInitialized) return;
+    _lastHostSeekSentAt = DateTime.now();
+    _syncCooldownUntil = DateTime.now().add(const Duration(milliseconds: 2200));
+    _positionNotifier.value = Duration(milliseconds: targetMs);
+    await vc.seekTo(Duration(milliseconds: targetMs));
+    _startControlsHideTimer();
+
+    unawaited(
+      NobarRepository.instance.syncPlayback(
+        _room.code,
+        currentPositionMs: targetMs,
+        isPlaying: vc.value.isPlaying,
+        action: 'seek',
+      ),
     );
   }
 
@@ -1145,7 +1409,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     );
   }
 
-  // Host: Ganti Episode Sheet
+ // Host: Ganti Episode Sheet
   Future<void> _openChangeEpisodeSheet() async {
     HapticFeedback.lightImpact();
     showModalBottomSheet(
@@ -1163,6 +1427,249 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     );
   }
 
+ // ── Daftar Episode ala nonton sendiri ──────────────────────────────────
+ // Strip bubble + tombol prev/next + "Lihat Semua", sama seperti
+ // AnimeEpisodePlayer. Host mengganti episode lewat broadcast yang sama
+ // (_handleHostEpisodeChanged); penonton hanya melihat & mendapat toast.
+  Future<void> _fetchRoomEpisodes() async {
+    if (_loadingRoomEpisodes) return;
+    setState(() => _loadingRoomEpisodes = true);
+    try {
+      final cleanSlug = AnimeWatchProgressService.cleanAnimeSlug(_room.animeId);
+      final detail = await AnimeRepository.instance.detail(
+        cleanSlug.isNotEmpty ? cleanSlug : _room.animeId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _roomEpisodes = detail.episodes;
+        _loadingRoomEpisodes = false;
+      });
+      _scrollStripToCurrent();
+    } catch (_) {
+      if (mounted) setState(() => _loadingRoomEpisodes = false);
+    }
+  }
+
+  int get _currentRoomEpisodeIndex {
+    if (_roomEpisodes.isEmpty) return -1;
+    final cur = _room.episodeNumber.trim();
+    for (var i = 0; i < _roomEpisodes.length; i++) {
+      if ((_roomEpisodes[i].episodeNumber ?? '') == cur) return i;
+    }
+    final curInt = int.tryParse(RegExp(r'\d+').firstMatch(cur)?.group(0) ?? '');
+    if (curInt != null) {
+      for (var i = 0; i < _roomEpisodes.length; i++) {
+        if (int.tryParse(_roomEpisodes[i].episodeNumber ?? '') == curInt) return i;
+      }
+    }
+    return -1;
+  }
+
+  void _scrollStripToCurrent() {
+    final idx = _currentRoomEpisodeIndex;
+    if (idx < 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_episodeStripScrollCtrl.hasClients) return;
+      final offset = (idx * (AppMetrics.compactHeight + 8)).toDouble();
+      _episodeStripScrollCtrl.animateTo(
+        offset.clamp(0.0, _episodeStripScrollCtrl.position.maxScrollExtent),
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  Future<void> _changeToRoomEpisode(EpisodeModel ep) async {
+    if (!_isHost || _stripResolvingEpId != null) return;
+    final epNumber = ep.episodeNumber?.isNotEmpty == true ? ep.episodeNumber! : '1';
+    final epKey = ep.id.isNotEmpty ? ep.id : (ep.url ?? '');
+    setState(() => _stripResolvingEpId = epKey);
+    try {
+      final animeSlug = AnimeWatchProgressService.cleanAnimeSlug(_room.animeId);
+      String epUrl = ep.url ?? '';
+      if (epUrl.isEmpty) {
+        epUrl = 'https://ylnime.com/?series=$animeSlug&episode=$epKey';
+      } else if (!epUrl.startsWith('http')) {
+        epUrl = 'https://ylnime.com/?series=$animeSlug&episode=$epUrl';
+      }
+      String streamUrl = '';
+      final epResult = await AnimeRepository.instance.ylnimeEpisode(epUrl, seriesSlug: animeSlug);
+      if (epResult != null) {
+        streamUrl = preferFastStreamUrl(epResult.bestPlayable);
+      }
+      if (streamUrl.isEmpty) {
+        final streams = await AnimeRepository.instance.ylnimeStreams(url: epUrl, seriesSlug: animeSlug);
+        streamUrl = preferFastStreamUrl(streams?.bestPlayable);
+      }
+      if (!mounted) return;
+      setState(() => _stripResolvingEpId = null);
+      if (streamUrl.isNotEmpty) {
+        await _handleHostEpisodeChanged(epNumber, epKey, _resolveNobarStreamUrl(streamUrl));
+      } else {
+        _showInPlayerToast('Gagal memuat link video untuk episode ini');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _stripResolvingEpId = null);
+        _showInPlayerToast('Gagal memuat streaming episode');
+      }
+    }
+  }
+
+  void _stepRoomEpisode(int delta) {
+    if (!_isHost) return;
+    final idx = _currentRoomEpisodeIndex;
+    if (idx < 0) return;
+    final next = idx + delta;
+    if (next < 0 || next >= _roomEpisodes.length) return;
+    HapticFeedback.selectionClick();
+    unawaited(_changeToRoomEpisode(_roomEpisodes[next]));
+  }
+
+  Widget _buildEpisodeStrip(bool isDark) {
+    final textColor = isDark ? Colors.white : Colors.black;
+    final subColor = isDark ? Colors.white60 : Colors.black54;
+    final currentIdx = _currentRoomEpisodeIndex;
+    final hasPrev = currentIdx > 0;
+    final hasNext = currentIdx >= 0 && currentIdx < _roomEpisodes.length - 1;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+        border: Border(
+          bottom: BorderSide(
+            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+            width: 0.8,
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                CupertinoIcons.square_stack_3d_up_fill,
+                size: 15,
+                color: isDark ? Colors.white70 : Colors.black87,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Daftar Episode',
+                style: GoogleFonts.inter(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: textColor,
+                ),
+              ),
+              if (_roomEpisodes.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                Text(
+                  '(${_roomEpisodes.length})',
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: subColor,
+                  ),
+                ),
+              ],
+              const Spacer(),
+              BubbleActionPill(
+                label: 'Lihat Semua',
+                trailingIcon: CupertinoIcons.chevron_down,
+                expanded: false,
+                height: AppMetrics.compactHeight - 4,
+                onTap: _openChangeEpisodeSheet,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: AppMetrics.compactHeight,
+            child: _loadingRoomEpisodes && _roomEpisodes.isEmpty
+                ? const Center(child: CupertinoActivityIndicator(radius: 10))
+                : _roomEpisodes.isEmpty
+                    ? ListView(
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        children: [
+                          BubbleActionPill(
+                            label: _room.episodeNumber.isNotEmpty ? _room.episodeNumber : '1',
+                            expanded: false,
+                            height: AppMetrics.compactHeight,
+                            isActive: true,
+                            onTap: null,
+                          ),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          BubbleActionPill(
+                            icon: CupertinoIcons.chevron_left,
+                            height: AppMetrics.compactHeight,
+                            expanded: false,
+                            enabled: _isHost && hasPrev,
+                            onTap: () => _stepRoomEpisode(-1),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: ListView.separated(
+                              controller: _episodeStripScrollCtrl,
+                              scrollDirection: Axis.horizontal,
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: _roomEpisodes.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 8),
+                              itemBuilder: (ctx, idx) {
+                                final ep = _roomEpisodes[idx];
+                                final epNumber = ep.episodeNumber?.isNotEmpty == true
+                                    ? ep.episodeNumber!
+                                    : '${idx + 1}';
+                                final epKey = ep.id.isNotEmpty ? ep.id : (ep.url ?? '');
+                                final isSelected = idx == currentIdx;
+                                final isResolving = _stripResolvingEpId == epKey;
+                                return BubbleActionPill(
+                                  label: epNumber,
+                                  expanded: false,
+                                  height: AppMetrics.compactHeight,
+                                  isActive: isSelected,
+                                  enabled: !isResolving,
+                                  onTap: () {
+                                    if (!_isHost) {
+                                      _showInPlayerToast('Hanya host yang bisa mengganti episode');
+                                      return;
+                                    }
+                                    HapticFeedback.selectionClick();
+                                    unawaited(_changeToRoomEpisode(ep));
+                                  },
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          BubbleActionPill(
+                            icon: CupertinoIcons.chevron_right,
+                            height: AppMetrics.compactHeight,
+                            expanded: false,
+                            enabled: _isHost && hasNext,
+                            onTap: () => _stepRoomEpisode(1),
+                          ),
+                        ],
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+ /// Username host yang dipakai saat membuat room (AuthProvider) — dikirim
+ /// di POST changeEpisode sebagai bukti host, harus sama persis dengan yang
+ /// dikirim saat create room supaya cocok dengan room.host_username server.
+  String _hostUsername() {
+    final auth = Provider.of<AuthProvider>(context, listen: false);
+    return auth.user?.username ?? 'Host';
+  }
+
   Future<void> _handleHostEpisodeChanged(String epNumber, String epKey, String streamUrl) async {
     HapticFeedback.mediumImpact();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -1173,11 +1680,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       ),
     );
 
+    final normalizedStream = _resolveNobarStreamUrl(streamUrl);
+
     final ok = await NobarRepository.instance.changeEpisode(
       _room.code,
       episodeNumber: epNumber,
       episodeKey: epKey,
-      streamUrl: streamUrl,
+      streamUrl: normalizedStream,
+      username: _hostUsername(),
     );
 
     if (ok && mounted) {
@@ -1185,7 +1695,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
         _room = _room.copyWith(
           episodeNumber: epNumber,
           episodeKey: epKey,
-          streamUrl: streamUrl,
+          streamUrl: normalizedStream,
           currentPositionMs: 0,
           isPlaying: true,
         );
@@ -1310,7 +1820,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       final isPlaying = _videoController?.value.isPlaying ?? true;
       String newStreamUrl = '';
 
-      // 1. Cek apakah resolusi ini sudah pernah di-fetch dan tersimpan di memori _ylnimeStream
+   // 1. Cek apakah resolusi ini sudah pernah di-fetch dan tersimpan di memori _ylnimeStream
       if (_ylnimeStream != null && _ylnimeStream!.qualities.isNotEmpty) {
         final match = _ylnimeStream!.qualities.firstWhere(
           (q) {
@@ -1337,7 +1847,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
         }
       }
 
-      // 2. Jika belum ada di cache memori, panggil changeEpisodeResolution
+   // 2. Jika belum ada di cache memori, panggil changeEpisodeResolution
       if (newStreamUrl.isEmpty) {
         final seriesSlug = (_room.animeId.isNotEmpty && !_room.animeId.startsWith('http'))
             ? _room.animeId
@@ -1382,7 +1892,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             resoFallback: newStream.resoFallback,
           );
 
-          newStreamUrl = newStream.bestPlayable?.proxyUrl ?? newStream.bestPlayable?.url ?? '';
+          newStreamUrl = preferFastStreamUrl(newStream.bestPlayable);
         }
       }
 
@@ -1400,6 +1910,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               episodeNumber: _room.episodeNumber,
               episodeKey: _room.episodeKey,
               streamUrl: newStreamUrl,
+              username: _hostUsername(),
             ),
           );
 
@@ -1420,7 +1931,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           );
         }
 
-        // Update player at curPos seamlessly
+    // Update player at curPos seamlessly
         if (mounted) {
           setState(() {
             _selectedResolution = reso;
@@ -1460,7 +1971,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     }
     HapticFeedback.lightImpact();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+    final cardBg = isDark ? AppColors.darkSurface : const Color(0xFFFFFFFF);
     final hairlineColor = isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000);
 
     showModalBottomSheet(
@@ -1469,7 +1980,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       useRootNavigator: true,
       backgroundColor: cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -1664,6 +2175,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             episodeNumber: _room.episodeNumber,
             episodeKey: _room.episodeKey,
             streamUrl: newUrl,
+            username: _hostUsername(),
           ),
         );
         unawaited(
@@ -1714,7 +2226,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
     HapticFeedback.lightImpact();
     final servers = _getCurrentQualityServers();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+    final cardBg = isDark ? AppColors.darkSurface : const Color(0xFFFFFFFF);
     final hairlineColor = isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000);
 
     showModalBottomSheet(
@@ -1723,7 +2235,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       useRootNavigator: true,
       backgroundColor: cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -1844,7 +2356,15 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
   @override
   void dispose() {
     _isDisposing = true;
+    _videoInitSession++;
+    PipService.routeObserver.unsubscribe(this);
+    PipService.instance.isInPip.removeListener(_onPipChanged);
+    PipService.instance.unregisterActivePlayer(onPause: _pauseForPipConflict);
+    PipService.instance.disablePipNow();
+    AutoRotateService.instance.handlePlayerDisposed();
+    PipService.instance.releaseKeepScreenOn(this);
     _controlsHideTimer?.cancel();
+    _seekDebounceTimer?.cancel();
     _streamSwitchingTimer?.cancel();
     _heartbeatTimer?.cancel();
     _chatPollingTimer?.cancel();
@@ -1852,10 +2372,11 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       PipService.instance.exitFullscreen();
     }
     _videoController?.removeListener(_onVideoControllerUpdate);
-    _videoController?.dispose();
+    mokoDisposePlayer(_videoController);
     _positionNotifier.dispose();
     _chatInputController.dispose();
     _chatScrollController.dispose();
+    _episodeStripScrollCtrl.dispose();
     _playerFocusNode.dispose();
     unawaited(_recordHistory(force: true));
     super.dispose();
@@ -1864,6 +2385,55 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return ValueListenableBuilder<bool>(
+      valueListenable: PipService.instance.isInPip,
+      builder: (context, isInPip, _) {
+        if (isInPip) {
+          return PopScope(
+            canPop: true,
+            onPopInvokedWithResult: (didPop, _) {
+              if (didPop) PipService.instance.disablePipNow();
+            },
+            child: Scaffold(
+              resizeToAvoidBottomInset: false,
+              backgroundColor: Colors.black,
+              body: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Center(
+                    child: (_isVideoInitialized &&
+                            _videoController != null &&
+                            _videoController!.value.isInitialized)
+                        ? AspectRatio(
+                            aspectRatio: _videoController!.value.aspectRatio > 0
+                                ? _videoController!.value.aspectRatio
+                                : 16 / 9,
+                            child: VideoPlayer(_videoController!),
+                          )
+                        : const CupertinoActivityIndicator(color: Colors.white),
+                  ),
+                  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows)
+                    DesktopPipOverlay(
+                      player: _videoController,
+                      onExpand: () => PipService.instance.exitPip(),
+                      onClose: () {
+                        PipService.instance.exitPip();
+                        _videoController?.pause();
+                      },
+                    ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return _buildMainScaffold(context, isDark);
+      },
+    );
+  }
+
+  Widget _buildMainScaffold(BuildContext context, bool isDark) {
 
     Widget body;
     if (_isFullscreen) {
@@ -1890,12 +2460,12 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
 
           if (isDesktop) {
             return Scaffold(
-              backgroundColor: isDark ? const Color(0xFF0F0F12) : const Color(0xFFF2F2F7),
+              backgroundColor: isDark ? AppColors.chatBgDark : AppColors.lightBackground,
               body: SafeArea(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Left Column: Player & Room Controls
+          // Left Column: Player & Room Controls
                     Expanded(
                       child: Column(
                         children: [
@@ -1913,15 +2483,16 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                             ),
                           ),
                           _buildRoomInfoBar(isDark),
+                          _buildEpisodeStrip(isDark),
                           if (_streamSwitchingStatus != null)
                             Container(
                               width: double.infinity,
                               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF007AFF).withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: const Color(0xFF007AFF).withValues(alpha: 0.3)),
+                                color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+                                border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.3)),
                               ),
                               child: Row(
                                 children: [
@@ -1933,7 +2504,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600,
-                                        color: Color(0xFF007AFF),
+                                        color: Color(0xFFFFB43A),
                                       ),
                                     ),
                                   ),
@@ -1946,11 +2517,11 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                         ],
                       ),
                     ),
-                    // Right Column: Live Chat Sidebar
+          // Right Column: Live Chat Sidebar
                     Container(
                       width: 380,
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF16161A) : Colors.white,
+                        color: isDark ? AppColors.chatChromeDark : Colors.white,
                         border: Border(
                           left: BorderSide(
                             color: isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000),
@@ -1966,7 +2537,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             );
           }
 
-          // Mobile / Compact Layout
+     // Mobile / Compact Layout
           return Scaffold(
             backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
             body: SafeArea(
@@ -1974,16 +2545,19 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               bottom: true, // Prevents bottom collision with Android gesture pill
               child: Column(
                 children: [
-                  // 1. Top Header Bar (iOS Consistent Design)
+         // 1. Top Header Bar (iOS Consistent Design)
                   _buildTopBar(isDark),
 
-                  // 2. Synchronized Video Player
+         // 2. Synchronized Video Player
                   _buildVideoSection(isDark, isFullscreen: false),
 
-                  // 3. Room Details, Ganti Episode Pill, & Live Reactions Tray
+         // 3. Room Details, Ganti Episode Pill, & Live Reactions Tray
                   _buildRoomInfoBar(isDark),
 
-                  // 4. Live Chat Section
+         // 3b. Daftar Episode (strip bubble ala nonton sendiri)
+                  _buildEpisodeStrip(isDark),
+
+         // 4. Live Chat Section
                   Expanded(
                     child: _buildChatSection(isDark, isDesktopSidebar: false),
                   ),
@@ -2020,14 +2594,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       ),
       child: Row(
         children: [
-          // Back button
+     // Back button
           BouncyTap(
             onTap: _confirmLeaveOrEnd,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -2052,7 +2626,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           ),
           const SizedBox(width: 14),
 
-          // Room Title & Anime Info
+     // Room Title & Anime Info
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2077,7 +2651,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFF3B30).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
@@ -2111,12 +2685,12 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ),
           ),
 
-          // Fullscreen Shortcut Hint (F / Esc)
+     // Fullscreen Shortcut Hint (F / Esc)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
             ),
             child: Text(
               'Tekan [F] Fullscreen',
@@ -2129,27 +2703,27 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           ),
           const SizedBox(width: 10),
 
-          // Fullscreen Toggle Button
+     // Fullscreen Toggle Button
           BouncyTap(
             onTap: _toggleFullscreen,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF007AFF).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF007AFF).withValues(alpha: 0.25)),
+                color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
+                border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.25)),
               ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(CupertinoIcons.fullscreen, size: 14, color: Color(0xFF007AFF)),
+                  Icon(CupertinoIcons.fullscreen, size: 14, color: Color(0xFFFFB43A)),
                   SizedBox(width: 4),
                   Text(
                     'Fullscreen',
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF007AFF),
+                      color: Color(0xFFFFB43A),
                     ),
                   ),
                 ],
@@ -2158,14 +2732,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           ),
           const SizedBox(width: 10),
 
-          // Leave / End Button
+     // Leave / End Button
           BouncyTap(
             onTap: _confirmLeaveOrEnd,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: const Color(0xFFFF3B30).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 border: Border.all(color: const Color(0xFFFF3B30).withValues(alpha: 0.25)),
               ),
               child: Row(
@@ -2214,15 +2788,15 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF34C759).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
+                  color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
                 child: Text(
                   '${_room.participantsCount}/20',
                   style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF34C759),
+                    color: Color(0xFFFFB43A),
                   ),
                 ),
               ),
@@ -2320,7 +2894,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       ),
       child: Row(
         children: [
-          // iOS Back Chevron
+     // iOS Back Chevron
           BouncyTap(
             onTap: _confirmLeaveOrEnd,
             child: Container(
@@ -2338,7 +2912,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           ),
           const SizedBox(width: 10),
 
-          // Title & Subtitle (bounded to prevent overflow)
+     // Title & Subtitle (bounded to prevent overflow)
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2364,7 +2938,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                       decoration: BoxDecoration(
                         color: _room.isPrivate
                             ? const Color(0xFFFF9500).withValues(alpha: 0.15)
-                            : const Color(0xFF34C759).withValues(alpha: 0.15),
+                            : const Color(0xFFFFB43A).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: Text(
@@ -2372,7 +2946,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                         style: TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
-                          color: _room.isPrivate ? const Color(0xFFFF9500) : const Color(0xFF34C759),
+                          color: _room.isPrivate ? const Color(0xFFFF9500) : const Color(0xFFFFB43A),
                         ),
                       ),
                     ),
@@ -2393,14 +2967,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           ),
           const SizedBox(width: 8),
 
-          // Room Code Badge
+     // Room Code Badge
           BouncyTap(
             onTap: _copyRoomCode,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               decoration: BoxDecoration(
                 color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isDark ? Colors.white10 : Colors.black12,
                 ),
@@ -2408,7 +2982,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(CupertinoIcons.number, size: 12, color: Color(0xFF007AFF)),
+                  const Icon(CupertinoIcons.number, size: 12, color: Color(0xFFFFB43A)),
                   const SizedBox(width: 3),
                   Text(
                     _room.code,
@@ -2430,14 +3004,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           ),
           const SizedBox(width: 6),
 
-          // Bubarkan / Keluar Action
+     // Bubarkan / Keluar Action
           BouncyTap(
             onTap: _confirmLeaveOrEnd,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               decoration: BoxDecoration(
                 color: const Color(0xFFFF3B30).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
               child: Text(
                 _isHost ? 'Bubarkan' : 'Keluar',
@@ -2498,7 +3072,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ],
           ),
 
-        // 1. Danmaku / Running Chat on Video (Can be toggled ON/OFF)
+    // 1. Danmaku / Running Chat on Video (Can be toggled ON/OFF)
         if (_showFullscreenChat)
           Positioned.fill(
             child: IgnorePointer(
@@ -2510,7 +3084,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ),
           ),
 
-        // 2. Floating Emoji Reactions Animation Layer
+    // 2. Floating Emoji Reactions Animation Layer
         Positioned.fill(
           child: IgnorePointer(
             child: ClipRect(
@@ -2521,7 +3095,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           ),
         ),
 
-        // 3. Video Controls Overlay (Fade in/out toggle & auto-hide)
+    // 3. Video Controls Overlay (Fade in/out toggle & auto-hide)
         if (isInitialized)
           Positioned.fill(
             child: AnimatedOpacity(
@@ -2535,7 +3109,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ),
           ),
 
-        // 4. Host Away Overlay (Film dijeda sampai host kembali, maks 1 menit)
+    // 4. Host Away Overlay (Film dijeda sampai host kembali, maks 1 menit)
         if (_isHostAway && !_isHost)
           Positioned.fill(
             child: Container(
@@ -2580,7 +3154,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ),
           ),
 
-        // 5. Host Changing Stream/Resolution Overlay
+    // 5. Host Changing Stream/Resolution Overlay
         if (_streamSwitchingStatus != null)
           Positioned.fill(
             child: Container(
@@ -2593,9 +3167,9 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF007AFF).withValues(alpha: 0.2),
+                        color: const Color(0xFFFFB43A).withValues(alpha: 0.2),
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFF007AFF), width: 1.5),
+                        border: Border.all(color: const Color(0xFFFFB43A), width: 1.5),
                       ),
                       child: const CupertinoActivityIndicator(color: Colors.white, radius: 14),
                     ),
@@ -2848,7 +3422,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Top overlay status / fullscreen header
+     // Top overlay status / fullscreen header
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: isFullscreen ? 24 : 12,
@@ -2857,13 +3431,10 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             child: Row(
               children: [
                 if (isFullscreen) ...[
-                  BouncyTap(
+                  MokoPlayerCircleButton(
+                    icon: CupertinoIcons.chevron_back,
+                    tooltip: 'Keluar Fullscreen',
                     onTap: _toggleFullscreen,
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black45),
-                      child: const Icon(CupertinoIcons.chevron_back, color: Colors.white, size: 20),
-                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -2884,9 +3455,9 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF007AFF).withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFF007AFF).withValues(alpha: 0.6)),
+                          color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                          border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.6)),
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
@@ -2903,16 +3474,16 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                     ),
                     const SizedBox(width: 8),
                   ],
-                  // Resolusi Video Pill Button (Full screen)
+         // Resolusi Video Pill Button (Full screen)
                   if (_isHost) ...[
                     BouncyTap(
                       onTap: _openResolutionSheet,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF34C759).withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFF34C759).withValues(alpha: 0.6)),
+                          color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                          border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.6)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -2938,7 +3509,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                         decoration: BoxDecoration(
                           color: Colors.black45,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(color: Colors.white24, width: 0.8),
                         ),
                         child: Row(
@@ -2960,7 +3531,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                     const SizedBox(width: 8),
                   ],
 
-                  // Server Pill Button (Full screen)
+         // Server Pill Button (Full screen)
                   if (_isHost) ...[
                     BouncyTap(
                       onTap: () => _showServerPickerModal(context),
@@ -2968,7 +3539,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                         decoration: BoxDecoration(
                           color: const Color(0xFFFF9500).withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(color: const Color(0xFFFF9500).withValues(alpha: 0.6)),
                         ),
                         child: Row(
@@ -2992,7 +3563,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                         decoration: BoxDecoration(
                           color: Colors.black45,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(color: Colors.white24, width: 0.8),
                         ),
                         child: Row(
@@ -3016,9 +3587,9 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                       decoration: BoxDecoration(
                         color: _showFullscreenChat
-                            ? const Color(0xFF007AFF).withValues(alpha: 0.85)
+                            ? const Color(0xFFFFB43A).withValues(alpha: 0.85)
                             : Colors.black54,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         border: Border.all(
                           color: _showFullscreenChat
                               ? Colors.white.withValues(alpha: 0.3)
@@ -3047,15 +3618,15 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                   ),
                   const SizedBox(width: 8),
 
-                  // Nonton Sendiri Pill Button (Full screen)
+         // Nonton Sendiri Pill Button (Full screen)
                   BouncyTap(
                     onTap: _switchSoloWatching,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF5856D6).withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF5856D6).withValues(alpha: 0.7)),
+                        color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                        border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.7)),
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
@@ -3075,7 +3646,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFF3B30).withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
@@ -3096,9 +3667,9 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
                       decoration: BoxDecoration(
                         color: _showFullscreenChat
-                            ? const Color(0xFF007AFF).withValues(alpha: 0.85)
+                            ? const Color(0xFFFFB43A).withValues(alpha: 0.85)
                             : Colors.black54,
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -3128,7 +3699,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
                       decoration: BoxDecoration(
                         color: Colors.black54,
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         border: Border.all(color: Colors.white24, width: 0.8),
                       ),
                       child: Row(
@@ -3150,7 +3721,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       ),
                       child: Text(
                         'Host: ${_room.hostUsername} 👑',
@@ -3162,18 +3733,17 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ),
           ),
 
-          // Middle playback buttons (Host controls or Viewer Live Badge)
+     // Middle playback buttons (Host controls or Viewer Live Badge)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (_isHost) ...[
-                BouncyTap(
+                MokoPlayerCircleButton(
+                  icon: CupertinoIcons.gobackward_10,
+                  size: 48,
+                  iconSize: 26,
+                  tooltip: 'Mundur 10 detik',
                   onTap: () => _seekRelative(-10),
-                  child: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black45),
-                    child: const Icon(CupertinoIcons.gobackward_10, color: Colors.white, size: 24),
-                  ),
                 ),
                 const SizedBox(width: 28),
                 if (isBuffering)
@@ -3183,34 +3753,27 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                     child: const CupertinoActivityIndicator(color: Colors.white, radius: 14),
                   )
                 else
-                  BouncyTap(
+                  MokoPlayPauseButton(
+                    isPlaying: isPlaying,
+                    playIcon: CupertinoIcons.play_fill,
+                    pauseIcon: CupertinoIcons.pause_fill,
                     onTap: _togglePlayPause,
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-                      child: Icon(
-                        isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
-                        color: Colors.black,
-                        size: 28,
-                      ),
-                    ),
                   ),
                 const SizedBox(width: 28),
-                BouncyTap(
+                MokoPlayerCircleButton(
+                  icon: CupertinoIcons.goforward_10,
+                  size: 48,
+                  iconSize: 26,
+                  tooltip: 'Maju 10 detik',
                   onTap: () => _seekRelative(10),
-                  child: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black45),
-                    child: const Icon(CupertinoIcons.goforward_10, color: Colors.white, size: 24),
-                  ),
                 ),
               ] else ...[
-                // Penonton: Sleek Live Status Badge (Matches clean live streaming UI, zero redundant fullscreen)
+        // Penonton: Sleek Live Status Badge (Matches clean live streaming UI, zero redundant fullscreen)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(color: Colors.white24, width: 0.8),
                   ),
                   child: Row(
@@ -3220,7 +3783,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: isPlaying ? const Color(0xFF34C759) : Colors.amber,
+                          color: isPlaying ? const Color(0xFFFFB43A) : Colors.amber,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -3241,7 +3804,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ],
           ),
 
-          // Fullscreen Floating Reactions & Chat Trigger Bar
+     // Fullscreen Floating Reactions & Chat Trigger Bar
           if (isFullscreen)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
@@ -3297,7 +3860,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               ),
             ),
 
-          // Bottom Bar (Scrubber, Timestamps, and Exactly 1 Fullscreen Button)
+     // Bottom Bar (Scrubber, Timestamps, and Exactly 1 Fullscreen Button)
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: isFullscreen ? 24 : 12,
@@ -3309,10 +3872,21 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                   child: ValueListenableBuilder<Duration>(
                     valueListenable: _positionNotifier,
                     builder: (context, pos, _) {
+                      final displayPos = _isDraggingSlider
+                          ? Duration(milliseconds: _dragSliderValueMs.toInt())
+                          : pos;
+                      final maxDurMs = duration.inMilliseconds > 0
+                          ? duration.inMilliseconds.toDouble()
+                          : 1.0;
+                      final sliderVal = (_isDraggingSlider
+                              ? _dragSliderValueMs
+                              : pos.inMilliseconds.toDouble())
+                          .clamp(0.0, maxDurMs);
+
                       return Row(
                         children: [
                           Text(
-                            formatDuration(pos),
+                            formatDuration(displayPos),
                             style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(width: 8),
@@ -3323,31 +3897,33 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                                       trackHeight: 3.5,
                                       thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6, elevation: 2),
                                       overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
-                                      activeTrackColor: const Color(0xFF007AFF),
+                                      activeTrackColor: const Color(0xFFFFB43A),
                                       secondaryActiveTrackColor: Colors.white30,
                                       inactiveTrackColor: Colors.white24,
                                       thumbColor: Colors.white,
                                       overlayColor: const Color(0x33007AFF),
                                     ),
                                     child: Slider(
-                                      value: duration.inMilliseconds > 0
-                                          ? pos.inMilliseconds.toDouble().clamp(0.0, duration.inMilliseconds.toDouble())
-                                          : 0.0,
+                                      value: sliderVal,
                                       min: 0.0,
-                                      max: duration.inMilliseconds > 0 ? duration.inMilliseconds.toDouble() : 1.0,
+                                      max: maxDurMs,
+                                      onChangeStart: (val) {
+                                        _controlsHideTimer?.cancel();
+                                        setState(() {
+                                          _isDraggingSlider = true;
+                                          _dragSliderValueMs = val;
+                                        });
+                                      },
                                       onChanged: (val) {
-                                        _videoController?.seekTo(Duration(milliseconds: val.toInt()));
+                                        setState(() => _dragSliderValueMs = val);
                                       },
                                       onChangeEnd: (val) {
-                                        final curVc = _videoController;
-                                        if (curVc != null && curVc.value.isInitialized) {
-                                          NobarRepository.instance.syncPlayback(
-                                            _room.code,
-                                            currentPositionMs: val.toInt(),
-                                            isPlaying: curVc.value.isPlaying,
-                                            action: 'seek',
-                                          );
-                                        }
+                                        final targetMs = val.toInt();
+                                        setState(() {
+                                          _isDraggingSlider = false;
+                                          _dragSliderValueMs = val;
+                                        });
+                                        unawaited(_performHostSeek(targetMs));
                                       },
                                     ),
                                   )
@@ -3358,7 +3934,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                                           ? (pos.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
                                           : 0.0,
                                       backgroundColor: Colors.white24,
-                                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF007AFF)),
+                                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFFB43A)),
                                       minHeight: 4,
                                     ),
                                   ),
@@ -3375,21 +3951,27 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                 ),
                 const SizedBox(width: 10),
 
-                // Fullscreen Toggle Button (Standard Single Button)
-                BouncyTap(
-                  onTap: _toggleFullscreen,
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      isFullscreen ? CupertinoIcons.fullscreen_exit : CupertinoIcons.fullscreen,
-                      color: Colors.white,
-                      size: 16,
-                    ),
+        // Picture-in-Picture (PiP) Button
+                if (!kIsWeb &&
+                    (defaultTargetPlatform == TargetPlatform.android ||
+                     defaultTargetPlatform == TargetPlatform.windows)) ...[
+                  MokoPlayerCircleButton(
+                    icon: Icons.picture_in_picture_alt_rounded,
+                    iconSize: 20,
+                    tooltip: 'Picture in Picture',
+                    onTap: _enterPip,
                   ),
+                  const SizedBox(width: 8),
+                ],
+
+        // Fullscreen Toggle Button
+                MokoPlayerCircleButton(
+                  icon: isFullscreen
+                      ? CupertinoIcons.fullscreen_exit
+                      : CupertinoIcons.fullscreen,
+                  iconSize: 20,
+                  tooltip: isFullscreen ? 'Keluar Fullscreen' : 'Fullscreen',
+                  onTap: _toggleFullscreen,
                 ),
               ],
             ),
@@ -3416,13 +3998,13 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
         physics: const BouncingScrollPhysics(),
         child: Row(
           children: [
-            // Live participant count (X/20 Penonton)
+      // Live participant count (X/20 Penonton)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFF34C759).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFF34C759).withValues(alpha: 0.25)),
+                color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.25)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -3431,7 +4013,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                     width: 7,
                     height: 7,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF34C759),
+                      color: Color(0xFFFFB43A),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -3441,7 +4023,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF34C759),
+                      color: Color(0xFFFFB43A),
                     ),
                   ),
                 ],
@@ -3449,30 +4031,30 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ),
             const SizedBox(width: 8),
 
-            // Host: Ganti Episode Pill Button
+      // Host: Ganti Episode Pill Button
             if (_isHost) ...[
               BouncyTap(
                 onTap: _openChangeEpisodeSheet,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF007AFF).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
-                      color: const Color(0xFF007AFF).withValues(alpha: 0.25),
+                      color: const Color(0xFFFFB43A).withValues(alpha: 0.25),
                     ),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(CupertinoIcons.square_list_fill, size: 12, color: Color(0xFF007AFF)),
+                      Icon(CupertinoIcons.square_list_fill, size: 12, color: Color(0xFFFFB43A)),
                       SizedBox(width: 4),
                       Text(
                         'Ganti Eps',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF007AFF),
+                          color: Color(0xFFFFB43A),
                         ),
                       ),
                     ],
@@ -3482,17 +4064,17 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               const SizedBox(width: 8),
             ],
 
-            // Resolusi Pill Button (Host can change for all, Penonton read-only)
+      // Resolusi Pill Button (Host can change for all, Penonton read-only)
             if (_isHost) ...[
               BouncyTap(
                 onTap: _openResolutionSheet,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF007AFF).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
-                      color: const Color(0xFF007AFF).withValues(alpha: 0.25),
+                      color: const Color(0xFFFFB43A).withValues(alpha: 0.25),
                     ),
                   ),
                   child: Row(
@@ -3501,14 +4083,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                       if (_isLoadingResolution)
                         const CupertinoActivityIndicator(radius: 5.5)
                       else
-                        const Icon(CupertinoIcons.slider_horizontal_3, size: 11, color: Color(0xFF007AFF)),
+                        const Icon(CupertinoIcons.slider_horizontal_3, size: 11, color: Color(0xFFFFB43A)),
                       const SizedBox(width: 4),
                       Text(
                         _selectedResolution.toUpperCase(),
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF007AFF),
+                          color: Color(0xFFFFB43A),
                         ),
                       ),
                     ],
@@ -3517,14 +4099,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               ),
               const SizedBox(width: 6),
             ] else ...[
-              // Penonton: Read-only badge displaying resolution set by host
+       // Penonton: Read-only badge displaying resolution set by host
               BouncyTap(
                 onTap: () => _showInPlayerToast('Resolusi video diatur oleh Host: ${_selectedResolution.toUpperCase()}'),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
                       color: isDark ? Colors.white12 : Colors.black12,
                     ),
@@ -3552,7 +4134,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               const SizedBox(width: 6),
             ],
 
-            // Server Pill Button (Host can change for all, Penonton read-only)
+      // Server Pill Button (Host can change for all, Penonton read-only)
             if (_isHost) ...[
               BouncyTap(
                 onTap: () => _showServerPickerModal(context),
@@ -3560,7 +4142,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFF9500).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
                       color: const Color(0xFFFF9500).withValues(alpha: 0.25),
                     ),
@@ -3584,14 +4166,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               ),
               const SizedBox(width: 6),
             ] else ...[
-              // Penonton: Read-only badge displaying server set by host
+       // Penonton: Read-only badge displaying server set by host
               BouncyTap(
                 onTap: () => _showInPlayerToast('Server video diatur oleh Host: S${_selectedServerIndex + 1}'),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
                       color: isDark ? Colors.white12 : Colors.black12,
                     ),
@@ -3616,29 +4198,29 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               const SizedBox(width: 6),
             ],
 
-            // Nonton Sendiri Pill Button (Portrait)
+      // Nonton Sendiri Pill Button (Portrait)
             BouncyTap(
               onTap: _switchSoloWatching,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF5856D6).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   border: Border.all(
-                    color: const Color(0xFF5856D6).withValues(alpha: 0.3),
+                    color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
                   ),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(CupertinoIcons.play_circle_fill, size: 11, color: Color(0xFF5856D6)),
+                    Icon(CupertinoIcons.play_circle_fill, size: 11, color: Color(0xFFFFB43A)),
                     SizedBox(width: 4),
                     Text(
                       'Nonton Sendiri',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF5856D6),
+                        color: Color(0xFFFFB43A),
                       ),
                     ),
                   ],
@@ -3647,7 +4229,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ),
             const SizedBox(width: 10),
 
-            // Divider
+      // Divider
             Container(
               width: 1,
               height: 16,
@@ -3655,11 +4237,11 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ),
             const SizedBox(width: 10),
 
-            // Quick Reaction Icon Tray (Clean Cupertino SF Icons)
+      // Quick Reaction Icon Tray (Clean Cupertino SF Icons)
             ...[
               (CupertinoIcons.flame_fill, const Color(0xFFFF453A), '🔥'),
-              (CupertinoIcons.heart_fill, const Color(0xFFFF2D55), '❤️'),
-              (CupertinoIcons.hand_thumbsup_fill, const Color(0xFF0A84FF), '👍'),
+              (CupertinoIcons.heart_fill, const Color(0xFFFFB43A), '❤️'),
+              (CupertinoIcons.hand_thumbsup_fill, const Color(0xFFFFB43A), '👍'),
               (CupertinoIcons.star_fill, const Color(0xFFFFD60A), '⭐'),
               (CupertinoIcons.bolt_fill, const Color(0xFFBF5AF2), '⚡'),
             ].map((r) {
@@ -3751,7 +4333,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
   Widget _buildChatSection(bool isDark, {bool isDesktopSidebar = false}) {
     return Column(
       children: [
-        // Desktop Sidebar Header
+    // Desktop Sidebar Header
         if (isDesktopSidebar)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -3769,7 +4351,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                 const Icon(
                   CupertinoIcons.chat_bubble_2_fill,
                   size: 16,
-                  color: Color(0xFF007AFF),
+                  color: Color(0xFFFFB43A),
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -3781,19 +4363,19 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                   ),
                 ),
                 const Spacer(),
-                // Danmaku Toggle Switch
+        // Danmaku Toggle Switch
                 BouncyTap(
                   onTap: _toggleFullscreenChat,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                     decoration: BoxDecoration(
                       color: _showFullscreenChat
-                          ? const Color(0xFF007AFF).withValues(alpha: 0.15)
+                          ? const Color(0xFFFFB43A).withValues(alpha: 0.15)
                           : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: _showFullscreenChat
-                            ? const Color(0xFF007AFF).withValues(alpha: 0.3)
+                            ? const Color(0xFFFFB43A).withValues(alpha: 0.3)
                             : (isDark ? Colors.white12 : Colors.black12),
                         width: 0.8,
                       ),
@@ -3805,7 +4387,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                           _showFullscreenChat ? CupertinoIcons.captions_bubble_fill : CupertinoIcons.captions_bubble,
                           size: 11,
                           color: _showFullscreenChat
-                              ? const Color(0xFF007AFF)
+                              ? const Color(0xFFFFB43A)
                               : (isDark ? Colors.white54 : Colors.black54),
                         ),
                         const SizedBox(width: 4),
@@ -3815,7 +4397,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: _showFullscreenChat
-                                ? const Color(0xFF007AFF)
+                                ? const Color(0xFFFFB43A)
                                 : (isDark ? Colors.white54 : Colors.black54),
                           ),
                         ),
@@ -3827,7 +4409,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
             ),
           ),
 
-        // Live Chat Messages
+    // Live Chat Messages
         Expanded(
           child: _messages.isEmpty
               ? Center(
@@ -3863,13 +4445,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                     final msg = _messages[index];
                     return _buildMessageTile(msg, isDark);
                   },
-                ),
+cacheExtent: 400,
+),
         ),
 
-        // Quick Emoji Reaction Tray (Viewers & Host can 1-tap reaction emojis!)
+    // Quick Emoji Reaction Tray (Viewers & Host can 1-tap reaction emojis!)
         _buildEmojiReactionTray(isDark),
 
-        // iOS iMessage-style Input Box
+    // iOS iMessage-style Input Box
         Container(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
           decoration: BoxDecoration(
@@ -3897,7 +4480,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                 onTap: () => _sendChatMessage(),
                 child: const Icon(
                   CupertinoIcons.arrow_up_circle_fill,
-                  color: Color(0xFF007AFF),
+                  color: Color(0xFFFFB43A),
                   size: 32,
                 ),
               ),
@@ -3916,7 +4499,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
           decoration: BoxDecoration(
             color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           ),
           child: Text(
             msg.message,
@@ -3955,12 +4538,12 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
               decoration: BoxDecoration(
                 color: isMe
-                    ? const Color(0xFF007AFF).withValues(alpha: 0.15)
+                    ? const Color(0xFFFFB43A).withValues(alpha: 0.15)
                     : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: isMe
-                      ? const Color(0xFF007AFF).withValues(alpha: 0.35)
+                      ? const Color(0xFFFFB43A).withValues(alpha: 0.35)
                       : (isDark ? Colors.white12 : Colors.black12),
                   width: 0.8,
                 ),
@@ -3974,7 +4557,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                       color: isMe
-                          ? const Color(0xFF007AFF)
+                          ? const Color(0xFFFFB43A)
                           : (isDark ? Colors.white70 : Colors.black87),
                     ),
                   ),
@@ -4046,26 +4629,17 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                   ),
                 if (!isMe) const SizedBox(height: 2),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7.5),
+                  padding: const EdgeInsets.fromLTRB(12, 7, 12, 6),
                   decoration: BoxDecoration(
                     color: isMe
-                        ? const Color(0xFF007AFF)
-                        : (isDark ? const Color(0xFF26252A) : const Color(0xFFE9E9EB)),
+                        ? const Color(0xFFFFB43A)
+                        : (isDark ? AppColors.darkSurface : Colors.white),
                     borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(18),
-                      topRight: const Radius.circular(18),
-                      bottomLeft: isMe ? const Radius.circular(18) : const Radius.circular(4),
-                      bottomRight: isMe ? const Radius.circular(4) : const Radius.circular(18),
+                      topLeft: const Radius.circular(16),
+                      topRight: const Radius.circular(16),
+                      bottomLeft: Radius.circular(isMe ? 16 : 6),
+                      bottomRight: Radius.circular(isMe ? 6 : 16),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: isMe
-                            ? const Color(0xFF007AFF).withValues(alpha: 0.22)
-                            : Colors.black.withValues(alpha: 0.04),
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -4075,9 +4649,9 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                         child: Text(
                           msg.message,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             color: isMe ? Colors.white : (isDark ? Colors.white : Colors.black87),
-                            height: 1.25,
+                            height: 1.3,
                           ),
                         ),
                       ),
@@ -4086,8 +4660,10 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> {
                         Text(
                           timeStr,
                           style: TextStyle(
-                            fontSize: 9.5,
-                            color: isMe ? Colors.white70 : (isDark ? Colors.white38 : Colors.black38),
+                            fontSize: 10.5,
+                            color: isMe
+                                ? Colors.white.withValues(alpha: 0.7)
+                                : (isDark ? Colors.white54 : Colors.black45),
                           ),
                         ),
                       ],
@@ -4153,7 +4729,10 @@ class _ChangeEpisodeModal extends StatefulWidget {
 
 class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
   bool _isLoading = true;
-  List<EpisodeModel> _episodes = [];
+  List<EpisodeModel> _allEpisodes = [];
+  bool _ascending = true;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
   String? _resolvingEpId;
 
   @override
@@ -4162,12 +4741,19 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
     _fetchEpisodes();
   }
 
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   Future<void> _fetchEpisodes() async {
     try {
-      final detail = await AnimeRepository.instance.detail(widget.animeId);
+      final cleanSlug = AnimeWatchProgressService.cleanAnimeSlug(widget.animeId);
+      final detail = await AnimeRepository.instance.detail(cleanSlug.isNotEmpty ? cleanSlug : widget.animeId);
       if (mounted) {
         setState(() {
-          _episodes = detail.episodes;
+          _allEpisodes = detail.episodes;
           _isLoading = false;
         });
       }
@@ -4183,14 +4769,30 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
     setState(() => _resolvingEpId = epKey);
 
     try {
-      final streams = await AnimeRepository.instance.ylnimeStreams(url: epKey);
-      final streamUrl = streams?.bestPlayable?.proxyUrl ?? streams?.bestPlayable?.url ?? '';
+      final animeSlug = AnimeWatchProgressService.cleanAnimeSlug(widget.animeId);
+      String epUrl = ep.url ?? '';
+      if (epUrl.isEmpty) {
+        epUrl = 'https://ylnime.com/?series=$animeSlug&episode=$epKey';
+      } else if (!epUrl.startsWith('http')) {
+        epUrl = 'https://ylnime.com/?series=$animeSlug&episode=$epUrl';
+      }
+
+      String streamUrl = '';
+      final epResult = await AnimeRepository.instance.ylnimeEpisode(epUrl, seriesSlug: animeSlug);
+      if (epResult != null) {
+        streamUrl = preferFastStreamUrl(epResult.bestPlayable);
+      }
+      if (streamUrl.isEmpty) {
+        final streams = await AnimeRepository.instance.ylnimeStreams(url: epUrl, seriesSlug: animeSlug);
+        streamUrl = preferFastStreamUrl(streams?.bestPlayable);
+      }
 
       if (!mounted) return;
       setState(() => _resolvingEpId = null);
 
       if (streamUrl.isNotEmpty) {
-        widget.onEpisodeSelected(epNumber, epKey, streamUrl);
+        final finalStreamUrl = _resolveNobarStreamUrl(streamUrl);
+        widget.onEpisodeSelected(epNumber, epKey, finalStreamUrl);
       } else {
         _showError('Gagal memuat link video untuk episode ini');
       }
@@ -4226,18 +4828,36 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final sortedList = List<EpisodeModel>.from(_allEpisodes);
+    sortedList.sort((a, b) {
+      final numA = int.tryParse(a.episodeNumber ?? '') ?? 0;
+      final numB = int.tryParse(b.episodeNumber ?? '') ?? 0;
+      if (numA != 0 && numB != 0) {
+        return _ascending ? numA.compareTo(numB) : numB.compareTo(numA);
+      }
+      return _ascending ? 1 : -1;
+    });
+
+    final filteredList = sortedList.where((ep) {
+      if (_searchQuery.isEmpty) return true;
+      final query = _searchQuery.toLowerCase();
+      final epNum = (ep.episodeNumber ?? '').toLowerCase();
+      final label = ep.label.toLowerCase();
+      return epNum.contains(query) || label.contains(query);
+    }).toList();
+
     return Container(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.75,
       ),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : AppColors.lightCard,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag handle
+     // Drag handle
           Container(
             margin: const EdgeInsets.symmetric(vertical: 10),
             width: 36,
@@ -4248,17 +4868,32 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
             ),
           ),
 
-          // Header
+     // Header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
             child: Row(
               children: [
-                const Icon(CupertinoIcons.square_list_fill, color: Color(0xFF007AFF), size: 18),
+                const Icon(CupertinoIcons.square_list_fill, color: Color(0xFFFFB43A), size: 18),
                 const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    'Ganti Episode Nobar',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Text(
+                        'Ganti Episode',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                      if (_allEpisodes.isNotEmpty) ...[
+                        const SizedBox(width: 6),
+                        Text(
+                          '(${_allEpisodes.length})',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: isDark ? Colors.white54 : Colors.black54,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
                 BouncyTap(
@@ -4275,81 +4910,110 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
               ],
             ),
           ),
-          const Divider(height: 16),
+          const Divider(height: 12),
 
-          // Episodes List
+     // Search + Sort Controls
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: AppMetrics.compactHeight,
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      style: const TextStyle(fontSize: 13),
+                      decoration: InputDecoration(
+                        hintText: 'Cari nomor episode...',
+                        hintStyle: TextStyle(fontSize: 12, color: isDark ? Colors.white38 : Colors.black38),
+                        prefixIcon: const Icon(CupertinoIcons.search, size: 16),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 9),
+                      ),
+                      onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                BouncyTap(
+                  onTap: () => setState(() => _ascending = !_ascending),
+                  child: Container(
+                    height: AppMetrics.compactHeight,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                      border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.3)),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _ascending ? CupertinoIcons.sort_up : CupertinoIcons.sort_down,
+                          size: 15,
+                          color: const Color(0xFFFFB43A),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _ascending ? 'Eps 1 → Akhir' : 'Akhir → 1',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFFFFB43A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+
+     // Episodes List
           Expanded(
             child: _isLoading
                 ? const Center(child: CupertinoActivityIndicator(radius: 14))
-                : _episodes.isEmpty
+                : filteredList.isEmpty
                     ? Center(
                         child: Text(
                           'Daftar episode tidak ditemukan.',
                           style: TextStyle(color: isDark ? Colors.white38 : Colors.black38),
                         ),
                       )
-                    : ListView.separated(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                        itemCount: _episodes.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 6),
+                    : GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        physics: const BouncingScrollPhysics(),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 5,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          mainAxisExtent: AppMetrics.compactHeight + 6,
+                        ),
+                        itemCount: filteredList.length,
                         itemBuilder: (context, index) {
-                          final ep = _episodes[index];
+                          final ep = filteredList[index];
                           final epNumber = ep.episodeNumber?.isNotEmpty == true ? ep.episodeNumber! : '${index + 1}';
                           final epKey = ep.id.isNotEmpty ? ep.id : (ep.url ?? '');
                           final isCurrent = epNumber == widget.currentEpisodeNumber;
                           final isResolving = _resolvingEpId == epKey;
 
-                          return BouncyTap(
-                            onTap: isResolving ? () {} : () => _selectEpisode(ep),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                              decoration: BoxDecoration(
-                                color: isCurrent
-                                    ? const Color(0xFF007AFF).withValues(alpha: 0.12)
-                                    : (isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.03)),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: isCurrent
-                                      ? const Color(0xFF007AFF)
-                                      : (isDark ? Colors.white10 : Colors.black12),
-                                  width: isCurrent ? 1.4 : 0.8,
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    'Episode $epNumber',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: isCurrent ? FontWeight.bold : FontWeight.w600,
-                                      color: isCurrent ? const Color(0xFF007AFF) : null,
-                                    ),
-                                  ),
-                                  if (ep.label.isNotEmpty) ...[
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        ep.label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: isDark ? Colors.white54 : Colors.black54,
-                                        ),
-                                      ),
-                                    ),
-                                  ] else
-                                    const Spacer(),
-                                  if (isResolving)
-                                    const CupertinoActivityIndicator(radius: 8)
-                                  else if (isCurrent)
-                                    const Icon(CupertinoIcons.checkmark_alt_circle_fill, color: Color(0xFF007AFF), size: 18),
-                                ],
-                              ),
+                          return Center(
+                            child: BubbleActionPill(
+                              label: epNumber,
+                              isActive: isCurrent,
+                              height: AppMetrics.compactHeight,
+                              enabled: !isResolving,
+                              onTap: () => _selectEpisode(ep),
                             ),
                           );
                         },
-                      ),
+cacheExtent: 400,
+),
           ),
         ],
       ),

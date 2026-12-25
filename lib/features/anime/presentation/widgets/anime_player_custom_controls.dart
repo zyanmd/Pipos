@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../shared/widgets/cinematic_fullscreen_hud.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/player/moko_player_buttons.dart';
 
 class AnimePlayerCustomControls extends StatefulWidget {
   final VideoPlayerController controller;
@@ -21,6 +23,13 @@ class AnimePlayerCustomControls extends StatefulWidget {
   final VoidCallback? onBack;
   final bool isFullScreen;
   final VoidCallback? onToggleFullScreen;
+  /// Bila true (default), double-tap di zona tengah layar (35-65%
+  /// lebar) men-toggle fullscreen; bila false, double-tap SELALU
+  /// skip (kiri -10 dtk, kanan +10 dtk, belah di 50%) dan fullscreen
+  /// hanya lewat tombol. Player Hentai memakai false (keluhan
+  /// 2026-12-11: double-tap niatnya skip malah keluar fullscreen);
+  /// player anime memakai default true (perilaku tidak berubah).
+  final bool enableDoubleTapCenterFullscreen;
   final VoidCallback? onPreviousEpisode;
   final VoidCallback? onNextEpisode;
   final bool hasPreviousEpisode;
@@ -42,6 +51,7 @@ class AnimePlayerCustomControls extends StatefulWidget {
     this.onBack,
     this.isFullScreen = false,
     this.onToggleFullScreen,
+    this.enableDoubleTapCenterFullscreen = true,
     this.onPreviousEpisode,
     this.onNextEpisode,
     this.hasPreviousEpisode = false,
@@ -65,6 +75,13 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
   // Long press 2x state
   bool _isHolding2x = false;
   double _speedBefore2x = 1.0;
+  // Refill buffer setelah lepas 2x (10122): tahan putaran sampai buffer cukup
+  bool _isRefillingBuffer = false;
+  // Generasi refill: dinaikkan saat refill dibatalkan (pengguna menekan
+  // play/pause selama refill, player berganti, atau widget unmount)
+  // supaya loop refill lama tidak memutar lagi video yang sudah
+  // sengaja di-pause pengguna.
+  int _refillGeneration = 0;
 
   // Dragging slider state
   bool _isDragging = false;
@@ -83,10 +100,38 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
     _resetHideTimer();
   }
 
+  int _lastUiPositionMs = -1;
+  bool? _lastUiPlaying;
+  bool? _lastUiBuffering;
+  bool? _lastUiInitialized;
+
   void _onPlayerUpdate() {
-    if (mounted && !_isDragging) {
-      setState(() {});
+    if (!mounted) return;
+    // Video diputar lagi dari luar kontrol ini selagi refill menahan
+    // putaran (mis. tap tengah di layar player): refill dianggap
+    // dibatalkan pengguna, jadi loop refill tidak boleh memutar lagi
+    // sesudah pengguna kemudian menekan pause.
+    if (_isRefillingBuffer && widget.player.value.isPlaying) {
+      _refillGeneration++;
+      _isRefillingBuffer = false;
     }
+    if (_isDragging) return;
+    // Jangan rebuild seluruh kontrol tiap update posisi player (bisa
+    // belasan kali per detik dan terasa berat/kaku): cukup saat status
+    // berubah, atau posisi maju >=250ms selagi kontrol terlihat.
+    final val = widget.player.value;
+    final posMs = val.position.inMilliseconds;
+    final stateChanged = val.isPlaying != _lastUiPlaying ||
+        val.isBuffering != _lastUiBuffering ||
+        val.isInitialized != _lastUiInitialized;
+    final posChanged =
+        _isVisible && (posMs - _lastUiPositionMs).abs() >= 250;
+    if (!stateChanged && !posChanged) return;
+    _lastUiPlaying = val.isPlaying;
+    _lastUiBuffering = val.isBuffering;
+    _lastUiInitialized = val.isInitialized;
+    _lastUiPositionMs = posMs;
+    setState(() {});
   }
 
   @override
@@ -95,6 +140,18 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
     if (widget.player != oldWidget.player) {
       oldWidget.player.removeListener(_onPlayerUpdate);
       widget.player.addListener(_onPlayerUpdate);
+      // Player lama tidak boleh tertinggal di kecepatan 2x atau
+      // tertahan pause refill hanya karena kontrol pindah controller.
+      if (_isHolding2x) {
+        _isHolding2x = false;
+        try {
+          unawaited(oldWidget.player.setPlaybackSpeed(_speedBefore2x));
+        } catch (_) {}
+      }
+      if (_isRefillingBuffer) {
+        _refillGeneration++;
+        _isRefillingBuffer = false;
+      }
     }
     if (widget.selectedQuality != oldWidget.selectedQuality) {
       _currentSelectedQuality = widget.selectedQuality;
@@ -110,7 +167,49 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
     _leftSkipTimer?.cancel();
     _rightSkipTimer?.cancel();
     widget.player.removeListener(_onPlayerUpdate);
+    // Unmount selagi tahan 2x: kembalikan kecepatan player, jangan
+    // tinggalkan video berjalan 2x tanpa kontrol yang melepasnya.
+    if (_isHolding2x) {
+      _isHolding2x = false;
+      try {
+        unawaited(widget.player.setPlaybackSpeed(_speedBefore2x));
+      } catch (_) {}
+    }
+    // Unmount di tengah refill: refill yang menahan pause dibatalkan,
+    // lalu putaran dilanjutkan sebisa mungkin supaya video tidak
+    // nyangkut pause bila player masih hidup sesudah kontrol ini
+    // dilepas (mis. ganti layout/fullscreen). Penundaan singkat memberi
+    // pemilik player kesempatan pause/dispose lebih dulu bila layar
+    // memang ditutup atau episode diganti; play() pada controller yang
+    // sudah di-dispose tidak menghidupkan apa pun. Bila pengguna sudah
+    // membatalkan refill (pause sendiri), _isRefillingBuffer sudah
+    // false dan tidak ada resume paksa.
+    if (_isRefillingBuffer) {
+      _refillGeneration++;
+      _isRefillingBuffer = false;
+      final player = widget.player;
+      unawaited(
+        Future<void>.delayed(const Duration(milliseconds: 400), () async {
+          try {
+            final v = player.value;
+            if (v.isInitialized && !v.isPlaying && v.position < v.duration) {
+              await player.play();
+            }
+          } catch (_) {}
+        }),
+      );
+    }
     super.dispose();
+  }
+
+  /// Batalkan refill buffer yang sedang berjalan atas kehendak
+  /// pengguna (menekan play/pause): loop refill berhenti dan tidak
+  /// memutar lagi video sesudahnya.
+  void _cancelRefillBuffer() {
+    if (!_isRefillingBuffer) return;
+    _refillGeneration++;
+    _isRefillingBuffer = false;
+    if (mounted) setState(() {});
   }
 
   void _resetHideTimer() {
@@ -168,25 +267,113 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
   }
 
   void _start2xSpeed() {
+    // Tahan 2x lagi selagi refill: refill lama dibatalkan, putaran
+    // dikendalikan gestur tahan yang baru.
+    _cancelRefillBuffer();
     _speedBefore2x = _currentPlaybackSpeed;
     _isHolding2x = true;
     try {
       widget.player.setPlaybackSpeed(2.0);
     } catch (_) {}
     HapticFeedback.mediumImpact();
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
-  void _stop2xSpeed() {
-    if (_isHolding2x) {
-      _isHolding2x = false;
+  /// Lepas tahan-2x dengan RESTORE TERVERIFIKASI + pulihkan buffer (10122).
+  /// `setPlaybackSpeed` lama dipanggil fire-and-forget + try/catch yang
+  /// menelan error diam-diam: bila restore gagal, player DIAM-DIAM tetap
+  /// 2x (butuh data 2x lipat di koneksi lambat -> patah-patah terus)
+  /// sementara `_currentPlaybackSpeed` tetap 1.0 sehingga UI berbohong.
+  /// Di sini: await, baca balik `player.value.playbackSpeed`, coba lagi
+  /// sekali bila masih salah, lalu pulihkan buffer (lihat di bawah).
+  Future<void> _stop2xSpeed() async {
+    if (!_isHolding2x) return;
+    _isHolding2x = false;
+    final player = widget.player;
+    final wasPlaying = player.value.isPlaying;
+    final target = _speedBefore2x;
+    var restored = false;
+    for (var attempt = 0; attempt < 2 && !restored; attempt++) {
       try {
-        widget.player.setPlaybackSpeed(_speedBefore2x);
+        await player.setPlaybackSpeed(target);
       } catch (_) {}
-      HapticFeedback.selectionClick();
-      setState(() {});
-      _resetHideTimer();
+      try {
+        restored = (player.value.playbackSpeed - target).abs() < 0.01;
+      } catch (_) {}
+      if (!restored && attempt == 0) {
+        await Future.delayed(const Duration(milliseconds: 250));
+      }
     }
+    if (!restored) {
+      debugPrint('[2x] WARNING: restore speed ke ${target}x GAGAL - player mungkin tetap 2x (patah-patah di koneksi lambat)');
+    }
+    HapticFeedback.selectionClick();
+    if (!mounted) return;
+    setState(() {});
+    _resetHideTimer();
+    // Pulihkan buffer: selama tahan 2x, buffer terkuras 2x lebih cepat.
+    // Bila sisa buffer < 3 dtk, tahan putaran sampai >= 4 dtk terkumpul
+    // (maks 10 dtk) supaya tidak langsung patah-patah saat refill.
+    if (wasPlaying) {
+      unawaited(_refillBufferAfter2x(player));
+    }
+  }
+
+  /// Tahan putaran sejenak sampai buffer terkumpul lagi setelah lepas 2x.
+  /// Menampilkan spinner "Memuat video…" (overlay widget ini), lalu
+  /// lanjut memutar bila controller masih yang sama dan video belum habis.
+  /// Bukan error, bukan reconnect, bukan pindah server/kualitas.
+  Future<void> _refillBufferAfter2x(VideoPlayerController player) async {
+    double bufferedAhead() {
+      try {
+        final v = player.value;
+        final pos = v.position;
+        var end = pos;
+        for (final r in v.buffered) {
+          if (r.end > end) end = r.end;
+        }
+        return (end - pos).inMilliseconds / 1000.0;
+      } catch (_) {
+        return 999; // tidak bisa dibaca -> jangan tahan
+      }
+    }
+
+    if (bufferedAhead() >= 3.0) return;
+    if (!mounted || widget.player != player) return;
+    // Tandai refill SEBELUM pause diterapkan: tekanan play/pause
+    // pengguna selama await pause() harus membatalkan refill ini,
+    // bukan ditimpa play() otomatis di akhir refill.
+    final generation = ++_refillGeneration;
+    _isRefillingBuffer = true;
+    setState(() {});
+    try {
+      await player.pause();
+    } catch (_) {
+      if (generation == _refillGeneration) {
+        _isRefillingBuffer = false;
+        if (mounted) setState(() {});
+      }
+      return;
+    }
+    final started = DateTime.now();
+    while (mounted &&
+        widget.player == player &&
+        generation == _refillGeneration) {
+      if (bufferedAhead() >= 4.0) break;
+      if (DateTime.now().difference(started).inSeconds >= 10) break;
+      await Future.delayed(const Duration(milliseconds: 300));
+    }
+    // Dibatalkan pengguna / player berganti / unmount: jangan putar
+    // lagi. Unmount ditangani dispose() (resume sebisa mungkin),
+    // pembatalan pengguna berarti pause memang kehendak pengguna.
+    if (!mounted || widget.player != player || generation != _refillGeneration) {
+      return;
+    }
+    setState(() => _isRefillingBuffer = false);
+    try {
+      final v = player.value;
+      if (!v.isPlaying && v.position < v.duration) await player.play();
+    } catch (_) {}
   }
 
   String _formatDuration(Duration duration) {
@@ -214,7 +401,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
             maxHeight: MediaQuery.of(ctx).size.height * 0.85,
           ),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            color: isDark ? AppColors.darkSurface : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: SafeArea(
@@ -253,7 +440,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.4,
-                            color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                            color: isDark ? Colors.white : AppColors.darkSurface,
                           ),
                         ),
                       ],
@@ -287,7 +474,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                 style: GoogleFonts.inter(
                                   fontSize: 15,
                                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                                  color: active ? (isDark ? Colors.white : Colors.black) : (isDark ? Colors.white : const Color(0xFF1C1C1E)),
+                                  color: active ? (isDark ? Colors.white : Colors.black) : (isDark ? Colors.white : AppColors.darkSurface),
                                 ),
                               ),
                             ),
@@ -329,7 +516,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
             maxHeight: MediaQuery.of(ctx).size.height * 0.85,
           ),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            color: isDark ? AppColors.darkSurface : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: SafeArea(
@@ -367,7 +554,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.4,
-                            color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                            color: isDark ? Colors.white : AppColors.darkSurface,
                           ),
                         ),
                       ],
@@ -403,7 +590,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                 style: GoogleFonts.inter(
                                   fontSize: 15,
                                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                                  color: active ? (isDark ? Colors.white : Colors.black) : (isDark ? Colors.white : const Color(0xFF1C1C1E)),
+                                  color: active ? (isDark ? Colors.white : Colors.black) : (isDark ? Colors.white : AppColors.darkSurface),
                                 ),
                               ),
                             ),
@@ -460,7 +647,9 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
           onTap: _toggleControls,
           onDoubleTapDown: (details) {
             final x = details.localPosition.dx;
-            if (x >= screenWidth * 0.35 && x <= screenWidth * 0.65) {
+            if (widget.enableDoubleTapCenterFullscreen &&
+                x >= screenWidth * 0.35 &&
+                x <= screenWidth * 0.65) {
               if (widget.onToggleFullScreen != null) {
                 HapticFeedback.selectionClick();
                 widget.onToggleFullScreen?.call();
@@ -487,32 +676,41 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                   left: 0,
                   right: 0,
                   child: Center(
+                    child: const MokoPlayerSpeedCapsule(
+                      label: '2X Kecepatan',
+                    ),
+                  ),
+                ),
+
+              // 1b. REFILL BUFFER SETELAH LEPAS 2X (tahan putaran sampai
+              // buffer >= 4 dtk; spinner "Memuat video…", bukan error)
+              if (_isRefillingBuffer)
+                Positioned.fill(
+                  child: Center(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.78),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.8), width: 1),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black38,
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
+                        color: Colors.black.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Row(
+                      child: const Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(CupertinoIcons.forward_fill, color: Colors.white, size: 14),
-                          const SizedBox(width: 6),
-                          Text(
-                            '2.0x Kecepatan Cepat',
-                            style: GoogleFonts.inter(
+                          SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: CircularProgressIndicator(
                               color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.2,
+                              strokeWidth: 3,
+                            ),
+                          ),
+                          SizedBox(height: 10),
+                          Text(
+                            'Memuat video…',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -612,20 +810,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                 child: AnimatedOpacity(
                   opacity: _isVisible ? 1.0 : 0.0,
                   duration: const Duration(milliseconds: 240),
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Color(0xB3000000), // Black 70%
-                          Colors.transparent,
-                          Colors.transparent,
-                          Color(0xCC000000), // Black 80%
-                        ],
-                        stops: [0.0, 0.28, 0.68, 1.0],
-                      ),
-                    ),
+                  child: MokoPlayerControlGradient(
                     child: SafeArea(
                       bottom: isFullScreen,
                       top: isFullScreen,
@@ -638,7 +823,9 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                             child: Row(
                               children: [
                                 // Back button
-                                GestureDetector(
+                                MokoPlayerCircleButton(
+                                  icon: CupertinoIcons.chevron_back,
+                                  tooltip: 'Kembali',
                                   onTap: () {
                                     if (isFullScreen) {
                                       widget.onToggleFullScreen?.call();
@@ -646,16 +833,6 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                       widget.onBack?.call();
                                     }
                                   },
-                                  child: Container(
-                                    width: 34,
-                                    height: 34,
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.55),
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.white24, width: 0.5),
-                                    ),
-                                    child: const Icon(CupertinoIcons.chevron_back, color: Colors.white, size: 18),
-                                  ),
                                 ),
                                 const SizedBox(width: 8),
 
@@ -670,19 +847,26 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.inter(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w700,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
                                           color: Colors.white,
                                           letterSpacing: -0.3,
+                                          shadows: const [
+                                            Shadow(
+                                              color: Colors.black54,
+                                              blurRadius: 8,
+                                            ),
+                                          ],
                                         ),
                                       ),
+                                      const SizedBox(height: 2),
                                       Text(
                                         widget.episodeLabel,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.inter(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w500,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
                                           color: Colors.white70,
                                         ),
                                       ),
@@ -693,85 +877,32 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
 
                                 // Resolution Button
                                 if (widget.qualities.isNotEmpty)
-                                  GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
+                                  MokoPlayerPillButton(
+                                    icon: CupertinoIcons.slider_horizontal_3,
+                                    label: _currentSelectedQuality.isNotEmpty
+                                        ? _currentSelectedQuality
+                                        : widget.selectedQuality,
+                                    tooltip: 'Ganti Resolusi',
                                     onTap: () => _showQualityModal(context),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withValues(alpha: 0.4),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 0.8),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(CupertinoIcons.slider_horizontal_3, size: 12, color: Colors.white),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            _currentSelectedQuality.isNotEmpty
-                                                ? _currentSelectedQuality
-                                                : widget.selectedQuality,
-                                            style: GoogleFonts.inter(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w700,
-                                              color: Colors.white,
-                                              letterSpacing: -0.2,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
                                   ),
                                 const SizedBox(width: 6),
 
                                 // Speed Button
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
+                                MokoPlayerPillButton(
+                                  icon: CupertinoIcons.speedometer,
+                                  label: '${_currentPlaybackSpeed}x',
+                                  tooltip: 'Kecepatan',
                                   onTap: () => _showSpeedModal(context),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.4),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: Colors.white24, width: 0.5),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Icon(CupertinoIcons.speedometer, size: 12, color: Colors.white70),
-                                        const SizedBox(width: 3),
-                                        Text(
-                                          '${_currentPlaybackSpeed}x',
-                                          style: GoogleFonts.inter(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
                                 ),
 
                                 // PiP Button (only in non-fullscreen)
                                 if (!isFullScreen && widget.onPip != null) ...[
                                   const SizedBox(width: 6),
-                                  GestureDetector(
+                                  MokoPlayerCircleButton(
+                                    icon: CupertinoIcons.rectangle_on_rectangle_angled,
+                                    iconSize: 19,
+                                    tooltip: 'Picture in Picture',
                                     onTap: widget.onPip,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(5),
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withValues(alpha: 0.4),
-                                        borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: Colors.white24, width: 0.5),
-                                      ),
-                                      child: const Icon(
-                                        CupertinoIcons.rectangle_on_rectangle_angled,
-                                        size: 15,
-                                        color: Colors.white70,
-                                      ),
-                                    ),
                                   ),
                                 ],
                               ],
@@ -784,36 +915,41 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                             children: [
                               // Previous Episode
                               if (widget.onPreviousEpisode != null) ...[
-                                CupertinoButton(
-                                  padding: const EdgeInsets.all(10),
-                                  onPressed: widget.hasPreviousEpisode
-                                      ? () {
-                                          HapticFeedback.selectionClick();
-                                          widget.onPreviousEpisode!();
-                                          _resetHideTimer();
-                                        }
-                                      : null,
-                                  child: Icon(
-                                    CupertinoIcons.backward_end_fill,
-                                    color: widget.hasPreviousEpisode ? Colors.white : Colors.white24,
-                                    size: 24,
-                                  ),
+                                MokoPlayerCircleButton(
+                                  icon: CupertinoIcons.backward_end_fill,
+                                  size: 48,
+                                  iconSize: 22,
+                                  tooltip: 'Episode Sebelumnya',
+                                  enabled: widget.hasPreviousEpisode,
+                                  onTap: () {
+                                    widget.onPreviousEpisode!();
+                                    _resetHideTimer();
+                                  },
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: 10),
                               ],
 
                               // Skip Back 10s
-                              CupertinoButton(
-                                padding: const EdgeInsets.all(12),
-                                onPressed: () => _triggerSkip(isForward: false),
-                                child: const Icon(CupertinoIcons.gobackward_10, color: Colors.white, size: 28),
+                              MokoPlayerCircleButton(
+                                icon: CupertinoIcons.gobackward_10,
+                                size: 48,
+                                iconSize: 26,
+                                tooltip: 'Mundur 10 detik',
+                                onTap: () => _triggerSkip(isForward: false),
                               ),
                               const SizedBox(width: 16),
 
                               // Play / Pause Circle
-                              GestureDetector(
+                              MokoPlayPauseButton(
+                                isPlaying: isPlaying,
+                                playIcon: CupertinoIcons.play_arrow_solid,
+                                pauseIcon: CupertinoIcons.pause_fill,
                                 onTap: () {
-                                  HapticFeedback.selectionClick();
+                                  // Tekanan play/pause selama refill
+                                  // adalah kehendak pengguna: batalkan
+                                  // refill supaya tidak memutar lagi
+                                  // sesudah pengguna menekan pause.
+                                  _cancelRefillBuffer();
                                   if (widget.player.value.isPlaying) {
                                     widget.player.pause();
                                   } else {
@@ -821,55 +957,31 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                   }
                                   _resetHideTimer();
                                 },
-                                child: Container(
-                                  width: 54,
-                                  height: 54,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.white.withValues(alpha: 0.3),
-                                        blurRadius: 16,
-                                        spreadRadius: 2,
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                    child: Icon(
-                                      isPlaying ? CupertinoIcons.pause_fill : CupertinoIcons.play_arrow_solid,
-                                      color: Colors.black,
-                                      size: 26,
-                                    ),
-                                  ),
-                                ),
                               ),
                               const SizedBox(width: 16),
 
                               // Skip Forward 10s
-                              CupertinoButton(
-                                padding: const EdgeInsets.all(12),
-                                onPressed: () => _triggerSkip(isForward: true),
-                                child: const Icon(CupertinoIcons.goforward_10, color: Colors.white, size: 28),
+                              MokoPlayerCircleButton(
+                                icon: CupertinoIcons.goforward_10,
+                                size: 48,
+                                iconSize: 26,
+                                tooltip: 'Maju 10 detik',
+                                onTap: () => _triggerSkip(isForward: true),
                               ),
 
                               // Next Episode
                               if (widget.onNextEpisode != null) ...[
-                                const SizedBox(width: 8),
-                                CupertinoButton(
-                                  padding: const EdgeInsets.all(10),
-                                  onPressed: widget.hasNextEpisode
-                                      ? () {
-                                          HapticFeedback.selectionClick();
-                                          widget.onNextEpisode!();
-                                          _resetHideTimer();
-                                        }
-                                      : null,
-                                  child: Icon(
-                                    CupertinoIcons.forward_end_fill,
-                                    color: widget.hasNextEpisode ? Colors.white : Colors.white24,
-                                    size: 24,
-                                  ),
+                                const SizedBox(width: 10),
+                                MokoPlayerCircleButton(
+                                  icon: CupertinoIcons.forward_end_fill,
+                                  size: 48,
+                                  iconSize: 22,
+                                  tooltip: 'Episode Berikutnya',
+                                  enabled: widget.hasNextEpisode,
+                                  onTap: () {
+                                    widget.onNextEpisode!();
+                                    _resetHideTimer();
+                                  },
                                 ),
                               ],
                             ],
@@ -887,9 +999,12 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                     Text(
                                       _formatDuration(position),
                                       style: GoogleFonts.inter(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
                                         color: Colors.white,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
 
@@ -897,17 +1012,17 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                     Expanded(
                                       child: SliderTheme(
                                         data: SliderTheme.of(context).copyWith(
-                                          trackHeight: 3.5,
+                                          trackHeight: 4,
                                           thumbShape: const RoundSliderThumbShape(
-                                            enabledThumbRadius: 6,
-                                            elevation: 2,
+                                            enabledThumbRadius: 7,
+                                            elevation: 3,
                                           ),
-                                          overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                                          overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
                                           activeTrackColor: Colors.white,
-                                          secondaryActiveTrackColor: Colors.white.withValues(alpha: 0.45),
-                                          inactiveTrackColor: Colors.white24,
+                                          secondaryActiveTrackColor: Colors.white.withValues(alpha: 0.40),
+                                          inactiveTrackColor: Colors.white.withValues(alpha: 0.22),
                                           thumbColor: Colors.white,
-                                          overlayColor: Colors.white.withValues(alpha: 0.25),
+                                          overlayColor: Colors.white.withValues(alpha: 0.22),
                                         ),
                                         child: Slider(
                                           value: isInitialized
@@ -945,9 +1060,12 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                     Text(
                                       _formatDuration(duration),
                                       style: GoogleFonts.inter(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
                                         color: Colors.white60,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -961,8 +1079,8 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                           widget.onToggleFullScreen?.call();
                                           _resetHideTimer();
                                         },
-                                        size: 32,
-                                        iconSize: 18,
+                                        size: 44,
+                                        iconSize: 20,
                                       ),
                                   ],
                                 ),

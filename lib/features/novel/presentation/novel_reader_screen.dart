@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/services/pip_service.dart';
 import '../data/models/novel_model.dart';
 import '../data/novel_repository.dart';
 
@@ -45,8 +46,13 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
 
   bool _showControls = true;
   Timer? _controlsTimer;
+ // Throttle simpan riwayat dari scroll: maksimal sekali per 1,5 dtk,
+ // nilai terakhir tetap disimpan (trailing) + saat dispose.
+  Timer? _historySaveTimer;
+  double? _pendingHistoryProgress;
+  DateTime? _lastHistorySaveAt;
 
-  // Reader Preferences
+ // Reader Preferences
   double _fontSize = 17.0;
   final double _lineHeight = 1.8;
   String _fontFamily = 'System';
@@ -59,6 +65,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
   @override
   void initState() {
     super.initState();
+    PipService.instance.acquireKeepScreenOn(this);
     _currentChapterSlug = widget.chapterSlug;
     _chapters = widget.chapters.toList();
     _loadPreferences();
@@ -82,30 +89,73 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
 
   @override
   void dispose() {
+    PipService.instance.releaseKeepScreenOn(this);
     _controlsTimer?.cancel();
+    _historySaveTimer?.cancel();
+    _historySaveTimer = null;
+  // Simpan progres terakhir sebelum controller dibuang.
+    final pending = _pendingHistoryProgress;
+    _pendingHistoryProgress = null;
+    if (pending != null) {
+      _saveHistoryNow(pending);
+    } else if (_chapterData != null &&
+        _scrollController.hasClients &&
+        _scrollController.position.maxScrollExtent > 0) {
+      _saveHistoryNow(
+        (_scrollController.position.pixels /
+                _scrollController.position.maxScrollExtent)
+            .clamp(0.0, 1.0),
+      );
+    }
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _saveHistoryNow(double progress) {
+    if (_chapterData == null) return;
+    _lastHistorySaveAt = DateTime.now();
+    _repo.saveReadingHistory(
+      novelSlug: widget.novelSlug,
+      novelTitle: widget.novelTitle,
+      novelPoster: widget.novelPoster,
+      chapterSlug: _currentChapterSlug,
+      chapterTitle: _chapterData!.title,
+      progress: progress,
+    );
   }
 
   void _onScroll() {
     if (_chapterData == null) return;
     if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0) {
       final progress = (_scrollController.position.pixels / _scrollController.position.maxScrollExtent).clamp(0.0, 1.0);
-      _repo.saveReadingHistory(
-        novelSlug: widget.novelSlug,
-        novelTitle: widget.novelTitle,
-        novelPoster: widget.novelPoster,
-        chapterSlug: _currentChapterSlug,
-        chapterTitle: _chapterData!.title,
-        progress: progress,
-      );
+      _pendingHistoryProgress = progress;
+      final last = _lastHistorySaveAt;
+      final now = DateTime.now();
+      if (last == null ||
+          now.difference(last) >= const Duration(milliseconds: 1500)) {
+        _historySaveTimer?.cancel();
+        _historySaveTimer = null;
+        _pendingHistoryProgress = null;
+        _saveHistoryNow(progress);
+      } else {
+        _historySaveTimer ??= Timer(
+          const Duration(milliseconds: 1500) - now.difference(last),
+          () {
+            _historySaveTimer = null;
+            final pending = _pendingHistoryProgress;
+            _pendingHistoryProgress = null;
+            if (pending != null) _saveHistoryNow(pending);
+          },
+        );
+      }
     }
   }
 
   Future<void> _loadPreferences() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
       setState(() {
         _fontSize = prefs.getDouble(_kPrefFontSize) ?? 17.0;
         _fontFamily = prefs.getString(_kPrefFontFamily) ?? 'System';
@@ -127,6 +177,9 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
   }
 
   Future<void> _loadChapter(String slug) async {
+    _historySaveTimer?.cancel();
+    _historySaveTimer = null;
+    _pendingHistoryProgress = null;
     setState(() {
       _currentChapterSlug = slug;
       _loading = true;
@@ -173,7 +226,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
       case ReaderThemeMode.oled:
         return const Color(0xFF000000);
       case ReaderThemeMode.dark:
-        return const Color(0xFF141416);
+        return const Color(0xFF1A1426);
       case ReaderThemeMode.sepia:
         return const Color(0xFFF7EED6);
       case ReaderThemeMode.light:
@@ -246,7 +299,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
             final isDarkSheet = _themeMode == ReaderThemeMode.oled || _themeMode == ReaderThemeMode.dark;
-            final sheetBg = isDarkSheet ? const Color(0xFF16161C) : const Color(0xFFFBFBFB);
+            final sheetBg = isDarkSheet ? const Color(0xFF1C1628) : const Color(0xFFFBFBFB);
             final sheetFg = isDarkSheet ? Colors.white : Colors.black87;
 
             return Container(
@@ -286,7 +339,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // 1. Font Size
+         // 1. Font Size
                   Row(
                     children: [
                       Text('Ukuran Teks', style: TextStyle(color: sheetFg, fontSize: 14)),
@@ -321,7 +374,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                   ),
                   const Divider(height: 24, thickness: 0.5),
 
-                  // 2. Theme selector
+         // 2. Theme selector
                   Text('Warna Latar', style: TextStyle(color: sheetFg, fontSize: 14)),
                   const SizedBox(height: 12),
                   Row(
@@ -335,7 +388,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                   ),
                   const Divider(height: 28, thickness: 0.5),
 
-                  // 3. Font Family
+         // 3. Font Family
                   Text('Jenis Font', style: TextStyle(color: sheetFg, fontSize: 14)),
                   const SizedBox(height: 12),
                   Row(
@@ -569,9 +622,9 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
     if (_chapterData?.nextSlug != null && _chapterData!.nextSlug!.isNotEmpty) {
       _loadChapter(_chapterData!.nextSlug!);
     } else {
-      // Find index in _chapters
+   // Find index in _chapters
       final idx = _chapters.indexWhere((c) => c.slug == _currentChapterSlug);
-      // chapters usually in descending order (latest first): previous index is newer chapter
+   // chapters usually in descending order (latest first): previous index is newer chapter
       if (idx > 0) {
         _loadChapter(_chapters[idx - 1].slug);
       } else {
@@ -606,14 +659,14 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
       backgroundColor: _backgroundColor,
       body: Stack(
         children: [
-          // ── MAIN CONTENT ──
+     // ── MAIN CONTENT ──
           GestureDetector(
             onTap: _toggleControls,
             behavior: HitTestBehavior.translucent,
             child: _buildReaderBody(),
           ),
 
-          // ── FLOATING TOP APP BAR ──
+     // ── FLOATING TOP APP BAR ──
           AnimatedPositioned(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeInOut,
@@ -679,7 +732,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
             ),
           ),
 
-          // ── FLOATING BOTTOM BAR (CHAPTER NAVIGATION) ──
+     // ── FLOATING BOTTOM BAR (CHAPTER NAVIGATION) ──
           AnimatedPositioned(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeInOut,
@@ -801,7 +854,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Chapter Title
+       // Chapter Title
               Text(
                 chapter.title,
                 style: TextStyle(
@@ -824,7 +877,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
               Divider(color: _subtextColor.withValues(alpha: 0.2), thickness: 0.5),
               const SizedBox(height: 24),
 
-              // Paragraphs
+       // Paragraphs
               ...chapter.paragraphs.map(
                 (p) => Padding(
                   padding: const EdgeInsets.only(bottom: 18),
@@ -840,7 +893,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
               Divider(color: _subtextColor.withValues(alpha: 0.2), thickness: 0.5),
               const SizedBox(height: 24),
 
-              // Bottom Chapter Next/Prev CTA
+       // Bottom Chapter Next/Prev CTA
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

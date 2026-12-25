@@ -9,6 +9,7 @@ import '../../features/anime/data/models/anime_model.dart';
 import '../../features/anime/data/models/ylnime_extra_models.dart';
 import '../../features/anime/presentation/anime_detail_screen.dart';
 import '../../features/anime/presentation/anime_episode_player.dart';
+import '../../features/profile/presentation/history_screen.dart';
 import 'anime_watch_progress_service.dart';
 
 class HomeWidgetService {
@@ -50,6 +51,16 @@ class HomeWidgetService {
       final host = uri.host;
       final url = uri.queryParameters['url'];
 
+      // Tap header widget bookmark ("Lanjut Nonton") -> buka Riwayat Tontonan.
+      if (host == 'continue_list') {
+        Navigator.of(ctx).push(
+          MaterialPageRoute(builder: (_) => const HistoryScreen()),
+        );
+        return;
+      }
+      // Tap header widget terbaru ("MOKO") -> aplikasi sudah terbuka di home.
+      if (host == 'home') return;
+
       if (url != null && url.isNotEmpty) {
         if (host == 'anime' || host == 'continue') {
           // If it contains episode parameter, open episode player directly
@@ -87,11 +98,18 @@ class HomeWidgetService {
       final tempDir = await getTemporaryDirectory();
       final targetFile = File('${tempDir.path}/$filename');
 
+      // Header sama seperti pemuat gambar in-app (AppNetworkImage):
+      // CDN poster anime memblokir hotlink tanpa User-Agent/Referer.
       final dio = Dio(
         BaseOptions(
           connectTimeout: const Duration(seconds: 8),
           receiveTimeout: const Duration(seconds: 10),
           responseType: ResponseType.bytes,
+          headers: const {
+            'User-Agent':
+                'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+            'Referer': 'https://komiku.org/',
+          },
         ),
       );
 
@@ -114,6 +132,15 @@ class HomeWidgetService {
       final count = animeList.length > 10 ? 10 : animeList.length;
       final subList = animeList.sublist(0, count);
 
+      // Unduh poster paralel: unduhan berurutan bisa menahan penulisan data
+      // widget sampai ~100 detik bila CDN lambat, dan widget tidak pernah
+      // mendapat data bila aplikasi ditutup di tengah jalan.
+      final imagePaths = await Future.wait(
+        subList.asMap().entries.map(
+          (e) => _cacheWidgetImage(e.value.thumb, 'widget_latest_${e.key}.png'),
+        ),
+      );
+
       final itemsJson = <Map<String, dynamic>>[];
       for (int i = 0; i < subList.length; i++) {
         final a = subList[i];
@@ -123,17 +150,13 @@ class HomeWidgetService {
             : (a.status ?? 'Rilis Baru');
         final time = a.releasedOn ?? 'Baru Saja';
         final url = (a.url != null && a.url!.isNotEmpty) ? a.url! : a.id;
-        final imagePath = await _cacheWidgetImage(
-          a.thumb,
-          'widget_latest_$i.png',
-        );
 
         itemsJson.add({
           'title': title,
           'episode': episode,
           'time': time,
           'url': url,
-          'image': imagePath ?? '',
+          'image': imagePaths[i] ?? '',
         });
       }
 
@@ -152,11 +175,11 @@ class HomeWidgetService {
         }
       }
 
-      await HomeWidget.updateWidget(
+      final updated = await HomeWidget.updateWidget(
         name: 'AnimeLatestWidgetProvider',
         androidName: 'AnimeLatestWidgetProvider',
       );
-      debugPrint('[HomeWidgetService] Updated AnimeLatestWidgetProvider with ${itemsJson.length} items');
+      debugPrint('[HomeWidgetService] Updated AnimeLatestWidgetProvider with ${itemsJson.length} items (ok=$updated)');
     } catch (e) {
       debugPrint('[HomeWidgetService] updateLatestAnimeList error: $e');
     }
@@ -184,6 +207,13 @@ class HomeWidgetService {
       final count = continueList.length > 10 ? 10 : continueList.length;
       final subList = continueList.sublist(0, count);
 
+      // Unduh poster paralel (alasan sama seperti daftar anime terbaru).
+      final imagePaths = await Future.wait(
+        subList.asMap().entries.map(
+          (e) => _cacheWidgetImage(e.value.cover, 'widget_bookmark_${e.key}.png'),
+        ),
+      );
+
       final itemsJson = <Map<String, dynamic>>[];
       for (int i = 0; i < subList.length; i++) {
         final item = subList[i];
@@ -193,17 +223,13 @@ class HomeWidgetService {
         final episode = (ep != null && ep.isNotEmpty) ? ep : 'Episode Terakhir';
         final progress = item.progress.round().clamp(0, 100);
         final url = item.url ?? item.animeId ?? '';
-        final imagePath = await _cacheWidgetImage(
-          item.cover,
-          'widget_bookmark_$i.png',
-        );
 
         itemsJson.add({
           'title': title,
           'episode': episode,
           'progress': progress,
           'url': url,
-          'image': imagePath ?? '',
+          'image': imagePaths[i] ?? '',
         });
       }
 
@@ -222,11 +248,11 @@ class HomeWidgetService {
         }
       }
 
-      await HomeWidget.updateWidget(
+      final updated = await HomeWidget.updateWidget(
         name: 'AnimeBookmarkWidgetProvider',
         androidName: 'AnimeBookmarkWidgetProvider',
       );
-      debugPrint('[HomeWidgetService] Updated AnimeBookmarkWidgetProvider with ${itemsJson.length} items');
+      debugPrint('[HomeWidgetService] Updated AnimeBookmarkWidgetProvider with ${itemsJson.length} items (ok=$updated)');
     } catch (e) {
       debugPrint('[HomeWidgetService] updateContinueWatchingList error: $e');
     }

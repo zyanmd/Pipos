@@ -4,8 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/admob_service.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/widgets/ad_banner_widget.dart';
+import '../../../shared/widgets/glass_container.dart';
+import '../../../shared/widgets/app_bars.dart';
+import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../../shared/widgets/decorated_avatar.dart';
 import '../../../shared/widgets/smooth_avatar_decoration.dart';
 import '../data/avatar_decoration_repository.dart';
@@ -240,7 +245,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
           _previewDecoration = item;
         });
 
-        // Update AuthProvider current user state so profile updates immediately
+    // Update AuthProvider current user state so profile updates immediately
         final auth = context.read<AuthProvider>();
         if (auth.user != null) {
           auth.setUser(
@@ -297,7 +302,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? CupertinoColors.destructiveRed : const Color(0xFF34C759),
+        backgroundColor: isError ? CupertinoColors.destructiveRed : const Color(0xFFFFB43A),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         content: Row(
           children: [
@@ -333,53 +338,48 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
     final hasActiveDec = activeCode.isNotEmpty;
     final isPreviewEquipped = _previewDecoration != null && _isItemEquipped(_previewDecoration!, user);
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-      appBar: AppBar(
-        title: const Text(
-          'Bingkai Avatar',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
-        actions: [
-          if (hasActiveDec)
-            CupertinoButton(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              onPressed: _actionLoading ? null : _removeDecoration,
-              child: const Text(
-                'Lepas',
-                style: TextStyle(
-                  color: CupertinoColors.destructiveRed,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: FloatingBubbleAppBar(
+          title: 'Bingkai Avatar',
+          actions: [
+            if (hasActiveDec)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: BubbleActionPill(
+                  label: 'Lepas',
+                  height: 38,
+                  expanded: false,
+                  background: CupertinoColors.destructiveRed.withValues(alpha: 0.14),
+                  foreground: CupertinoColors.destructiveRed,
+                  onTap: _actionLoading ? null : _removeDecoration,
                 ),
               ),
+          ],
+        ),
+        body: Column(
+          children: [
+      // Interactive Hero Preview Section
+            _buildHeroPreviewSection(isDark, user, displayName, isPreviewEquipped),
+
+      // Categories & Filter Tabs
+            _buildCategoryFilters(isDark),
+
+      // Search Field
+            _buildSearchBar(isDark),
+
+      // Catalog Grid
+            Expanded(
+              child: _buildGridContent(isDark, user),
             ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Interactive Hero Preview Section
-          _buildHeroPreviewSection(isDark, user, displayName, isPreviewEquipped),
 
-          // Categories & Filter Tabs
-          _buildCategoryFilters(isDark),
-
-          // Search Field
-          _buildSearchBar(isDark),
-
-          // Catalog Grid
-          Expanded(
-            child: _buildGridContent(isDark, user),
-          ),
-
-          // AdMob Banner
-          const AdBannerWidget(
-            margin: EdgeInsets.fromLTRB(16, 4, 16, 8),
-          ),
-        ],
+      // AdMob Banner
+            const AdBannerWidget(
+              margin: EdgeInsets.fromLTRB(16, 4, 16, 8),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -395,26 +395,20 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
 
     return Container(
       width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 6, 16, 4),
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard : Colors.white,
-        border: Border(
-          bottom: BorderSide(
-            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-            width: 0.5,
-          ),
+        color: isDark ? const Color(0xFF1C1628) : Colors.white,
+        borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
+        border: Border.all(
+          color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
+          width: AppMetrics.borderWidth,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        boxShadow: isDark ? AppMetrics.softShadow : AppMetrics.lightSoftShadow,
       ),
       child: Column(
         children: [
-          // Live Avatar with frame overlay
+     // Live Avatar with frame overlay
           DecoratedAvatar(
             radius: 54,
             avatarUrl: user?.avatarUrl,
@@ -427,7 +421,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
           ),
           const SizedBox(height: 12),
 
-          // Decoration info name
+     // Decoration info name
           Text(
             _previewDecoration != null
                 ? _previewDecoration!.name
@@ -452,79 +446,56 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
           ),
           const SizedBox(height: 14),
 
-          // Equip Button & Controls
+     // Equip Button & Controls
           if (_previewDecoration != null)
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (isPreviewEquipped)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF34C759).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF34C759), width: 1),
+                      color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                      border: Border.all(color: const Color(0xFFFFB43A), width: AppMetrics.borderWidth),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(CupertinoIcons.checkmark_seal_fill, color: Color(0xFF34C759), size: 16),
+                        Icon(CupertinoIcons.checkmark_seal_fill, color: Color(0xFFFFB43A), size: 17),
                         SizedBox(width: 6),
                         Text(
                           'Sedang Digunakan',
                           style: TextStyle(
-                            color: Color(0xFF34C759),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
+                            color: Color(0xFFFFB43A),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
                           ),
                         ),
                       ],
                     ),
                   )
                 else
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-                    color: isDark ? Colors.white : Colors.black,
-                    borderRadius: BorderRadius.circular(22),
+                  BubbleButton(
+                    label: 'Gunakan Bingkai Ini',
+                    icon: CupertinoIcons.checkmark_alt,
+                    height: 44,
+                    loading: _actionLoading,
                     onPressed: _actionLoading ? null : () => _equipDecoration(_previewDecoration!),
-                    child: _actionLoading
-                        ? CupertinoActivityIndicator(color: isDark ? Colors.black : Colors.white)
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(CupertinoIcons.checkmark_alt, size: 16, color: isDark ? Colors.black : Colors.white),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Gunakan Bingkai Ini',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.black : Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
                   ),
                 if (_previewDecoration != null) ...[
                   const SizedBox(width: 10),
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
-                    borderRadius: BorderRadius.circular(22),
+                  BubbleButton(
+                    label: 'Batal',
+                    variant: BubbleButtonVariant.secondary,
+                    height: 44,
                     onPressed: () {
                       HapticFeedback.selectionClick();
                       setState(() {
                         _previewDecoration = null;
                       });
                     },
-                    child: Text(
-                      'Batal',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
-                    ),
                   ),
                 ],
               ],
@@ -572,8 +543,9 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
     final isSelected = isSpecialOwned ? _showOnlyOwned : (!_showOnlyOwned && _selectedCategory == id);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-      child: GestureDetector(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      child: BouncyTap(
+        scaleDown: 0.94,
         onTap: () {
           HapticFeedback.selectionClick();
           setState(() {
@@ -588,25 +560,26 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          height: AppMetrics.compactHeight,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: isSelected
                 ? (isDark ? Colors.white : Colors.black)
-                : (isDark ? AppColors.darkCard : const Color(0xFFF2F2F7)),
-            borderRadius: BorderRadius.circular(16),
+                : (isDark ? const Color(0xFF181822) : Colors.white),
+            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             border: Border.all(
               color: isSelected
                   ? (isDark ? Colors.white : Colors.black)
                   : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
-              width: 0.8,
+              width: AppMetrics.borderWidth,
             ),
           ),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                fontSize: AppMetrics.compactFontSize,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 color: isSelected
                     ? (isDark ? Colors.black : Colors.white)
                     : (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary),
@@ -621,21 +594,25 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
   Widget _buildSearchBar(bool isDark) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: CupertinoSearchTextField(
-        controller: _searchController,
-        placeholder: 'Cari nama bingkai...',
-        style: TextStyle(
-          fontSize: 14,
-          color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+      child: SizedBox(
+        height: 46,
+        child: CupertinoSearchTextField(
+          controller: _searchController,
+          placeholder: 'Cari nama bingkai...',
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+          style: TextStyle(
+            fontSize: 14.5,
+            color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+          ),
+          onSubmitted: (_) {
+            HapticFeedback.selectionClick();
+            _fetchDecorationsOnly();
+          },
+          onSuffixTap: () {
+            _searchController.clear();
+            _fetchDecorationsOnly();
+          },
         ),
-        onSubmitted: (_) {
-          HapticFeedback.selectionClick();
-          _fetchDecorationsOnly();
-        },
-        onSuffixTap: () {
-          _searchController.clear();
-          _fetchDecorationsOnly();
-        },
       ),
     );
   }
@@ -723,15 +700,15 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkCard : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isSelected
                             ? (isDark ? Colors.white : Colors.black)
                             : (isEquipped
-                                ? const Color(0xFF34C759)
-                                : (isDark ? AppColors.darkBorder : AppColors.lightBorder)),
-                        width: isSelected ? 2.0 : 1.0,
+                                ? const Color(0xFFFFB43A)
+                                : (isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08))),
+                        width: isSelected ? 2.0 : AppMetrics.borderWidth,
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -747,7 +724,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                         Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            // Frame Preview on circle dummy
+              // Frame Preview on circle dummy
                             SizedBox(
                               width: 68,
                               height: 68,
@@ -759,7 +736,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                                     height: 52,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+                                      color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                                     ),
                                     child: Icon(
                                       CupertinoIcons.person_fill,
@@ -794,7 +771,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                           ],
                         ),
 
-                        // Equipped Badge
+            // Equipped Badge
                         if (isEquipped)
                           Positioned(
                             top: 6,
@@ -802,7 +779,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(3),
                               decoration: const BoxDecoration(
-                                color: Color(0xFF34C759),
+                                color: Color(0xFFFFB43A),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -813,7 +790,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                             ),
                           ),
 
-                        // Owned Pill
+            // Owned Pill
                         if (item.isOwned && !isEquipped)
                           Positioned(
                             top: 6,
@@ -844,7 +821,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
           ),
         ),
 
-        // Lazy load loading indicator at bottom
+    // Lazy load loading indicator at bottom
         if (_isLoadingMore)
           const SliverToBoxAdapter(
             child: Padding(
@@ -875,7 +852,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
               child: Center(
                 child: CupertinoButton(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+                  color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                   borderRadius: BorderRadius.circular(16),
                   onPressed: _loadMore,
                   child: Text(

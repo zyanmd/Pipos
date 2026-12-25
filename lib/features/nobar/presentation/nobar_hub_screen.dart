@@ -14,7 +14,7 @@ import '../../../shared/widgets/ios_capsule_search_bar.dart';
 import '../../../shared/widgets/ios_capsule_text_field.dart';
 import '../../anime/data/anime_repository.dart';
 import '../../anime/data/models/anime_model.dart';
-import '../../community/presentation/forum_feed_screen.dart';
+import '../../chat/presentation/chat_screen.dart';
 import '../data/models/nobar_model.dart';
 import '../data/nobar_repository.dart';
 import 'nobar_room_screen.dart';
@@ -40,7 +40,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
   String? _joiningRoomCode;
   Timer? _refreshTimer;
 
-  // Private room code input
+ // Private room code input
   final TextEditingController _codeController = TextEditingController();
   final TextEditingController _passcodeController = TextEditingController();
   bool _isJoiningPrivate = false;
@@ -208,26 +208,26 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
       backgroundColor: isDark
           ? Colors.white.withValues(alpha: 0.10)
           : Colors.black.withValues(alpha: 0.06),
-      thumbColor: isDark ? const Color(0xFF2C2C2E) : Colors.white,
+      thumbColor: isDark ? AppColors.darkSurfaceAlt : Colors.white,
       padding: const EdgeInsets.all(3),
       children: {
         0: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 CupertinoIcons.play_circle_fill,
-                size: 13.5,
+                size: 14,
                 color: _activeTab == 0
                     ? (isDark ? Colors.white : Colors.black)
                     : (isDark ? Colors.white54 : Colors.black45),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 6),
               Text(
-                'Nobar Publik',
+                'Publik',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 12.5,
                   fontWeight: _activeTab == 0 ? FontWeight.w700 : FontWeight.w500,
                   color: _activeTab == 0
                       ? (isDark ? Colors.white : Colors.black)
@@ -238,22 +238,22 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
           ),
         ),
         1: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 CupertinoIcons.lock_fill,
-                size: 13.5,
+                size: 14,
                 color: _activeTab == 1
                     ? (isDark ? Colors.white : Colors.black)
                     : (isDark ? Colors.white54 : Colors.black45),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 6),
               Text(
-                'Kode Room',
+                'Kode',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 12.5,
                   fontWeight: _activeTab == 1 ? FontWeight.w700 : FontWeight.w500,
                   color: _activeTab == 1
                       ? (isDark ? Colors.white : Colors.black)
@@ -264,22 +264,22 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
           ),
         ),
         2: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                CupertinoIcons.square_list_fill,
-                size: 13.5,
+                CupertinoIcons.chat_bubble_2_fill,
+                size: 14,
                 color: _activeTab == 2
                     ? (isDark ? Colors.white : Colors.black)
                     : (isDark ? Colors.white54 : Colors.black45),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: 6),
               Text(
-                'Forum',
+                'Chat',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 12.5,
                   fontWeight: _activeTab == 2 ? FontWeight.w700 : FontWeight.w500,
                   color: _activeTab == 2
                       ? (isDark ? Colors.white : Colors.black)
@@ -315,33 +315,104 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // iOS Large Title & Action Bar
+        // Floating Bubble Title & Action Bar
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
+                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Text(
-                        _activeTab == 2 ? 'Forum' : 'Nobar',
-                        style: TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -1.0,
-                          color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
+                      Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        alignment: Alignment.centerLeft,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                              : Colors.white.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : Colors.black.withValues(alpha: 0.08),
+                            width: 1.0,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          _activeTab == 2 ? 'Chat Umum' : 'Nobar',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                            color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
+                          ),
                         ),
                       ),
+                      if (_activeTab == 2)
+                        BouncyTap(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            Navigator.of(context, rootNavigator: true).push(
+                              CupertinoPageRoute(
+                                builder: (_) => const ChatScreen(isEmbedded: false),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            height: 44,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                                  : Colors.white.withValues(alpha: 0.92),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.14)
+                                    : Colors.black.withValues(alpha: 0.08),
+                                width: 1.0,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  CupertinoIcons.arrow_up_left_arrow_down_right,
+                                  color: isDark ? Colors.white : Colors.black,
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Layar Penuh',
+                                  style: TextStyle(
+                                    color: isDark ? Colors.white : Colors.black,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       if (_activeTab != 2)
                         BouncyTap(
                           onTap: _openCreateRoomSheet,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6.5),
+                          height: 44,
+                          padding: const EdgeInsets.symmetric(horizontal: 18),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF007AFF),
-                            borderRadius: BorderRadius.circular(16),
+                            color: const Color(0xFFFFB43A),
+                            borderRadius: BorderRadius.circular(999),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF007AFF).withValues(alpha: 0.3),
+                                color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -350,13 +421,13 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(CupertinoIcons.add, color: Colors.white, size: 14),
-                              SizedBox(width: 4),
+                              Icon(CupertinoIcons.add, color: Colors.white, size: 19),
+                              SizedBox(width: 7),
                               Text(
                                 'Buat Room',
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 12,
+                                  fontSize: 14.5,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -368,7 +439,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                   ),
                 ),
 
-                // iOS Full-width Segmented Control
+        // iOS Full-width Segmented Control
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
                   child: SizedBox(
@@ -377,19 +448,19 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                   ),
                 ),
 
-                // Body content based on active tab
+        // Body content based on active tab
                 Expanded(
                   child: IndexedStack(
                   index: _activeTab,
                   children: [
-                    // Tab 0: Public Rooms
+          // Tab 0: Public Rooms
                     _buildPublicRoomsTab(isDark),
 
-                    // Tab 1: Private Room / Room Code
+          // Tab 1: Private Room / Room Code
                     _buildPrivateCodeTab(isDark),
 
-                    // Tab 2: Forum & Thread Berbasis Genre / Judul
-                    const ForumFeedScreen(
+          // Tab 2: Chat Umum Komunitas
+                    const ChatScreen(
                       isEmbedded: true,
                     ),
                   ],
@@ -413,63 +484,73 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
         onRefresh: () => _loadPublicRooms(),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
           children: [
-            const SizedBox(height: 60),
-            Center(
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05),
-                ),
-                child: const Icon(
-                  CupertinoIcons.play_rectangle_fill,
-                  size: 48,
-                  color: Color(0xFF007AFF),
+            Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkCard : AppColors.lightCard,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+                  width: 0.8,
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            const Center(
-              child: Text(
-                'Belum Ada Room Nobar Aktif',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: Text(
-                'Jadilah yang pertama membuat room nonton bareng anime favoritmu dan ajak teman-teman nonton bareng live!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: isDark ? Colors.white60 : Colors.black54,
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Center(
-              child: BouncyTap(
-                onTap: _openCreateRoomSheet,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF007AFF),
-                    borderRadius: BorderRadius.circular(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: const Color(0xFFFFB43A).withValues(alpha: 0.14),
+                    ),
+                    child: const Icon(
+                      CupertinoIcons.play_rectangle_fill,
+                      size: 32,
+                      color: Color(0xFFFFB43A),
+                    ),
                   ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(CupertinoIcons.plus_circle_fill, color: Colors.white, size: 18),
-                      SizedBox(width: 8),
-                      Text(
-                        'Buat Room Nobar Sekarang',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'Belum Ada Room Nobar Aktif',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Jadilah yang pertama membuat room nonton bareng anime favoritmu dan ajak teman-teman nonton bareng live!',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      height: 1.45,
+                      color: isDark ? Colors.white60 : Colors.black54,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  BouncyTap(
+                    onTap: _openCreateRoomSheet,
+                    child: Container(
+                      width: double.infinity,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFB43A),
+                        borderRadius: BorderRadius.circular(999),
                       ),
-                    ],
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(CupertinoIcons.plus_circle_fill, color: Colors.white, size: 22),
+                          SizedBox(width: 9),
+                          Text(
+                            'Buat Room Nobar Sekarang',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ],
@@ -487,23 +568,25 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
           final room = _publicRooms[index];
           return _buildRoomCard(room, isDark);
         },
-      ),
+cacheExtent: 400,
+),
     );
   }
 
   Widget _buildRoomCard(NobarRoomModel room, bool isDark) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : AppColors.lightCard,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+          color: isDark ? Colors.white.withValues(alpha: 0.09) : Colors.black.withValues(alpha: 0.06),
+          width: 0.8,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
+            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
+            blurRadius: 8,
             offset: const Offset(0, 4),
           ),
         ],
@@ -511,31 +594,32 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(24),
           onTap: () => _joinPublicRoom(room),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(16),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Anime Poster Thumbnail
+        // Anime Poster Thumbnail
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
-                    width: 72,
-                    height: 100,
+                    width: 78,
+                    height: 110,
                     color: isDark ? Colors.white10 : Colors.black12,
                     child: room.animePoster.isNotEmpty
                         ? Image.network(
                             room.animePoster,
                             fit: BoxFit.cover,
+                            cacheWidth: 240,
                             errorBuilder: (_, __, ___) => const Icon(CupertinoIcons.film, color: Colors.grey),
                           )
                         : const Icon(CupertinoIcons.film, color: Colors.grey),
                   ),
                 ),
-                const SizedBox(width: 12),
-                // Room Info
+                const SizedBox(width: 14),
+        // Room Info
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -543,10 +627,10 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                             decoration: BoxDecoration(
                               color: const Color(0xFFFF3B30).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(999),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
@@ -556,7 +640,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                                 Text(
                                   'LIVE NOBAR',
                                   style: TextStyle(
-                                    fontSize: 9,
+                                    fontSize: 9.5,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xFFFF3B30),
                                   ),
@@ -565,82 +649,83 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                             ),
                           ),
                           const Spacer(),
-                          // Participant Count
+             // Participant Count
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
                               color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(999),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(CupertinoIcons.person_2_fill, size: 12, color: Color(0xFF007AFF)),
-                                const SizedBox(width: 4),
+                                const Icon(CupertinoIcons.person_2_fill, size: 12, color: Color(0xFFFFB43A)),
+                                const SizedBox(width: 5),
                                 Text(
                                   '${room.participantsCount} Nonton',
-                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Text(
                         room.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, letterSpacing: -0.3),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
                         '${room.animeTitle} • Eps ${room.episodeNumber}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 12.5,
                           color: isDark ? Colors.white60 : Colors.black54,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      // Host info & Join button
+                      const SizedBox(height: 12),
+           // Host info & Join button
                       Row(
                         children: [
                           DecoratedAvatar(
                             avatarUrl: room.hostAvatar,
-                            radius: 10,
+                            radius: 12,
                             fallbackName: room.hostUsername,
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Host: ${room.hostUsername}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: isDark ? Colors.white70 : Colors.black87,
                               ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF007AFF),
-                              borderRadius: BorderRadius.circular(12),
+                              color: const Color(0xFFFFB43A),
+                              borderRadius: BorderRadius.circular(999),
                             ),
                             child: _joiningRoomCode == room.code
                                 ? const SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CupertinoActivityIndicator(color: Colors.white, radius: 7),
+                                    width: 16,
+                                    height: 16,
+                                    child: CupertinoActivityIndicator(color: Colors.white, radius: 8),
                                   )
                                 : const Text(
                                     'Gabung',
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 11.5,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -662,38 +747,46 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const SizedBox(height: 10),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFFFF9500).withValues(alpha: 0.15),
+        const SizedBox(height: 6),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                color: const Color(0xFFFF9500).withValues(alpha: 0.15),
+              ),
+              child: const Icon(CupertinoIcons.lock_shield_fill, color: Color(0xFFFF9500), size: 28),
             ),
-            child: const Icon(CupertinoIcons.lock_shield_fill, color: Color(0xFFFF9500), size: 40),
-          ),
-        ),
-        const SizedBox(height: 16),
-        const Center(
-          child: Text(
-            'Masuk Room Nobar Teman',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Center(
-          child: Text(
-            'Minta kode room 6 karakter (misal: MK8291) dari temanmu untuk langsung bergabung ke nobar privat.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12.5,
-              color: isDark ? Colors.white60 : Colors.black54,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Masuk Room Nobar Teman',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.4),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Minta kode room 6 karakter dari temanmu untuk bergabung ke nobar privat.',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      height: 1.35,
+                      color: isDark ? Colors.white60 : Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ),
         const SizedBox(height: 24),
 
-        // Room Code Input Box
+    // Room Code Input Box
         Text(
           'KODE ROOM NOBAR',
           style: TextStyle(
@@ -718,7 +811,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
         ),
         const SizedBox(height: 16),
 
-        // Passcode Input (Optional)
+    // Passcode Input (Optional)
         Text(
           'KODE SANDI / PASSCODE (OPSIONAL)',
           style: TextStyle(
@@ -738,18 +831,18 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
         ),
         const SizedBox(height: 24),
 
-        // Join Button
+    // Join Button
         BouncyTap(
           onTap: _isJoiningPrivate ? () {} : _joinPrivateRoom,
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 14),
+            height: 52,
             decoration: BoxDecoration(
-              color: const Color(0xFF007AFF),
-              borderRadius: BorderRadius.circular(16),
+              color: const Color(0xFFFFB43A),
+              borderRadius: BorderRadius.circular(999),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF007AFF).withValues(alpha: 0.3),
+                  color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -780,9 +873,6 @@ class CreateNobarRoomSheet extends StatefulWidget {
   final String? initialAnimeId;
   final String? initialAnimeTitle;
   final String? initialAnimeThumb;
-  final String? initialEpisodeId;
-  final String? initialEpisodeLabel;
-  final String? initialEpisodeUrl;
 
   const CreateNobarRoomSheet({
     super.key,
@@ -790,9 +880,6 @@ class CreateNobarRoomSheet extends StatefulWidget {
     this.initialAnimeId,
     this.initialAnimeTitle,
     this.initialAnimeThumb,
-    this.initialEpisodeId,
-    this.initialEpisodeLabel,
-    this.initialEpisodeUrl,
   });
 
   @override
@@ -808,12 +895,35 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
   bool _isSearching = false;
   bool _isLoadingEpisodes = false;
   bool _isCreating = false;
+ // Teks progres di tombol buat room (bukan spinner diam tanpa keterangan).
+  String _creatingStatus = 'Membuat room...';
 
   List<AnimeModel> _searchResults = [];
   AnimeModel? _selectedAnime;
   AnimeDetailModel? _animeDetail;
   EpisodeModel? _selectedEpisode;
   String? _resolvedStreamUrl;
+
+  EpisodeModel? _findEpisodeOne(List<EpisodeModel> episodes) {
+    if (episodes.isEmpty) return null;
+    for (final ep in episodes) {
+      final num = AnimeWatchProgressService.extractEpisodeNumber(ep.episodeNumber) ??
+          AnimeWatchProgressService.extractEpisodeNumber(ep.label) ??
+          AnimeWatchProgressService.extractEpisodeNumber(ep.id);
+      if (num == '1') return ep;
+    }
+    return episodes.last;
+  }
+
+ /// Label nomor episode awal yang dipilih otomatis (untuk info "Mulai dari…").
+  String _firstEpisodeLabel() {
+    final ep = _selectedEpisode;
+    if (ep == null) return '1';
+    return AnimeWatchProgressService.extractEpisodeNumber(ep.episodeNumber) ??
+        AnimeWatchProgressService.extractEpisodeNumber(ep.label) ??
+        AnimeWatchProgressService.extractEpisodeNumber(ep.id) ??
+        ep.label;
+  }
 
   @override
   void initState() {
@@ -845,16 +955,9 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
           _animeDetail = detail;
           _isLoadingEpisodes = false;
           if (detail.episodes.isNotEmpty) {
-            EpisodeModel? matched;
-            if (widget.initialEpisodeId != null && widget.initialEpisodeId!.isNotEmpty) {
-              matched = detail.episodes.cast<EpisodeModel?>().firstWhere(
-                (ep) => ep?.id == widget.initialEpisodeId ||
-                    ep?.url == widget.initialEpisodeUrl ||
-                    ep?.label == widget.initialEpisodeLabel,
-                orElse: () => null,
-              );
-            }
-            _onSelectEpisode(matched ?? detail.episodes.first);
+      // Room selalu mulai dari episode awal — tidak ada pilih episode
+      // saat membuat room.
+            _onSelectEpisode(_findEpisodeOne(detail.episodes) ?? detail.episodes.first);
           }
         });
       }
@@ -921,7 +1024,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
           _animeDetail = detail;
           _isLoadingEpisodes = false;
           if (detail.episodes.isNotEmpty) {
-            _onSelectEpisode(detail.episodes.first);
+            _onSelectEpisode(_findEpisodeOne(detail.episodes) ?? detail.episodes.first);
           }
         });
       }
@@ -935,11 +1038,16 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
       _selectedEpisode = ep;
       _resolvedStreamUrl = null;
     });
+    await _resolveEpisodeStream(ep);
+  }
 
-    var epUrl = ep.url ?? '';
+  Future<void> _resolveEpisodeStream(EpisodeModel ep) async {
+    var epUrl = (ep.url != null && ep.url!.isNotEmpty) ? ep.url! : '';
+    final slug = _selectedAnime != null && _selectedAnime!.id.isNotEmpty
+        ? AnimeWatchProgressService.cleanAnimeSlug(_selectedAnime!.id)
+        : '';
     if (epUrl.isEmpty || (!epUrl.contains('episode=') && !epUrl.contains('ylnime.com'))) {
-      if (_selectedAnime != null && _selectedAnime!.id.isNotEmpty) {
-        final slug = AnimeWatchProgressService.cleanAnimeSlug(_selectedAnime!.id);
+      if (slug.isNotEmpty) {
         final epNum = AnimeWatchProgressService.extractEpisodeNumber(ep.episodeNumber) ??
             AnimeWatchProgressService.extractEpisodeNumber(ep.label) ??
             AnimeWatchProgressService.extractEpisodeNumber(ep.id) ?? '1';
@@ -949,9 +1057,12 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
 
     if (epUrl.isNotEmpty) {
       try {
-        final streams = await AnimeRepository.instance.ylnimeEpisode(epUrl);
+        final streams = await AnimeRepository.instance.ylnimeEpisode(
+          epUrl,
+          seriesSlug: slug.isNotEmpty ? slug : null,
+        );
         if (mounted && streams != null) {
-          var stream = streams.bestPlayable?.proxyUrl ?? streams.bestPlayable?.url ?? '';
+          var stream = preferFastStreamUrl(streams.bestPlayable);
           if (stream.isNotEmpty) {
             if (stream.startsWith('/')) {
               stream = '${ApiConfig.ipv4BaseUrl}$stream';
@@ -972,21 +1083,51 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
       return;
     }
     if (_selectedEpisode == null) {
-      _showError('Pilih episode anime');
-      return;
+   // Daftar episode belum berhasil dimuat — coba muat sekali lagi
+   // sebelum menyerah (room tidak boleh dibuat tanpa episode awal).
+   // Hanya daftar episode yang ditunggu; stream TIDAK ditunggu di sini.
+      setState(() {
+        _isCreating = true;
+        _creatingStatus = 'Memuat daftar episode...';
+      });
+      try {
+        final cleanId = AnimeWatchProgressService.cleanAnimeSlug(_selectedAnime!.id);
+        final detail = await AnimeRepository.instance
+            .detail(cleanId.isNotEmpty ? cleanId : _selectedAnime!.id)
+            .timeout(const Duration(seconds: 25));
+        if (mounted && detail.episodes.isNotEmpty) {
+          _animeDetail = detail;
+     // Mulai resolve stream di latar; jangan ditunggu.
+          unawaited(
+            _onSelectEpisode(
+              _findEpisodeOne(detail.episodes) ?? detail.episodes.first,
+            ),
+          );
+        }
+      } catch (_) {}
+      if (!mounted) return;
+      setState(() => _isCreating = false);
+      if (_selectedEpisode == null) {
+        _showError('Daftar episode gagal dimuat. Coba lagi atau pilih anime lain.');
+        return;
+      }
     }
-    if (_resolvedStreamUrl == null || _resolvedStreamUrl!.isEmpty) {
-      _showError('Menghubungkan stream video episode, coba pilih episode lagi');
-      return;
-    }
-
     final title = _titleController.text.trim();
     if (title.isEmpty) {
       _showError('Judul room tidak boleh kosong');
       return;
     }
 
-    setState(() => _isCreating = true);
+  // Room dibuat SEKETIKA tanpa menunggu resolve stream. Scrape episode
+  // dingin terukur belasan sampai puluhan detik; menunggu di sheet bikin
+  // tombol spinner lama dan sering berakhir error. Stream yang belum
+  // siap menyusul di layar room: host me-resolve lalu menyiarkannya ke
+  // penonton (endpoint ganti episode), penonton melihat keadaan
+  // "Menghubungkan ke stream nobar..." yang jelas.
+    setState(() {
+      _isCreating = true;
+      _creatingStatus = 'Membuat room...';
+    });
     final auth = Provider.of<AuthProvider>(context, listen: false);
     final user = auth.user;
 
@@ -1001,7 +1142,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
       episodeNumber: (_selectedEpisode!.episodeNumber != null && _selectedEpisode!.episodeNumber!.isNotEmpty)
           ? _selectedEpisode!.episodeNumber!
           : '1',
-      streamUrl: _resolvedStreamUrl!,
+      streamUrl: _resolvedStreamUrl ?? '',
       isPrivate: _isPrivate,
       passcode: _passcodeController.text.trim(),
       username: user?.username ?? 'Host',
@@ -1052,7 +1193,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
         top: false,
         child: Column(
           children: [
-            // Drag bar & Header
+      // Drag bar & Header
             Container(
               margin: const EdgeInsets.symmetric(vertical: 10),
               width: 36,
@@ -1084,7 +1225,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // 1. Room Title
+         // 1. Room Title
                   const Text('Judul Room', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
                   IosCapsuleTextField(
@@ -1095,7 +1236,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
                   ),
                   const SizedBox(height: 14),
 
-                  // 2. Select Anime
+         // 2. Select Anime
                   const Text('Pilih Anime', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
                   IosCapsuleSearchBar(
@@ -1110,7 +1251,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
                   ),
                   const SizedBox(height: 8),
 
-                  // Horizontal Anime List
+         // Horizontal Anime List
                   if (_isSearching)
                     const Center(child: Padding(padding: EdgeInsets.all(16), child: CupertinoActivityIndicator()))
                   else if (_searchResults.isNotEmpty)
@@ -1130,7 +1271,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: isSelected ? const Color(0xFF007AFF) : Colors.transparent,
+                                  color: isSelected ? const Color(0xFFFFB43A) : Colors.transparent,
                                   width: 2.5,
                                 ),
                               ),
@@ -1143,6 +1284,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
                                         a.thumb ?? '',
                                         fit: BoxFit.cover,
                                         width: double.infinity,
+                                        cacheWidth: 240,
                                         errorBuilder: (_, __, ___) => const Icon(CupertinoIcons.film),
                                       ),
                                     ),
@@ -1162,51 +1304,58 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
                             ),
                           );
                         },
-                      ),
+cacheExtent: 400,
+),
                     ),
                   const SizedBox(height: 14),
 
-                  // 3. Select Episode
+         // 3. Episode awal — room selalu mulai dari episode 1,
+         // tidak ada pilih episode saat membuat room. Episode bisa
+         // diganti setelah room jalan (strip episode di room).
                   if (_selectedAnime != null) ...[
-                    Text(
-                      'Pilih Episode ${_selectedAnime!.title}',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 6),
                     if (_isLoadingEpisodes)
-                      const Center(child: Padding(padding: EdgeInsets.all(12), child: CupertinoActivityIndicator()))
-                    else if (_animeDetail != null && _animeDetail!.episodes.isNotEmpty)
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: _animeDetail!.episodes.take(20).map((ep) {
-                          final isSelected = _selectedEpisode?.url == ep.url;
-                          return BouncyTap(
-                            onTap: () => _onSelectEpisode(ep),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? const Color(0xFF007AFF)
-                                    : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                'Eps ${(ep.episodeNumber != null && ep.episodeNumber!.isNotEmpty) ? ep.episodeNumber : ep.label}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                  color: isSelected ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
-                                ),
-                              ),
+                      const Row(
+                        children: [
+                          CupertinoActivityIndicator(radius: 8),
+                          SizedBox(width: 8),
+                          Text(
+                            'Memuat episode…',
+                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                          ),
+                        ],
+                      )
+                    else if (_selectedEpisode != null)
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Color(0xFFFFB43A).withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(999),
                             ),
-                          );
-                        }).toList(),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(CupertinoIcons.play_fill, size: 11, color: Color(0xFFFFB43A)),
+                                SizedBox(width: 5),
+                                Text(
+                                  'Mulai dari Episode ${_firstEpisodeLabel()}',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFFFB43A)),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      const Text(
+                        'Daftar episode gagal dimuat — coba pilih anime lain.',
+                        style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                     const SizedBox(height: 16),
                   ],
 
-                  // 4. Room Privacy Toggle
+         // 4. Room Privacy Toggle
                   Row(
                     children: [
                       const Expanded(
@@ -1223,7 +1372,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
                       ),
                       CupertinoSwitch(
                         value: _isPrivate,
-                        activeTrackColor: const Color(0xFF007AFF),
+                        activeTrackColor: const Color(0xFFFFB43A),
                         onChanged: (val) => setState(() => _isPrivate = val),
                       ),
                     ],
@@ -1250,19 +1399,34 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
                   ],
                   const SizedBox(height: 24),
 
-                  // Submit Button
+         // Submit Button
                   BouncyTap(
                     onTap: _isCreating ? () {} : _submitCreate,
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF007AFF),
+                        color: const Color(0xFFFFB43A),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Center(
                         child: _isCreating
-                            ? const CupertinoActivityIndicator(color: Colors.white, radius: 11)
+                            ? Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const CupertinoActivityIndicator(color: Colors.white, radius: 11),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    _creatingStatus,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              )
                             : const Text(
                                 'Mulai Nonton Bareng 🎬',
                                 style: TextStyle(

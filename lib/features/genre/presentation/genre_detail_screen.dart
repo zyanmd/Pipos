@@ -151,28 +151,26 @@ class _GenreDetailScreenState extends State<GenreDetailScreen> {
     required bool isDark,
   }) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 44,
+      height: 44,
       margin: const EdgeInsets.only(right: 12),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(999),
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
+              color: isDark ? const Color(0xFF1C1628) : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                width: 0.5,
+                width: 1.0,
               ),
             ),
             child: Icon(
               icon,
-              size: 18,
+              size: 20,
               color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
             ),
           ),
@@ -206,21 +204,87 @@ class _GenreDetailScreenState extends State<GenreDetailScreen> {
               parent: AlwaysScrollableScrollPhysics(),
             ),
             slivers: [
-              // iOS Large Title SliverAppBar matching AnimeHomeScreen
+       // Floating Bubble Top Bar (Matches ComicHomeScreen)
               SliverAppBar(
-                expandedHeight: 112,
+                toolbarHeight: 62,
+                floating: true,
                 pinned: true,
-                stretch: true,
-                backgroundColor: isDark
-                    ? AppColors.iosBackgroundDark.withValues(alpha: 0.85)
-                    : AppColors.iosBackgroundLight.withValues(alpha: 0.85),
+                backgroundColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                automaticallyImplyLeading: false,
+                leadingWidth: Navigator.canPop(context) ? 58 : null,
                 leading: Navigator.canPop(context)
-                    ? CupertinoNavigationBarBackButton(
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                        onPressed: () => Navigator.maybePop(context),
+                    ? Padding(
+                        padding: const EdgeInsets.only(left: 10),
+                        child: Center(
+                          child: _buildIosActionButton(
+                            icon: CupertinoIcons.chevron_back,
+                            onTap: () => Navigator.maybePop(context),
+                            isDark: isDark,
+                          ),
+                        ),
                       )
                     : null,
+                titleSpacing: Navigator.canPop(context) ? 4 : 14,
+                title: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF1C1628).withValues(alpha: 0.92)
+                          : Colors.white.withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            widget.genre.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                              letterSpacing: -0.4,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: widget.isAnime
+                                ? (isDark ? Colors.white : Colors.black).withValues(alpha: 0.14)
+                                : const Color(0xFFFFB43A).withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            widget.isAnime ? 'Anime' : 'Komik',
+                            style: TextStyle(
+                              color: widget.isAnime
+                                  ? (isDark ? Colors.white : Colors.black)
+                                  : const Color(0xFFFFB43A),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 actions: [
                   _buildIosActionButton(
                     icon: CupertinoIcons.arrow_clockwise,
@@ -231,69 +295,9 @@ class _GenreDetailScreenState extends State<GenreDetailScreen> {
                     isDark: isDark,
                   ),
                 ],
-                flexibleSpace: LayoutBuilder(
-                  builder: (ctx, constraints) {
-                    final currentHeight = constraints.maxHeight;
-                    const minHeight = kToolbarHeight;
-                    const maxHeight = 112.0;
-                    final shrinkProgress = (1 - ((currentHeight - minHeight) / (maxHeight - minHeight))).clamp(0.0, 1.0);
-                    final isShrunk = shrinkProgress > 0.6;
-
-                    return FlexibleSpaceBar(
-                      centerTitle: isShrunk,
-                      titlePadding: EdgeInsets.only(
-                        left: isShrunk ? 0 : 16,
-                        right: isShrunk ? 0 : 16,
-                        bottom: isShrunk ? 13 : 12,
-                      ),
-                      title: Row(
-                        mainAxisSize: isShrunk ? MainAxisSize.min : MainAxisSize.max,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              widget.genre.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: isShrunk ? 17 : 32,
-                                fontWeight: isShrunk ? FontWeight.w600 : FontWeight.w700,
-                                color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                                letterSpacing: isShrunk ? -0.4 : -1.0,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                            decoration: BoxDecoration(
-                              color: widget.isAnime
-                                  ? (isDark ? Colors.white : Colors.black).withValues(alpha: isDark ? 0.20 : 0.12)
-                                  : const Color(0xFF0A84FF).withValues(alpha: isDark ? 0.20 : 0.12),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: widget.isAnime
-                                    ? (isDark ? Colors.white : Colors.black).withValues(alpha: 0.35)
-                                    : const Color(0xFF0A84FF).withValues(alpha: 0.35),
-                                width: 0.5,
-                              ),
-                            ),
-                            child: Text(
-                              widget.isAnime ? 'Anime' : 'Komik',
-                              style: TextStyle(
-                                color: widget.isAnime ? (isDark ? Colors.white : Colors.black) : const Color(0xFF0A84FF),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
               ),
 
-              // Content Area
+       // Content Area
               if (_loading)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -408,7 +412,7 @@ class _GenreDetailScreenState extends State<GenreDetailScreen> {
                   ),
                 ),
 
-              // Bottom clearance for floating navbar
+       // Bottom clearance for floating navbar
               SliverToBoxAdapter(
                 child: SizedBox(height: Responsive.bottomNavPadding(context)),
               ),

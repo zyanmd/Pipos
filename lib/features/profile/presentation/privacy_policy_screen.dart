@@ -1,9 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/donation_service.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../core/utils/responsive.dart';
+import '../../../shared/widgets/app_bars.dart';
+import '../../../shared/widgets/glass_container.dart';
 
 /// Apple iOS HIG compliant Privacy Policy Screen ("Kebijakan Privasi").
 /// Explains transparent data handling, Google Sign-In, permanent account deletion rights,
@@ -15,65 +17,42 @@ class PrivacyPolicyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
-      appBar: AppBar(
-        backgroundColor: isDark
-            ? const Color(0xFF1C1C1E).withValues(alpha: 0.9)
-            : Colors.white.withValues(alpha: 0.9),
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: Icon(
-            CupertinoIcons.back,
-            color: isDark ? Colors.white : Colors.black87,
-          ),
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            Navigator.pop(context);
-          },
-        ),
-        title: Text(
-          'Kebijakan Privasi',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white : Colors.black87,
-            letterSpacing: -0.3,
-          ),
-        ),
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: Responsive.isDesktop(context)
-                ? Responsive.maxProfileWidth
-                : double.infinity,
-          ),
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-            children: [
-              // Header Card
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: isDark
-                        ? [const Color(0xFF1C1C1E), const Color(0xFF2C2C2E)]
-                        : [Colors.white, const Color(0xFFF9F9FB)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.1)
-                        : Colors.black.withValues(alpha: 0.06),
-                  ),
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: const FloatingBubbleAppBar(title: 'Kebijakan Privasi'),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: Responsive.isDesktop(context)
+                  ? Responsive.maxProfileWidth
+                  : double.infinity,
+            ),
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              children: [
+        // Header Card
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: isDark
+                          ? [AppColors.darkSurface, AppColors.darkSurfaceAlt]
+                          : [Colors.white, const Color(0xFFF9F9FB)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.1)
+                          : Colors.black.withValues(alpha: 0.06),
+                      width: AppMetrics.borderWidth,
+                    ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
-                      blurRadius: 15,
+                      blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
                   ],
@@ -85,15 +64,15 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       height: 58,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF34C759), Color(0xFF30D158)],
+                          colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF34C759).withValues(alpha: 0.35),
-                            blurRadius: 12,
+                            color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                            blurRadius: 8,
                             offset: const Offset(0, 4),
                           ),
                         ],
@@ -147,12 +126,12 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              // Sections
+       // Sections
               _buildSection(
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.info_circle_fill,
-                iconColor: const Color(0xFF007AFF),
+                iconColor: const Color(0xFFFFB43A),
                 title: '1. Pendahuluan',
                 content:
                     'Selamat datang di MOKO! Privasi dan perlindungan data pribadi Anda adalah prioritas utama kami. Dokumen Kebijakan Privasi ini menjelaskan bagaimana MOKO mengumpulkan, menggunakan, menyimpan, dan melindungi informasi pribadi Anda saat menggunakan aplikasi kami di seluruh platform (Android, Web, dan Desktop).',
@@ -162,7 +141,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.person_crop_circle_fill_badge_checkmark,
-                iconColor: const Color(0xFF5856D6),
+                iconColor: const Color(0xFFFFB43A),
                 title: '2. Data yang Kami Kumpulkan',
                 content:
                     'Kami mengumpulkan informasi yang minimal dan relevan semata-mata untuk mengoptimalkan pengalaman Anda:\n\n'
@@ -191,7 +170,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.lock_shield_fill,
-                iconColor: const Color(0xFF34C759),
+                iconColor: const Color(0xFFFFB43A),
                 title: '4. Keamanan & Perlindungan Data',
                 content:
                     'Kami menerapkan langkah-langkah keamanan berstandar industri:\n\n'
@@ -204,7 +183,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.link,
-                iconColor: const Color(0xFFAF52DE),
+                iconColor: const Color(0xFFFFB43A),
                 title: '5. Layanan Pihak Ketiga & Iklan',
                 content:
                     'Aplikasi MOKO berintegrasi dengan beberapa mitra tepercaya:\n\n'
@@ -229,7 +208,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.envelope_fill,
-                iconColor: const Color(0xFF007AFF),
+                iconColor: const Color(0xFFFFB43A),
                 title: '7. Kontak & Pengaduan',
                 content:
                     'Apabila Anda memiliki pertanyaan, saran, atau permintaan terkait privasi data Anda, silakan hubungi tim pengembang MOKO melalui kanal komunitas atau kirimkan dukungan melalui platform Sociabuzz.',
@@ -237,7 +216,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // Donation CTA Card
+       // Donation CTA Card
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
@@ -246,11 +225,11 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFFFF0000).withValues(alpha: 0.3),
-                      blurRadius: 12,
+                      blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
                   ],
@@ -316,6 +295,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -332,11 +312,12 @@ class PrivacyPolicyScreen extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark
               ? AppColors.darkBorder
               : Colors.black.withValues(alpha: 0.06),
+          width: AppMetrics.borderWidth,
         ),
         boxShadow: [
           BoxShadow(
@@ -352,10 +333,10 @@ class PrivacyPolicyScreen extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
                   color: iconColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 ),
                 child: Icon(icon, color: iconColor, size: 20),
               ),

@@ -7,6 +7,8 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/models/mal_models.dart';
 import '../../../../core/services/mal_service.dart';
 import '../../../../shared/widgets/ios_capsule_text_field.dart';
+import '../../../../shared/widgets/bubble_decorations.dart';
+
 import '../mal_integration_screen.dart';
 
 /// Card interaktif MyAnimeList di halaman detail anime
@@ -54,7 +56,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
     }
   }
 
-  /// Membuka modal pencarian manual MyAnimeList
+ /// Membuka modal pencarian manual MyAnimeList
   void _showManualSearchSheet(BuildContext context, bool isDark) {
     showModalBottomSheet(
       context: context,
@@ -91,7 +93,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
     );
   }
 
-  /// Menambah 1 episode secara instan langsung dari card
+ /// Menambah 1 episode secara instan langsung dari card
   Future<void> _quickIncrementEpisode() async {
     if (_malAnime == null || _isUpdating) return;
     HapticFeedback.lightImpact();
@@ -207,7 +209,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
               ),
               const SizedBox(height: 16),
 
-              // Header: MAL Title & Action Buttons (Simpan Cepat di Atas)
+       // Header: MAL Title & Action Buttons (Simpan Cepat di Atas)
               Row(
                 children: [
                   Container(
@@ -239,7 +241,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  // Tombol Simpan langsung di header atas
+         // Tombol Simpan langsung di header atas
                   CupertinoButton.filled(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     borderRadius: BorderRadius.circular(10),
@@ -256,7 +258,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
               ),
               const SizedBox(height: 10),
 
-              // Baris Opsi: Ganti Judul & Putuskan Sambungan
+       // Baris Opsi: Ganti Judul & Putuskan Sambungan
               Row(
                 children: [
                   CupertinoButton(
@@ -346,7 +348,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
               ),
               const SizedBox(height: 14),
 
-              // Status Tontonan
+       // Status Tontonan
               Text(
                 'Status Tontonan',
                 style: GoogleFonts.inter(
@@ -369,7 +371,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
               ),
               const SizedBox(height: 16),
 
-              // Episode Ditonton Row (Minus, Counter/Tap to Type, Plus)
+       // Episode Ditonton Row (Minus, Counter/Tap to Type, Plus)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -424,6 +426,12 @@ class _MalDetailCardState extends State<MalDetailCard> {
                               ],
                             ),
                           );
+                          unawaited(
+                            Future<void>.delayed(
+                              const Duration(milliseconds: 350),
+                              ctrl.dispose,
+                            ),
+                          );
                           if (newEp != null) {
                             setModalState(() {
                               selectedEpisodes = newEp;
@@ -469,7 +477,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
                 ],
               ),
 
-              // Quick Preset Episode Pills
+       // Quick Preset Episode Pills
               Padding(
                 padding: const EdgeInsets.only(top: 4, bottom: 12),
                 child: Wrap(
@@ -513,30 +521,18 @@ class _MalDetailCardState extends State<MalDetailCard> {
                 ),
               ),
 
-              // Simpan Button Langsung di Bawah Kontrol Episode (Sangat Mudah Dijangkau)
-              SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: CupertinoButton.filled(
-                  borderRadius: BorderRadius.circular(14),
-                  padding: EdgeInsets.zero,
-                  onPressed: _isUpdating ? null : doSave,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(CupertinoIcons.checkmark_alt, size: 18),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Simpan ke MyAnimeList',
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 14.5),
-                      ),
-                    ],
-                  ),
-                ),
+       // Simpan Button (Moko Bubble CTA)
+              BubbleCta(
+                icon: CupertinoIcons.checkmark_alt,
+                label: 'Simpan ke MyAnimeList',
+                gradient: const [Color(0xFF2E51A2), Color(0xFF3F63BE)],
+                foreground: Colors.white,
+                loading: _isUpdating,
+                onTap: doSave,
               ),
               const SizedBox(height: 14),
 
-              // Rating Skor (Opsional)
+       // Rating Skor (Opsional)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -687,7 +683,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Row(
                   children: [
-                    // MAL Squircle Icon Badge
+          // MAL Squircle Icon Badge
                     Container(
                       width: 42,
                       height: 42,
@@ -716,7 +712,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
                     ),
                     const SizedBox(width: 14),
 
-                    // Info Column
+          // Info Column
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -802,7 +798,7 @@ class _MalDetailCardState extends State<MalDetailCard> {
                       ),
                     ),
 
-                    // Quick Increment Episode Button or Search/Chevron
+          // Quick Increment Episode Button or Search/Chevron
                     if (isConnected && _malAnime != null) ...[
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
@@ -923,13 +919,13 @@ class _MalAnimeSearchModalState extends State<_MalAnimeSearchModal> {
       height: media.size.height * 0.85,
       padding: EdgeInsets.fromLTRB(16, 14, 16, media.viewInsets.bottom + 16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        color: isDark ? AppColors.darkSurface : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Drag handle
+     // Drag handle
           Center(
             child: Container(
               width: 36,
@@ -942,7 +938,7 @@ class _MalAnimeSearchModalState extends State<_MalAnimeSearchModal> {
           ),
           const SizedBox(height: 14),
 
-          // Header
+     // Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -975,7 +971,7 @@ class _MalAnimeSearchModalState extends State<_MalAnimeSearchModal> {
           ),
           const SizedBox(height: 10),
 
-          // Search Field
+     // Search Field
           IosCapsuleTextField(
             controller: _searchCtrl,
             onChanged: _onQueryChanged,
@@ -984,7 +980,7 @@ class _MalAnimeSearchModalState extends State<_MalAnimeSearchModal> {
           ),
           const SizedBox(height: 12),
 
-          // Results or Loading
+     // Results or Loading
           Expanded(
             child: _isLoading
                 ? const Center(child: CupertinoActivityIndicator())
@@ -1045,7 +1041,8 @@ class _MalAnimeSearchModalState extends State<_MalAnimeSearchModal> {
                                         color: isDark ? Colors.white12 : Colors.black12,
                                         child: const Icon(CupertinoIcons.play_rectangle, size: 20),
                                       ),
-                                    )
+cacheWidth: 160,
+)
                                   : Container(
                                       width: 44,
                                       height: 60,
@@ -1093,7 +1090,7 @@ class _MalAnimeSearchModalState extends State<_MalAnimeSearchModal> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF34C759).withValues(alpha: 0.15),
+                                          color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
                                           borderRadius: BorderRadius.circular(4),
                                         ),
                                         child: Text(
@@ -1101,7 +1098,7 @@ class _MalAnimeSearchModalState extends State<_MalAnimeSearchModal> {
                                           style: const TextStyle(
                                             fontSize: 9.5,
                                             fontWeight: FontWeight.bold,
-                                            color: Color(0xFF34C759),
+                                            color: Color(0xFFFFB43A),
                                           ),
                                         ),
                                       ),

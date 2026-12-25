@@ -63,7 +63,7 @@ class _CommentBackgroundSettingsScreenState
       return;
     }
 
-    // Check file size (max 5MB as defined in routes/ylnime_routes.py)
+  // Check file size (max 5MB as defined in routes/ylnime_routes.py)
     final length = await file.length();
     if (length > 5 * 1024 * 1024) {
       if (!mounted) return;
@@ -124,10 +124,10 @@ class _CommentBackgroundSettingsScreenState
   Future<void> _resetToDefault() async {
     HapticFeedback.selectionClick();
     await _service.reset();
+    if (!mounted) return;
     setState(() {
       _localPreviewFile = null;
     });
-    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
@@ -251,27 +251,27 @@ class _CommentBackgroundSettingsScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Live Interactive Preview Section
+        // Live Interactive Preview Section
                 _buildSectionHeader('PRATINJAU LANGSUNG', isDark),
                 _buildLivePreviewCard(isDark, displayName, avatarUrl, decorationUrl: user?.fullAvatarDecorationUrl),
                 const SizedBox(height: 24),
 
-                // Preset Theme Cards
+        // Preset Theme Cards
                 _buildSectionHeader('PILIH TEMA PRESET', isDark),
                 _buildPresetSelector(isDark),
                 const SizedBox(height: 24),
 
-                // Custom Media Background (Upload Image / GIF)
+        // Custom Media Background (Upload Image / GIF)
                 _buildSectionHeader('BACKGROUND KUSTOM (MEDIA)', isDark),
                 _buildCustomMediaCard(isDark),
                 const SizedBox(height: 24),
 
-                // Transparency & Readability Controls
+        // Transparency & Readability Controls
                 _buildSectionHeader('PENGATURAN TAMPILAN', isDark),
                 _buildSettingsCard(isDark),
                 const SizedBox(height: 28),
 
-                // Save Button
+        // Save Button
                 SizedBox(
                   width: double.infinity,
                   height: 54,
@@ -323,7 +323,7 @@ class _CommentBackgroundSettingsScreenState
                   ),
                 ),
 
-                // AdMob Banner
+        // AdMob Banner
                 const SizedBox(height: 20),
                 const AdBannerWidget(
                   margin: EdgeInsets.zero,
@@ -351,7 +351,7 @@ class _CommentBackgroundSettingsScreenState
     );
   }
 
-  /// Reliable user avatar with custom URL, decoration frame, and letter placeholder
+ /// Reliable user avatar with custom URL, decoration frame, and letter placeholder
   Widget _buildUserAvatar(
     String? avatarUrl,
     String displayName, {
@@ -367,7 +367,7 @@ class _CommentBackgroundSettingsScreenState
     );
   }
 
-  /// Interactive Live Preview of Comment Card
+ /// Interactive Live Preview of Comment Card
   Widget _buildLivePreviewCard(
     bool isDark,
     String displayName,
@@ -386,7 +386,7 @@ class _CommentBackgroundSettingsScreenState
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF141416) : const Color(0xFFF2F2F7),
+        color: isDark ? const Color(0xFF1A1426) : AppColors.lightBackground,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -418,7 +418,7 @@ class _CommentBackgroundSettingsScreenState
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFFFF2D55), Color(0xFFFF375F)]),
+                    gradient: const LinearGradient(colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)]),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: const Row(
@@ -437,14 +437,14 @@ class _CommentBackgroundSettingsScreenState
           ),
           const SizedBox(height: 10),
 
-          // Actual comment card simulation with background decoration
+     // Actual comment card simulation with background decoration
           Container(
             decoration: decoration,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(13.5),
               child: Stack(
                 children: [
-                  // Active Image / GIF Background
+         // Active Image / GIF Background
                   if (hasMediaBg)
                     Positioned.fill(
                       child: Stack(
@@ -465,7 +465,8 @@ class _CommentBackgroundSettingsScreenState
                                     errorBuilder: (_, __, ___) => Container(
                                       color: isDark ? AppColors.darkCard : Colors.white,
                                     ),
-                                  )
+cacheWidth: 1080,
+)
                                 : Image.file(
                                     File(mediaUrl),
                                     fit: BoxFit.cover,
@@ -479,7 +480,7 @@ class _CommentBackgroundSettingsScreenState
                             fit: BoxFit.cover,
                             speed: _service.animSpeed,
                           ),
-                          // Darkening overlay for text readability
+             // Darkening overlay for text readability
                           Container(
                             color: Colors.black.withValues(
                               alpha: _service.overlayOpacity,
@@ -489,14 +490,14 @@ class _CommentBackgroundSettingsScreenState
                       ),
                     ),
 
-                  // Card Container content
+         // Card Container content
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: hasMediaBg ? null : decoration,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // User Info Row
+           // User Info Row
                       Row(
                         children: [
                           _buildUserAvatar(avatarUrl, displayName, radius: 15, decorationUrl: decorationUrl),
@@ -552,7 +553,7 @@ class _CommentBackgroundSettingsScreenState
                       ),
                       const SizedBox(height: 8),
 
-                      // Sample comment text
+           // Sample comment text
                       Text(
                         'Episode ini grafisnya gila banget! Pertarungannya sangat epik dan animasi 60fps-nya mulus 🔥',
                         style: TextStyle(
@@ -563,7 +564,7 @@ class _CommentBackgroundSettingsScreenState
                       ),
                       const SizedBox(height: 8),
 
-                      // Sample media attachment preview
+           // Sample media attachment preview
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
@@ -594,7 +595,7 @@ class _CommentBackgroundSettingsScreenState
   );
 }
 
-  /// Preset Cards Selector
+ /// Preset Cards Selector
   Widget _buildPresetSelector(bool isDark) {
     return Container(
       decoration: BoxDecoration(
@@ -621,7 +622,7 @@ class _CommentBackgroundSettingsScreenState
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 child: Row(
                   children: [
-                    // Preset gradient swatch icon
+          // Preset gradient swatch icon
                     Container(
                       width: 36,
                       height: 36,
@@ -718,7 +719,7 @@ class _CommentBackgroundSettingsScreenState
     );
   }
 
-  /// Custom Media Upload Card
+ /// Custom Media Upload Card
   Widget _buildCustomMediaCard(bool isDark) {
     final isCustomSelected = _service.isCustom;
 
@@ -788,7 +789,7 @@ class _CommentBackgroundSettingsScreenState
           ),
           const SizedBox(height: 14),
 
-          // Upload Button
+     // Upload Button
           SizedBox(
             width: double.infinity,
             height: 42,
@@ -841,7 +842,7 @@ class _CommentBackgroundSettingsScreenState
     );
   }
 
-  /// Transparency & Settings
+ /// Transparency & Settings
   Widget _buildSettingsCard(bool isDark) {
     return Container(
       decoration: BoxDecoration(
@@ -856,7 +857,7 @@ class _CommentBackgroundSettingsScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // GIF Card Animation Toggle
+     // GIF Card Animation Toggle
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -989,7 +990,7 @@ class _CommentBackgroundSettingsScreenState
           ),
           const SizedBox(height: 12),
 
-          // Darkening Slider
+     // Darkening Slider
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1036,7 +1037,7 @@ class _CommentBackgroundSettingsScreenState
           ),
           const SizedBox(height: 12),
 
-          // Border Glow Switch
+     // Border Glow Switch
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1081,7 +1082,7 @@ class _CommentBackgroundSettingsScreenState
           ),
           const SizedBox(height: 12),
 
-          // Apply to all comments indicator
+     // Apply to all comments indicator
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

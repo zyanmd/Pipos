@@ -7,6 +7,8 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/models/mal_models.dart';
 import '../../../../core/services/mal_service.dart';
 import '../../../../shared/widgets/ios_capsule_text_field.dart';
+import '../../../../shared/widgets/bubble_decorations.dart';
+
 import '../mal_integration_screen.dart';
 
 /// Card interaktif MyAnimeList di halaman detail komik (Manga)
@@ -54,7 +56,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
     }
   }
 
-  /// Membuka modal pencarian manual MyAnimeList Manga
+ /// Membuka modal pencarian manual MyAnimeList Manga
   void _showManualSearchSheet(BuildContext context, bool isDark) {
     showModalBottomSheet(
       context: context,
@@ -91,7 +93,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
     );
   }
 
-  /// Menambah 1 chapter secara instan langsung dari card
+ /// Menambah 1 chapter secara instan langsung dari card
   Future<void> _quickIncrementChapter() async {
     if (_malManga == null || _isUpdating) return;
     HapticFeedback.lightImpact();
@@ -177,7 +179,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
               ),
               const SizedBox(height: 16),
 
-              // Header: MAL Title & Ganti/Cari Manual Button
+       // Header: MAL Title & Ganti/Cari Manual Button
               Row(
                 children: [
                   Container(
@@ -300,7 +302,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
               ),
               const SizedBox(height: 16),
 
-              // Status Baca
+       // Status Baca
               Text(
                 'Status Membaca',
                 style: GoogleFonts.inter(
@@ -323,7 +325,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
               ),
               const SizedBox(height: 16),
 
-              // Chapter Row (Minus, Counter/Tap to Type, Plus)
+       // Chapter Row (Minus, Counter/Tap to Type, Plus)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -387,6 +389,12 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                               ],
                             ),
                           );
+                          unawaited(
+                            Future<void>.delayed(
+                              const Duration(milliseconds: 350),
+                              ctrl.dispose,
+                            ),
+                          );
                           if (newCh != null) {
                             setModalState(() {
                               selectedChapters = newCh;
@@ -432,7 +440,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                 ],
               ),
 
-              // Quick Preset Chapter Pills
+       // Quick Preset Chapter Pills
               Padding(
                 padding: const EdgeInsets.only(top: 4, bottom: 12),
                 child: Wrap(
@@ -476,7 +484,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                 ),
               ),
 
-              // Rating Skor
+       // Rating Skor
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -514,49 +522,42 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
               ),
               const SizedBox(height: 14),
 
-              // Simpan Button
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: CupertinoButton.filled(
-                  borderRadius: BorderRadius.circular(14),
-                  padding: EdgeInsets.zero,
-                  onPressed: _isUpdating
-                      ? null
-                      : () async {
-                          HapticFeedback.mediumImpact();
-                          final messenger = ScaffoldMessenger.of(context);
-                          Navigator.pop(ctx);
-                          setState(() => _isUpdating = true);
-                          final ok = await MalService.instance.updateMangaStatus(
-                            malId: _malManga!.id,
-                            status: selectedStatus,
-                            chaptersRead: selectedChapters,
-                            score: selectedScore,
-                          );
-                          if (ok) {
-                            _loadMalInfo();
-                          }
-                          if (mounted) {
-                            setState(() => _isUpdating = false);
-                            messenger.showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  ok
-                                      ? 'Status Manga di MAL berhasil diperbarui!'
-                                      : 'Gagal memperbarui status di MyAnimeList',
-                                  style: GoogleFonts.inter(),
-                                ),
-                                behavior: SnackBarBehavior.floating,
-                              ),
-                            );
-                          }
-                        },
-                  child: Text(
-                    'Simpan ke MyAnimeList',
-                    style: GoogleFonts.inter(fontWeight: FontWeight.w700),
-                  ),
-                ),
+       // Simpan Button (Moko Bubble CTA)
+              BubbleCta(
+                icon: CupertinoIcons.checkmark_alt,
+                label: 'Simpan ke MyAnimeList',
+                gradient: const [Color(0xFF2E51A2), Color(0xFF3F63BE)],
+                foreground: Colors.white,
+                loading: _isUpdating,
+                onTap: () async {
+                  HapticFeedback.mediumImpact();
+                  final messenger = ScaffoldMessenger.of(context);
+                  Navigator.pop(ctx);
+                  setState(() => _isUpdating = true);
+                  final ok = await MalService.instance.updateMangaStatus(
+                    malId: _malManga!.id,
+                    status: selectedStatus,
+                    chaptersRead: selectedChapters,
+                    score: selectedScore,
+                  );
+                  if (ok) {
+                    _loadMalInfo();
+                  }
+                  if (mounted) {
+                    setState(() => _isUpdating = false);
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          ok
+                              ? 'Status Manga di MAL berhasil diperbarui!'
+                              : 'Gagal memperbarui status di MyAnimeList',
+                          style: GoogleFonts.inter(),
+                        ),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  }
+                },
               ),
             ],
           ),
@@ -672,7 +673,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 child: Row(
                   children: [
-                    // MAL Squircle Icon Badge
+          // MAL Squircle Icon Badge
                     Container(
                       width: 42,
                       height: 42,
@@ -701,7 +702,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                     ),
                     const SizedBox(width: 14),
 
-                    // Info Column
+          // Info Column
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -787,7 +788,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                       ),
                     ),
 
-                    // Quick Increment Chapter Button or Search/Chevron
+          // Quick Increment Chapter Button or Search/Chevron
                     if (isConnected && _malManga != null) ...[
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
@@ -914,7 +915,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Drag handle
+     // Drag handle
           Center(
             child: Container(
               width: 36,
@@ -927,7 +928,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
           ),
           const SizedBox(height: 14),
 
-          // Header
+     // Header
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -960,7 +961,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
           ),
           const SizedBox(height: 10),
 
-          // Search Field
+     // Search Field
           IosCapsuleTextField(
             controller: _searchCtrl,
             onChanged: _onQueryChanged,
@@ -969,7 +970,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
           ),
           const SizedBox(height: 12),
 
-          // Results or Loading
+     // Results or Loading
           Expanded(
             child: _isLoading
                 ? const Center(child: CupertinoActivityIndicator())
@@ -1030,7 +1031,8 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
                                         color: isDark ? Colors.white12 : Colors.black12,
                                         child: const Icon(CupertinoIcons.book, size: 20),
                                       ),
-                                    )
+cacheWidth: 160,
+)
                                   : Container(
                                       width: 44,
                                       height: 60,
@@ -1078,7 +1080,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF34C759).withValues(alpha: 0.15),
+                                          color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
                                           borderRadius: BorderRadius.circular(4),
                                         ),
                                         child: Text(
@@ -1086,7 +1088,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
                                           style: GoogleFonts.inter(
                                             fontSize: 9.5,
                                             fontWeight: FontWeight.w700,
-                                            color: const Color(0xFF34C759),
+                                            color: const Color(0xFFFFB43A),
                                           ),
                                         ),
                                       ),

@@ -35,9 +35,15 @@ import '../../anime/presentation/anime_detail_screen.dart';
 import '../../comic/data/comic_repository.dart';
 import '../../comic/data/models/comic_model.dart';
 import '../../comic/presentation/comic_detail_screen.dart';
-import '../../review/presentation/review_home_screen.dart';
+import '../../../core/theme/app_metrics.dart';
+import '../../../shared/widgets/app_bars.dart';
+import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
+import '../../../shared/widgets/glass_container.dart';
+import '../../../shared/widgets/ios_capsule_search_bar.dart';
 import '../../../shared/widgets/app_network_image.dart';
 import 'widgets/giphy_picker_modal.dart';
+import '../../../shared/widgets/chat_bubble_style.dart';
 
 class ChatScreen extends StatefulWidget {
   final String? initialText;
@@ -82,7 +88,7 @@ class _ChatScreenState extends State<ChatScreen> {
     return _messageKeys.putIfAbsent(msgId, () => GlobalKey());
   }
 
-  // Filters: 'all', 'media', 'bg', 'mentions', 'replies'
+ // Filters: 'all', 'media', 'bg', 'mentions', 'replies'
   late String _activeFilter;
   bool _isSearchOpen = false;
 
@@ -92,13 +98,15 @@ class _ChatScreenState extends State<ChatScreen> {
   String _stagedMediaType = 'none';
   ChatTaggedContent? _stagedTaggedContent;
 
-  // Mention autocomplete
+ // Mention autocomplete
   List<ChatUserSearchResult> _mentionSuggestions = [];
   bool _showMentionSuggestions = false;
+  bool _isComposerExpanded = false;
 
   Timer? _pollingTimer;
+  bool _pollInFlight = false;
 
-  // Cache for other & current users' avatar decorations and profile pictures
+ // Cache for other & current users' avatar decorations and profile pictures
   static final Map<String, ({String? avatar, String? decorationUrl, String? decorationCode})> _userDecorCache = {};
 
   void _cacheUserDecoration({
@@ -175,7 +183,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     UserDecorResolver.instance.addListener(_onDecorUpdated);
 
-    // Preload current user active decoration from local repository & auth
+  // Preload current user active decoration from local repository & auth
     AvatarDecorationRepository.instance.getLocalActiveDecoration().then((active) {
       if (!mounted) return;
       final user = context.read<AuthProvider>().user;
@@ -197,7 +205,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _scrollController.addListener(_onScroll);
     _textController.addListener(_onTextChanged);
 
-    // Poll for new messages every 8 seconds
+  // Poll for new messages every 8 seconds
     _pollingTimer = Timer.periodic(const Duration(seconds: 8), (_) {
       _pollNewMessages();
     });
@@ -247,7 +255,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Future<void> _searchMentions(String q) async {
     final currentUsername = context.read<AuthProvider>().user?.username.toLowerCase();
 
-    // 1. Gather active participants in current chat room for instant fallback / fuzzy match
+  // 1. Gather active participants in current chat room for instant fallback / fuzzy match
     final localMap = <String, ChatUserSearchResult>{};
     for (final msg in _messages) {
       final uName = msg.username.trim();
@@ -263,7 +271,7 @@ class _ChatScreenState extends State<ChatScreen> {
       }
     }
 
-    // 2. If q is empty (user just typed '@'), show recent participants
+  // 2. If q is empty (user just typed '@'), show recent participants
     if (q.isEmpty) {
       if (!mounted) return;
       setState(() {
@@ -273,14 +281,14 @@ class _ChatScreenState extends State<ChatScreen> {
       return;
     }
 
-    // 3. If q has 1+ characters, query server and merge with local participants
+  // 3. If q has 1+ characters, query server and merge with local participants
     final remoteResults = await _repo.searchUsers(q);
     if (!mounted) return;
 
     final qLower = q.toLowerCase();
     final combinedMap = <String, ChatUserSearchResult>{};
 
-    // Add server results first
+  // Add server results first
     for (final u in remoteResults) {
       final uLower = u.username.toLowerCase();
       if (uLower != currentUsername) {
@@ -288,7 +296,7 @@ class _ChatScreenState extends State<ChatScreen> {
       }
     }
 
-    // Add local participants matching query (fuzzy/partial match)
+  // Add local participants matching query (fuzzy/partial match)
     for (final entry in localMap.entries) {
       if (entry.key.contains(qLower) && !combinedMap.containsKey(entry.key)) {
         combinedMap[entry.key] = entry.value;
@@ -296,7 +304,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     final merged = combinedMap.values.toList();
-    // Sort: priority to usernames that start with query, then length, then alphabetical
+  // Sort: priority to usernames that start with query, then length, then alphabetical
     merged.sort((a, b) {
       final aLower = a.username.toLowerCase();
       final bLower = b.username.toLowerCase();
@@ -392,7 +400,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     var index = _messages.indexWhere((m) => m.id == targetId);
 
-    // If message is not yet in the loaded window, auto-fetch previous pages
+  // If message is not yet in the loaded window, auto-fetch previous pages
     if (index == -1 && _hasNextPage && !_loadingMore) {
       _showToast('Mencari pesan asli...');
       int attempts = 0;
@@ -502,22 +510,28 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _pollNewMessages() async {
-    if (_activeFilter != 'all' || _isSearchOpen) return;
-
-    final res = await _repo.getMessages(page: 1, perPage: 20);
-    if (!mounted || res == null) return;
-    final list = res['messages'] as List<ChatMessageModel>?;
-    if (list != null && list.isNotEmpty) {
-      _syncDecorCache(list);
-      final existingIds = _messages.map((m) => m.id).toSet();
-      final newItems = list.where((m) => !existingIds.contains(m.id)).toList();
-      if (newItems.isNotEmpty) {
-        setState(() {
-          _messages.insertAll(0, newItems);
-        });
+  // Guard in-flight: polling 8 detik tidak boleh tumpang tindih bila
+  // request sebelumnya belum selesai.
+    if (_pollInFlight || _activeFilter != 'all' || _isSearchOpen) return;
+    _pollInFlight = true;
+    try {
+      final res = await _repo.getMessages(page: 1, perPage: 20);
+      if (!mounted || res == null) return;
+      final list = res['messages'] as List<ChatMessageModel>?;
+      if (list != null && list.isNotEmpty) {
+        _syncDecorCache(list);
+        final existingIds = _messages.map((m) => m.id).toSet();
+        final newItems = list.where((m) => !existingIds.contains(m.id)).toList();
+        if (newItems.isNotEmpty) {
+          setState(() {
+            _messages.insertAll(0, newItems);
+          });
+        }
       }
+      UniversalNotificationService.instance.refreshUnreadCounts();
+    } finally {
+      _pollInFlight = false;
     }
-    UniversalNotificationService.instance.refreshUnreadCounts();
   }
 
   Future<void> _pickMediaFromSource(ImageSource source) async {
@@ -542,7 +556,7 @@ class _ChatScreenState extends State<ChatScreen> {
         );
         return;
       }
-      // Recompress high-resolution photo from gallery so it doesn't exceed 5MB
+   // Recompress high-resolution photo from gallery so it doesn't exceed 5MB
       try {
         final bytes = await file.readAsBytes();
         final codec = await ui.instantiateImageCodec(bytes, targetWidth: 1600);
@@ -568,6 +582,7 @@ class _ChatScreenState extends State<ChatScreen> {
         return;
       }
     }
+    if (!mounted) return;
     setState(() {
       _stagedMediaFile = file;
       _stagedMediaUrl = null;
@@ -604,7 +619,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.film, size: 20, color: Color(0xFFFF2D55)),
+                Icon(CupertinoIcons.film, size: 20, color: Color(0xFFFFB43A)),
                 SizedBox(width: 8),
                 Text('Tag Anime 🎬', style: TextStyle(fontWeight: FontWeight.w600)),
               ],
@@ -646,7 +661,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.photo, size: 20, color: Color(0xFF34C759)),
+                Icon(CupertinoIcons.photo, size: 20, color: Color(0xFFFFB43A)),
                 SizedBox(width: 8),
                 Text('Pilih dari Galeri', style: TextStyle(fontWeight: FontWeight.w600)),
               ],
@@ -660,7 +675,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.camera, size: 20, color: Color(0xFF007AFF)),
+                Icon(CupertinoIcons.camera, size: 20, color: Color(0xFFFFB43A)),
                 SizedBox(width: 8),
                 Text('Ambil Foto Kamera', style: TextStyle(fontWeight: FontWeight.w600)),
               ],
@@ -853,13 +868,19 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _replyMessage(ChatMessageModel msg) {
     HapticFeedback.selectionClick();
-    setState(() => _replyingTo = msg);
-    _focusNode.requestFocus();
+    setState(() {
+      _replyingTo = msg;
+      _isComposerExpanded = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
   }
 
-  void _editMessage(ChatMessageModel msg) {
+  Future<void> _editMessage(ChatMessageModel msg) async {
     final editCtrl = TextEditingController(text: msg.message);
-    showCupertinoDialog(
+    try {
+      await showCupertinoDialog<void>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
         title: const Text('Edit Pesan'),
@@ -901,7 +922,13 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         ],
       ),
-    );
+      );
+    } finally {
+   // Tunggu animasi tutup dialog selesai sebelum dispose controller.
+      unawaited(
+        Future<void>.delayed(const Duration(milliseconds: 350), editCtrl.dispose),
+      );
+    }
   }
 
   void _deleteMediaOnly(ChatMessageModel msg) async {
@@ -1226,141 +1253,86 @@ class _ChatScreenState extends State<ChatScreen> {
     final auth = context.watch<AuthProvider>();
     final currentUserId = auth.user?.id;
 
-    return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F0F12) : const Color(0xFFF2F2F7),
-      appBar: widget.isEmbedded ? null : AppBar(
-        backgroundColor: isDark ? const Color(0xFF16161A) : Colors.white,
-        elevation: 0.5,
-        titleSpacing: widget.isEmbedded ? 16 : 0,
-        automaticallyImplyLeading: !widget.isEmbedded,
-        leading: widget.isEmbedded
-            ? null
-            : IconButton(
-                icon: Icon(
-                  CupertinoIcons.back,
-                  color: isDark ? Colors.white : Colors.black,
-                ),
-                onPressed: () => Navigator.pop(context),
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final isKeyboardOpen = bottomInset > 0;
+  // HP: kurangi padding tepi daftar chat (12 -> 8) supaya bubble lebih lega.
+    final double chatListPadH = MediaQuery.of(context).size.width < 700 ? 8.0 : 12.0;
+    final floatingBottomPad = widget.isEmbedded && !isKeyboardOpen
+        ? (MediaQuery.of(context).padding.bottom + 78)
+        : 16.0;
+    final showComposer = _isComposerExpanded ||
+        _replyingTo != null ||
+        _stagedMediaFile != null ||
+        _stagedMediaUrl != null ||
+        _stagedTaggedContent != null ||
+        _textController.text.isNotEmpty;
+
+    final content = SafeArea(
+      top: !widget.isEmbedded,
+      bottom: true,
+      child: Column(
+        children: [
+          if (!widget.isEmbedded) _buildTopBubbleHeader(isDark),
+          if (widget.isEmbedded && _isSearchOpen)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: IosCapsuleSearchBar(
+                      controller: _searchController,
+                      hintText: 'Cari pesan di Chat Umum...',
+                      onSubmitted: (_) => _loadInitial(),
+                      onChanged: (_) => setState(() {}),
+                      onClear: () {
+                        _searchController.clear();
+                        _loadInitial();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  BubbleIconButton(
+                    icon: CupertinoIcons.xmark,
+                    size: 42,
+                    onPressed: () {
+                      setState(() {
+                        _isSearchOpen = false;
+                        _searchController.clear();
+                      });
+                      _loadInitial();
+                    },
+                  ),
+                ],
               ),
-        title: _isSearchOpen
-            ? Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: CupertinoSearchTextField(
-                  controller: _searchController,
-                  placeholder: 'Cari pesan...',
-                  style: TextStyle(color: isDark ? Colors.white : Colors.black),
-                  onSubmitted: (_) => _loadInitial(),
-                  onSuffixTap: () {
-                    _searchController.clear();
-                    _loadInitial();
-                  },
-                ),
-              )
-            : (widget.headerTitleWidget ??
-                Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFF2D55), Color(0xFFFF375F)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(11),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFFF2D55).withValues(alpha: 0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(CupertinoIcons.bubble_left_bubble_right_fill, color: Colors.white, size: 19),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Komunitas',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: isDark ? Colors.white : Colors.black,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                    ),
-                  ],
-                )),
-        actions: [
-          IconButton(
-            icon: Icon(
-              _isSearchOpen ? CupertinoIcons.xmark : CupertinoIcons.search,
-              size: 20,
-              color: isDark ? Colors.white70 : Colors.black54,
             ),
-            tooltip: 'Cari Pesan',
-            onPressed: () {
-              setState(() {
-                _isSearchOpen = !_isSearchOpen;
-                if (!_isSearchOpen) {
-                  _searchController.clear();
-                  _loadInitial();
-                }
-              });
-            },
+          _buildFilterBar(isDark),
+          const AdBannerWidget(
+            adUnitId: AdMobService.chatBannerUnitId,
+            margin: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           ),
-          IconButton(
-            icon: Icon(
-              CupertinoIcons.square_pencil,
-              size: 20,
-              color: isDark ? Colors.white70 : Colors.black54,
-            ),
-            tooltip: 'Feed Ulasan',
-            onPressed: () => Navigator.push(
-              context,
-              CupertinoPageRoute(builder: (_) => const ReviewHomeScreen()),
-            ),
-          ),
-          UniversalNotificationButton(
-            size: 34,
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            customOnTap: () => _showNotificationsSheet(isDark),
-          ),
-          IconButton(
-            icon: Icon(CupertinoIcons.sparkles, color: isDark ? Colors.white : Colors.black),
-            tooltip: 'Kustomisasi Background Chat',
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ChatBackgroundScreen()),
-            ),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: SafeArea(
-        top: !widget.isEmbedded,
-        bottom: true,
-        child: Column(
-          children: [
-            _buildFilterBar(isDark),
-            const AdBannerWidget(
-              adUnitId: AdMobService.chatBannerUnitId,
-              margin: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            ),
-            Expanded(
-              child: _loading
-                  ? const Center(child: CupertinoActivityIndicator())
-                  : _messages.isEmpty
-                      ? _buildEmptyState(isDark)
-                      : RefreshIndicator(
-                          onRefresh: _loadInitial,
+          Expanded(
+            child: Stack(
+              children: [
+                _loading
+                    ? const Center(child: CupertinoActivityIndicator())
+                    : _messages.isEmpty
+                        ? _buildEmptyState(isDark)
+                        : RefreshIndicator(
+                            onRefresh: _loadInitial,
                           child: ListView.builder(
                             controller: _scrollController,
                             reverse: true,
                             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            padding: EdgeInsets.fromLTRB(
+                              chatListPadH,
+                              8,
+                              chatListPadH,
+                              !showComposer
+                                  ? (widget.isEmbedded
+                                      ? MediaQuery.of(context).padding.bottom + 140
+                                      : 84)
+                                  : 12,
+                            ),
                             addRepaintBoundaries: true,
                             addAutomaticKeepAlives: true,
                             findChildIndexCallback: (Key key) {
@@ -1426,35 +1398,212 @@ class _ChatScreenState extends State<ChatScreen> {
                               final showDateHeader = isLastOldest ||
                                   (_getDateLabel(msg.createdAt) != _getDateLabel(_messages[index + 1].createdAt));
 
+                              final older = index + 1 < _messages.length ? _messages[index + 1] : null;
+                              final newer = index > 0 ? _messages[index - 1] : null;
+                              final isFirstInGroup =
+                                  older == null || !_isSameBubbleGroup(msg, older);
+                              final isLastInGroup =
+                                  newer == null || !_isSameBubbleGroup(msg, newer);
+                              final firstBubbleInGroup = showDateHeader || isFirstInGroup;
+
                               return Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   if (showDateHeader)
                                     _buildDateBubble(_getDateLabel(msg.createdAt), isDark),
-                                  RepaintBoundary(
-                                    key: _getMessageKey(msg.id),
-                                    child: SwipeToReply(
-                                      onReply: () => _replyMessage(msg),
-                                      direction: isOwner
-                                          ? SwipeToReplyDirection.endToStart
-                                          : SwipeToReplyDirection.startToEnd,
-                                      child: _buildMessageBubble(msg, isOwner, isDark, auth.user),
+                                  Padding(
+                                    padding: ChatBubbleStyle.itemPadding(
+                                      isFirstInGroup: firstBubbleInGroup,
+                                    ),
+                                    child: RepaintBoundary(
+                                      key: _getMessageKey(msg.id),
+                                      child: SwipeToReply(
+                                        onReply: () => _replyMessage(msg),
+                                        direction: isOwner
+                                            ? SwipeToReplyDirection.endToStart
+                                            : SwipeToReplyDirection.startToEnd,
+                                        child: _buildMessageBubble(
+                                          msg,
+                                          isOwner,
+                                          isDark,
+                                          auth.user,
+                                          isFirstInGroup: firstBubbleInGroup,
+                                          isLastInGroup: isLastInGroup,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
                               );
                             },
-                          ),
+cacheExtent: 400,
+),
                         ),
+                if (!showComposer)
+                  Positioned(
+                    right: 16,
+                    bottom: floatingBottomPad,
+                    child: _buildFloatingComposeButton(isDark),
+                  ),
+              ],
             ),
-            if (_showMentionSuggestions)
-              _buildMentionSuggestionsPopup(isDark, auth.user),
-            if (_replyingTo != null)
-              _buildReplyingBanner(isDark, auth.user),
-            _buildStagedAttachmentsPreview(isDark),
-            _buildInputBar(isDark, auth.isAuthenticated),
-          ],
-        ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            child: showComposer
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_showMentionSuggestions)
+                        _buildMentionSuggestionsPopup(isDark, auth.user),
+                      if (_replyingTo != null)
+                        _buildReplyingBanner(isDark, auth.user),
+                      _buildStagedAttachmentsPreview(isDark),
+                      _buildInputBar(isDark, auth.isAuthenticated),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+
+    return Scaffold(
+      backgroundColor: widget.isEmbedded
+          ? Colors.transparent
+          : (isDark ? AppColors.chatBgDark : AppColors.chatBgLight),
+      body: widget.isEmbedded ? content : AmbientBackground(child: content),
+    );
+  }
+
+  Widget _buildTopBubbleHeader(bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: _isSearchOpen
+            ? Row(
+                key: const ValueKey('chat_search_bar'),
+                children: [
+                  Expanded(
+                    child: IosCapsuleSearchBar(
+                      controller: _searchController,
+                      hintText: 'Cari pesan di Chat Umum...',
+                      onSubmitted: (_) => _loadInitial(),
+                      onChanged: (_) => setState(() {}),
+                      onClear: () {
+                        _searchController.clear();
+                        _loadInitial();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  BubbleIconButton(
+                    icon: CupertinoIcons.xmark,
+                    size: AppMetrics.iconButtonSize,
+                    onPressed: () {
+                      setState(() {
+                        _isSearchOpen = false;
+                        _searchController.clear();
+                      });
+                      _loadInitial();
+                    },
+                  ),
+                ],
+              )
+            : Row(
+                key: const ValueKey('chat_title_bar'),
+                children: [
+                  BubbleIconButton(
+                    icon: CupertinoIcons.back,
+                    size: AppMetrics.iconButtonSize,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: widget.headerTitleWidget ??
+                          BubbleTitlePill(
+                            title: 'Chat Umum',
+                            trailing: Container(
+                              width: 8,
+                              height: 8,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFFFB43A),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  BubbleIconButton(
+                    icon: CupertinoIcons.search,
+                    size: AppMetrics.iconButtonSize,
+                    onPressed: () => setState(() => _isSearchOpen = true),
+                  ),
+                  const SizedBox(width: 6),
+                  UniversalNotificationButton(
+                    size: AppMetrics.iconButtonSize,
+                    padding: EdgeInsets.zero,
+                    customOnTap: () => _showNotificationsSheet(isDark),
+                  ),
+                  const SizedBox(width: 6),
+                  PopupMenuButton<String>(
+                    tooltip: 'Lainnya',
+                    padding: EdgeInsets.zero,
+                    color: isDark ? AppColors.darkSurface : Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    onSelected: (value) {
+                      if (value == 'background') {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ChatBackgroundScreen(),
+                          ),
+                        );
+                      }
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'background',
+                        child: Row(
+                          children: [
+                            Icon(CupertinoIcons.sparkles, size: 18),
+                            SizedBox(width: 10),
+                            Text('Latar Chat'),
+                          ],
+                        ),
+                      ),
+                    ],
+                    child: Container(
+                      width: AppMetrics.iconButtonSize,
+                      height: AppMetrics.iconButtonSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isDark
+                            ? AppColors.darkSurface.withValues(alpha: 0.72)
+                            : Colors.white.withValues(alpha: 0.85),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.10)
+                              : Colors.black.withValues(alpha: 0.06),
+                          width: AppMetrics.borderWidth,
+                        ),
+                      ),
+                      child: Icon(
+                        CupertinoIcons.ellipsis,
+                        size: 19,
+                        color: isDark ? Colors.white : Colors.black87,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -1468,28 +1617,61 @@ class _ChatScreenState extends State<ChatScreen> {
       {'id': 'replies', 'label': 'Balasan', 'icon': CupertinoIcons.reply},
     ];
 
-    return Container(
-      height: 42,
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF16161A) : Colors.white,
-        border: Border(
-          bottom: BorderSide(
-            color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
-            width: 0.5,
-          ),
-        ),
-      ),
+    return SizedBox(
+      height: 38,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: filters.length,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        itemCount: filters.length + (widget.isEmbedded ? 1 : 0),
         itemBuilder: (ctx, i) {
-          final f = filters[i];
+          if (widget.isEmbedded && i == 0) {
+            return Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: BouncyTap(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() {
+                    _isSearchOpen = !_isSearchOpen;
+                    if (!_isSearchOpen) {
+                      _searchController.clear();
+                      _loadInitial();
+                    }
+                  });
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: _isSearchOpen
+                        ? (isDark ? Colors.white : Colors.black)
+                        : (isDark
+                            ? AppColors.darkSurface.withValues(alpha: 0.72)
+                            : Colors.white.withValues(alpha: 0.85)),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.10)
+                          : Colors.black.withValues(alpha: 0.06),
+                      width: AppMetrics.borderWidth,
+                    ),
+                  ),
+                  child: Icon(
+                    _isSearchOpen ? CupertinoIcons.xmark : CupertinoIcons.search,
+                    size: 15,
+                    color: _isSearchOpen
+                        ? (isDark ? Colors.black : Colors.white)
+                        : (isDark ? Colors.white70 : Colors.black87),
+                  ),
+                ),
+              ),
+            );
+          }
+
+          final f = filters[widget.isEmbedded ? i - 1 : i];
           final isSelected = _activeFilter == f['id'];
           return Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: GestureDetector(
+            child: BouncyTap(
               onTap: () {
                 if (_activeFilter == f['id']) return;
                 HapticFeedback.selectionClick();
@@ -1498,15 +1680,21 @@ class _ChatScreenState extends State<ChatScreen> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? (isDark ? Colors.white : Colors.black)
-                      : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05)),
-                  borderRadius: BorderRadius.circular(20),
+                      : (isDark
+                          ? AppColors.darkSurface.withValues(alpha: 0.72)
+                          : Colors.white.withValues(alpha: 0.85)),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   border: Border.all(
-                    color: isSelected ? (isDark ? Colors.white : Colors.black) : Colors.transparent,
-                    width: 0.8,
+                    color: isSelected
+                        ? Colors.transparent
+                        : (isDark
+                            ? Colors.white.withValues(alpha: 0.10)
+                            : Colors.black.withValues(alpha: 0.06)),
+                    width: AppMetrics.borderWidth,
                   ),
                 ),
                 child: Row(
@@ -1514,16 +1702,20 @@ class _ChatScreenState extends State<ChatScreen> {
                   children: [
                     Icon(
                       f['icon'] as IconData,
-                      size: 13,
-                      color: isSelected ? (isDark ? Colors.black : Colors.white) : (isDark ? Colors.white70 : Colors.black87),
+                      size: 14,
+                      color: isSelected
+                          ? (isDark ? Colors.black : Colors.white)
+                          : (isDark ? Colors.white70 : Colors.black87),
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: 6),
                     Text(
                       f['label'] as String,
                       style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                        color: isSelected ? (isDark ? Colors.black : Colors.white) : (isDark ? Colors.white70 : Colors.black87),
+                        fontSize: 12.5,
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                        color: isSelected
+                            ? (isDark ? Colors.black : Colors.white)
+                            : (isDark ? Colors.white70 : Colors.black87),
                       ),
                     ),
                   ],
@@ -1532,40 +1724,61 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           );
         },
-      ),
+cacheExtent: 400,
+),
     );
   }
 
   Widget _buildEmptyState(bool isDark) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            CupertinoIcons.chat_bubble_2,
-            size: 56,
-            color: isDark ? Colors.white24 : Colors.black26,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _activeFilter == 'all'
-                ? 'Belum ada pesan di Chat Global'
-                : 'Tidak ada pesan dengan filter ini',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: isDark ? Colors.white70 : Colors.black54,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.06)
+                    : Colors.black.withValues(alpha: 0.045),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.06),
+                ),
+              ),
+              child: Icon(
+                CupertinoIcons.chat_bubble_2_fill,
+                size: 36,
+                color: isDark ? Colors.white54 : Colors.black45,
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Kirim pesan pertama dan sapa teman-teman lainnya!',
-            style: TextStyle(
-              fontSize: 13,
-              color: isDark ? Colors.white38 : Colors.black38,
+            const SizedBox(height: 16),
+            Text(
+              _activeFilter == 'all'
+                  ? 'Belum ada pesan di Chat Umum'
+                  : 'Tidak ada pesan dengan filter ini',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: isDark ? Colors.white70 : Colors.black87,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 6),
+            Text(
+              'Kirim pesan pertama dan mulai obrolan bareng komunitas!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: isDark ? Colors.white38 : Colors.black45,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1584,41 +1797,69 @@ class _ChatScreenState extends State<ChatScreen> {
     return AppDateUtils.formatDate(dt);
   }
 
+  bool _isSameBubbleGroup(ChatMessageModel a, ChatMessageModel b) {
+    if (a.userId.toString() != b.userId.toString()) return false;
+    if (_getDateLabel(a.createdAt) != _getDateLabel(b.createdAt)) return false;
+    final ta = AppDateUtils.parseToLocal(a.createdAt);
+    final tb = AppDateUtils.parseToLocal(b.createdAt);
+    if (ta != null && tb != null && ta.difference(tb).abs() > const Duration(minutes: 5)) {
+      return false;
+    }
+    return true;
+  }
+
   Widget _buildDateBubble(String dateStr, bool isDark) {
     if (dateStr.isEmpty) return const SizedBox.shrink();
     return Center(
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3.5),
+        margin: const EdgeInsets.only(top: 14, bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         decoration: BoxDecoration(
-          color: (isDark ? Colors.black : Colors.black87).withValues(alpha: 0.38),
-          borderRadius: BorderRadius.circular(14),
+          color: isDark
+              ? AppColors.darkSurface.withValues(alpha: 0.78)
+              : Colors.white.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.08),
-            width: 0.5,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.06),
+            width: AppMetrics.borderWidth,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 4,
-              offset: const Offset(0, 1),
-            ),
-          ],
         ),
         child: Text(
           dateStr,
-          style: const TextStyle(
-            fontSize: 11,
+          style: TextStyle(
+            fontSize: 11.5,
             fontWeight: FontWeight.w600,
-            color: Colors.white,
             letterSpacing: 0.1,
+            color: isDark ? Colors.white70 : Colors.black54,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildMessageBubble(ChatMessageModel msg, bool isOwner, bool isDark, UserModel? currentUser) {
+ /// Lebar maksimum bubble pesan.
+ /// Layar lebar: perilaku lama (0.84 x lebar layar).
+ /// HP (<700dp): dihitung dari ruang tersisa setelah padding daftar &
+ /// kolom avatar, sehingga bubble lawan mencapai ~84% lebar layar dan
+ /// area teksnya jauh lebih lega daripada pola lama.
+  double _bubbleMaxWidth(BuildContext context, bool isOwner) {
+    final w = MediaQuery.of(context).size.width;
+    if (w >= 700) return w * ChatBubbleStyle.maxWidthFactor;
+    final available = w - 16; // padding daftar chat di HP: 8 + 8
+    if (isOwner) return available * 0.90;
+    return (available - 36) * 0.98; // 36 = avatar 30 + jarak 6
+  }
+
+  Widget _buildMessageBubble(
+    ChatMessageModel msg,
+    bool isOwner,
+    bool isDark,
+    UserModel? currentUser, {
+    bool isFirstInGroup = true,
+    bool isLastInGroup = true,
+  }) {
     final hasBg = msg.hasBackground && msg.fullBackgroundUrl != null;
     final hasAttachedMedia = msg.hasMedia && msg.fullMediaUrl != null;
 
@@ -1645,7 +1886,7 @@ class _ChatScreenState extends State<ChatScreen> {
     final cachedAuthor = _userDecorCache[authorKey];
     final resolvedAuthor = UserDecorResolver.instance.get(msg.username);
 
-    // Effective avatar and decoration for other users
+  // Effective avatar and decoration for other users
     final senderAvatar = (msg.avatar != null && msg.avatar!.isNotEmpty)
         ? msg.authorAvatarUrl
         : (resolvedAuthor?.avatarUrl != null && resolvedAuthor!.avatarUrl!.isNotEmpty)
@@ -1662,7 +1903,7 @@ class _ChatScreenState extends State<ChatScreen> {
         cachedAuthor?.decorationCode;
     final senderDecorScale = resolvedAuthor?.decorationScale ?? 1.05;
 
-    // Effective avatar and decoration for message owner
+  // Effective avatar and decoration for message owner
     final ownerKey = (currentUser?.username ?? msg.username).trim().toLowerCase();
     final cachedOwner = _userDecorCache[ownerKey];
     final resolvedOwner = UserDecorResolver.instance.get(currentUser?.username ?? msg.username);
@@ -1715,27 +1956,28 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         );
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
+      child: Row(
         mainAxisAlignment: isOwner ? MainAxisAlignment.end : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!isOwner) ...[
-            GestureDetector(
-              onTap: () {
-                showUserProfileCard(context, username: msg.username);
-              },
-              child: DecoratedAvatar(
-                radius: 16,
-                avatarUrl: senderAvatar,
-                decorationUrl: senderDecor,
-                decorationCode: senderDecorCode,
-                decorationScale: senderDecorScale,
-                fallbackName: msg.username,
-              ),
-            ),
-            const SizedBox(width: 8),
+            if (isLastInGroup)
+              GestureDetector(
+                onTap: () {
+                  showUserProfileCard(context, username: msg.username);
+                },
+                child: DecoratedAvatar(
+                  radius: MediaQuery.of(context).size.width < 700 ? 15 : 17,
+                  avatarUrl: senderAvatar,
+                  decorationUrl: senderDecor,
+                  decorationCode: senderDecorCode,
+                  decorationScale: senderDecorScale,
+                  fallbackName: msg.username,
+                ),
+              )
+            else
+              SizedBox(width: MediaQuery.of(context).size.width < 700 ? 30 : 34),
+            SizedBox(width: MediaQuery.of(context).size.width < 700 ? 6 : 8),
           ],
 
           Flexible(
@@ -1744,53 +1986,21 @@ class _ChatScreenState extends State<ChatScreen> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width * 0.78,
+                  maxWidth: _bubbleMaxWidth(context, isOwner),
                 ),
-                decoration: BoxDecoration(
-                  color: isHighlighted
-                      ? const Color(0xFFFF2D55).withValues(alpha: 0.22)
-                      : (hasBg
-                          ? Colors.transparent
-                          : (isOwner
-                              ? (isDark ? const Color(0xFF2C2C2E) : Colors.black)
-                              : (isDark ? const Color(0xFF1E1E22) : Colors.white))),
-                  borderRadius: BorderRadius.only(
-                    topLeft: const Radius.circular(18),
-                    topRight: const Radius.circular(18),
-                    bottomLeft: Radius.circular(isOwner ? 18 : 4),
-                    bottomRight: Radius.circular(isOwner ? 4 : 18),
-                  ),
-                  border: Border.all(
-                    color: isHighlighted
-                        ? const Color(0xFFFF2D55)
-                        : (hasBg
-                            ? (isDark ? Colors.white : Colors.black).withValues(alpha: 0.5)
-                            : (isOwner
-                                ? (isDark ? Colors.white24 : Colors.transparent)
-                                : (isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08)))),
-                    width: isHighlighted ? 2.0 : 0.8,
-                  ),
-                  boxShadow: [
-                    if (isHighlighted)
-                      BoxShadow(
-                        color: const Color(0xFFFF2D55).withValues(alpha: 0.45),
-                        blurRadius: 14,
-                        spreadRadius: 1.5,
-                      )
-                    else
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                  ],
+                decoration: ChatBubbleStyle.decoration(
+                  isOwner: isOwner,
+                  isDark: isDark,
+                  isFirstInGroup: isFirstInGroup,
+                  isLastInGroup: isLastInGroup,
+                  highlighted: isHighlighted,
+                  hasCustomBackground: hasBg,
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.only(
-                    topLeft: const Radius.circular(17.5),
-                    topRight: const Radius.circular(17.5),
-                    bottomLeft: Radius.circular(isOwner ? 17.5 : 3.5),
-                    bottomRight: Radius.circular(isOwner ? 3.5 : 17.5),
+                  borderRadius: ChatBubbleStyle.borderRadius(
+                    isOwner: isOwner,
+                    isFirstInGroup: isFirstInGroup,
+                    isLastInGroup: isLastInGroup,
                   ),
                   child: Stack(
                     children: [
@@ -1812,11 +2022,15 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
 
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+                        padding: hasAttachedMedia
+                            ? const EdgeInsets.fromLTRB(4, 6, 4, 4)
+                            : (MediaQuery.of(context).size.width < 700
+                                ? ChatBubbleStyle.contentPaddingCompact
+                                : ChatBubbleStyle.contentPadding),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (!isOwner) ...[
+                            if (!isOwner && isFirstInGroup) ...[
                               GestureDetector(
                                 onTap: () {
                                   showUserProfileCard(context, username: msg.username);
@@ -1828,14 +2042,14 @@ class _ChatScreenState extends State<ChatScreen> {
                                       msg.username,
                                       style: (authorFont != null)
                                           ? authorFont.textStyle(
-                                              fontSize: 11.5,
+                                              fontSize: ChatBubbleStyle.authorSize,
                                               fontWeight: FontWeight.w700,
                                               color: hasBg
                                                   ? effectiveTextColor.withValues(alpha: 0.85)
                                                   : (isDark ? Colors.white : Colors.black),
                                             )
                                           : TextStyle(
-                                              fontSize: 11.5,
+                                              fontSize: ChatBubbleStyle.authorSize,
                                               fontWeight: FontWeight.w700,
                                               color: hasBg
                                                   ? effectiveTextColor.withValues(alpha: 0.85)
@@ -1847,7 +2061,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                       const Icon(
                                         CupertinoIcons.checkmark_seal_fill,
                                         size: 11.5,
-                                        color: Color(0xFF007AFF),
+                                        color: Color(0xFFFFB43A),
                                       ),
                                     ],
                                     if (resolvedAuthor?.genreRole != null) ...[
@@ -1873,14 +2087,14 @@ class _ChatScreenState extends State<ChatScreen> {
                                       msg.username.isNotEmpty ? msg.username : (currentUser?.username ?? 'Anda'),
                                       style: (authorFont != null)
                                           ? authorFont.textStyle(
-                                              fontSize: 11.5,
+                                              fontSize: ChatBubbleStyle.authorSize,
                                               fontWeight: FontWeight.w700,
                                               color: hasBg
                                                   ? effectiveTextColor.withValues(alpha: 0.85)
                                                   : Colors.white.withValues(alpha: 0.95),
                                             )
                                           : TextStyle(
-                                              fontSize: 11.5,
+                                              fontSize: ChatBubbleStyle.authorSize,
                                               fontWeight: FontWeight.w700,
                                               color: hasBg
                                                   ? effectiveTextColor.withValues(alpha: 0.85)
@@ -1898,7 +2112,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                         child: const Icon(
                                           CupertinoIcons.checkmark_seal_fill,
                                           size: 11.5,
-                                          color: Color(0xFF007AFF),
+                                          color: Color(0xFFFFB43A),
                                         ),
                                       ),
                                     ],
@@ -1965,7 +2179,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                             const Icon(
                                               CupertinoIcons.checkmark_seal_fill,
                                               size: 10.5,
-                                              color: Color(0xFF007AFF),
+                                              color: Color(0xFFFFB43A),
                                             ),
                                           ],
                                           if (resolvedReply?.genreRole != null) ...[
@@ -2056,16 +2270,24 @@ class _ChatScreenState extends State<ChatScreen> {
                                   Text(
                                     _formatTime(msg.createdAt),
                                     style: TextStyle(
-                                      fontSize: 9.5,
-                                      color: effectiveTextColor.withValues(alpha: 0.6),
+                                      fontSize: ChatBubbleStyle.metaSize,
+                                      color: ChatBubbleStyle.metaColor(
+                                        isOwner: isOwner,
+                                        isDark: isDark,
+                                        hasCustomBackground: hasBg,
+                                      ),
                                     ),
                                   ),
                                   if (isOwner) ...[
-                                    const SizedBox(width: 4),
+                                    const SizedBox(width: 3),
                                     Icon(
                                       CupertinoIcons.checkmark_alt,
-                                      size: 11,
-                                      color: effectiveTextColor.withValues(alpha: 0.7),
+                                      size: 11.5,
+                                      color: ChatBubbleStyle.metaColor(
+                                        isOwner: isOwner,
+                                        isDark: isDark,
+                                        hasCustomBackground: hasBg,
+                                      ),
                                     ),
                                   ],
                                 ],
@@ -2082,26 +2304,28 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           if (isOwner) ...[
             const SizedBox(width: 8),
-            GestureDetector(
-              onTap: () {
-                showUserProfileCard(
-                  context,
-                  username: msg.username.isNotEmpty ? msg.username : (currentUser?.username ?? ''),
-                );
-              },
-              child: DecoratedAvatar(
-                radius: 16,
-                avatarUrl: ownerAvatar,
-                decorationUrl: ownerDecor,
-                decorationCode: ownerDecorCode,
-                decorationScale: ownerDecorScale,
-                fallbackName: msg.username.isNotEmpty ? msg.username : (currentUser?.username ?? 'Anda'),
-              ),
-            ),
+            if (isLastInGroup)
+              GestureDetector(
+                onTap: () {
+                  showUserProfileCard(
+                    context,
+                    username: msg.username.isNotEmpty ? msg.username : (currentUser?.username ?? ''),
+                  );
+                },
+                child: DecoratedAvatar(
+                  radius: 16,
+                  avatarUrl: ownerAvatar,
+                  decorationUrl: ownerDecor,
+                  decorationCode: ownerDecorCode,
+                  decorationScale: ownerDecorScale,
+                  fallbackName: msg.username.isNotEmpty ? msg.username : (currentUser?.username ?? 'Anda'),
+                ),
+              )
+            else
+              const SizedBox(width: 32),
           ],
         ],
       ),
-    ),
     );
   }
 
@@ -2118,12 +2342,12 @@ class _ChatScreenState extends State<ChatScreen> {
 
     for (final match in regex.allMatches(text)) {
       if (match.start > lastMatchEnd) {
-        final rawStyle = TextStyle(fontSize: 13.5, height: 1.35, color: textColor);
+        final rawStyle = TextStyle(fontSize: ChatBubbleStyle.bodySize, height: ChatBubbleStyle.bodyHeight, color: textColor);
         spans.add(
           TextSpan(
             text: text.substring(lastMatchEnd, match.start),
             style: fontModel != null
-                ? fontModel.textStyle(fontSize: 13.5, height: 1.35, color: textColor)
+                ? fontModel.textStyle(fontSize: ChatBubbleStyle.bodySize, height: ChatBubbleStyle.bodyHeight, color: textColor)
                 : rawStyle,
           ),
         );
@@ -2135,7 +2359,7 @@ class _ChatScreenState extends State<ChatScreen> {
       final mentionUser = msg.getMentionUser(rawUsername);
 
       if (isValid) {
-        // Registered user in DB -> Blue pill, clickable to open UserProfileCardModal
+    // Registered user in DB -> Blue pill, clickable to open UserProfileCardModal
         spans.add(
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
@@ -2174,7 +2398,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         );
       } else {
-        // Unregistered user (not in DB) -> Red highlight as requested, message still delivered!
+    // Unregistered user (not in DB) -> Red highlight as requested, message still delivered!
         spans.add(
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
@@ -2188,7 +2412,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     SnackBar(
                       duration: const Duration(seconds: 2),
                       behavior: SnackBarBehavior.floating,
-                      backgroundColor: const Color(0xFF2C2C2E),
+                      backgroundColor: AppColors.darkSurfaceAlt,
                       content: Row(
                         children: [
                           const Icon(CupertinoIcons.info_circle, color: Color(0xFFFF453A), size: 16),
@@ -2235,12 +2459,12 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     if (lastMatchEnd < text.length) {
-      final rawStyle = TextStyle(fontSize: 13.5, height: 1.35, color: textColor);
+      final rawStyle = TextStyle(fontSize: ChatBubbleStyle.bodySize, height: ChatBubbleStyle.bodyHeight, color: textColor);
       spans.add(
         TextSpan(
           text: text.substring(lastMatchEnd),
           style: fontModel != null
-              ? fontModel.textStyle(fontSize: 13.5, height: 1.35, color: textColor)
+              ? fontModel.textStyle(fontSize: ChatBubbleStyle.bodySize, height: ChatBubbleStyle.bodyHeight, color: textColor)
               : rawStyle,
         ),
       );
@@ -2255,14 +2479,20 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget _buildMentionSuggestionsPopup(bool isDark, [UserModel? currentUser]) {
     return Container(
       constraints: const BoxConstraints(maxHeight: 180),
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        color: isDark ? AppColors.darkSurface : Colors.white,
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.black.withValues(alpha: 0.06),
+          width: AppMetrics.borderWidth,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 10,
+            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.08),
+            blurRadius: 8,
             offset: const Offset(0, -2),
           ),
         ],
@@ -2310,7 +2540,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   const Icon(
                     CupertinoIcons.checkmark_seal_fill,
                     size: 13,
-                    color: Color(0xFF007AFF),
+                    color: Color(0xFFFFB43A),
                   ),
                 ],
               ],
@@ -2330,26 +2560,29 @@ class _ChatScreenState extends State<ChatScreen> {
             (rep.username.toLowerCase() == currentUser.username.toLowerCase() ||
                 rep.userId == currentUser.id));
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      color: isDark ? const Color(0xFF1E1E22) : const Color(0xFFE5E5EA),
+      margin: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+      padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.black.withValues(alpha: 0.06),
+          width: AppMetrics.borderWidth,
+        ),
+      ),
       child: Row(
         children: [
-          Icon(CupertinoIcons.reply, size: 16, color: isDark ? Colors.white : Colors.black),
-          DecoratedAvatar(
-            radius: 13,
-            avatarUrl: rep.authorAvatarUrl,
-            decorationUrl: rep.fullAvatarDecorationUrl ??
-                UserDecorResolver.instance.get(rep.username)?.decorationUrl ??
-                _userDecorCache[rep.username.toLowerCase()]?.decorationUrl,
-            decorationCode: rep.avatarDecorationCode ??
-                UserDecorResolver.instance.get(rep.username)?.decorationCode ??
-                _userDecorCache[rep.username.toLowerCase()]?.decorationCode,
-            decorationScale: UserDecorResolver.instance.get(rep.username)?.decorationScale ?? 1.05,
-            fallbackName: rep.username,
+          Container(
+            width: 2.5,
+            height: 36,
+            margin: const EdgeInsets.only(right: 10),
+            decoration: BoxDecoration(
+              color: isDark ? Colors.white : Colors.black,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
-          const SizedBox(width: 8),
-          Icon(CupertinoIcons.reply, size: 14, color: isDark ? Colors.white : Colors.black),
-          const SizedBox(width: 6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2361,7 +2594,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     Text(
                       'Membalas ${rep.username}',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: isDark ? Colors.white : Colors.black,
                       ),
@@ -2371,7 +2604,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       const Icon(
                         CupertinoIcons.checkmark_seal_fill,
                         size: 12,
-                        color: Color(0xFF007AFF),
+                        color: Color(0xFFFFB43A),
                       ),
                     ],
                   ],
@@ -2404,8 +2637,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final isAnime = tag.type == 'anime';
     final badgeLabel = isAnime ? '🎬 ANIME' : '📚 KOMIK';
     final accentColor = isAnime
-        ? (isDark || isOwner ? const Color(0xFFFF5277) : const Color(0xFFFF2D55))
-        : (isDark || isOwner ? const Color(0xFFC778F4) : const Color(0xFFAF52DE));
+        ? (isDark || isOwner ? const Color(0xFFFF5277) : const Color(0xFFFFB43A))
+        : (isDark || isOwner ? const Color(0xFFC778F4) : const Color(0xFFFFB43A));
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -2433,7 +2666,7 @@ class _ChatScreenState extends State<ChatScreen> {
         decoration: BoxDecoration(
           color: isOwner
               ? (isDark ? Colors.white.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.18))
-              : (isDark ? AppColors.darkCardElevated : const Color(0xFFF2F2F7)),
+              : (isDark ? AppColors.darkCardElevated : AppColors.lightBackground),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isOwner
@@ -2445,7 +2678,7 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Poster thumbnail
+      // Poster thumbnail
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Container(
@@ -2453,7 +2686,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 height: 60,
                 color: isOwner
                     ? Colors.white.withValues(alpha: 0.10)
-                    : (isDark ? AppColors.darkCard : const Color(0xFFE5E5EA)),
+                    : (isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt),
                 child: (tag.thumb != null && tag.thumb!.isNotEmpty)
                     ? AppNetworkImage(
                         url: tag.thumb!,
@@ -2628,8 +2861,8 @@ class _ChatScreenState extends State<ChatScreen> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: _stagedTaggedContent!.type == 'anime'
-                      ? const Color(0xFFFF2D55).withValues(alpha: isDark ? 0.45 : 0.35)
-                      : const Color(0xFFAF52DE).withValues(alpha: isDark ? 0.45 : 0.35),
+                      ? const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.45 : 0.35)
+                      : const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.45 : 0.35),
                   width: 0.8,
                 ),
                 boxShadow: [
@@ -2647,7 +2880,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: Container(
                       width: 32,
                       height: 42,
-                      color: isDark ? AppColors.darkCardElevated : const Color(0xFFE5E5EA),
+                      color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
                       child: (_stagedTaggedContent!.thumb != null && _stagedTaggedContent!.thumb!.isNotEmpty)
                           ? AppNetworkImage(
                               url: _stagedTaggedContent!.thumb!,
@@ -2679,8 +2912,8 @@ class _ChatScreenState extends State<ChatScreen> {
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
                             color: _stagedTaggedContent!.type == 'anime'
-                                ? (isDark ? const Color(0xFFFF5277) : const Color(0xFFFF2D55))
-                                : (isDark ? const Color(0xFFC778F4) : const Color(0xFFAF52DE)),
+                                ? (isDark ? const Color(0xFFFF5277) : const Color(0xFFFFB43A))
+                                : (isDark ? const Color(0xFFC778F4) : const Color(0xFFFFB43A)),
                           ),
                         ),
                         Text(
@@ -2712,6 +2945,59 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  Widget _buildFloatingComposeButton(bool isDark) {
+    return BouncyTap(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() => _isComposerExpanded = true);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _focusNode.requestFocus();
+        });
+      },
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(
+          color: isDark ? Colors.white : Colors.black,
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.2)
+                : Colors.black.withValues(alpha: 0.1),
+            width: AppMetrics.borderWidth,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.36 : 0.16),
+              blurRadius: 8,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              CupertinoIcons.pencil,
+              size: 18,
+              color: isDark ? Colors.black : Colors.white,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Tulis Pesan',
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.1,
+                color: isDark ? Colors.black : Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildInputBar(bool isDark, bool isAuthenticated) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final isKeyboardOpen = bottomInset > 0;
@@ -2719,80 +3005,114 @@ class _ChatScreenState extends State<ChatScreen> {
         ? (MediaQuery.of(context).padding.bottom + 78)
         : 10.0;
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(6, 8, 10, bottomPad),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF16161A) : Colors.white,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.08),
-            width: 0.5,
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 6, 12, bottomPad),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkSurface : Colors.white,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.11)
+                : Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            icon: Icon(CupertinoIcons.add_circled_solid, color: isDark ? Colors.white : Colors.black, size: 25),
-            tooltip: 'Lampirkan & Tag',
-            onPressed: isAuthenticated ? () => _showAttachmentMenu(context, isDark) : null,
-          ),
-          IconButton(
-            icon: Icon(CupertinoIcons.photo, color: isDark ? Colors.white70 : Colors.black54, size: 22),
-            tooltip: 'Galeri Foto / GIF',
-            onPressed: isAuthenticated ? () => _pickMediaFromSource(ImageSource.gallery) : null,
-          ),
-          Expanded(
-            child: CupertinoTextField(
-              controller: _textController,
-              focusNode: _focusNode,
-              minLines: 1,
-              maxLines: 4,
-              placeholder: isAuthenticated ? 'Tulis pesan (@ untuk sebut)...' : 'Masuk untuk mengirim pesan...',
-              placeholderStyle: TextStyle(
-                color: isDark ? Colors.white30 : Colors.black38,
-                fontSize: 14,
-              ),
-              style: TextStyle(
-                color: isDark ? Colors.white : Colors.black,
-                fontSize: 14,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF242428) : const Color(0xFFF2F2F7),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08),
-                  width: 0.5,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            BouncyTap(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                _focusNode.unfocus();
+                setState(() => _isComposerExpanded = false);
+              },
+              child: Container(
+                width: 34,
+                height: 40,
+                alignment: Alignment.center,
+                child: Icon(
+                  CupertinoIcons.chevron_down,
+                  color: isDark ? Colors.white54 : Colors.black45,
+                  size: 18,
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          CupertinoButton(
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(38, 38),
-            onPressed: (!isAuthenticated || _isSending) ? null : _sendMessage,
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: isDark ? Colors.white : Colors.black,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.35),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+            BouncyTap(
+              onTap: isAuthenticated ? () => _showAttachmentMenu(context, isDark) : null,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.07)
+                      : Colors.black.withValues(alpha: 0.045),
+                ),
+                child: Icon(
+                  CupertinoIcons.paperclip,
+                  color: isDark ? Colors.white70 : Colors.black54,
+                  size: 19,
+                ),
               ),
-              child: _isSending
-                  ? CupertinoActivityIndicator(color: isDark ? Colors.black : Colors.white, radius: 8)
-                  : Icon(CupertinoIcons.arrow_up, color: isDark ? Colors.black : Colors.white, size: 19),
             ),
-          ),
-        ],
+            const SizedBox(width: 6),
+            Expanded(
+              child: CupertinoTextField(
+                controller: _textController,
+                focusNode: _focusNode,
+                minLines: 1,
+                maxLines: 4,
+                placeholder: isAuthenticated ? 'Tulis pesan...' : 'Masuk untuk mengirim pesan...',
+                placeholderStyle: TextStyle(
+                  color: isDark ? Colors.white38 : Colors.black38,
+                  fontSize: 15,
+                ),
+                style: TextStyle(
+                  color: isDark ? Colors.white : Colors.black,
+                  fontSize: 15,
+                  height: 1.3,
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+                decoration: const BoxDecoration(
+                  color: Colors.transparent,
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            BouncyTap(
+              onTap: (!isAuthenticated || _isSending) ? null : _sendMessage,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: (!isAuthenticated)
+                      ? (isDark ? Colors.white24 : Colors.black26)
+                      : (isDark ? Colors.white : Colors.black),
+                  shape: BoxShape.circle,
+                ),
+                child: _isSending
+                    ? CupertinoActivityIndicator(
+                        color: isDark ? Colors.black : Colors.white,
+                        radius: 8,
+                      )
+                    : Icon(
+                        CupertinoIcons.arrow_up,
+                        color: isDark ? Colors.black : Colors.white,
+                        size: 19,
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2990,7 +3310,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> with SingleTic
                                       const Icon(
                                         CupertinoIcons.checkmark_seal_fill,
                                         size: 12,
-                                        color: Color(0xFF007AFF),
+                                        color: Color(0xFFFFB43A),
                                       ),
                                     ],
                                   ],
@@ -3085,7 +3405,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> with SingleTic
                                       const Icon(
                                         CupertinoIcons.checkmark_seal_fill,
                                         size: 12,
-                                        color: Color(0xFF007AFF),
+                                        color: Color(0xFFFFB43A),
                                       ),
                                     ],
                                   ],
@@ -3176,7 +3496,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
         _performSearch(_searchController.text.trim());
       }
     });
-    // Load initial recommendations/ongoing/popular
+  // Load initial recommendations/ongoing/popular
     _loadInitialItems();
   }
 
@@ -3200,7 +3520,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
           });
         }
       } else {
-        // Coba daftar komik (A-Z) terlebih dahulu karena sangat stabil dan cepat
+    // Coba daftar komik (A-Z) terlebih dahulu karena sangat stabil dan cepat
         List<ComicModel> items = [];
         try {
           final res = await ComicRepository.instance.daftarKomik(halaman: 1);
@@ -3259,7 +3579,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
           results = await ComicRepository.instance.search(query);
         } catch (_) {}
 
-        // Fallback filter lokal jika backend search sedang lambat/timeout
+    // Fallback filter lokal jika backend search sedang lambat/timeout
         if (results.isEmpty) {
           try {
             final res = await ComicRepository.instance.daftarKomik(halaman: 1);
@@ -3299,7 +3619,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
           ),
           child: Column(
             children: [
-              // Sheet handle
+       // Sheet handle
               Container(
                 margin: const EdgeInsets.symmetric(vertical: 10),
                 width: 36,
@@ -3310,7 +3630,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                 ),
               ),
 
-              // Title and close button
+       // Title and close button
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: Row(
@@ -3318,8 +3638,8 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                     Icon(
                       _tabController.index == 0 ? CupertinoIcons.film : CupertinoIcons.book,
                       color: _tabController.index == 0
-                          ? (isDark ? const Color(0xFFFF5277) : const Color(0xFFFF2D55))
-                          : (isDark ? const Color(0xFFC778F4) : const Color(0xFFAF52DE)),
+                          ? (isDark ? const Color(0xFFFF5277) : const Color(0xFFFFB43A))
+                          : (isDark ? const Color(0xFFC778F4) : const Color(0xFFFFB43A)),
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -3341,7 +3661,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                 ),
               ),
 
-              // Tab Bar (Anime & Comic)
+       // Tab Bar (Anime & Comic)
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 decoration: BoxDecoration(
@@ -3395,7 +3715,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                 ),
               ),
 
-              // Search Bar
+       // Search Bar
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: CupertinoSearchTextField(
@@ -3403,13 +3723,13 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                   placeholder: _tabController.index == 0 ? 'Cari judul anime...' : 'Cari judul komik / manga...',
                   style: TextStyle(color: text),
                   placeholderStyle: TextStyle(color: subtext),
-                  backgroundColor: isDark ? AppColors.darkCardElevated : const Color(0xFFE5E5EA),
+                  backgroundColor: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
                   borderRadius: BorderRadius.circular(12),
                   onChanged: _onSearchChanged,
                 ),
               ),
 
-              // Content List
+       // Content List
               Expanded(
                 child: _isLoading
                     ? const Center(child: CupertinoActivityIndicator())
@@ -3452,7 +3772,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
             child: Container(
               width: 44,
               height: 56,
-              color: isDark ? AppColors.darkCardElevated : const Color(0xFFE5E5EA),
+              color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
               child: (item.thumb != null && item.thumb!.isNotEmpty)
                   ? AppNetworkImage(
                       url: item.thumb!,
@@ -3481,7 +3801,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                   item.episode!,
                   style: TextStyle(
                     fontSize: 11,
-                    color: isDark ? const Color(0xFFFF5277) : const Color(0xFFFF2D55),
+                    color: isDark ? const Color(0xFFFF5277) : const Color(0xFFFFB43A),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -3500,10 +3820,10 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFFFF2D55).withValues(alpha: isDark ? 0.22 : 0.12),
+              color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.22 : 0.12),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: const Color(0xFFFF2D55).withValues(alpha: isDark ? 0.45 : 0.30),
+                color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.45 : 0.30),
                 width: 0.6,
               ),
             ),
@@ -3512,7 +3832,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color: isDark ? const Color(0xFFFF6482) : const Color(0xFFFF2D55),
+                color: isDark ? const Color(0xFFFF6482) : const Color(0xFFFFB43A),
               ),
             ),
           ),
@@ -3562,7 +3882,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
             child: Container(
               width: 44,
               height: 56,
-              color: isDark ? AppColors.darkCardElevated : const Color(0xFFE5E5EA),
+              color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
               child: (item.thumb != null && item.thumb!.isNotEmpty)
                   ? AppNetworkImage(
                       url: item.thumb!,
@@ -3591,7 +3911,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                   item.latestChapter!,
                   style: TextStyle(
                     fontSize: 11,
-                    color: isDark ? const Color(0xFFC778F4) : const Color(0xFFAF52DE),
+                    color: isDark ? const Color(0xFFC778F4) : const Color(0xFFFFB43A),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -3607,10 +3927,10 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFFAF52DE).withValues(alpha: isDark ? 0.22 : 0.12),
+              color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.22 : 0.12),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: const Color(0xFFAF52DE).withValues(alpha: isDark ? 0.45 : 0.30),
+                color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.45 : 0.30),
                 width: 0.6,
               ),
             ),
@@ -3619,7 +3939,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color: isDark ? const Color(0xFFD084F7) : const Color(0xFFAF52DE),
+                color: isDark ? const Color(0xFFD084F7) : const Color(0xFFFFB43A),
               ),
             ),
           ),

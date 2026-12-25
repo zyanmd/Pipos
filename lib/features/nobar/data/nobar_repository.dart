@@ -167,22 +167,29 @@ class NobarRepository {
     }
   }
 
-  /// Change active episode in room (Host only)
+  /// Change active episode in room (Host only).
+  /// [username] dibuktikan ke server sebagai host (cocok dengan
+  /// room.host_username yang disimpan saat create room).
   Future<bool> changeEpisode(
     String code, {
     required String episodeNumber,
     required String episodeKey,
     required String streamUrl,
+    String? username,
   }) async {
     try {
       final cleanCode = code.toUpperCase().trim();
+      final data = <String, dynamic>{
+        'episode_number': episodeNumber,
+        'episode_key': episodeKey,
+        'stream_url': streamUrl,
+      };
+      if (username != null && username.trim().isNotEmpty) {
+        data['username'] = username;
+      }
       final resp = await ApiClient.instance.post(
         '$_base/rooms/$cleanCode/episode',
-        data: {
-          'episode_number': episodeNumber,
-          'episode_key': episodeKey,
-          'stream_url': streamUrl,
-        },
+        data: data,
       );
       return resp.data is Map && resp.data['success'] == true;
     } catch (_) {

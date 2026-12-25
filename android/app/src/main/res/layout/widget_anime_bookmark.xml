@@ -34,7 +34,7 @@
             android:paddingHorizontal="7dp"
             android:paddingVertical="2dp"
             android:text="LANJUT NONTON"
-            android:textColor="#00D2FF"
+            android:textColor="#FFB43A"
             android:textStyle="bold"
             android:textSize="9sp" />
 

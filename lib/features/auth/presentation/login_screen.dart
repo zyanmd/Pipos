@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../shared/providers/auth_provider.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../main/presentation/root_shell.dart';
+import '../../update/services/app_update_service.dart';
 import 'widgets/google_sign_in_button.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -53,11 +56,16 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
+        leadingWidth: 60,
         leading: Navigator.canPop(context)
-            ? IconButton(
-                icon: const Icon(CupertinoIcons.chevron_back),
-                color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                onPressed: () => Navigator.pop(context),
+            ? Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Center(
+                  child: BubbleIconButton(
+                    icon: CupertinoIcons.chevron_back,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
               )
             : null,
       ),
@@ -72,13 +80,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Brand Icon with Bubble Squircle Card
+         // Brand Icon with Bubble Squircle Card
                   Center(
                     child: Container(
                       width: 80,
                       height: 80,
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+                        color: isDark ? AppColors.darkSurface : Colors.white,
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(
                           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -87,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-                            blurRadius: 18,
+                            blurRadius: 8,
                             offset: const Offset(0, 4),
                           ),
                         ],
@@ -107,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Header Title & Subtitle (Apple HIG Typography + Bubble theme)
+         // Header Title & Subtitle (Apple HIG Typography + Bubble theme)
                   Text(
                     'Masuk ke Moko',
                     textAlign: TextAlign.center,
@@ -136,22 +144,27 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 32),
 
-                  // Features Bubble Card
+         // Features Bubble Card
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkCard : const Color(0xFFF2F2F7),
-                      borderRadius: BorderRadius.circular(22),
+                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
-                        color: isDark ? AppColors.darkBorder : Colors.black.withValues(alpha: 0.06),
-                        width: 0.8,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.11)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: AppMetrics.borderWidth,
                       ),
+                      boxShadow: isDark
+                          ? AppMetrics.softShadow
+                          : AppMetrics.lightSoftShadow,
                     ),
                     child: Column(
                       children: [
                         _buildFeatureRow(
                           icon: CupertinoIcons.cloud_fill,
-                          iconColor: const Color(0xFF0A84FF),
+                          iconColor: const Color(0xFFFFB43A),
                           title: 'Sinkronisasi Cloud',
                           subtitle: 'Bookmark, favorit, dan riwayat tontonan aman tersimpan',
                           isDark: isDark,
@@ -181,7 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         _buildFeatureRow(
                           icon: CupertinoIcons.chat_bubble_2_fill,
-                          iconColor: const Color(0xFF34C759),
+                          iconColor: const Color(0xFFFFB43A),
                           title: 'Komunitas Penggemar',
                           subtitle: 'Komentar di setiap episode dan obrolan grup interaktif',
                           isDark: isDark,
@@ -192,7 +205,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 32),
 
-                  // Masuk dengan Google (Primary Pill Button)
+         // Masuk dengan Google (Primary Pill Button)
                   GoogleSignInButton(
                     onPressed: auth.loading ? null : _loginWithGoogle,
                     isLoading: auth.loading,
@@ -201,7 +214,26 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Disclaimer
+                  // Cek pembaruan tanpa login
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () => AppUpdateService.instance
+                          .checkAndShowUpdate(context, isManual: true),
+                      icon: const Icon(CupertinoIcons.arrow_down_circle, size: 16),
+                      label: const Text('Cek Pembaruan'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(0xFFFFB43A),
+                        textStyle: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+         // Disclaimer
                   Text(
                     'Dengan masuk, Anda menyetujui Ketentuan Layanan\ndan Kebijakan Privasi Moko.',
                     textAlign: TextAlign.center,

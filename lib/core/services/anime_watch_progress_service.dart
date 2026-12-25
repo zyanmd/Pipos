@@ -75,14 +75,14 @@ class AnimeWatchProgressService {
     return _prefs!;
   }
 
-  /// Initialize cached preferences for instant synchronous writes during exit
+ /// Initialize cached preferences for instant synchronous writes during exit
   Future<void> init() async {
     try {
       _prefs = await SharedPreferences.getInstance();
     } catch (_) {}
   }
 
-  /// Extracts the series/anime slug from URLs, query params, or plain strings
+ /// Extracts the series/anime slug from URLs, query params, or plain strings
   static String cleanAnimeSlug(String val) {
     var s = val.trim();
     if (s.isEmpty) return '';
@@ -104,7 +104,7 @@ class AnimeWatchProgressService {
     return s.trim().toLowerCase();
   }
 
-  /// Extracts the episode ID/slug from URLs, query params, or plain strings
+ /// Extracts the episode ID/slug from URLs, query params, or plain strings
   static String cleanEpisodeSlug(String val) {
     var s = val.trim();
     if (s.isEmpty) return '';
@@ -127,7 +127,7 @@ class AnimeWatchProgressService {
       final m = RegExp(r'id=([^&]+)').firstMatch(s);
       if (m != null) s = m.group(1)!;
     }
-    // Match ylnime episode format like al-151864-54 or al-149262-1
+  // Match ylnime episode format like al-151864-54 or al-149262-1
     final alMatch = RegExp(r'(al-[a-z0-9]+-\d+)', caseSensitive: false).firstMatch(s);
     if (alMatch != null) {
       return alMatch.group(1)!.trim().toLowerCase();
@@ -136,7 +136,7 @@ class AnimeWatchProgressService {
     return s.trim().toLowerCase();
   }
 
-  /// Helper to extract numeric episode number (e.g. 54 from "al-151864-54", "Episode 54 END", "ep_54", "episode-54", or "54")
+ /// Helper to extract numeric episode number (e.g. 54 from "al-151864-54", "Episode 54 END", "ep_54", "episode-54", or "54")
   static String? extractEpisodeNumber(String? text) {
     if (text == null || text.trim().isEmpty) return null;
     final alMatch = RegExp(r'al-\d+-(\d+)', caseSensitive: false).firstMatch(text);
@@ -154,7 +154,7 @@ class AnimeWatchProgressService {
     return null;
   }
 
-  /// Backward compatibility alias
+ /// Backward compatibility alias
   static String cleanSlug(String val) {
     return cleanAnimeSlug(val);
   }
@@ -165,8 +165,8 @@ class AnimeWatchProgressService {
   String _animeKey(String animeId) =>
       '$_kPrefixAnime${animeId.trim().toLowerCase()}';
 
-  /// 🔥 Save playback progress instantly to local SharedPreferences
-  /// 🔥 Save playback progress instantly to local SharedPreferences (Disabled per user request)
+ /// Save playback progress instantly to local SharedPreferences
+ /// Save playback progress instantly to local SharedPreferences (Disabled per user request)
   Future<void> saveProgress({
     required String animeId,
     required String episodeId,
@@ -176,6 +176,7 @@ class AnimeWatchProgressService {
     String? episodeUrl,
     String? animeTitle,
     String? thumb,
+    bool force = false,
   }) async {
     if (animeId.isEmpty || episodeId.isEmpty) return;
 
@@ -183,10 +184,13 @@ class AnimeWatchProgressService {
     final cleanEId = cleanEpisodeSlug(episodeId);
     final cacheKey = '${cleanAId}_$cleanEId';
 
-    // ⚡ Cegah penulisan berulang jika episode yang sama baru saja dicatat kurang dari 10 detik lalu
+  // Cegah penulisan berulang jika episode yang sama baru saja dicatat kurang dari 10 detik lalu.
+  // Jalur force (pause/dispose/ganti episode/selesai) melewati throttle:
+  // posisi terakhir sebelum layar ditutup tidak boleh hilang hanya
+  // karena penyimpanan sebelumnya belum 10 detik.
     final nowMillis = DateTime.now().millisecondsSinceEpoch;
     final lastSaved = _lastSavedTimestamp[cacheKey];
-    if (lastSaved != null && (nowMillis - lastSaved) < 10000) {
+    if (!force && lastSaved != null && (nowMillis - lastSaved) < 10000) {
       return;
     }
     _lastSavedTimestamp[cacheKey] = nowMillis;
@@ -212,7 +216,7 @@ class AnimeWatchProgressService {
 
       final jsonStr = jsonEncode(progress.toJson());
 
-      // Canonical key (cukup simpan yang esensial, tidak perlu puluhan kombinasi)
+   // Canonical key (cukup simpan yang esensial, tidak perlu puluhan kombinasi)
       final primaryA = cleanAId.isNotEmpty ? cleanAId : rawAId;
       final primaryE = cleanEId.isNotEmpty ? cleanEId : rawEId;
 
@@ -232,13 +236,13 @@ class AnimeWatchProgressService {
         await prefs.setString('${_epKey(primaryA, 'ep_$epNum')}_data', jsonStr);
       }
 
-      // Save last watched anime info (untuk tray Lanjut Nonton)
+   // Save last watched anime info (untuk tray Lanjut Nonton)
       await prefs.setString(_animeKey(primaryA), jsonStr);
       if (rawAId != primaryA) {
         await prefs.setString(_animeKey(rawAId), jsonStr);
       }
 
-      // Update Android Home Widget Lanjut Nonton
+   // Update Android Home Widget Lanjut Nonton
       HomeWidgetService.instance.updateFromWatchProgress(progress).ignore();
     } catch (e) {
       debugPrint('[LocalProgress] Save error: $e');
@@ -246,7 +250,7 @@ class AnimeWatchProgressService {
     return;
   }
 
-  /// ⚡ Format seconds to mm:ss or hh:mm:ss
+ /// Format seconds to mm:ss or hh:mm:ss
   static String formatDuration(int totalSeconds) {
     if (totalSeconds <= 0) return '00:00';
     final m = (totalSeconds ~/ 60);
@@ -259,7 +263,7 @@ class AnimeWatchProgressService {
     return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
 
-  /// 🔥 Get saved position in seconds for a specific episode
+ /// Get saved position in seconds for a specific episode
   Future<int?> getSavedPosition({
     required String animeId,
     required String episodeId,
@@ -276,15 +280,15 @@ class AnimeWatchProgressService {
     if (data == null) return null;
     final pos = (data['positionSeconds'] as num?)?.toInt() ?? 0;
     final dur = totalDurationSeconds ?? (data['totalDurationSeconds'] as num?)?.toInt() ?? 0;
-    // Jika sudah hampir selesai (misal tinggal 15 detik), jangan resume dari akhir, mulai dari awal
+  // Jika sudah hampir selesai (misal tinggal 15 detik), jangan resume dari akhir, mulai dari awal
     if (dur > 30 && pos >= (dur - 15)) {
       return null;
     }
     return pos > 3 ? pos : null;
   }
 
-  /// 🔥 Get full progress data
-  /// Disabled per user request: selalu mulai dari awal tanpa resume posisi menit/detik
+ /// Get full progress data
+ /// Disabled per user request: selalu mulai dari awal tanpa resume posisi menit/detik
   Future<Map<String, dynamic>?> getSavedProgressData({
     required String animeId,
     required String episodeId,
@@ -316,16 +320,24 @@ class AnimeWatchProgressService {
       }
 
       String? raw;
+      String? matchedDataKey;
       for (final a in aKeys) {
         for (final e in eKeys) {
-          raw = prefs.getString('${_epKey(a, e)}_data');
-          if (raw != null && raw.isNotEmpty) break;
+          final dataKey = '${_epKey(a, e)}_data';
+          raw = prefs.getString(dataKey);
+          if (raw != null && raw.isEmpty) {
+            raw = null;
+          }
+          if (raw != null) {
+            matchedDataKey = dataKey;
+            break;
+          }
         }
-        if (raw != null && raw.isNotEmpty) break;
+        if (raw != null) break;
       }
 
       if (raw == null || raw.isEmpty) {
-        // Fallback: baca dari int only
+    // Fallback: baca dari int only
         int? pos;
         for (final a in aKeys) {
           for (final e in eKeys) {
@@ -337,13 +349,70 @@ class AnimeWatchProgressService {
         if (pos == null) return null;
         return {'positionSeconds': pos, 'totalDurationSeconds': 0};
       }
-      return jsonDecode(raw) as Map<String, dynamic>;
+      try {
+        return jsonDecode(raw) as Map<String, dynamic>;
+      } catch (_) {
+    // Resume rusak: hapus progresnya, mulai dari awal (jangan
+    // biarkan entri korup gagal dibaca setiap kali dibuka).
+        if (matchedDataKey != null) {
+          await prefs.remove(matchedDataKey);
+          await prefs.remove(
+            matchedDataKey.substring(0, matchedDataKey.length - '_data'.length),
+          );
+        }
+        return null;
+      }
     } catch (_) {
       return null;
     }
   }
 
-  /// 🔥 Get the last watched episode and progress for an anime
+ /// Ambil progres lokal SEMUA episode untuk satu anime (untuk penanda
+ /// setengah/selesai di layar detail). Entri korup ikut dihapus
+ /// (aturan yang sama: resume rusak dihapus, mulai dari awal).
+ /// Mengembalikan daftar progres (dedup per episode), terbaru dulu.
+  Future<List<AnimeWatchProgress>> getProgressForAnime(String animeId) async {
+    final byEpisode = <String, AnimeWatchProgress>{};
+    if (animeId.isEmpty) return [];
+    try {
+      final prefs = await _getPrefs();
+      final cleanAId = cleanAnimeSlug(animeId);
+      final rawAId = animeId.trim().toLowerCase();
+      final aKeys = <String>{cleanAId, rawAId}..removeWhere((k) => k.isEmpty);
+      if (aKeys.isEmpty) return [];
+
+      final keys = prefs.getKeys().where(
+        (k) => k.startsWith(_kPrefixEp) && k.endsWith('_data'),
+      ).toList();
+      for (final key in keys) {
+    // key: anime_pos_<anime>_<ep>_data — pastikan <anime>-nya sama
+    // (batas '_' supaya 'one-piece' tidak menangkap 'one-piece-2').
+        final mid = key.substring(_kPrefixEp.length, key.length - '_data'.length);
+        if (!aKeys.any((a) => mid.startsWith('${a}_'))) continue;
+        final raw = prefs.getString(key);
+        if (raw == null || raw.isEmpty) continue;
+        try {
+          final data = jsonDecode(raw) as Map<String, dynamic>;
+          final prog = AnimeWatchProgress.fromJson(data);
+          if (prog.episodeId.isEmpty) continue;
+          final dedupKey = cleanEpisodeSlug(prog.episodeId).isNotEmpty
+              ? cleanEpisodeSlug(prog.episodeId)
+              : prog.episodeId.trim().toLowerCase();
+          byEpisode.putIfAbsent(dedupKey, () => prog);
+        } catch (_) {
+          await prefs.remove(key);
+          await prefs.remove(
+            key.substring(0, key.length - '_data'.length),
+          );
+        }
+      }
+    } catch (_) {}
+    final list = byEpisode.values.toList()
+      ..sort((a, b) => b.updatedAtMillis.compareTo(a.updatedAtMillis));
+    return list;
+  }
+
+ /// Get the last watched episode and progress for an anime
   Future<AnimeWatchProgress?> getLastWatchedAnime(String animeId) async {
     if (animeId.isEmpty) return null;
     try {
@@ -359,7 +428,7 @@ class AnimeWatchProgressService {
     }
   }
 
-  /// 🔥 Reset or clear progress when an episode is completely watched
+ /// Reset or clear progress when an episode is completely watched
   Future<void> clearProgress({
     required String animeId,
     required String episodeId,
@@ -397,14 +466,14 @@ class AnimeWatchProgressService {
         }
       }
 
-      // Catatan: _animeKey(a) sengaja dipertahankan agar 'Lanjut Nonton' tetap tahu episode terakhir yang ditonton
+   // Catatan: _animeKey(a) sengaja dipertahankan agar 'Lanjut Nonton' tetap tahu episode terakhir yang ditonton
       debugPrint('[LocalProgress] Cleared episode timestamps: ${cleanAId}_$cleanEId');
     } catch (e) {
       debugPrint('[LocalProgress] Clear error: $e');
     }
   }
 
-  /// Ambil daftar episode terakhir ditonton untuk tray Lanjut Nonton (History Terbaru di Depan)
+ /// Ambil daftar episode terakhir ditonton untuk tray Lanjut Nonton (History Terbaru di Depan)
   Future<List<ContinueWatchingItem>> getRecentContinueWatching({int limit = 20}) async {
     try {
       final prefs = await _getPrefs();
@@ -420,10 +489,10 @@ class AnimeWatchProgressService {
         } catch (_) {}
       }
 
-      // Sort history terbaru selalu di depan (updatedAtMillis descending)
+   // Sort history terbaru selalu di depan (updatedAtMillis descending)
       items.sort((a, b) => b.updatedAtMillis.compareTo(a.updatedAtMillis));
 
-      // Deduplikasi per animeId (ambil yang paling baru)
+   // Deduplikasi per animeId (ambil yang paling baru)
       final seenAnime = <String>{};
       final uniqueItems = <AnimeWatchProgress>[];
       for (final item in items) {
@@ -456,7 +525,7 @@ class AnimeWatchProgressService {
     }
   }
 
-  /// Ambil riwayat nonton lokal yang diformat sesuai kebutuhan HistoryScreen
+ /// Ambil riwayat nonton lokal yang diformat sesuai kebutuhan HistoryScreen
   Future<List<Map<String, dynamic>>> getRecentAnimeHistoryMaps({int limit = 50}) async {
     try {
       final prefs = await _getPrefs();
@@ -472,7 +541,7 @@ class AnimeWatchProgressService {
         } catch (_) {}
       }
 
-      // Urutkan history paling baru di awal
+   // Urutkan history paling baru di awal
       items.sort((a, b) => b.updatedAtMillis.compareTo(a.updatedAtMillis));
 
       final seenAnime = <String>{};
@@ -518,7 +587,7 @@ class AnimeWatchProgressService {
     }
   }
 
-  /// Hapus anime dari riwayat lokal
+ /// Hapus anime dari riwayat lokal
   Future<void> removeAnimeHistory(String animeId) async {
     if (animeId.isEmpty) return;
     try {
@@ -531,7 +600,7 @@ class AnimeWatchProgressService {
         await prefs.remove(_animeKey(a));
       }
 
-      // Hapus juga episode-episode dari anime tersebut
+   // Hapus juga episode-episode dari anime tersebut
       final allKeys = prefs.getKeys().toList();
       for (final a in aKeys) {
         for (final k in allKeys) {
@@ -543,7 +612,7 @@ class AnimeWatchProgressService {
     } catch (_) {}
   }
 
-  /// 🔥 Ambil semua progress (untuk debug/cleanup)
+ /// Ambil semua progress (untuk debug/cleanup)
   Future<Map<String, dynamic>> getAllProgress() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -560,7 +629,7 @@ class AnimeWatchProgressService {
     }
   }
 
-  /// 🔥 Bersihkan progress lama (> 30 hari)
+ /// Bersihkan progress lama (> 30 hari)
   Future<void> cleanupOldProgress({int daysOld = 30}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -585,7 +654,7 @@ class AnimeWatchProgressService {
         } catch (_) {}
       }
 
-      // Cleanup last-watched anime keys juga
+   // Cleanup last-watched anime keys juga
       final animeKeys = prefs.getKeys().where((k) =>
           k.startsWith(_kPrefixAnime),).toList();
       for (final key in animeKeys) {

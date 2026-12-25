@@ -1,9 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../../shared/widgets/bouncy_tap.dart';
-import '../../../../shared/widgets/glass_container.dart';
 import '../../services/universal_notification_service.dart';
 import '../universal_notification_modal.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_metrics.dart';
 
 /// Universal Notification Logo/Button ("Logo Notif Umum Universal")
 /// Displays a bell icon with a real-time unread badge combining:
@@ -19,7 +20,7 @@ class UniversalNotificationButton extends StatelessWidget {
 
   const UniversalNotificationButton({
     super.key,
-    this.size = 38,
+    this.size = 44,
     this.padding,
     this.customOnTap,
     this.backgroundColor,
@@ -32,7 +33,7 @@ class UniversalNotificationButton extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
-      padding: padding ?? const EdgeInsets.symmetric(horizontal: 4),
+      padding: padding ?? const EdgeInsets.symmetric(horizontal: 5),
       child: ValueListenableBuilder<int>(
         valueListenable: UniversalNotificationService.instance.totalUnreadNotifier,
         builder: (context, totalUnread, _) {
@@ -51,49 +52,71 @@ class UniversalNotificationButton extends StatelessWidget {
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-                  GlassContainer(
+                  Container(
                     width: size,
                     height: size,
-                    borderRadius: BorderRadius.circular(size / 2),
-                    blur: 10,
-                    color: backgroundColor,
-                    border: Border.all(
-                      color: borderColor ??
+                    decoration: BoxDecoration(
+                      color: backgroundColor ??
                           (isDark
-                              ? Colors.white.withValues(alpha: 0.15)
-                              : Colors.black.withValues(alpha: 0.08)),
-                      width: 0.8,
+                              ? const Color(0xFF1C1628)
+                              : Colors.white),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: borderColor ??
+                            (isDark
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : Colors.black.withValues(alpha: 0.08)),
+                        width: AppMetrics.borderWidth,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.28 : 0.06,
+                          ),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
                     child: Center(
                       child: Icon(
-                        totalUnread > 0 ? CupertinoIcons.bell_fill : CupertinoIcons.bell,
-                        size: size * 0.48,
+                        totalUnread > 0
+                            ? CupertinoIcons.bell_fill
+                            : CupertinoIcons.bell,
+                        size: AppMetrics.iconSize,
                         color: iconColor ?? (isDark ? Colors.white : Colors.black),
                       ),
                     ),
                   ),
                   if (totalUnread > 0)
                     Positioned(
-                      top: -2,
-                      right: -2,
+                      top: -3,
+                      right: -3,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5.5,
+                          vertical: 2,
+                        ),
                         constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
+                          minWidth: 20,
+                          minHeight: 20,
                         ),
                         decoration: BoxDecoration(
                           color: isDark ? Colors.white : Colors.black,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(
+                            AppMetrics.pillRadius,
+                          ),
                           border: Border.all(
-                            color: isDark ? const Color(0xFF16161A) : Colors.white,
+                            color: isDark
+                                ? AppColors.chatChromeDark
+                                : Colors.white,
                             width: 1.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.25),
-                              blurRadius: 4,
-                              offset: const Offset(0, 1),
+                              color: Colors.black.withValues(alpha: 0.28),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
                             ),
                           ],
                         ),
@@ -102,7 +125,7 @@ class UniversalNotificationButton extends StatelessWidget {
                             totalUnread > 99 ? '99+' : '$totalUnread',
                             style: TextStyle(
                               color: isDark ? Colors.black : Colors.white,
-                              fontSize: 8.5,
+                              fontSize: 10,
                               fontWeight: FontWeight.w800,
                               height: 1.0,
                             ),

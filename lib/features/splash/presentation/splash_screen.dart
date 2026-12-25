@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/services/app_bootstrap.dart';
 import '../../../features/auth/presentation/welcome_screen.dart';
 import '../../../features/main/presentation/root_shell.dart';
 import '../../../shared/providers/auth_provider.dart';
@@ -32,9 +33,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       duration: const Duration(milliseconds: 650),
     );
 
-    _fadeAnimation = CurvedAnimation(
-      parent: _logoAnimController,
-      curve: Curves.easeOut,
+  // Logo mulai dari opasitas 0,4 (bukan 0): splash tidak pernah
+  // terlihat blank kosong selagi animasi jalan / frame lambat.
+    _fadeAnimation = Tween<double>(begin: 0.4, end: 1.0).animate(
+      CurvedAnimation(parent: _logoAnimController, curve: Curves.easeOut),
     );
 
     _scaleAnimation = Tween<double>(begin: 0.90, end: 1.0).animate(
@@ -46,8 +48,18 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     _logoAnimController.forward();
 
-    // Waktu tunggu loading awal (380ms) agar transisi ke halaman utama instan & responsif
-    _transitionTimer = Timer(const Duration(milliseconds: 380), _navigateToNextScreen);
+  // Pindah halaman sesudah inisialisasi awal beres DAN splash tampil
+  // minimal 380ms. Splash langsung tampil dari frame pertama (init
+  // berjalan paralel di belakangnya), jadi tidak ada layar hitam
+  // kosong; batas atas 4 detik memastikan splash tidak pernah nyangkut
+  // walau ada init yang lambat.
+    _transitionTimer = Timer(const Duration(milliseconds: 380), () async {
+      await AppBootstrap.ready.timeout(
+        const Duration(seconds: 4),
+        onTimeout: () {},
+      );
+      _navigateToNextScreen();
+    });
   }
 
   void _navigateToNextScreen() {
@@ -76,18 +88,20 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor = isDark ? AppColors.darkBackground : Colors.white;
-    final spinnerColor = isDark ? Colors.white : Colors.black;
+  // Splash selalu gelap, menyambung latar native launch_background.
+  // Splash putih di tema terang terbaca sebagai "blank putih" saat
+  // frame pertama lambat sesudah update.
+    const backgroundColor = AppColors.darkBackground;
+    const spinnerColor = AppColors.primary;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
         systemNavigationBarColor: backgroundColor,
         systemNavigationBarDividerColor: Colors.transparent,
-        systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarIconBrightness: Brightness.light,
       ),
       child: Scaffold(
         backgroundColor: backgroundColor,
@@ -97,7 +111,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               final h = constraints.maxHeight;
               return Stack(
                 children: [
-                  // Logo Moko di area tengah atas (optical center ~47% dari tinggi layar)
+         // Logo Moko di area tengah atas (optical center ~47% dari tinggi layar)
                   Positioned(
                     top: h * 0.47 - 56,
                     left: 0,
@@ -116,7 +130,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                               errorBuilder: (_, __, ___) => Icon(
                                 CupertinoIcons.play_rectangle_fill,
                                 size: 64,
-                                color: isDark ? Colors.white : Colors.black,
+                                color: AppColors.primary,
                               ),
                             ),
                           ),
@@ -125,7 +139,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     ),
                   ),
 
-                  // Spinner lingkaran titik yang mengikuti tema (Hitam di terang, Putih di gelap)
+         // Spinner lingkaran titik putih di latar splash yang selalu gelap
                   Positioned(
                     top: h * 0.79 - 22,
                     left: 0,
@@ -226,13 +240,13 @@ class _DotCircleSpinnerPainter extends CustomPainter {
       final double x = center + orbitRadius * math.cos(angle);
       final double y = center + orbitRadius * math.sin(angle);
 
-      // t berkisar dari 0.0 (ekor terkecil) ke 1.0 (kepala terbesar)
+   // t berkisar dari 0.0 (ekor terkecil) ke 1.0 (kepala terbesar)
       final double t = i / (dotCount - 1);
 
-      // Ukuran radius titik bergradasi dari ~1.5 hingga ~4.5
+   // Ukuran radius titik bergradasi dari ~1.5 hingga ~4.5
       final double dotRadius = (size.width * 0.035) + (size.width * 0.070 * t);
 
-      // Opasitas bergradasi dari 0.18 hingga 1.0
+   // Opasitas bergradasi dari 0.18 hingga 1.0
       final double opacity = (0.18 + (0.82 * t)).clamp(0.0, 1.0);
 
       paint.color = color.withValues(alpha: opacity);

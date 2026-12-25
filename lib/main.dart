@@ -1,4 +1,3 @@
-import 'dart:ffi' show IntPtr, sizeOf;
 import 'dart:io' show Platform;
 import 'dart:ui' show PlatformDispatcher, PointerDeviceKind;
 import 'package:flutter/cupertino.dart';
@@ -6,11 +5,11 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:fvp/fvp.dart' as fvp;
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'core/player/moko_player_backend.dart';
 import 'core/network/api_client.dart';
 import 'core/services/app_security_shield.dart';
 import 'core/services/admob_service.dart';
+import 'core/services/app_bootstrap.dart';
 import 'core/services/adult_content_service.dart';
 import 'core/services/anime_watch_progress_service.dart';
 import 'core/services/deep_link_service.dart';
@@ -27,59 +26,45 @@ import 'features/splash/presentation/splash_screen.dart';
 import 'shared/providers/auth_provider.dart';
 import 'shared/providers/theme_provider.dart';
 import 'shared/widgets/app_404_screen.dart';
-import 'shared/widgets/app_network_image.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppSecurityShield.verify();
 
-  // Tangkap error tak terduga secara global agar tidak pernah memicu Force Close di Windows/Android
+ // Tangkap error tak terduga secara global agar tidak pernah memicu Force Close di Windows/Android
   PlatformDispatcher.instance.onError = (error, stack) {
     debugPrint('[Moko] Unhandled error captured (preventing crash): $error');
     return true; // Menandakan error telah ditangani dan mencegah app crash
   };
 
   if (!kIsWeb) {
-    final isAndroid = Platform.isAndroid;
-    final is32Bit = sizeOf<IntPtr>() == 4;
-
-    fvp.registerWith(
-      options: {
-        'platforms': ['android', 'windows', 'linux', 'macos', 'ios'],
-        'video.decoders': isAndroid
-            ? ['FFmpeg', 'AMediaCodec']
-            : ['D3D11', 'FFmpeg'],
-        'player': {
-          'buffer.range': isAndroid ? (is32Bit ? '15000' : '30000') : '60000',
-          'demuxer.max_bytes': isAndroid ? (is32Bit ? '16777216' : '33554432') : '104857600',
-          'demuxer.max_back_bytes': isAndroid ? (is32Bit ? '8388608' : '16777216') : '33554432',
-          'avio.buffer_size': '65536',
-          'avio.reconnect': '1',
-          'avio.reconnect_streamed': '1',
-          'avio.reconnect_delay_max': '7',
-        },
-        'global': {
-          'demuxer.max_bytes': isAndroid ? (is32Bit ? 16777216 : 33554432) : 104857600,
-        },
-      },
-    );
+  // 10138: ExoPlayer hardware utama di Android. fvp/mdk TIDAK
+  // didaftarkan di startup — library native mpv baru dimuat lazy
+  // oleh moko_player_backend saat ExoPlayer gagal memutar stream.
+  // Load mpv sebelum frame pertama ikut menyebabkan blank +
+  // "Moko not responding" pada buka pertama sesudah update.
+    mokoCaptureOfficialPlayer();
   }
 
-  // Clear any residual image disk cache so local storage is not occupied permanently
-  AppNetworkImage.clearDiskCache().ignore();
+ // Cache gambar di disk TIDAK dikosongkan tiap startup: emptyCache()
+ // membuang seluruh poster tiap aplikasi dibuka (IO berat + unduh ulang
+ // semua poster = terasa berat). flutter_cache_manager sudah membatasi
+ // jumlah objek cache secara bawaan, jadi penyimpanan tetap terkendali.
 
-  // Optimasi ImageCache Flutter untuk scrolling komik dan anime mulus tanpa evicted / reload
+ // Optimasi ImageCache Flutter untuk scrolling komik dan anime mulus tanpa evicted / reload
   final isWindowsDesktop = !kIsWeb && Platform.isWindows;
-  PaintingBinding.instance.imageCache.maximumSize = isWindowsDesktop ? 1000 : 500;
-  PaintingBinding.instance.imageCache.maximumSizeBytes = isWindowsDesktop ? (500 << 20) : (350 << 20);
+  PaintingBinding.instance.imageCache.maximumSize = isWindowsDesktop ? 1000 : 300;
+ // Ringan: cache gambar 350MB di HP bikin tekanan memori/GC;
+ // 150MB cukup untuk poster (disk cache tetap menyimpan sisanya).
+  PaintingBinding.instance.imageCache.maximumSizeBytes = isWindowsDesktop ? (500 << 20) : (150 << 20);
 
-  // Paksa display mode ke refresh rate tertinggi tanpa memblokir thread awal
+ // Paksa display mode ke refresh rate tertinggi tanpa memblokir thread awal
   DisplayModeService.instance.forceHighRefreshRate().ignore();
 
-  // Shield users from raw red screen errors in Flutter runtime
+ // Shield users from raw red screen errors in Flutter runtime
   ErrorWidget.builder = (FlutterErrorDetails details) {
     return const Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFF05100B),
       body: Center(
         child: AppNotFoundWidget(
           title: 'Terjadi Kendala Tampilan',
@@ -89,7 +74,7 @@ void main() async {
     );
   };
 
-  // Edge-to-edge display with transparent navigation bar (iOS style)
+ // Edge-to-edge display with transparent navigation bar (iOS style)
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -105,36 +90,62 @@ void main() async {
     ),
   );
 
-  // Inisialisasi service inti secara paralel (hemat waktu startup puluhan kali lipat)
+ // Inisialisasi berjalan paralel dengan splash, TIDAK menahan frame
+ // pertama. Dulu semua init + kompilasi shader glass di-await sebelum
+ // runApp: buka pertama sesudah update (cache shader belum ada) layar
+ // hitam kosong lama, dan satu init yang throw = hitam selamanya
+ // karena runApp tidak pernah tercapai. Splash menunggu
+ // AppBootstrap.ready sebelum pindah halaman.
+ // Bootstrap dimulai SESUDAH frame splash pertama tampil, supaya
+ // kerja sinkron init tidak menahan frame pertama.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _bootstrap().ignore();
+  });
+ // Tanpa liquid-glass shader wrap: bubble solid amber jauh lebih ringan
+ // di frame pertama dan saat scroll.
+  runApp(const MokoApp());
+}
+
+
+/// Inisialisasi awal di latar belakang splash. Setiap langkah dijaga
+/// sendiri-sendiri: kegagalan satu service tidak menahan yang lain
+/// dan tidak pernah menahan aplikasi di layar splash/hitam.
+Future<void> _bootstrap() async {
+  Future<void> guard(Future<void> Function() task) async {
+    try {
+      await task();
+    } catch (e) {
+      debugPrint('[Moko] Bootstrap step failed (ignored): $e');
+    }
+  }
+
   await Future.wait([
-    ApiClient.init(),
-    ThemeProvider.instance.init(),
-    AdultContentService.instance.init(),
-    AnimeWatchProgressService.instance.init(),
-    MalService.instance.init(),
-    AutoRotateService.instance.init(),
+    guard(ApiClient.init),
+    guard(ThemeProvider.instance.init),
+    guard(AdultContentService.instance.init),
+    guard(AnimeWatchProgressService.instance.init),
+    guard(MalService.instance.init),
+    guard(AutoRotateService.instance.init),
   ]);
 
-  // Restore session auth secara instan dari cache lokal (0ms, tanpa flicker)
+ // Restore session auth dari cache lokal (butuh TokenStore dari
+ // ApiClient.init, jadi sesudah Future.wait di atas).
   AuthProvider.instance.fastRestore();
 
-  // Background services & validasi profil (berjalan di background tanpa memblokir layar pertama)
-  AdMobService.instance.init();
+  AppBootstrap.markReady();
+
+ // Background services & validasi profil (tidak menahan splash).
+ // SDK iklan/notifikasi ditunda sebentar supaya init native-nya tidak
+ // berebut main thread dengan frame pertama halaman utama.
   UniversalNotificationService.instance.init();
-  OneSignalService.instance.init().ignore();
+  Future<void>.delayed(const Duration(seconds: 3), () {
+    AdMobService.instance.init();
+    OneSignalService.instance.init().ignore();
+  }).ignore();
   AuthProvider.instance.refreshProfileInBackground().ignore();
 
-  // Prefetch data anime home saat splash screen mulai berjalan
+ // Prefetch data anime home saat splash screen mulai berjalan.
   AnimeRepository.instance.prefetchHome();
-
-  await LiquidGlassWidgets.initialize();
-  runApp(
-    LiquidGlassWidgets.wrap(
-      child: const MokoApp(),
-      theme: const GlassThemeData.ios26(),
-      brightnessResolver: Theme.maybeBrightnessOf,
-    ),
-  );
 }
 
 class MokoApp extends StatefulWidget {
@@ -212,21 +223,31 @@ class _MokoAppState extends State<MokoApp> with WidgetsBindingObserver {
               scrollbars: !kIsWeb && Platform.isWindows,
             ),
             home: const SplashScreen(),
+            onGenerateRoute: (settings) {
+              final name = settings.name ?? '';
+       // Deep link (mis. moko://mal-callback?code=...) tidak boleh
+       // berakhir di App404Screen: kembalikan ke halaman utama.
+       // Deep link sendiri ditangani DeepLinkService lewat MethodChannel.
+              if (name.contains('mal-callback') || name.startsWith('moko://')) {
+                return CupertinoPageRoute(
+                  builder: (_) => const SplashScreen(),
+                  settings: settings,
+                );
+              }
+              return null;
+            },
             onUnknownRoute: (settings) => CupertinoPageRoute(
               builder: (_) => const App404Screen(),
             ),
             builder: (ctx, child) {
-              return GlassTheme(
-                data: const GlassThemeData.ios26(),
-                child: MediaQuery(
+              return MediaQuery(
                   data: MediaQuery.of(ctx).copyWith(
-                    // Make text scale a bit more readable on big phones.
+          // Make text scale a bit more readable on big phones.
                     textScaler: TextScaler.linear(
                       (MediaQuery.of(ctx).textScaler.scale(1.0)).clamp(0.9, 1.15),
                     ),
                   ),
                   child: child!,
-                ),
               );
             },
           );

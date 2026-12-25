@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../core/config/api_config.dart';
 import '../../../shared/providers/auth_provider.dart';
+import '../../../shared/widgets/app_bars.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../../shared/widgets/common_widgets.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../anime/data/anime_repository.dart';
@@ -40,10 +45,108 @@ class _HistoryScreenState extends State<HistoryScreen> {
   bool _loading = true;
   String? _error;
 
+ // Pagination riwayat anime (server): 50 baris/halaman, load-more saat
+ // scroll mendekati bawah, supaya SEMUA riwayat bisa dilihat.
+  final ScrollController _scrollController = ScrollController();
+  bool _animeLoadingMore = false;
+  bool _animeHasMore = false;
+  int _animeNextPage = 1;
+  final Map<String, Map<String, dynamic>> _mergedAnimeMap = {};
+
+ // Pencarian riwayat anime (server-side, parameter q + pagination).
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
+  String _searchQuery = '';
+
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScrollNearBottom);
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _searchController.dispose();
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
+
+  void _onScrollNearBottom() {
+    if (_mode != _Mode.anime || _loading || _animeLoadingMore || !_animeHasMore) {
+      return;
+    }
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    if (pos.pixels >= pos.maxScrollExtent - 400) {
+      _loadMoreAnime();
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 400), () {
+      final q = value.trim();
+      if (q == _searchQuery) return;
+      setState(() => _searchQuery = q);
+      _load();
+    });
+  }
+
+ /// Gabungkan satu halaman riwayat remote ke peta per-anime (satu baris
+ /// per anime, seperti sebelumnya) lalu susun ulang daftar terurut.
+  void _applyRemoteAnimePage(List<Map<String, dynamic>> items) {
+    for (final item in items) {
+      final rawId = (item['anime_id'] ?? item['id'] ?? '').toString();
+      final cleanId = AnimeWatchProgressService.cleanAnimeSlug(rawId).isNotEmpty
+          ? AnimeWatchProgressService.cleanAnimeSlug(rawId)
+          : rawId.trim().toLowerCase();
+      if (cleanId.isNotEmpty) {
+        _mergedAnimeMap[cleanId] = Map<String, dynamic>.from(item);
+      }
+    }
+    _rebuildAnimeList();
+  }
+
+  void _rebuildAnimeList() {
+    final finalAnime = _mergedAnimeMap.values.toList();
+    finalAnime.sort((a, b) {
+      final timeA = a['watched_at'] ?? a['updated_at'] ?? a['created_at'];
+      final timeB = b['watched_at'] ?? b['updated_at'] ?? b['created_at'];
+      if (timeA == null && timeB == null) return 0;
+      if (timeA == null) return 1;
+      if (timeB == null) return -1;
+      return timeB.toString().compareTo(timeA.toString());
+    });
+    _animeHistory = finalAnime;
+  }
+
+ /// Muat halaman berikutnya riwayat anime (dipanggil saat scroll ke bawah).
+  Future<void> _loadMoreAnime() async {
+    if (_loading || _animeLoadingMore || !_animeHasMore) return;
+    setState(() => _animeLoadingMore = true);
+    try {
+      final raw = await AnimeRepository.instance.getWatchHistoryRaw(
+        page: _animeNextPage,
+        limit: 50,
+        search: _searchQuery.isNotEmpty ? _searchQuery : null,
+      );
+      if (!mounted) return;
+      final items = (raw?['data'] as List? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .toList();
+      final pages = (raw?['pagination'] as Map?)?['pages'] as int? ??
+          (_animeNextPage + (items.length >= 50 ? 1 : 0));
+      setState(() {
+        _applyRemoteAnimePage(items);
+        _animeNextPage += 1;
+        _animeHasMore = _animeNextPage <= pages;
+        _animeLoadingMore = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _animeLoadingMore = false);
+    }
   }
 
   Future<void> _load() async {
@@ -51,6 +154,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
     setState(() {
       _loading = true;
       _error = null;
+      _animeLoadingMore = false;
+      _animeHasMore = false;
+      _animeNextPage = 1;
+      _mergedAnimeMap.clear();
     });
     try {
       final localAnimeHistory =
@@ -60,29 +167,40 @@ class _HistoryScreenState extends State<HistoryScreen> {
       List<Map<String, dynamic>> remoteComic = [];
 
       if (auth.isAuthenticated) {
-        final results = await Future.wait([
-          AnimeRepository.instance.watchHistory().catchError((_) => <Map<String, dynamic>>[]),
-          ComicRepository.instance.readHistory().catchError((_) => <Map<String, dynamic>>[]),
-        ]);
-        remoteAnime = results[0];
-        remoteComic = results[1];
-      }
-
-      // Gabungkan riwayat anime lokal dan remote secara cerdas:
-      final Map<String, Map<String, dynamic>> mergedMap = {};
-
-      // 1. Masukkan semua riwayat dari server (katalog lengkap riwayat akun)
-      for (final item in remoteAnime) {
-        final rawId = (item['anime_id'] ?? item['id'] ?? '').toString();
-        final cleanId = AnimeWatchProgressService.cleanAnimeSlug(rawId).isNotEmpty
-            ? AnimeWatchProgressService.cleanAnimeSlug(rawId)
-            : rawId.trim().toLowerCase();
-        if (cleanId.isNotEmpty) {
-          mergedMap[cleanId] = Map<String, dynamic>.from(item);
+    // Halaman pertama riwayat anime (50 baris); halaman berikutnya
+    // dimuat otomatis saat scroll (_loadMoreAnime).
+        final rawAnime = await AnimeRepository.instance
+            .getWatchHistoryRaw(
+              page: 1,
+              limit: 50,
+              search: _searchQuery.isNotEmpty ? _searchQuery : null,
+            )
+            .catchError((_) => null);
+        if (rawAnime != null) {
+          remoteAnime = (rawAnime['data'] as List? ?? [])
+              .whereType<Map<String, dynamic>>()
+              .toList();
+          final pages =
+              (rawAnime['pagination'] as Map?)?['pages'] as int? ?? 1;
+          _animeNextPage = 2;
+          _animeHasMore = pages > 1;
+        } else {
+     // Fallback ke endpoint lama bila raw gagal (tetap 50 pertama).
+          remoteAnime = await AnimeRepository.instance
+              .watchHistory(search: _searchQuery.isNotEmpty ? _searchQuery : null)
+              .catchError((_) => <Map<String, dynamic>>[]);
+          _animeHasMore = false;
         }
+        remoteComic = await ComicRepository.instance
+            .readHistory()
+            .catchError((_) => <Map<String, dynamic>>[]);
       }
 
-      // 2. Timpa/update dengan riwayat lokal perangkat (progress detik realtime lokal)
+   // Gabungkan riwayat anime lokal dan remote secara cerdas:
+   // 1. Masukkan semua riwayat dari server (katalog lengkap riwayat akun)
+      _applyRemoteAnimePage(remoteAnime);
+
+   // 2. Timpa/update dengan riwayat lokal perangkat (progress detik realtime lokal)
       for (final local in localAnimeHistory) {
         final rawId = (local['anime_id'] ?? local['id'] ?? '').toString();
         final cleanId = AnimeWatchProgressService.cleanAnimeSlug(rawId).isNotEmpty
@@ -90,12 +208,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
             : rawId.trim().toLowerCase();
         if (cleanId.isEmpty) continue;
 
-        if (mergedMap.containsKey(cleanId)) {
-          final existing = mergedMap[cleanId]!;
-          mergedMap[cleanId] = {
+        if (_mergedAnimeMap.containsKey(cleanId)) {
+          final existing = _mergedAnimeMap[cleanId]!;
+          _mergedAnimeMap[cleanId] = {
             ...existing,
             ...local,
-            // Pertahankan thumbnail/title remote jika di lokal belum sempat terisi lengkap
+      // Pertahankan thumbnail/title remote jika di lokal belum sempat terisi lengkap
             'thumbnail': (local['thumbnail'] != null && local['thumbnail'].toString().isNotEmpty)
                 ? local['thumbnail']
                 : existing['thumbnail'],
@@ -106,19 +224,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 : (existing['anime_title'] ?? cleanId),
           };
         } else {
-          mergedMap[cleanId] = Map<String, dynamic>.from(local);
+          _mergedAnimeMap[cleanId] = Map<String, dynamic>.from(local);
         }
       }
-
-      final List<Map<String, dynamic>> finalAnime = mergedMap.values.toList();
-      finalAnime.sort((a, b) {
-        final timeA = a['watched_at'] ?? a['updated_at'] ?? a['created_at'];
-        final timeB = b['watched_at'] ?? b['updated_at'] ?? b['created_at'];
-        if (timeA == null && timeB == null) return 0;
-        if (timeA == null) return 1;
-        if (timeB == null) return -1;
-        return timeB.toString().compareTo(timeA.toString());
-      });
+      _rebuildAnimeList();
 
       List<Map<String, dynamic>> localNovel = [];
       try {
@@ -127,7 +236,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
       if (!mounted) return;
       setState(() {
-        _animeHistory = finalAnime;
         _comicHistory = remoteComic;
         _novelHistory = localNovel;
         _loading = false;
@@ -141,70 +249,83 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
-  Future<void> _removeItem(String id, int index) async {
+  bool _historyItemMatchesId(Map<String, dynamic> item, String id) {
+    const idKeys = [
+      'anime_id',
+      'comic_slug',
+      'comic_id',
+      'novel_slug',
+      'slug',
+      'id',
+    ];
+    for (final key in idKeys) {
+      final value = item[key]?.toString();
+      if (value != null && value.isNotEmpty && value == id) return true;
+    }
+  // Anime: id tersimpan bisa beda format slug dengan id dari model.
+    final cleanId = AnimeWatchProgressService.cleanAnimeSlug(id);
+    if (cleanId.isNotEmpty) {
+      for (final key in idKeys) {
+        final value = item[key]?.toString();
+        if (value != null &&
+            AnimeWatchProgressService.cleanAnimeSlug(value) == cleanId) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  Future<void> _removeItem(String id) async {
     HapticFeedback.lightImpact();
+  // Mode ditangkap di awal: user bisa pindah tab selama await, dan item
+  // dihapus berdasarkan id (bukan index yang bisa basi setelah reload).
+    final mode = _mode;
     try {
-      if (_mode == _Mode.anime) {
+      if (mode == _Mode.anime) {
         await AnimeWatchProgressService.instance.removeAnimeHistory(id);
         AnimeRepository.instance.removeFromHistory(id).catchError((_) {});
-        setState(() => _animeHistory.removeAt(index));
-      } else if (_mode == _Mode.comic) {
+      } else if (mode == _Mode.comic) {
         await ComicRepository.instance.removeFromHistory(id);
-        setState(() => _comicHistory.removeAt(index));
       } else {
         await NovelRepository.instance.removeHistory(id);
-        setState(() => _novelHistory.removeAt(index));
       }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            behavior: SnackBarBehavior.floating,
-            content: Text('Riwayat berhasil dihapus'),
-            duration: Duration(seconds: 2),
-          ),
-        );
-      }
-    } catch (_) {}
+      if (!mounted) return;
+      setState(() {
+        if (mode == _Mode.anime) {
+          _mergedAnimeMap.removeWhere(
+            (key, item) =>
+                key == AnimeWatchProgressService.cleanAnimeSlug(id) ||
+                _historyItemMatchesId(item, id),
+          );
+          _animeHistory.removeWhere((item) => _historyItemMatchesId(item, id));
+        } else if (mode == _Mode.comic) {
+          _comicHistory.removeWhere((item) => _historyItemMatchesId(item, id));
+        } else {
+          _novelHistory.removeWhere((item) => _historyItemMatchesId(item, id));
+        }
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text('Riwayat berhasil dihapus'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text('Gagal menghapus riwayat. Silakan coba lagi.'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
   }
 
   String _formatRelativeTime(String? raw) {
     return AppDateUtils.formatTimeAgo(raw);
-  }
-
-  Widget _buildIosActionButton({
-    required IconData icon,
-    required VoidCallback onTap,
-    required bool isDark,
-  }) {
-    return Container(
-      width: 36,
-      height: 36,
-      margin: const EdgeInsets.only(right: 12),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
-              border: Border.all(
-                color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                width: 0.5,
-              ),
-            ),
-            child: Icon(
-              icon,
-              size: 18,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 
   @override
@@ -230,111 +351,70 @@ class _HistoryScreenState extends State<HistoryScreen> {
               edgeOffset: 112,
               onRefresh: _load,
               child: CustomScrollView(
+                controller: _scrollController,
                 physics: const BouncingScrollPhysics(
                   parent: AlwaysScrollableScrollPhysics(),
                 ),
             slivers: [
-              // iOS Large Title SliverAppBar matching AnimeHomeScreen
-              SliverAppBar(
-                expandedHeight: 112,
-                pinned: true,
-                stretch: true,
-                backgroundColor: isDark
-                    ? AppColors.iosBackgroundDark.withValues(alpha: 0.85)
-                    : AppColors.iosBackgroundLight.withValues(alpha: 0.85),
-                surfaceTintColor: Colors.transparent,
-                leading: Navigator.canPop(context)
-                    ? CupertinoNavigationBarBackButton(
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                        onPressed: () => Navigator.maybePop(context),
+       // Floating Bubble Top Bar
+              FloatingBubbleSliverAppBar(
+                title: 'Riwayat',
+                titleTrailing: currentList.isNotEmpty
+                    ? Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: (isDark ? Colors.white : Colors.black)
+                              .withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(
+                            AppMetrics.pillRadius,
+                          ),
+                        ),
+                        child: Text(
+                          '${currentList.length}',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
+                        ),
                       )
                     : null,
                 actions: [
-                  _buildIosActionButton(
+                  BubbleIconButton(
                     icon: CupertinoIcons.arrow_clockwise,
-                    onTap: () {
+                    onPressed: () {
                       HapticFeedback.lightImpact();
                       _load();
                     },
-                    isDark: isDark,
                   ),
                 ],
-                flexibleSpace: LayoutBuilder(
-                  builder: (ctx, constraints) {
-                    final currentHeight = constraints.maxHeight;
-                    const minHeight = kToolbarHeight;
-                    const maxHeight = 112.0;
-                    final shrinkProgress = (1 - ((currentHeight - minHeight) / (maxHeight - minHeight))).clamp(0.0, 1.0);
-                    final isShrunk = shrinkProgress > 0.6;
-
-                    return FlexibleSpaceBar(
-                      centerTitle: isShrunk,
-                      titlePadding: EdgeInsets.only(
-                        left: isShrunk ? 0 : 16,
-                        right: isShrunk ? 0 : 16,
-                        bottom: isShrunk ? 13 : 12,
-                      ),
-                      title: Row(
-                        mainAxisSize: isShrunk ? MainAxisSize.min : MainAxisSize.max,
-                        children: [
-                          Text(
-                            'Riwayat',
-                            style: TextStyle(
-                              fontSize: isShrunk ? 17 : 32,
-                              fontWeight: isShrunk ? FontWeight.w600 : FontWeight.w700,
-                              color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                              letterSpacing: isShrunk ? -0.4 : -1.0,
-                            ),
-                          ),
-                          if (!isShrunk && currentList.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.3),
-                                  width: 0.5,
-                                ),
-                              ),
-                              child: Text(
-                                '${currentList.length}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : Colors.black,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    );
-                  },
-                ),
               ),
 
-              // Segmented Control (Anime vs Komik vs Novel)
+       // Segmented Control (Anime vs Komik vs Novel)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                   child: Container(
                     decoration: BoxDecoration(
                       color: isDark
-                          ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.black.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(14),
+                          ? const Color(0xFF181820)
+                          : Colors.white,
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
-                        color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                        width: 0.5,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: AppMetrics.borderWidth,
                       ),
                     ),
                     padding: const EdgeInsets.all(4),
                     child: CupertinoSlidingSegmentedControl<_Mode>(
                       groupValue: _mode,
                       backgroundColor: Colors.transparent,
-                      thumbColor: isDark ? const Color(0xFF2C2C2E) : Colors.white,
+                      thumbColor: isDark ? AppColors.darkSurfaceAlt : Colors.white,
                       children: {
                         _Mode.anime: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -426,7 +506,67 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
               ),
 
-              // Banner Ad
+       // Kolom pencarian riwayat anime (server-side, ikut pagination)
+              if (_mode == _Mode.anime)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                    child: Container(
+                      height: 40,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.06)
+                            : Colors.black.withValues(alpha: 0.04),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isDark ? Colors.white12 : Colors.black12,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            CupertinoIcons.search,
+                            size: 15,
+                            color: Colors.grey,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: TextField(
+                              controller: _searchController,
+                              style: const TextStyle(fontSize: 13),
+                              decoration: const InputDecoration(
+                                hintText: 'Cari judul anime / nomor episode...',
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                              onChanged: _onSearchChanged,
+                            ),
+                          ),
+                          if (_searchQuery.isNotEmpty)
+                            GestureDetector(
+                              onTap: () {
+                                _searchDebounce?.cancel();
+                                _searchController.clear();
+                                if (_searchQuery.isNotEmpty) {
+                                  setState(() => _searchQuery = '');
+                                  _load();
+                                }
+                              },
+                              child: const Icon(
+                                CupertinoIcons.clear_circled_solid,
+                                size: 15,
+                                color: Colors.grey,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+       // Banner Ad
               const SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(16, 0, 16, 14),
@@ -434,7 +574,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
               ),
 
-              // Content Area
+       // Content Area
               if (_loading)
                 const SliverFillRemaining(
                   hasScrollBody: false,
@@ -455,12 +595,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   child: Center(
                     child: EmptyState(
                       icon: CupertinoIcons.clock,
-                      title: 'Belum ada riwayat',
-                      subtitle: _mode == _Mode.anime
-                          ? 'Tonton episode anime untuk menyimpannya di sini.'
-                          : (_mode == _Mode.comic
-                              ? 'Baca chapter komik untuk menyimpannya di sini.'
-                              : 'Baca chapter web novel untuk menyimpannya di sini.'),
+                      title: _mode == _Mode.anime && _searchQuery.isNotEmpty
+                          ? 'Tidak ditemukan'
+                          : 'Belum ada riwayat',
+                      subtitle: _mode == _Mode.anime && _searchQuery.isNotEmpty
+                          ? 'Tidak ada riwayat yang cocok dengan "$_searchQuery".'
+                          : _mode == _Mode.anime
+                              ? 'Tonton episode anime untuk menyimpannya di sini.'
+                              : (_mode == _Mode.comic
+                                  ? 'Baca chapter komik untuk menyimpannya di sini.'
+                                  : 'Baca chapter web novel untuk menyimpannya di sini.'),
                     ),
                   ),
                 )
@@ -478,7 +622,40 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ),
                 ),
 
-              // Bottom clearance for floating navbar
+       // Footer pagination: indikator saat memuat halaman berikut
+              if (_mode == _Mode.anime && !_loading && _error == null)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    child: Center(
+                      child: _animeLoadingMore
+                          ? const CupertinoActivityIndicator(radius: 11)
+                          : (_animeHasMore
+                              ? Text(
+                                  'Scroll ke bawah untuk memuat lebih banyak',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: isDark
+                                        ? AppColors.darkTextMuted
+                                        : AppColors.lightTextMuted,
+                                  ),
+                                )
+                              : (currentList.isNotEmpty
+                                  ? Text(
+                                      'Semua riwayat sudah dimuat',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: isDark
+                                            ? AppColors.darkTextMuted
+                                            : AppColors.lightTextMuted,
+                                      ),
+                                    )
+                                  : const SizedBox.shrink())),
+                    ),
+                  ),
+                ),
+
+       // Bottom clearance for floating navbar
               SliverToBoxAdapter(
                 child: SizedBox(height: Responsive.bottomNavPadding(context)),
               ),
@@ -503,15 +680,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkCard : AppColors.lightCard,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
             color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-            width: 0.5,
+            width: AppMetrics.borderWidth,
           ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
-              blurRadius: 8,
+              blurRadius: 10,
               offset: const Offset(0, 3),
             ),
           ],
@@ -519,11 +696,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             onTap: () async {
               HapticFeedback.selectionClick();
 
-              // Clean episodeId: never default to animeId as that breaks URL resolution
+       // Clean episodeId: never default to animeId as that breaks URL resolution
               String epId = '';
               if (m.episodeId != null &&
                   m.episodeId!.isNotEmpty &&
@@ -553,7 +730,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Poster Thumbnail
+         // Poster Thumbnail
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: Stack(
@@ -565,13 +742,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               ? Image.network(
                                   thumb.startsWith('http') ? thumb : '${ApiConfig.baseUrl}$thumb',
                                   fit: BoxFit.cover,
+                                  cacheWidth: 210,
                                   errorBuilder: (_, __, ___) => Container(
-                                    color: isDark ? AppColors.darkCardElevated : const Color(0xFFE5E5EA),
+                                    color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
                                     child: const Icon(CupertinoIcons.film, color: Colors.grey, size: 24),
                                   ),
                                 )
                               : Container(
-                                  color: isDark ? AppColors.darkCardElevated : const Color(0xFFE5E5EA),
+                                  color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
                                   child: const Icon(CupertinoIcons.film, color: Colors.grey, size: 24),
                                 ),
                         ),
@@ -592,7 +770,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ),
                   const SizedBox(width: 12),
 
-                  // Detail Column
+         // Detail Column
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -610,7 +788,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                         const SizedBox(height: 6),
 
-                        // Episode Pill Badge
+            // Episode Pill Badge
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
@@ -635,7 +813,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                         const SizedBox(height: 8),
 
-                        // Progress / Time Info
+            // Progress / Time Info
                         Row(
                           children: [
                             if (hasProgress) ...[
@@ -669,7 +847,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
 
-                  // Trailing Action Buttons
+         // Trailing Action Buttons
                   Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -688,7 +866,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                       const SizedBox(height: 18),
                       GestureDetector(
-                        onTap: () => _removeItem(m.animeId, index),
+                        onTap: () => _removeItem(m.animeId),
                         child: Container(
                           width: 30,
                           height: 30,
@@ -723,15 +901,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkCard : AppColors.lightCard,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
             color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-            width: 0.5,
+            width: AppMetrics.borderWidth,
           ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
-              blurRadius: 8,
+              blurRadius: 10,
               offset: const Offset(0, 3),
             ),
           ],
@@ -739,7 +917,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             onTap: () async {
               HapticFeedback.selectionClick();
               await Navigator.push(
@@ -762,7 +940,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Poster Thumbnail
+         // Poster Thumbnail
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: Stack(
@@ -779,7 +957,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   borderRadius: 10,
                                 )
                               : Container(
-                                  color: isDark ? AppColors.darkCardElevated : const Color(0xFFE5E5EA),
+                                  color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
                                   child: const Icon(CupertinoIcons.book, color: Colors.grey, size: 24),
                                 ),
                         ),
@@ -800,7 +978,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ),
                   const SizedBox(width: 12),
 
-                  // Detail Column
+         // Detail Column
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -818,26 +996,26 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                         const SizedBox(height: 6),
 
-                        // Chapter Pill Badge
+            // Chapter Pill Badge
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF06B6D4).withValues(alpha: 0.18),
+                            color: const Color(0xFFFFB43A).withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: const Color(0xFF06B6D4).withValues(alpha: 0.40),
+                              color: const Color(0xFFFFB43A).withValues(alpha: 0.40),
                               width: 0.5,
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(CupertinoIcons.book_fill, size: 11, color: Color(0xFF06B6D4)),
+                              const Icon(CupertinoIcons.book_fill, size: 11, color: Color(0xFFFFB43A)),
                               const SizedBox(width: 4),
                               Text(
                                 m.formattedChapter,
                                 style: const TextStyle(
-                                  color: Color(0xFF06B6D4),
+                                  color: Color(0xFFFFB43A),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -847,7 +1025,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                         const SizedBox(height: 8),
 
-                        // Progress / Time Info
+            // Progress / Time Info
                         Row(
                           children: [
                             if (hasPage) ...[
@@ -881,7 +1059,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
 
-                  // Trailing Action Buttons
+         // Trailing Action Buttons
                   Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -889,18 +1067,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF06B6D4).withValues(alpha: 0.12),
+                          color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           CupertinoIcons.book_solid,
-                          color: Color(0xFF06B6D4),
+                          color: Color(0xFFFFB43A),
                           size: 14,
                         ),
                       ),
                       const SizedBox(height: 18),
                       GestureDetector(
-                        onTap: () => _removeItem(m.comicSlug, index),
+                        onTap: () => _removeItem(m.comicSlug),
                         child: Container(
                           width: 30,
                           height: 30,
@@ -938,15 +1116,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkCard : AppColors.lightCard,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
             color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-            width: 0.5,
+            width: AppMetrics.borderWidth,
           ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
-              blurRadius: 8,
+              blurRadius: 10,
               offset: const Offset(0, 3),
             ),
           ],
@@ -954,7 +1132,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             onTap: () async {
               HapticFeedback.selectionClick();
               if (chapterSlug.isNotEmpty) {
@@ -988,7 +1166,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Poster Thumbnail
+         // Poster Thumbnail
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: Stack(
@@ -1005,7 +1183,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   borderRadius: 10,
                                 )
                               : Container(
-                                  color: isDark ? AppColors.darkCardElevated : const Color(0xFFE5E5EA),
+                                  color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
                                   child: const Icon(CupertinoIcons.text_quote, color: Colors.grey, size: 24),
                                 ),
                         ),
@@ -1026,7 +1204,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ),
                   const SizedBox(width: 12),
 
-                  // Detail Column
+         // Detail Column
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1044,7 +1222,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         ),
                         const SizedBox(height: 6),
 
-                        // Chapter Pill Badge
+            // Chapter Pill Badge
                         if (chapterTitle.isNotEmpty)
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -1078,7 +1256,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ),
                         const SizedBox(height: 8),
 
-                        // Progress / Time Info
+            // Progress / Time Info
                         Row(
                           children: [
                             if (progressPercent > 0) ...[
@@ -1112,7 +1290,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   ),
 
-                  // Trailing Action Buttons
+         // Trailing Action Buttons
                   Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -1131,7 +1309,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                       const SizedBox(height: 18),
                       GestureDetector(
-                        onTap: () => _removeItem(novelSlug, index),
+                        onTap: () => _removeItem(novelSlug),
                         child: Container(
                           width: 30,
                           height: 30,

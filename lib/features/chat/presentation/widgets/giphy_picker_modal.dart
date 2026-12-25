@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../services/giphy_service.dart';
+import '../../../../core/constants/app_colors.dart';
 
 class GiphyPickerModal extends StatefulWidget {
   final ValueChanged<String> onSelected;
@@ -126,11 +127,11 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
   Widget build(BuildContext context) {
     final isDark = widget.isDark ?? (Theme.of(context).brightness == Brightness.dark);
 
-    final bgColor = isDark ? const Color(0xFF16161A) : Colors.white;
+    final bgColor = isDark ? AppColors.chatChromeDark : Colors.white;
     final topBorderColor = isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08);
-    final searchBg = isDark ? const Color(0xFF222228) : const Color(0xFFF2F2F7);
+    final searchBg = isDark ? const Color(0xFF222228) : AppColors.lightBackground;
     final searchBorder = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06);
-    final textColor = isDark ? Colors.white : const Color(0xFF1C1C1E);
+    final textColor = isDark ? Colors.white : AppColors.darkSurface;
     final hintColor = isDark ? Colors.white38 : const Color(0xFF8E8E93);
     final iconColor = isDark ? Colors.white60 : Colors.black54;
 
@@ -150,14 +151,14 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
-                blurRadius: 20,
+                blurRadius: 8,
                 offset: const Offset(0, -4),
               ),
             ],
           ),
           child: Column(
             children: [
-              // Handle
+       // Handle
               Container(
                 margin: const EdgeInsets.only(top: 10, bottom: 8),
                 width: 40,
@@ -168,7 +169,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                 ),
               ),
 
-              // Header
+       // Header
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: Row(
@@ -211,7 +212,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                 ),
               ),
 
-              // Search Bar
+       // Search Bar
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 child: Container(
@@ -256,7 +257,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                 ),
               ),
 
-              // Categories Chips
+       // Categories Chips
               SizedBox(
                 height: 42,
                 child: ListView.separated(
@@ -270,10 +271,10 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
 
                     final chipBg = isSelected
                         ? (isDark ? Colors.white : Colors.black)
-                        : (isDark ? const Color(0xFF25252B) : const Color(0xFFE5E5EA));
+                        : (isDark ? const Color(0xFF25252B) : AppColors.lightSurfaceAlt);
                     final chipTextColor = isSelected
                         ? (isDark ? Colors.black : Colors.white)
-                        : (isDark ? Colors.white.withValues(alpha: 0.85) : const Color(0xFF1C1C1E));
+                        : (isDark ? Colors.white.withValues(alpha: 0.85) : AppColors.darkSurface);
                     final chipBorder = isSelected
                         ? Border.all(color: isDark ? Colors.white : Colors.black, width: 1.0)
                         : Border.all(
@@ -310,7 +311,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
 
               const SizedBox(height: 6),
 
-              // Body: Grid / Loader / Error
+       // Body: Grid / Loader / Error
               Expanded(
                 child: _buildBody(context, scrollController, isDark),
               ),
@@ -322,7 +323,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
   }
 
   Widget _buildBody(BuildContext context, ScrollController scrollController, bool isDark) {
-    final textColor = isDark ? Colors.white : const Color(0xFF1C1C1E);
+    final textColor = isDark ? Colors.white : AppColors.darkSurface;
     final subtitleColor = isDark ? Colors.white60 : const Color(0xFF636366);
 
     if (_isLoading) {
@@ -461,7 +462,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                   fit: BoxFit.cover,
                   memCacheWidth: 320,
                   placeholder: (context, url) => Container(
-                    color: isDark ? const Color(0xFF222228) : const Color(0xFFE5E5EA),
+                    color: isDark ? const Color(0xFF222228) : AppColors.lightSurfaceAlt,
                     child: Center(
                       child: CupertinoActivityIndicator(
                         radius: 10,
@@ -470,7 +471,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                     ),
                   ),
                   errorWidget: (context, url, error) => Container(
-                    color: isDark ? const Color(0xFF222228) : const Color(0xFFE5E5EA),
+                    color: isDark ? const Color(0xFF222228) : AppColors.lightSurfaceAlt,
                     child: Icon(
                       CupertinoIcons.photo,
                       size: 24,
@@ -513,7 +514,8 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
         ),
       );
     },
-  );
+cacheExtent: 400,
+);
 }
 }
 

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:photo_view/photo_view.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/admob_service.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../features/auth/data/models/user_model.dart';
 import '../../../features/auth/presentation/welcome_screen.dart';
@@ -23,7 +24,7 @@ import 'other_user_profile_screen.dart';
 import 'friend_requests_screen.dart';
 import 'comment_background_settings_screen.dart';
 import '../../chat/presentation/chat_background_screen.dart';
-import '../../community/presentation/forum_feed_screen.dart';
+import '../../chat/presentation/chat_screen.dart';
 import '../../notifications/presentation/universal_notification_modal.dart';
 import '../../notifications/services/universal_notification_service.dart';
 import '../../../shared/widgets/decorated_avatar.dart';
@@ -45,6 +46,8 @@ import '../../update/presentation/app_update_dialog.dart';
 import '../../update/services/app_update_service.dart';
 import '../../zpic/presentation/zpic_home_screen.dart';
 import '../../jav/presentation/jav_home_screen.dart';
+import '../../yurinime/presentation/yurinime_home_screen.dart';
+import '../../pojokmanga/presentation/pojokmanga_home_screen.dart';
 import '../../../core/services/adult_content_service.dart';
 import '../../../core/services/mal_service.dart';
 import '../../mal/presentation/mal_integration_screen.dart';
@@ -61,7 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _loading = false;
   final ValueNotifier<bool> _isScrolledPastHeader = ValueNotifier<bool>(false);
 
-  // User stats
+ // User stats
   int _watchCount = 0;
   int _comicReadCount = 0;
   int _bookmarkCount = 0;
@@ -109,14 +112,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          backgroundColor: isDark ? const Color(0xFF1E1E24) : Colors.white,
+          backgroundColor: isDark ? const Color(0xFF2E2447) : Colors.white,
           elevation: 8,
           duration: const Duration(seconds: 3),
           content: Row(
             children: [
               Icon(
                 newStatus ? CupertinoIcons.lock_open_fill : CupertinoIcons.lock_fill,
-                color: newStatus ? const Color(0xFFFF2D55) : Colors.grey,
+                color: newStatus ? const Color(0xFFFFB43A) : Colors.grey,
                 size: 22,
               ),
               const SizedBox(width: 12),
@@ -160,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             backgroundColor: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF2C2C2E)
+                ? AppColors.darkSurfaceAlt
                 : const Color(0xFF333333),
             duration: const Duration(milliseconds: 1000),
             content: Text(
@@ -225,10 +228,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         }
         auth.setUser(merged);
 
-        // Fetch user stats for the stats bar
+    // Fetch user stats for the stats bar
         _fetchUserStats(merged.username);
 
-        // Fetch friend count
+    // Fetch friend count
         try {
           final fl = await ProfileRepository.instance.getFriendsList();
           if (mounted) setState(() => _friendCount = fl.length);
@@ -253,7 +256,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     int bookmarkCount = 0;
     String watchDuration = '';
 
-    // 1. Anime stats from YLnime
+  // 1. Anime stats from YLnime
     try {
       final ylnimeStatsData = await AnimeRepository.instance.ylnimeUserStats(username);
       final s = (ylnimeStatsData['stats'] is Map)
@@ -280,7 +283,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } catch (_) {}
 
-    // 2. Comic reading stats
+  // 2. Comic reading stats
     try {
       final cStats = await ComicRepository.instance.publicStats(username);
       final cd = (cStats.containsKey('data') && cStats['data'] is Map)
@@ -295,7 +298,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } catch (_) {}
 
-    // 3. Fallbacks: Authenticated user raw stats & history
+  // 3. Fallbacks: Authenticated user raw stats & history
     try {
       final rawHistory = await AnimeRepository.instance.getWatchHistoryRaw(limit: 100);
       if (rawHistory != null && rawHistory['stats'] is Map) {
@@ -331,7 +334,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       } catch (_) {}
     }
 
-    // Genre roles summary
+  // Genre roles summary
     UserGenreSummary? genreSummary;
     try {
       genreSummary = await AnimeRepository.instance.getGenreRoles();
@@ -559,28 +562,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     bool onCover = false,
   }) {
     return Container(
-      width: 38,
-      height: 38,
+      width: 44,
+      height: 44,
       margin: const EdgeInsets.only(right: 10),
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         minimumSize: Size.zero,
         onPressed: onTap,
         child: Container(
-          width: 38,
-          height: 38,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: onCover
                 ? Colors.black.withValues(alpha: 0.55)
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.14)
-                    : Colors.black.withValues(alpha: 0.08)),
+                : (isDark ? const Color(0xFF1C1628) : Colors.white),
             border: Border.all(
               color: onCover
                   ? Colors.white.withValues(alpha: 0.35)
                   : (isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight),
-              width: 0.8,
+              width: 1.0,
             ),
             boxShadow: const [
               BoxShadow(
@@ -593,7 +594,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Center(
             child: Icon(
               icon,
-              size: 18,
+              size: 20,
               color: onCover
                   ? Colors.white
                   : (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary),
@@ -610,19 +611,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       minimumSize: Size.zero,
       onPressed: () => _viewFullCover(context, coverImage),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.60),
-          borderRadius: BorderRadius.circular(14),
+          color: const Color(0xCC1C1628),
+          borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.35),
-            width: 0.8,
+            color: Colors.white.withValues(alpha: 0.22),
+            width: 1.0,
           ),
           boxShadow: const [
             BoxShadow(
               color: Colors.black26,
-              blurRadius: 4,
-              offset: Offset(0, 1),
+              blurRadius: 8,
+              offset: Offset(0, 2),
             ),
           ],
         ),
@@ -662,7 +663,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         height: coverHeight,
         child: Stack(
           children: [
-            // 1. Full-bleed Cover Image
+      // 1. Full-bleed Cover Image
             Positioned.fill(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -676,7 +677,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         speed: 1.0,
                         minFrameDurationMs: 20,
                         placeholder: Container(
-                          color: isDark ? const Color(0xFF141418) : const Color(0xFFE5E5EA),
+                          color: isDark ? const Color(0xFF141418) : AppColors.lightSurfaceAlt,
                         ),
                         errorWidget: Image.network(
                           coverImage,
@@ -685,7 +686,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           height: double.infinity,
                           cacheWidth: 800,
                           errorBuilder: (_, __, ___) => Container(
-                            color: isDark ? const Color(0xFF141418) : const Color(0xFFE5E5EA),
+                            color: isDark ? const Color(0xFF141418) : AppColors.lightSurfaceAlt,
                           ),
                         ),
                       )
@@ -696,13 +697,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         height: double.infinity,
                         cacheWidth: 800,
                         errorBuilder: (_, __, ___) => Container(
-                          color: isDark ? const Color(0xFF141418) : const Color(0xFFE5E5EA),
+                          color: isDark ? const Color(0xFF141418) : AppColors.lightSurfaceAlt,
                         ),
                       ),
               ),
             ),
 
-            // 2. Smooth gradient fade on cover bottom
+      // 2. Smooth gradient fade on cover bottom
             Positioned(
               left: 0,
               right: 0,
@@ -717,7 +718,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       colors: [
                         Colors.transparent,
                         isDark ? Colors.black.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.5),
-                        isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+                        isDark ? const Color(0xFF000000) : AppColors.lightBackground,
                       ],
                       stops: const [0.0, 0.6, 1.0],
                     ),
@@ -726,18 +727,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
 
-            // 3. "Sampul" badge bottom-right (placed above the overlapping Bento card)
+      // 3. "Sampul" badge bottom-right (placed above the overlapping Bento card)
             Positioned(
               bottom: 48,
               right: 14,
               child: _buildCoverBadge(context, coverImage),
             ),
 
-            // 4. iOS Top Action Buttons (Back, Settings, Refresh)
+      // 4. Floating Bubble Top Bar (Matches ComicHomeScreen)
             Positioned(
-              top: topPadding + 6,
-              left: 12,
-              right: 12,
+              top: topPadding + 8,
+              left: 14,
+              right: 14,
               child: Row(
                 children: [
                   if (Navigator.canPop(context))
@@ -748,8 +749,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onCover: true,
                     )
                   else
-                    const Spacer(),
-                  if (Navigator.canPop(context)) const Spacer(),
+                    Container(
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      alignment: Alignment.centerLeft,
+                      decoration: BoxDecoration(
+                        color: const Color(0xCC1C1628),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          width: 1.0,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 10,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: const Text(
+                        'Profil',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  const Spacer(),
                   _buildIosActionButton(
                     icon: CupertinoIcons.gear_alt_fill,
                     onTap: () {
@@ -838,7 +867,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       scrollCacheExtent: const ScrollCacheExtent.pixels(350.0),
                       slivers: [
-                        // Unified Profile Header (Full-bleed cover, iOS Large Title, Scallop Wave, and unclipped circular Avatar)
+            // Unified Profile Header (Full-bleed cover, iOS Large Title, Scallop Wave, and unclipped circular Avatar)
                         SliverToBoxAdapter(
                           child: user == null
                               ? Column(
@@ -889,20 +918,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                         ),
 
-              // Banner Pemberitahuan Update Baru (Jika ada)
+       // Banner Pemberitahuan Update Baru (Jika ada)
               if (_availableUpdate != null)
                 SliverToBoxAdapter(
                   child: _buildUpdateAvailableBanner(isDark, _availableUpdate!),
                 ),
 
-              // Section 1: Koleksi & Aktivitas
+       // Section 1: Koleksi & Aktivitas
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Modern Apple Bento Card for MyAnimeList Sync
+           // Modern Apple Bento Card for MyAnimeList Sync
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: _buildMalBentoCard(context, isDark),
@@ -946,14 +975,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ).then((_) => _loadProfile()),
                           ),
                           _buildGlassTile(
-                            icon: CupertinoIcons.square_list_fill,
-                            title: 'Forum Diskusi',
-                            subtitle: 'Ruang diskusi teori, fan art & rekomendasi',
+                            icon: CupertinoIcons.chat_bubble_2_fill,
+                            title: 'Chat Umum',
+                            subtitle: 'Ruang obrolan anime, diskusi & rekomendasi',
                             isDark: isDark,
                             showChevron: true,
                             onTap: () => Navigator.push(
                               context,
-                              CupertinoPageRoute(builder: (_) => const ForumFeedScreen()),
+                              CupertinoPageRoute(builder: (_) => const ChatScreen()),
                             ),
                           ),
                           _buildGlassTile(
@@ -978,17 +1007,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               builder: (context, count, _) {
                                 if (count <= 0) return const SizedBox.shrink();
                                 return Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                                   decoration: BoxDecoration(
                                     color: isDark ? Colors.white : Colors.black,
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                   ),
                                   child: Text(
                                     count > 99 ? '99+' : '$count',
                                     style: TextStyle(
                                       color: isDark ? Colors.black : Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 );
@@ -1025,7 +1054,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              // Section 2: Tampilan & Kustomisasi
+       // Section 2: Tampilan & Kustomisasi
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 20),
@@ -1057,8 +1086,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                           _buildGlassTile(
                             icon: CupertinoIcons.sparkles,
-                            title: 'Background Forum Khusus',
-                            subtitle: 'Kustomisasi wallpaper & suasana thread forum',
+                            title: 'Background Chat Khusus',
+                            subtitle: 'Kustomisasi wallpaper & suasana chat umum',
                             isDark: isDark,
                             showChevron: true,
                             onTap: () {
@@ -1081,7 +1110,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              // Section: Konten Khusus (Jika Mode 18+ Terbuka)
+       // Section: Konten Khusus (Jika Mode 18+ Terbuka)
               if (AdultContentService.instance.is18Unlocked)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -1095,13 +1124,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             _buildGlassTile(
                               icon: CupertinoIcons.shield_fill,
-                              iconColor: const Color(0xFFFF2D55),
+                              iconColor: const Color(0xFFFFB43A),
                               title: 'Mode 18+',
                               subtitle: 'Sentuh saklar untuk mengunci kembali',
                               isDark: isDark,
                               trailing: CupertinoSwitch(
                                 value: true,
-                                activeTrackColor: const Color(0xFFFF2D55),
+                                activeTrackColor: const Color(0xFFFFB43A),
                                 onChanged: (val) {
                                   HapticFeedback.selectionClick();
                                   AdultContentService.instance.set18Unlocked(
@@ -1114,7 +1143,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             _buildGlassTile(
                               icon: CupertinoIcons.film_fill,
-                              iconColor: const Color(0xFFFF2D55),
+                              iconColor: const Color(0xFFFFB43A),
                               title: 'Javtiful (JAV)',
                               subtitle: 'Streaming Film & Video JAV HD',
                               isDark: isDark,
@@ -1141,6 +1170,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 );
                               },
                             ),
+                            _buildGlassTile(
+                              icon: CupertinoIcons.heart_fill,
+                              iconColor: const Color(0xFFFFB43A),
+                              title: 'Hentai',
+                              subtitle: 'Streaming hentai sub Indo & unduhan',
+                              isDark: isDark,
+                              showChevron: true,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                Navigator.push(
+                                  context,
+                                  CupertinoPageRoute(builder: (_) => const YurinimeHomeScreen()),
+                                );
+                              },
+                            ),
+                            _buildGlassTile(
+                              icon: CupertinoIcons.book_fill,
+                              iconColor: const Color(0xFFFFB43A),
+                              title: 'Komik',
+                              subtitle: 'Baca komik & doujinshi Bahasa Indonesia',
+                              isDark: isDark,
+                              showChevron: true,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                Navigator.push(
+                                  context,
+                                  CupertinoPageRoute(builder: (_) => const PojokmangaHomeScreen()),
+                                );
+                              },
+                            ),
                           ],
                         ),
                       ],
@@ -1148,7 +1207,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
 
-              // Section 3: Aplikasi & Akun
+       // Section 3: Aplikasi & Akun
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 20),
@@ -1206,7 +1265,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              // Clean Single Ad Placement at the bottom
+       // Clean Single Ad Placement at the bottom
               const SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.only(top: 24, bottom: 6),
@@ -1214,7 +1273,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
 
-              // Bottom clearance for floating navbar
+       // Bottom clearance for floating navbar
               SliverToBoxAdapter(
                 child: SizedBox(height: Responsive.bottomNavPadding(context) + 40),
               ),
@@ -1223,7 +1282,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
 
-      // Floating Pinned iOS Navigation Bar (fades in smoothly without rebuilding the screen or running blur passes)
+   // Floating Pinned iOS Navigation Bar (fades in smoothly without rebuilding the screen or running blur passes)
       Positioned(
         top: 0,
         left: 0,
@@ -1345,7 +1404,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Guest Frosted Glass Welcome Card
+ // Guest Frosted Glass Welcome Card
   Widget _buildGuestCard(BuildContext context, bool isDark) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1358,60 +1417,69 @@ class _ProfileScreenState extends State<ProfileScreen> {
           width: 0.6,
         ),
         child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF242428) : const Color(0xFFF2F2F7),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08),
-                width: 1,
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightBackground,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08),
+                    width: 1,
+                  ),
+                ),
+                padding: const EdgeInsets.all(9),
+                child: Image.asset(
+                  'assets/icons/moko.png',
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Icon(
+                    CupertinoIcons.person_crop_circle,
+                    size: 26,
+                    color: isDark ? Colors.white : Colors.black,
+                  ),
+                ),
               ),
-            ),
-            padding: const EdgeInsets.all(9),
-            child: Image.asset(
-              'assets/icons/moko.png',
-              fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => Icon(
-                CupertinoIcons.person_crop_circle,
-                size: 28,
-                color: isDark ? Colors.white : Colors.black,
+              const SizedBox(width: 14),
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _onNameTapped,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'MOKO Anime & Komik',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.4,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Masuk dengan Google untuk sinkronisasi bookmark & riwayat.',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 12.8,
+                          color: isDark ? Colors.white60 : Colors.black54,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: 12),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _onNameTapped,
-            child: Text(
-              'MOKO Anime & Komik',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.3,
-                color: isDark ? Colors.white : Colors.black,
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              'Masuk dengan Google untuk sinkronisasi bookmark, riwayat tontonan, dan ikut mengobrol.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 12.5,
-                color: isDark ? Colors.white60 : Colors.black54,
-                height: 1.3,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
-            height: 46,
+            height: 50,
             child: ElevatedButton(
               onPressed: () {
                 HapticFeedback.lightImpact();
@@ -1479,7 +1547,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!hasDob && !hasAge && !hasZodiac) return null;
 
     if (user.isBirthdayAgeOnly) {
-      // Hanya tampilkan umur & zodiak (tanggal lahir disembunyikan!)
+   // Hanya tampilkan umur & zodiak (tanggal lahir disembunyikan!)
       if (isToday) {
         return '🎂 Ultah Hari Ini! (${hasAge ? '${user.age} thn' : ''})';
       }
@@ -1493,7 +1561,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       return null;
     }
 
-    // Public / default: tampilkan tanggal lahir lengkap
+  // Public / default: tampilkan tanggal lahir lengkap
     if (isToday) {
       return '🎂 Ultah Hari Ini! (${hasAge ? '${user.age} thn' : ''})';
     }
@@ -1519,18 +1587,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFFFF2D55),
-            Color(0xFFFF375F),
+            Color(0xFFFFB43A),
+            Color(0xFFFFB43A),
             Color(0xFFFF9500),
             Color(0xFFFFCC00),
           ],
           stops: [0.0, 0.35, 0.75, 1.0],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFF2D55).withValues(alpha: 0.40),
-            blurRadius: 16,
+            color: const Color(0xFFFFB43A).withValues(alpha: 0.40),
+            blurRadius: 8,
             spreadRadius: 1,
             offset: const Offset(0, 4),
           ),
@@ -1588,7 +1656,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Bento Glass Card Profile Body
+ // Bento Glass Card Profile Body
   Widget _buildUserProfileBody(
     BuildContext context,
     bool isDark,
@@ -1604,11 +1672,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ── 1. Hero Bento Profile Card (Overlaps Cover naturally) ───────────────
+    // ── 1. Hero Bento Profile Card (Overlaps Cover naturally) ───────────────
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: GlassContainer(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
             blur: 0,
             clipBehavior: Clip.none,
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
@@ -1616,16 +1684,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: isDark
                   ? Colors.white.withValues(alpha: 0.12)
                   : Colors.black.withValues(alpha: 0.08),
-              width: 0.8,
+              width: AppMetrics.borderWidth,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                  // Row: Avatar + Name & Badges
+         // Row: Avatar + Name & Badges
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Avatar
+           // Avatar
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Stack(
@@ -1641,7 +1709,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               offsetY: user.avatarDecorationOffsetY ?? 0,
                               fallbackName: displayName,
                               borderWidth: (user.fullAvatarDecorationUrl != null || (user.avatarDecorationCode != null && user.avatarDecorationCode!.isNotEmpty)) ? 0.0 : 2.5,
-                              borderColor: isDark ? const Color(0xFF1E1E24) : Colors.white,
+                              borderColor: isDark ? const Color(0xFF2E2447) : Colors.white,
                               onTap: () {
                                 HapticFeedback.selectionClick();
                                 AdMobService.instance.showRewardedAd(
@@ -1695,13 +1763,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(width: 14),
 
-                      // User Details: Name, Badges, Username
+           // User Details: Name, Badges, Username
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // Display Name + Verified/Admin
+              // Display Name + Verified/Admin
                             GestureDetector(
                               behavior: HitTestBehavior.opaque,
                               onTap: _onNameTapped,
@@ -1715,7 +1783,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         fontSize: (effectiveFontSize > 19) ? 19 : effectiveFontSize,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: -0.4,
-                                        color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                                        color: isDark ? Colors.white : AppColors.darkSurface,
                                       ),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -1725,29 +1793,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     const Icon(
                                       CupertinoIcons.checkmark_seal_fill,
                                       size: 16,
-                                      color: Color(0xFF007AFF),
+                                      color: Color(0xFFFFB43A),
                                     ),
                                   ],
                                   if (user.isAdmin) ...[
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                                       decoration: BoxDecoration(
-                                        color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
-                                        borderRadius: BorderRadius.circular(5),
+                                        color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
+                                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                         border: Border.all(
                                           color: isDark ? Colors.white24 : Colors.black12,
-                                          width: 0.5,
+                                          width: 0.6,
                                         ),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Icon(CupertinoIcons.shield_lefthalf_fill, size: 8, color: isDark ? Colors.white : Colors.black),
-                                          const SizedBox(width: 2),
+                                          Icon(CupertinoIcons.shield_lefthalf_fill, size: 9, color: isDark ? Colors.white : Colors.black),
+                                          const SizedBox(width: 3),
                                           Text(
                                             'ADMIN',
-                                            style: _heroTextStyle(fontModel, fontSize: 8.5, fontWeight: FontWeight.w800, color: isDark ? Colors.white : Colors.black, letterSpacing: 0.4),
+                                            style: _heroTextStyle(fontModel, fontSize: 9, fontWeight: FontWeight.w800, color: isDark ? Colors.white : Colors.black, letterSpacing: 0.4),
                                           ),
                                         ],
                                       ),
@@ -1757,12 +1825,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ),
 
-                            const SizedBox(height: 5),
+                            const SizedBox(height: 6),
 
-                            // Metadata row: @username & chips
+              // Metadata row: @username & chips
                             Wrap(
                               spacing: 6,
-                              runSpacing: 4,
+                              runSpacing: 6,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 GestureDetector(
@@ -1778,20 +1846,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     );
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
                                     decoration: BoxDecoration(
                                       color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.07),
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: isDark ? Colors.white10 : Colors.black12, width: 0.5),
+                                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                                      border: Border.all(color: isDark ? Colors.white12 : Colors.black12, width: 0.6),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(CupertinoIcons.at, size: 10, color: isDark ? Colors.white60 : Colors.black45),
-                                        const SizedBox(width: 2),
-                                        Text(user.username, style: _heroTextStyle(fontModel, fontSize: 11.5, fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87)),
+                                        Icon(CupertinoIcons.at, size: 11, color: isDark ? Colors.white60 : Colors.black45),
                                         const SizedBox(width: 3),
-                                        Icon(CupertinoIcons.doc_on_doc, size: 9, color: isDark ? Colors.white38 : Colors.black38),
+                                        Text(user.username, style: _heroTextStyle(fontModel, fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87)),
+                                        const SizedBox(width: 4),
+                                        Icon(CupertinoIcons.doc_on_doc, size: 10, color: isDark ? Colors.white38 : Colors.black38),
                                       ],
                                     ),
                                   ),
@@ -1832,23 +1900,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   ),
 
-                  // Birthday banner if today
+         // Birthday banner if today
                   if (_isBirthdayToday(user) && !user.isBirthdayPrivate) ...[
                     const SizedBox(height: 12),
                     _buildFestiveBirthdayBanner(name: displayName, age: user.isBirthdayPrivate ? null : user.age, isDark: isDark, fontModel: fontModel),
                   ],
 
-                  // User Bio
+         // User Bio
                   if (user.bio != null && user.bio!.trim().isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
                         color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         border: Border.all(
-                          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
-                          width: 0.5,
+                          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                          width: AppMetrics.borderWidth,
                         ),
                       ),
                       child: Text(
@@ -1866,75 +1934,115 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   const SizedBox(height: 14),
 
-                  // Action Buttons row inside Hero Card
+         // Uniform Icon-Only Bubble Action Row inside Hero Card
                   Row(
                     children: [
-                      // Primary: Edit Profil
+           // Primary: Edit Profil (icon-only bubble)
                       Expanded(
-                        flex: 5,
-                        child: BouncyTap(
-                          scaleDown: 0.96,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            Navigator.push(context, CupertinoPageRoute(builder: (_) => EditProfileScreen(user: user))).then((_) => _loadProfile());
-                          },
-                          child: Container(
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: isDark ? Colors.white : Colors.black,
-                              borderRadius: BorderRadius.circular(19),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.12),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
+                        child: Tooltip(
+                          message: 'Edit Profil',
+                          child: BouncyTap(
+                            scaleDown: 0.94,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              Navigator.push(context, CupertinoPageRoute(builder: (_) => EditProfileScreen(user: user))).then((_) => _loadProfile());
+                            },
+                            child: Container(
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: isDark ? Colors.white : Colors.black,
+                                borderRadius: BorderRadius.circular(999),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.12),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Icon(
+                                  CupertinoIcons.pencil,
+                                  size: 22,
+                                  color: isDark ? Colors.black : Colors.white,
                                 ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(CupertinoIcons.pencil, size: 14, color: isDark ? Colors.black : Colors.white),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'Edit Profil',
-                                  style: _heroTextStyle(fontModel, fontSize: 12.5, fontWeight: FontWeight.w700, color: isDark ? Colors.black : Colors.white, letterSpacing: -0.2),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      // Secondary: Public
+                      const SizedBox(width: 12),
+           // Secondary: Profil Publik (icon-only bubble)
                       Expanded(
-                        flex: 4,
-                        child: _buildActionButton(
-                          icon: CupertinoIcons.globe,
-                          label: 'Public',
-                          isDark: isDark,
-                          fontModel: fontModel,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            Navigator.push(context, CupertinoPageRoute(builder: (_) => OtherUserProfileScreen(username: user.username, initialUser: user))).then((_) => _loadProfile());
-                          },
+                        child: Tooltip(
+                          message: 'Profil Publik',
+                          child: BouncyTap(
+                            scaleDown: 0.94,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              Navigator.push(context, CupertinoPageRoute(builder: (_) => OtherUserProfileScreen(username: user.username, initialUser: user))).then((_) => _loadProfile());
+                            },
+                            child: Container(
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.10)
+                                    : Colors.black.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.14)
+                                      : Colors.black.withValues(alpha: 0.08),
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: Center(
+                                child: Icon(
+                                  CupertinoIcons.globe,
+                                  size: 22,
+                                  color: isDark ? Colors.white : Colors.black,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      // Secondary: Bingkai
+                      const SizedBox(width: 12),
+           // Secondary: Bingkai Avatar (icon-only bubble)
                       Expanded(
-                        flex: 4,
-                        child: _buildActionButton(
-                          icon: CupertinoIcons.sparkles,
-                          label: 'Bingkai',
-                          isDark: isDark,
-                          fontModel: fontModel,
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            AdMobService.instance.showRewardedAd(
-                              onRewardEarned: () => Navigator.push(context, CupertinoPageRoute(builder: (_) => const AvatarDecorationScreen())),
-                            );
-                          },
+                        child: Tooltip(
+                          message: 'Bingkai Avatar',
+                          child: BouncyTap(
+                            scaleDown: 0.94,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              AdMobService.instance.showRewardedAd(
+                                onRewardEarned: () => Navigator.push(context, CupertinoPageRoute(builder: (_) => const AvatarDecorationScreen())),
+                              );
+                            },
+                            child: Container(
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.10)
+                                    : Colors.black.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.14)
+                                      : Colors.black.withValues(alpha: 0.08),
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: Center(
+                                child: Icon(
+                                  CupertinoIcons.sparkles,
+                                  size: 22,
+                                  color: isDark ? Colors.white : Colors.black,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -1944,18 +2052,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
 
-        // ── 2. Bento Statistics Grid ──────────────────────────────────
+    // ── 2. Bento Statistics Grid ──────────────────────────────────
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: Column(
             children: [
-              // Row 1: Anime & Komik (2 prominent cards)
+       // Row 1: Anime & Komik (2 prominent cards)
               Row(
                 children: [
                   Expanded(
                     child: _buildBentoStatCard(
                       icon: CupertinoIcons.play_circle_fill,
-                      accentColor: const Color(0xFFFF2D55),
+                      accentColor: const Color(0xFFFFB43A),
                       value: '$_watchCount',
                       label: 'Anime Ditonton',
                       subtitle: 'Riwayat tontonan',
@@ -1971,7 +2079,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: _buildBentoStatCard(
                       icon: CupertinoIcons.book_fill,
-                      accentColor: const Color(0xFF007AFF),
+                      accentColor: const Color(0xFFFFB43A),
                       value: '$_comicReadCount',
                       label: 'Komik Dibaca',
                       subtitle: 'Chapter terakhir',
@@ -1988,7 +2096,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(height: 10),
 
-              // Row 2: Bookmark, Teman, Durasi (3 compact cards)
+       // Row 2: Bookmark, Teman, Durasi (3 compact cards)
               Row(
                 children: [
                   Expanded(
@@ -2009,7 +2117,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: _buildBentoCompactStatCard(
                       icon: CupertinoIcons.person_2_fill,
-                      accentColor: const Color(0xFF34C759),
+                      accentColor: const Color(0xFFFFB43A),
                       value: '$_friendCount',
                       label: 'Teman',
                       isDark: isDark,
@@ -2024,7 +2132,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: _buildBentoCompactStatCard(
                       icon: CupertinoIcons.bolt_fill,
-                      accentColor: const Color(0xFFAF52DE),
+                      accentColor: const Color(0xFFFFB43A),
                       value: _watchDuration.isNotEmpty ? _formatCompactDuration(_watchDuration) : (user.role?.toUpperCase() ?? 'AKTIF'),
                       label: _watchDuration.isNotEmpty ? 'Durasi' : 'Status',
                       isDark: isDark,
@@ -2041,7 +2149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
 
-        // ── 3. Bento Level & XP Gamification Card ─────────────────────
+    // ── 3. Bento Level & XP Gamification Card ─────────────────────
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
           child: LevelXpCard(user: user, onXpUpdated: _loadProfile),
@@ -2050,7 +2158,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Bento Main Stat Card (Row 1) - iOS HIG Inset Card
+ // Bento Main Stat Card (Row 1) - iOS HIG Inset Card
   Widget _buildBentoStatCard({
     required IconData icon,
     required Color accentColor,
@@ -2065,21 +2173,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       scaleDown: 0.96,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          color: isDark ? AppColors.darkSurface : Colors.white,
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-            width: 0.6,
+            color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: isDark ? null : AppMetrics.lightSoftShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2088,48 +2190,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  width: 34,
-                  height: 34,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    color: accentColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
                   child: Center(
-                    child: Icon(icon, size: 17, color: accentColor),
+                    child: Icon(icon, size: 19, color: accentColor),
                   ),
                 ),
                 Icon(
                   CupertinoIcons.chevron_forward,
-                  size: 13,
+                  size: 14,
                   color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.black.withValues(alpha: 0.2),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                fontSize: 23,
+                fontWeight: FontWeight.w800,
+                color: isDark ? Colors.white : AppColors.darkSurface,
                 letterSpacing: -0.6,
               ),
             ),
-            const SizedBox(height: 1),
+            const SizedBox(height: 2),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
                 color: isDark ? Colors.white.withValues(alpha: 0.85) : const Color(0xFF3C3C43),
                 letterSpacing: -0.2,
               ),
             ),
             Text(
               subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w400,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
                 color: isDark ? Colors.white38 : const Color(0xFF8E8E93),
                 letterSpacing: -0.1,
               ),
@@ -2140,7 +2248,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  // Bento Compact Stat Card (Row 2) - iOS HIG Inset Card
+ // Bento Compact Stat Card (Row 2) - iOS HIG Inset Card
   Widget _buildBentoCompactStatCard({
     required IconData icon,
     required Color accentColor,
@@ -2154,33 +2262,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
       scaleDown: 0.96,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: isDark ? AppColors.darkSurface : Colors.white,
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-            width: 0.6,
+            color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: isDark ? null : AppMetrics.lightSoftShadow,
         ),
         child: Column(
           children: [
             Container(
-              width: 28,
-              height: 28,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
-                color: accentColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8.5),
+                color: accentColor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               ),
               child: Center(
-                child: Icon(icon, size: 14, color: accentColor),
+                child: Icon(icon, size: 17, color: accentColor),
               ),
             ),
             const SizedBox(height: 8),
@@ -2189,9 +2291,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: isDark ? Colors.white : AppColors.darkSurface,
                 letterSpacing: -0.4,
               ),
             ),
@@ -2201,8 +2303,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
                 color: isDark ? Colors.white60 : const Color(0xFF8E8E93),
                 letterSpacing: -0.1,
               ),
@@ -2231,21 +2333,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     bool isFestive = false,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         color: isFestive
             ? (isDark ? const Color(0xFF381524) : const Color(0xFFFFEBF0))
             : (isDark
                 ? Colors.white.withValues(alpha: 0.06)
                 : Colors.black.withValues(alpha: 0.04)),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         border: Border.all(
           color: isFestive
-              ? const Color(0xFFFF2D55).withValues(alpha: 0.55)
+              ? const Color(0xFFFFB43A).withValues(alpha: 0.55)
               : (isDark
-                  ? Colors.white.withValues(alpha: 0.10)
-                  : Colors.black.withValues(alpha: 0.07)),
-          width: 0.6,
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.08)),
+          width: 0.8,
         ),
       ),
       child: Row(
@@ -2255,7 +2357,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon,
             size: 12,
             color: isFestive
-                ? const Color(0xFFFF2D55)
+                ? const Color(0xFFFFB43A)
                 : (isDark ? Colors.white70 : Colors.black54),
           ),
           const SizedBox(width: 5),
@@ -2275,54 +2377,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
-
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required bool isDark,
-    ProfileFontModel? fontModel,
-    required VoidCallback onTap,
-  }) {
-    return BouncyTap(
-      scaleDown: 0.95,
-      onTap: onTap,
-      child: GlassContainer(
-        height: 38,
-        borderRadius: BorderRadius.circular(19),
-        blur: 8,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.12)
-              : Colors.black.withValues(alpha: 0.08),
-          width: 0.6,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 13.5,
-              color: isDark ? Colors.white70 : Colors.black87,
-            ),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: _heroTextStyle(
-                fontModel,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : const Color(0xFF1C1C1E),
-                letterSpacing: -0.2,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-
 
   Widget _buildMalBentoCard(BuildContext context, bool isDark) {
     return ValueListenableBuilder<bool>(
@@ -2356,14 +2410,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               boxShadow: [
                 BoxShadow(
                   color: const Color(0xFF2E51A2).withValues(alpha: isDark ? 0.18 : 0.08),
-                  blurRadius: 14,
+                  blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
             child: Row(
               children: [
-                // MAL Logo Badge with Glow
+        // MAL Logo Badge with Glow
                 Container(
                   width: 46,
                   height: 46,
@@ -2392,7 +2446,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(width: 14),
 
-                // Title & Sync Status
+        // Title & Sync Status
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2414,7 +2468,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: isConnected
-                                  ? const Color(0xFF34C759).withValues(alpha: 0.18)
+                                  ? const Color(0xFFFFB43A).withValues(alpha: 0.18)
                                   : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
                               borderRadius: BorderRadius.circular(6),
                             ),
@@ -2424,7 +2478,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800,
                                 color: isConnected
-                                    ? const Color(0xFF34C759)
+                                    ? const Color(0xFFFFB43A)
                                     : (isDark ? Colors.white54 : Colors.black45),
                                 letterSpacing: 0.5,
                               ),
@@ -2450,7 +2504,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(width: 8),
 
-                // Modern iOS Chevron Button
+        // Modern iOS Chevron Button
                 Container(
                   width: 32,
                   height: 32,
@@ -2513,15 +2567,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: GlassContainer(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         blur: 10,
         padding: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         border: Border.all(
           color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.06),
-          width: 0.6,
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.black.withValues(alpha: 0.08),
+          width: AppMetrics.borderWidth,
         ),
         child: Column(
           children: items,
@@ -2546,27 +2600,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
       scaleDown: 0.985,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
                 color: (iconColor != null)
-                    ? iconColor.withValues(alpha: 0.12)
+                    ? iconColor.withValues(alpha: 0.14)
                     : (isDark
                         ? Colors.white.withValues(alpha: 0.10)
                         : Colors.black.withValues(alpha: 0.07)),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               ),
               child: Icon(
                 icon,
-                size: 17,
+                size: 19,
                 color: iconColor ?? (isDark ? Colors.white : Colors.black),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2575,9 +2629,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     title,
                     style: TextStyle(
                       fontSize: 15,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: -0.2,
-                      color: titleColor ?? (isDark ? Colors.white : const Color(0xFF1C1C1E)),
+                      color: titleColor ?? (isDark ? Colors.white : AppColors.darkSurface),
                     ),
                   ),
                   if (subtitle != null) ...[
@@ -2596,18 +2650,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             if (badge != null) ...[
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.1)
                       : Colors.black.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
                 child: Text(
                   badge,
                   style: TextStyle(
                     fontSize: 11,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
                   ),
                 ),
@@ -2619,7 +2673,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             else if (showChevron)
               Icon(
                 CupertinoIcons.chevron_forward,
-                size: 14,
+                size: 15,
                 color: isDark ? Colors.white38 : const Color(0xFFC7C7CC),
               ),
           ],
@@ -2641,21 +2695,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
           );
         },
         child: GlassContainer(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           blur: 10,
           border: Border.all(
             color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
-            width: 0.6,
+            width: AppMetrics.borderWidth,
           ),
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 ),
                 child: Icon(
                   CupertinoIcons.arrow_down_circle_fill,
@@ -2671,17 +2725,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF007AFF).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
+                            color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
                           child: const Text(
                             'UPDATE TERSEDIA',
                             style: TextStyle(
-                              color: Color(0xFF007AFF),
+                              color: Color(0xFFFFB43A),
                               fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
                               letterSpacing: 0.3,
                             ),
                           ),
@@ -2711,16 +2765,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white : Colors.black,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
                 child: Text(
                   'Unduh',
                   style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
                     color: isDark ? Colors.black : Colors.white,
                   ),
                 ),

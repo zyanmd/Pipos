@@ -9,7 +9,8 @@ import '../providers/auth_provider.dart';
 import '../providers/theme_provider.dart';
 import 'bouncy_tap.dart';
 import 'decorated_avatar.dart';
-import 'glass_container.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_metrics.dart';
 
 /// Minimalist iOS Frosted Glass Navigation Bar for Mobile:
 /// - Exact same design language as the rest of the app (GlassContainer)
@@ -66,7 +67,7 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
     if (_pointerDownPos == null) return;
     final dxDelta = (event.localPosition.dx - _pointerDownPos!.dx).abs();
 
-    // Aktifkan mode geser jika ditahan atau pergeseran horizontal melebihi 10px
+  // Aktifkan mode geser jika ditahan atau pergeseran horizontal melebihi 10px
     if (_isHolding || dxDelta > 10) {
       _holdTimer?.cancel();
       if (!_isScrubbing) {
@@ -88,9 +89,10 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
     final contentWidth = barWidth - (horizontalPadding * 2);
     if (contentWidth <= 0) return;
 
-    final clampedX = (localDx - horizontalPadding).clamp(0.0, contentWidth - 0.001);
-    final tabWidth = contentWidth / 4.0;
-    final targetIndex = (clampedX / tabWidth).floor().clamp(0, 3);
+    final clampedX =
+        (localDx - horizontalPadding).clamp(0.0, contentWidth - 0.001);
+    final tabWidth = contentWidth / 5.0;
+    final targetIndex = (clampedX / tabWidth).floor().clamp(0, 4);
 
     if (targetIndex != _activeScrubIndex) {
       _activeScrubIndex = targetIndex;
@@ -141,6 +143,9 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
     final authProvider = context.watch<AuthProvider>();
     final user = authProvider.user;
 
+  // Layar sempit (<=380dp): bubble tema & lingkaran item diperkecil agar
+  // pill navigasi tidak terjepit / item tidak bertumpuk.
+    final compactNav = MediaQuery.sizeOf(context).width < 380;
     final bottomInset = MediaQuery.of(context).padding.bottom;
     final bottomMargin = bottomInset > 0 ? bottomInset + 4 : 14.0;
     final effectiveIndex = (_isScrubbing && _activeScrubIndex != null)
@@ -149,10 +154,10 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
 
     return RepaintBoundary(
       child: Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, bottomMargin),
+        padding: EdgeInsets.fromLTRB(12, 0, 12, bottomMargin),
         child: Row(
           children: [
-            // Main Navigation Pill (4 tabs)
+      // Main Navigation Pill (5 tabs)
             Expanded(
               child: Listener(
                 onPointerDown: _onPointerDown,
@@ -161,37 +166,36 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
                 onPointerCancel: _onPointerCancel,
                 behavior: HitTestBehavior.translucent,
                 child: AnimatedScale(
-                  scale: (_isHolding || _isScrubbing) ? 1.025 : 1.0,
+                  scale: (_isHolding || _isScrubbing) ? 1.02 : 1.0,
                   duration: const Duration(milliseconds: 160),
                   curve: Curves.easeOutCubic,
-                  child: GlassContainer(
+                  child: Container(
                     key: _barKey,
-                    borderRadius: BorderRadius.circular(32),
-                    blur: 20,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    border: Border.all(
+                    decoration: BoxDecoration(
                       color: isDark
-                          ? Colors.white.withValues(alpha: 0.12)
-                          : Colors.black.withValues(alpha: 0.08),
-                      width: 0.7,
-                    ),
-                    color: isDark
-                        ? const Color(0xFF141418).withValues(alpha: 0.80)
-                        : Colors.white.withValues(alpha: 0.85),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-                        blurRadius: (_isHolding || _isScrubbing) ? 24 : 18,
-                        offset: const Offset(0, 4),
+                          ? const Color(0xFA1C1628)
+                          : const Color(0xFAFFFFFF),
+                      borderRadius:
+                          BorderRadius.circular(AppMetrics.pillRadius),
+                      border: Border.all(
+                        color: isDark
+                            ? AppColors.primary.withValues(alpha: 0.18)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: AppMetrics.borderWidth,
                       ),
-                    ],
+                      boxShadow: isDark
+                          ? AppMetrics.softShadow
+                          : AppMetrics.lightSoftShadow,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: SizedBox(
-                      height: 60,
+                      height: AppMetrics.navBarHeight,
                       child: Row(
                         children: [
-                          // Tab 0: Beranda
+             // Tab 0: Beranda
                           Expanded(
                             child: _BottomNavItem(
+                              size: compactNav ? 46 : 52,
                               icon: CupertinoIcons.house,
                               activeIcon: CupertinoIcons.house_fill,
                               label: 'Beranda',
@@ -202,9 +206,10 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
                             ),
                           ),
 
-                          // Tab 1: Komik
+             // Tab 1: Komik
                           Expanded(
                             child: _BottomNavItem(
+                              size: compactNav ? 46 : 52,
                               icon: CupertinoIcons.book,
                               activeIcon: CupertinoIcons.book_fill,
                               label: 'Komik',
@@ -215,12 +220,13 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
                             ),
                           ),
 
-                          // Tab 2: Nobar (Watch Party & Komunitas)
+             // Tab 2: Drama (short drama)
                           Expanded(
                             child: _BottomNavItem(
-                              icon: CupertinoIcons.play_rectangle,
-                              activeIcon: CupertinoIcons.play_rectangle_fill,
-                              label: 'Nobar',
+                              size: compactNav ? 46 : 52,
+                              icon: CupertinoIcons.film,
+                              activeIcon: CupertinoIcons.film_fill,
+                              label: 'Drama',
                               active: effectiveIndex == 2,
                               isDark: isDark,
                               isScrubbing: _isScrubbing,
@@ -228,15 +234,30 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
                             ),
                           ),
 
-                          // Tab 3: Profil (with DecoratedAvatar & active ring)
+             // Tab 3: Nobar (Watch Party & Komunitas)
                           Expanded(
-                            child: _BottomProfileNavItem(
-                              user: user,
-                              label: 'Profil',
+                            child: _BottomNavItem(
+                              size: compactNav ? 46 : 52,
+                              icon: CupertinoIcons.play_rectangle,
+                              activeIcon: CupertinoIcons.play_rectangle_fill,
+                              label: 'Nobar',
                               active: effectiveIndex == 3,
                               isDark: isDark,
                               isScrubbing: _isScrubbing,
                               onTap: () => _handleItemTap(3),
+                            ),
+                          ),
+
+             // Tab 4: Profil (with DecoratedAvatar & active ring)
+                          Expanded(
+                            child: _BottomProfileNavItem(
+                              size: compactNav ? 46 : 52,
+                              user: user,
+                              label: 'Profil',
+                              active: effectiveIndex == 4,
+                              isDark: isDark,
+                              isScrubbing: _isScrubbing,
+                              onTap: () => _handleItemTap(4),
                             ),
                           ),
                         ],
@@ -249,8 +270,10 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
 
             const SizedBox(width: 8),
 
-            // Separate Theme Toggle Bubble
-            _ThemeToggleBubble(isDark: isDark),
+      // Separate Theme Toggle Bubble (Perfect Circle matching Telegram bottom bubbles)
+            _ThemeToggleBubble(
+                isDark: isDark,
+                size: compactNav ? 54 : AppMetrics.navBarHeight),
           ],
         ),
       ),
@@ -260,9 +283,11 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
 
 /// Floating Companion Bubble for Quick Light/Dark Theme Switching
 class _ThemeToggleBubble extends StatelessWidget {
-  const _ThemeToggleBubble({required this.isDark});
+  const _ThemeToggleBubble(
+      {required this.isDark, this.size = AppMetrics.navBarHeight});
 
   final bool isDark;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -272,27 +297,21 @@ class _ThemeToggleBubble extends StatelessWidget {
         HapticFeedback.mediumImpact();
         context.read<ThemeProvider>().toggle();
       },
-      child: GlassContainer(
-        width: 54,
-        height: 60,
-        borderRadius: BorderRadius.circular(27),
-        blur: 20,
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.12)
-              : Colors.black.withValues(alpha: 0.08),
-          width: 0.7,
-        ),
-        color: isDark
-            ? const Color(0xFF141418).withValues(alpha: 0.80)
-            : Colors.white.withValues(alpha: 0.85),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 4),
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFA1C1628) : const Color(0xFAFFFFFF),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.14)
+                : Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
           ),
-        ],
+          boxShadow:
+              isDark ? AppMetrics.softShadow : AppMetrics.lightSoftShadow,
+        ),
         child: Center(
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 320),
@@ -308,10 +327,8 @@ class _ThemeToggleBubble extends StatelessWidget {
             child: Icon(
               isDark ? CupertinoIcons.moon_fill : CupertinoIcons.sun_max_fill,
               key: ValueKey<bool>(isDark),
-              size: 22,
-              color: isDark
-                  ? const Color(0xFFFFD60A)
-                  : const Color(0xFFFF9500),
+              size: 26,
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -322,6 +339,7 @@ class _ThemeToggleBubble extends StatelessWidget {
 
 class _BottomNavItem extends StatelessWidget {
   const _BottomNavItem({
+    this.size = 52,
     required this.icon,
     required this.activeIcon,
     required this.label,
@@ -331,6 +349,7 @@ class _BottomNavItem extends StatelessWidget {
     required this.onTap,
   });
 
+  final double size;
   final IconData icon;
   final IconData activeIcon;
   final String label;
@@ -341,38 +360,37 @@ class _BottomNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = isDark ? Colors.white : Colors.black;
-    final inactiveColor = isDark ? Colors.white38 : Colors.black38;
-    final color = active ? activeColor : inactiveColor;
-
     return BouncyTap(
       scaleDown: 0.90,
       onTap: onTap,
-      child: Center(
-        child: AnimatedScale(
-          scale: active && isScrubbing ? 1.12 : 1.0,
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOutBack,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                active ? activeIcon : icon,
-                size: 22,
-                color: color,
+      child: Tooltip(
+        message: label,
+        child: Center(
+          child: AnimatedScale(
+            scale: active && isScrubbing ? 1.08 : 1.0,
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOutBack,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: active
+                    ? AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.30)
+                    : Colors.transparent,
+                shape: BoxShape.circle,
               ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: color,
-                  letterSpacing: -0.2,
+              child: Center(
+                child: Icon(
+                  active ? activeIcon : icon,
+                  size: 26,
+                  color: active
+                      ? (isDark ? AppColors.primary : const Color(0xFF9A620F))
+                      : (isDark ? Colors.white54 : Colors.black45),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -382,6 +400,7 @@ class _BottomNavItem extends StatelessWidget {
 
 class _BottomProfileNavItem extends StatelessWidget {
   const _BottomProfileNavItem({
+    this.size = 52,
     required this.user,
     required this.label,
     required this.active,
@@ -390,6 +409,7 @@ class _BottomProfileNavItem extends StatelessWidget {
     required this.onTap,
   });
 
+  final double size;
   final dynamic user;
   final String label;
   final bool active;
@@ -399,77 +419,68 @@ class _BottomProfileNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = isDark ? Colors.white : Colors.black;
-    final inactiveColor = isDark ? Colors.white38 : Colors.black38;
-    final color = active ? activeColor : inactiveColor;
-
     return BouncyTap(
       scaleDown: 0.90,
       onTap: onTap,
-      child: Center(
-        child: AnimatedScale(
-          scale: active && isScrubbing ? 1.12 : 1.0,
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOutBack,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              ValueListenableBuilder<AppUpdateModel?>(
-                valueListenable: AppUpdateService.instance.availableUpdateNotifier,
-                builder: (context, update, _) {
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(1.5),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: active ? activeColor : Colors.transparent,
-                            width: 1.6,
-                          ),
-                        ),
-                        child: DecoratedAvatar(
+      child: Tooltip(
+        message: label,
+        child: Center(
+          child: AnimatedScale(
+            scale: active && isScrubbing ? 1.08 : 1.0,
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOutBack,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: active
+                    ? AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.30)
+                    : Colors.transparent,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: ValueListenableBuilder<AppUpdateModel?>(
+                  valueListenable:
+                      AppUpdateService.instance.availableUpdateNotifier,
+                  builder: (context, update, _) {
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        DecoratedAvatar(
                           avatarUrl: user?.avatarUrl,
-                          decorationUrl: user?.fullAvatarDecorationUrl ?? user?.avatarDecorationUrl,
+                          decorationUrl: user?.fullAvatarDecorationUrl ??
+                              user?.avatarDecorationUrl,
                           decorationCode: user?.avatarDecorationCode,
-                          radius: 10,
+                          radius: 15,
                           fallbackName: 'Profil',
                         ),
-                      ),
-                      if (update != null)
-                        Positioned(
-                          top: 0,
-                          right: 0,
-                          child: Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFF3B30),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isDark ? const Color(0xFF0F0F12) : Colors.white,
-                                width: 1.2,
+                        if (update != null)
+                          Positioned(
+                            top: -1,
+                            right: -1,
+                            child: Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFF3B30),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isDark
+                                      ? AppColors.chatBgDark
+                                      : Colors.white,
+                                  width: 1.2,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: color,
-                  letterSpacing: -0.2,
+                      ],
+                    );
+                  },
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

@@ -113,7 +113,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
         _data = res;
         _loading = false;
         
-        // Auto-select today's day if present in schedule
+    // Auto-select today's day if present in schedule
         final todayWeekday = DateTime.now().weekday;
         int todayIndex = -1;
         for (int i = 0; i < _data.length; i++) {
@@ -144,28 +144,26 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
     required bool isDark,
   }) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 44,
+      height: 44,
       margin: const EdgeInsets.only(right: 12),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(999),
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
+              color: isDark ? const Color(0xFF1C1628) : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                width: 0.5,
+                width: 1.0,
               ),
             ),
             child: Icon(
               icon,
-              size: 18,
+              size: 20,
               color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
             ),
           ),
@@ -200,21 +198,59 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
               parent: AlwaysScrollableScrollPhysics(),
             ),
             slivers: [
-              // iOS Large Title SliverAppBar matching AnimeHomeScreen
+       // Floating Bubble Top Bar (Matches ComicHomeScreen)
               SliverAppBar(
-                expandedHeight: 112,
+                toolbarHeight: 62,
+                floating: true,
                 pinned: true,
-                stretch: true,
-                backgroundColor: isDark
-                    ? AppColors.iosBackgroundDark.withValues(alpha: 0.85)
-                    : AppColors.iosBackgroundLight.withValues(alpha: 0.85),
+                backgroundColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                automaticallyImplyLeading: false,
+                leadingWidth: Navigator.canPop(context) ? 58 : null,
                 leading: Navigator.canPop(context)
-                    ? CupertinoNavigationBarBackButton(
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                        onPressed: () => Navigator.maybePop(context),
+                    ? Padding(
+                        padding: const EdgeInsets.only(left: 10),
+                        child: Center(
+                          child: _buildIosActionButton(
+                            icon: CupertinoIcons.chevron_back,
+                            onTap: () => Navigator.maybePop(context),
+                            isDark: isDark,
+                          ),
+                        ),
                       )
                     : null,
+                titleSpacing: Navigator.canPop(context) ? 4 : 14,
+                title: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF1C1628).withValues(alpha: 0.92)
+                          : Colors.white.withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
+                      ),
+                    ),
+                    child: Text(
+                      'Jadwal Rilis',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                  ),
+                ),
                 actions: [
                   _buildIosActionButton(
                     icon: CupertinoIcons.arrow_clockwise,
@@ -225,49 +261,22 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                     isDark: isDark,
                   ),
                 ],
-                flexibleSpace: LayoutBuilder(
-                  builder: (ctx, constraints) {
-                    final currentHeight = constraints.maxHeight;
-                    const minHeight = kToolbarHeight;
-                    const maxHeight = 112.0;
-                    final shrinkProgress = (1 - ((currentHeight - minHeight) / (maxHeight - minHeight))).clamp(0.0, 1.0);
-                    final isShrunk = shrinkProgress > 0.6;
-
-                    return FlexibleSpaceBar(
-                      centerTitle: isShrunk,
-                      titlePadding: EdgeInsets.only(
-                        left: isShrunk ? 0 : 16,
-                        right: isShrunk ? 0 : 16,
-                        bottom: isShrunk ? 13 : 12,
-                      ),
-                      title: Text(
-                        'Jadwal Rilis',
-                        style: TextStyle(
-                          fontSize: isShrunk ? 17 : 32,
-                          fontWeight: isShrunk ? FontWeight.w600 : FontWeight.w700,
-                          color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                          letterSpacing: isShrunk ? -0.4 : -1.0,
-                        ),
-                      ),
-                    );
-                  },
-                ),
               ),
 
-              // Day Selector Capsule Pills (Horizontal)
+       // Day Selector Capsule Pills (Large Bubble Style)
               if (_data.isNotEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 10, 0, 8),
+                    padding: const EdgeInsets.fromLTRB(0, 10, 0, 10),
                     child: SizedBox(
-                      height: 52,
+                      height: 62,
                       child: ListView.separated(
                         controller: _dayScrollController,
                         scrollDirection: Axis.horizontal,
                         physics: const BouncingScrollPhysics(),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: _data.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        separatorBuilder: (_, __) => const SizedBox(width: 10),
                         itemBuilder: (context, index) {
                           final day = _data[index];
                           final isSelected = _selectedDayIndex == index;
@@ -281,21 +290,21 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                             },
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? (isDark ? Colors.white : Colors.black)
-                                    : (isDark
-                                        ? Colors.white.withValues(alpha: 0.06)
-                                        : Colors.black.withValues(alpha: 0.05)),
-                                borderRadius: BorderRadius.circular(16),
+                                    : (isDark ? const Color(0xFF1C1628) : Colors.white),
+                                borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
                                   color: isSelected
                                       ? (isDark ? Colors.white : Colors.black)
                                       : (isToday
                                           ? AppColors.success.withValues(alpha: 0.6)
-                                          : (isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight)),
-                                  width: isToday && !isSelected ? 1.0 : 0.5,
+                                          : (isDark
+                                              ? Colors.white.withValues(alpha: 0.12)
+                                              : Colors.black.withValues(alpha: 0.08))),
+                                  width: isToday && !isSelected ? 1.2 : 1.0,
                                 ),
                               ),
                               child: Row(
@@ -384,7 +393,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                   ),
                 ),
 
-              // Selected Date Summary Bar
+       // Selected Date Summary Bar
               if (_data.isNotEmpty && currentDaySchedule != null)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -424,7 +433,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                   ),
                 ),
 
-              // Content Area
+       // Content Area
               if (_loading)
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -505,7 +514,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                   ),
                 ),
 
-              // Bottom clearance for floating navbar
+       // Bottom clearance for floating navbar
               SliverToBoxAdapter(
                 child: SizedBox(height: Responsive.bottomNavPadding(context)),
               ),

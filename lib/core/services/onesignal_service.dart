@@ -18,6 +18,8 @@ import '../../../features/auth/data/models/user_model.dart';
 import 'package:moko/features/announcement/data/models/announcement_model.dart';
 import 'package:moko/features/announcement/data/announcement_repository.dart';
 import 'package:moko/features/announcement/presentation/widgets/announcement_banner.dart';
+import '../../core/theme/app_metrics.dart';
+import '../../shared/widgets/bubble_decorations.dart';
 
 /// Centralized service untuk mengelola Push Notifications OneSignal.
 /// Langsung meminta izin ke pengguna saat app dibuka, menampilkan banner notifikasi
@@ -26,14 +28,53 @@ class OneSignalService {
   OneSignalService._();
   static final OneSignalService instance = OneSignalService._();
 
-  /// OneSignal App ID
+ /// OneSignal App ID
   static const String defaultAppId = "b49b4d30-839c-4e75-87d6-9ddea38667da";
   static const String _kCustomAppIdKey = "onesignal_app_id_custom";
   String _activeAppId = defaultAppId;
   String get activeAppId => _activeAppId;
 
-  /// Global NavigatorKey untuk navigasi langsung ke detail anime
+ /// Global NavigatorKey untuk navigasi langsung ke detail anime
   static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+ /// Jalankan [action] begitu Navigator siap.
+ ///
+ /// Saat notifikasi diketuk dari kondisi app mati (cold start), Navigator
+ /// belum tentu sudah terpasang pada 300 ms pertama — dulu karena itu
+ /// notifikasi terasa "tidak bisa dibuka". Sekarang kita tunggu sampai 5 detik.
+  static Future<void> _whenNavigatorReady(
+    void Function(NavigatorState nav) action, {
+    int attempts = 25,
+    Duration interval = const Duration(milliseconds: 200),
+  }) async {
+    for (var i = 0; i < attempts; i++) {
+      final nav = navigatorKey.currentState;
+      if (nav != null && nav.mounted) {
+        action(nav);
+        return;
+      }
+      await Future<void>.delayed(interval);
+    }
+    debugPrint('[OneSignal] Navigator belum siap, aksi notifikasi dibatalkan');
+  }
+
+ /// Versi [_whenNavigatorReady] untuk aksi yang butuh [BuildContext]
+ /// (mis. membuka bottom sheet).
+  static Future<void> _whenContextReady(
+    void Function(BuildContext ctx) action, {
+    int attempts = 25,
+    Duration interval = const Duration(milliseconds: 200),
+  }) async {
+    for (var i = 0; i < attempts; i++) {
+      final ctx = navigatorKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        action(ctx);
+        return;
+      }
+      await Future<void>.delayed(interval);
+    }
+    debugPrint('[OneSignal] Context belum siap, aksi notifikasi dibatalkan');
+  }
 
   bool _isInitialized = false;
   Completer<void> _initCompleter = Completer<void>();
@@ -57,7 +98,7 @@ class OneSignalService {
   static const String kComicNotifModeKey = "notif_comic_release_mode"; // 'all', 'bookmarked', 'off'
   static const String kBirthdayNotifEnabledKey = "notif_birthday_enabled"; // bool
 
-  /// Mode notifikasi rilisan:
+ /// Mode notifikasi rilisan:
   String _notifMode = 'all';
   String _animeNotifMode = 'all';
   String _comicNotifMode = 'all';
@@ -79,31 +120,31 @@ class OneSignalService {
     return 'Anime: $a • Komik: $c • Ultah: $b';
   }
 
-  /// OneSignal Subscription ID (Player ID pengganti di SDK v5)
+ /// OneSignal Subscription ID (Player ID pengganti di SDK v5)
   String? get subscriptionId {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;
     return OneSignal.User.pushSubscription.id;
   }
 
-  /// OneSignal Push Token (FCM Token)
+ /// OneSignal Push Token (FCM Token)
   String? get pushToken {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return null;
     return OneSignal.User.pushSubscription.token;
   }
 
-  /// Status apakah perangkat terdaftar/berlangganan ke OneSignal
+ /// Status apakah perangkat terdaftar/berlangganan ke OneSignal
   bool get isSubscribed {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return false;
     return OneSignal.User.pushSubscription.optedIn ?? false;
   }
 
-  /// Status izin notifikasi sistem push
+ /// Status izin notifikasi sistem push
   bool get hasNotificationPermission {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return true;
     return OneSignal.Notifications.permission;
   }
 
-  /// Meminta izin notifikasi secara eksplisit ke pengguna
+ /// Meminta izin notifikasi secara eksplisit ke pengguna
   Future<bool> promptNotificationPermission() async {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return true;
     try {
@@ -114,7 +155,7 @@ class OneSignalService {
     }
   }
 
-  /// Cek apakah suatu comic slug ada di daftar bookmark (Synchronous & instant)
+ /// Cek apakah suatu comic slug ada di daftar bookmark (Synchronous & instant)
   bool isComicBookmarkedSync(String comicSlug) {
     if (comicSlug.isEmpty) return false;
     final clean = comicSlug.toLowerCase().replaceAll('/', '').trim();
@@ -126,7 +167,7 @@ class OneSignalService {
     return false;
   }
 
-  /// Cek apakah suatu series_key / anime_id ada di daftar bookmark (Synchronous & instant)
+ /// Cek apakah suatu series_key / anime_id ada di daftar bookmark (Synchronous & instant)
   bool isAnimeBookmarkedSync(String animeKey) {
     if (animeKey.isEmpty) return false;
     final clean = animeKey.toLowerCase().replaceAll('/', '').trim();
@@ -138,7 +179,7 @@ class OneSignalService {
     return false;
   }
 
-  /// Cek apakah suatu series_key / anime_id ada di daftar bookmark
+ /// Cek apakah suatu series_key / anime_id ada di daftar bookmark
   Future<bool> isAnimeBookmarked(String animeKey) async {
     if (animeKey.isEmpty) return false;
     if (isAnimeBookmarkedSync(animeKey)) return true;
@@ -156,7 +197,7 @@ class OneSignalService {
     return false;
   }
 
-  /// Cek apakah suatu comic slug ada di daftar bookmark
+ /// Cek apakah suatu comic slug ada di daftar bookmark
   Future<bool> isComicBookmarked(String comicSlug) async {
     if (comicSlug.isEmpty) return false;
     if (isComicBookmarkedSync(comicSlug)) return true;
@@ -187,7 +228,7 @@ class OneSignalService {
     return 'all';
   }
 
-  /// Ubah preferensi notifikasi anime ('all', 'bookmarked', atau 'off')
+ /// Ubah preferensi notifikasi anime ('all', 'bookmarked', atau 'off')
   Future<void> setAnimeNotifMode(String mode) async {
     _animeNotifMode = mode;
     _notifMode = mode;
@@ -199,7 +240,7 @@ class OneSignalService {
     _syncWithBackend();
   }
 
-  /// Ubah preferensi notifikasi komik ('all', 'bookmarked', atau 'off')
+ /// Ubah preferensi notifikasi komik ('all', 'bookmarked', atau 'off')
   Future<void> setComicNotifMode(String mode) async {
     _comicNotifMode = mode;
     final prefs = await SharedPreferences.getInstance();
@@ -209,7 +250,7 @@ class OneSignalService {
     _syncWithBackend();
   }
 
-  /// Ubah preferensi notifikasi ulang tahun (true = aktif, false = mati)
+ /// Ubah preferensi notifikasi ulang tahun (true = aktif, false = mati)
   Future<void> setBirthdayNotifEnabled(bool enabled) async {
     _birthdayNotifEnabled = enabled;
     final prefs = await SharedPreferences.getInstance();
@@ -218,7 +259,7 @@ class OneSignalService {
     _syncWithBackend();
   }
 
-  /// Sinkronisasi preferensi notifikasi dari profil pengguna yang didapat dari server
+ /// Sinkronisasi preferensi notifikasi dari profil pengguna yang didapat dari server
   Future<void> syncFromServer(
     String serverMode, {
     String? animeMode,
@@ -253,7 +294,7 @@ class OneSignalService {
     }
   }
 
-  /// Ubah preferensi notifikasi umum (backward compatible)
+ /// Ubah preferensi notifikasi umum (backward compatible)
   Future<void> setNotifMode(String mode) async {
     _notifMode = (mode == 'bookmarked' || mode == 'off') ? mode : 'all';
     _animeNotifMode = _notifMode;
@@ -305,10 +346,24 @@ class OneSignalService {
     }
   }
 
-  /// Tampilkan modal pilihan preferensi notifikasi rilisan anime/komik
+ /// Tampilkan modal pilihan preferensi notifikasi rilisan anime/komik
   static Future<void> showPreferenceModal(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final messenger = ScaffoldMessenger.of(context);
+
+    void showSavedSnackBar(String text) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(text, style: const TextStyle(fontSize: 13)),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
 
     return showModalBottomSheet(
       context: context,
@@ -330,41 +385,68 @@ class OneSignalService {
               required VoidCallback onTap,
             }) {
               return ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                dense: true,
-                leading: Container(
-                  padding: const EdgeInsets.all(7),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, color: color, size: 18),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
                 ),
-                title: Text(title, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: isDark ? Colors.white : Colors.black87)),
+                leading: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
+                  ),
+                  child: Icon(icon, color: color, size: AppMetrics.iconSize),
+                ),
+                title: Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
                 subtitle: Text(
                   subtitle,
-                  style: TextStyle(fontSize: 11, color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF6C6C70)),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark
+                        ? const Color(0xFF8E8E93)
+                        : const Color(0xFF6C6C70),
+                  ),
                 ),
                 trailing: isSelected
-                    ? Icon(CupertinoIcons.checkmark_alt_circle_fill, color: color, size: 22)
-                    : Icon(CupertinoIcons.circle, color: isDark ? Colors.white24 : Colors.black26, size: 20),
+                    ? Icon(
+                        CupertinoIcons.checkmark_alt_circle_fill,
+                        color: color,
+                        size: 24,
+                      )
+                    : Icon(
+                        CupertinoIcons.circle,
+                        color: isDark ? Colors.white24 : Colors.black26,
+                        size: 22,
+                      ),
                 onTap: onTap,
               );
             }
 
-            Widget buildSectionHeader(String title, IconData icon, Color color) {
+            Widget buildSectionHeader(
+              String title,
+              IconData icon,
+              Color color,
+            ) {
               return Padding(
-                padding: const EdgeInsets.fromLTRB(6, 12, 6, 6),
+                padding: const EdgeInsets.fromLTRB(6, 14, 6, 8),
                 child: Row(
                   children: [
-                    Icon(icon, size: 15, color: color),
-                    const SizedBox(width: 6),
+                    Icon(icon, size: 16, color: color),
+                    const SizedBox(width: 7),
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 0.6,
+                        letterSpacing: 0.5,
                         color: color,
                       ),
                     ),
@@ -375,15 +457,19 @@ class OneSignalService {
 
             return Container(
               constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.85,
+                maxHeight: MediaQuery.of(context).size.height * 0.86,
               ),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                color: isDark
+                    ? const Color(0xFF111115)
+                    : const Color(0xFFF7F7FA),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(AppMetrics.sheetRadius),
+                ),
                 border: Border(
                   top: BorderSide(
                     color: isDark ? Colors.white12 : Colors.black12,
-                    width: 0.8,
+                    width: AppMetrics.borderWidth,
                   ),
                 ),
               ),
@@ -393,117 +479,149 @@ class OneSignalService {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      margin: const EdgeInsets.only(top: 10, bottom: 8),
-                      width: 36,
-                      height: 4,
+                      margin: const EdgeInsets.only(top: 12, bottom: 8),
+                      width: 44,
+                      height: 5,
                       decoration: BoxDecoration(
                         color: Colors.grey.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(
+                          AppMetrics.pillRadius,
+                        ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.fromLTRB(16, 2, 12, 6),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(6),
+                            width: AppMetrics.iconButtonSize,
+                            height: AppMetrics.iconButtonSize,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: const Color(0xFFFF9500).withValues(alpha: 0.15),
+                              color: const Color(
+                                0xFFFF9500,
+                              ).withValues(alpha: 0.16),
                             ),
-                            child: const Icon(CupertinoIcons.bell_fill, color: Color(0xFFFF9500), size: 18),
+                            child: const Icon(
+                              CupertinoIcons.bell_fill,
+                              color: Color(0xFFFF9500),
+                              size: 20,
+                            ),
                           ),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Pengaturan Notifikasi Push',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Text(
+                              'Pengaturan Notifikasi Push',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                          ),
+                          BubbleIconButton(
+                            icon: CupertinoIcons.xmark,
+                            tooltip: 'Tutup',
+                            onPressed: () => Navigator.pop(ctx),
                           ),
                         ],
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
-                      child: Text(
-                        'Atur notifikasi anime, komik, dan ulang tahun yang muncul di layar HP.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF6C6C70),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Atur notifikasi anime, komik, dan ulang tahun yang muncul di layar HP.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: isDark
+                                ? const Color(0xFF8E8E93)
+                                : const Color(0xFF6C6C70),
+                          ),
                         ),
                       ),
                     ),
-                    const Divider(height: 1),
+                    Divider(
+                      height: 1,
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.black.withValues(alpha: 0.06),
+                    ),
                     Flexible(
                       child: ListView(
                         shrinkWrap: true,
-                        padding: const EdgeInsets.fromLTRB(14, 4, 14, 20),
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                         children: [
-                          // 1. Anime Section
-                          buildSectionHeader('NOTIFIKASI ANIME', CupertinoIcons.play_rectangle_fill, const Color(0xFF007AFF)),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
-                              ),
-                            ),
+             // 1. Anime Section
+                          buildSectionHeader(
+                            'NOTIFIKASI ANIME',
+                            CupertinoIcons.play_rectangle_fill,
+                            const Color(0xFFFFB43A),
+                          ),
+                          BubbleCard(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            radius: AppMetrics.cardRadius,
                             child: Column(
                               children: [
                                 buildOptionTile(
                                   title: 'Semua Episode Baru',
-                                  subtitle: 'Terima notifikasi untuk semua anime yang baru rilis',
+                                  subtitle:
+                                      'Terima notifikasi untuk semua anime yang baru rilis',
                                   icon: CupertinoIcons.bell_fill,
-                                  color: const Color(0xFF007AFF),
+                                  color: const Color(0xFFFFB43A),
                                   isSelected: animeMode == 'all',
                                   onTap: () async {
                                     await instance.setAnimeNotifMode('all');
                                     setModalState(() {});
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Notifikasi Anime: Semua Rilisan Baru'),
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: Duration(seconds: 2),
-                                      ),
+                                    showSavedSnackBar(
+                                      'Notifikasi Anime: Semua Rilisan Baru',
                                     );
                                   },
                                 ),
-                                Divider(height: 1, indent: 46, color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05)),
+                                Divider(
+                                  height: 1,
+                                  indent: 68,
+                                  color: (isDark ? Colors.white : Colors.black)
+                                      .withValues(alpha: 0.06),
+                                ),
                                 buildOptionTile(
                                   title: 'Khusus Anime Bookmark',
-                                  subtitle: 'Hanya anime yang sudah Anda simpan di daftar Bookmark',
+                                  subtitle:
+                                      'Hanya anime yang sudah Anda simpan di daftar Bookmark',
                                   icon: CupertinoIcons.bookmark_fill,
                                   color: const Color(0xFFFF9500),
                                   isSelected: animeMode == 'bookmarked',
                                   onTap: () async {
-                                    await instance.setAnimeNotifMode('bookmarked');
+                                    await instance.setAnimeNotifMode(
+                                      'bookmarked',
+                                    );
                                     setModalState(() {});
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Notifikasi Anime: Khusus Anime Bookmark'),
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: Duration(seconds: 2),
-                                      ),
+                                    showSavedSnackBar(
+                                      'Notifikasi Anime: Khusus Anime Bookmark',
                                     );
                                   },
                                 ),
-                                Divider(height: 1, indent: 46, color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05)),
+                                Divider(
+                                  height: 1,
+                                  indent: 68,
+                                  color: (isDark ? Colors.white : Colors.black)
+                                      .withValues(alpha: 0.06),
+                                ),
                                 buildOptionTile(
                                   title: 'Matikan Notifikasi Anime',
-                                  subtitle: 'Tidak menerima notifikasi push untuk rilisan anime',
+                                  subtitle:
+                                      'Tidak menerima notifikasi push untuk rilisan anime',
                                   icon: CupertinoIcons.bell_slash_fill,
                                   color: const Color(0xFF8E8E93),
                                   isSelected: animeMode == 'off',
                                   onTap: () async {
                                     await instance.setAnimeNotifMode('off');
                                     setModalState(() {});
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Notifikasi Anime: Dimatikan'),
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: Duration(seconds: 2),
-                                      ),
+                                    showSavedSnackBar(
+                                      'Notifikasi Anime: Dimatikan',
                                     );
                                   },
                                 ),
@@ -511,73 +629,75 @@ class OneSignalService {
                             ),
                           ),
 
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 8),
 
-                          // 2. Comic Section
-                          buildSectionHeader('NOTIFIKASI KOMIK', CupertinoIcons.book_fill, const Color(0xFFAF52DE)),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
-                              ),
-                            ),
+             // 2. Comic Section
+                          buildSectionHeader(
+                            'NOTIFIKASI KOMIK',
+                            CupertinoIcons.book_fill,
+                            const Color(0xFFFFB43A),
+                          ),
+                          BubbleCard(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            radius: AppMetrics.cardRadius,
                             child: Column(
                               children: [
                                 buildOptionTile(
                                   title: 'Semua Chapter Baru',
-                                  subtitle: 'Terima notifikasi untuk semua komik yang baru rilis',
+                                  subtitle:
+                                      'Terima notifikasi untuk semua komik yang baru rilis',
                                   icon: CupertinoIcons.bell_fill,
-                                  color: const Color(0xFFAF52DE),
+                                  color: const Color(0xFFFFB43A),
                                   isSelected: comicMode == 'all',
                                   onTap: () async {
                                     await instance.setComicNotifMode('all');
                                     setModalState(() {});
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Notifikasi Komik: Semua Chapter Baru'),
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: Duration(seconds: 2),
-                                      ),
+                                    showSavedSnackBar(
+                                      'Notifikasi Komik: Semua Chapter Baru',
                                     );
                                   },
                                 ),
-                                Divider(height: 1, indent: 46, color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05)),
+                                Divider(
+                                  height: 1,
+                                  indent: 68,
+                                  color: (isDark ? Colors.white : Colors.black)
+                                      .withValues(alpha: 0.06),
+                                ),
                                 buildOptionTile(
                                   title: 'Khusus Komik Bookmark',
-                                  subtitle: 'Hanya komik yang sudah Anda simpan di daftar Bookmark',
+                                  subtitle:
+                                      'Hanya komik yang sudah Anda simpan di daftar Bookmark',
                                   icon: CupertinoIcons.bookmark_fill,
                                   color: const Color(0xFFFF9500),
                                   isSelected: comicMode == 'bookmarked',
                                   onTap: () async {
-                                    await instance.setComicNotifMode('bookmarked');
+                                    await instance.setComicNotifMode(
+                                      'bookmarked',
+                                    );
                                     setModalState(() {});
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Notifikasi Komik: Khusus Komik Bookmark'),
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: Duration(seconds: 2),
-                                      ),
+                                    showSavedSnackBar(
+                                      'Notifikasi Komik: Khusus Komik Bookmark',
                                     );
                                   },
                                 ),
-                                Divider(height: 1, indent: 46, color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05)),
+                                Divider(
+                                  height: 1,
+                                  indent: 68,
+                                  color: (isDark ? Colors.white : Colors.black)
+                                      .withValues(alpha: 0.06),
+                                ),
                                 buildOptionTile(
                                   title: 'Matikan Notifikasi Komik',
-                                  subtitle: 'Tidak menerima notifikasi push untuk rilisan komik',
+                                  subtitle:
+                                      'Tidak menerima notifikasi push untuk rilisan komik',
                                   icon: CupertinoIcons.bell_slash_fill,
                                   color: const Color(0xFF8E8E93),
                                   isSelected: comicMode == 'off',
                                   onTap: () async {
                                     await instance.setComicNotifMode('off');
                                     setModalState(() {});
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Notifikasi Komik: Dimatikan'),
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: Duration(seconds: 2),
-                                      ),
+                                    showSavedSnackBar(
+                                      'Notifikasi Komik: Dimatikan',
                                     );
                                   },
                                 ),
@@ -585,54 +705,56 @@ class OneSignalService {
                             ),
                           ),
 
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 8),
 
-                          // 3. Birthday Section
-                          buildSectionHeader('NOTIFIKASI ULANG TAHUN', Icons.cake_rounded, const Color(0xFFFF2D55)),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
-                              ),
-                            ),
+             // 3. Birthday Section
+                          buildSectionHeader(
+                            'NOTIFIKASI ULANG TAHUN',
+                            Icons.cake_rounded,
+                            const Color(0xFFFFB43A),
+                          ),
+                          BubbleCard(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            radius: AppMetrics.cardRadius,
                             child: Column(
                               children: [
                                 buildOptionTile(
                                   title: 'Aktifkan Notifikasi Ulang Tahun',
-                                  subtitle: 'Terima ucapan ulang tahun & info ulang tahun teman di Moko',
+                                  subtitle:
+                                      'Terima ucapan ulang tahun & info ulang tahun teman di Moko',
                                   icon: Icons.cake_rounded,
-                                  color: const Color(0xFFFF2D55),
+                                  color: const Color(0xFFFFB43A),
                                   isSelected: birthdayEnabled,
                                   onTap: () async {
-                                    await instance.setBirthdayNotifEnabled(true);
+                                    await instance.setBirthdayNotifEnabled(
+                                      true,
+                                    );
                                     setModalState(() {});
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Notifikasi Ulang Tahun: Diaktifkan 🎂'),
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: Duration(seconds: 2),
-                                      ),
+                                    showSavedSnackBar(
+                                      'Notifikasi Ulang Tahun: Diaktifkan 🎂',
                                     );
                                   },
                                 ),
-                                Divider(height: 1, indent: 46, color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05)),
+                                Divider(
+                                  height: 1,
+                                  indent: 68,
+                                  color: (isDark ? Colors.white : Colors.black)
+                                      .withValues(alpha: 0.06),
+                                ),
                                 buildOptionTile(
                                   title: 'Matikan Notifikasi Ulang Tahun',
-                                  subtitle: 'Tidak menerima pemberitahuan push untuk ulang tahun',
+                                  subtitle:
+                                      'Tidak menerima pemberitahuan push untuk ulang tahun',
                                   icon: CupertinoIcons.bell_slash_fill,
                                   color: const Color(0xFF8E8E93),
                                   isSelected: !birthdayEnabled,
                                   onTap: () async {
-                                    await instance.setBirthdayNotifEnabled(false);
+                                    await instance.setBirthdayNotifEnabled(
+                                      false,
+                                    );
                                     setModalState(() {});
-                                    messenger.showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Notifikasi Ulang Tahun: Dimatikan'),
-                                        behavior: SnackBarBehavior.floating,
-                                        duration: Duration(seconds: 2),
-                                      ),
+                                    showSavedSnackBar(
+                                      'Notifikasi Ulang Tahun: Dimatikan',
                                     );
                                   },
                                 ),
@@ -652,7 +774,7 @@ class OneSignalService {
     );
   }
 
-  /// Simpan atau hapus anime ID dari cache bookmark notifikasi lokal
+ /// Simpan atau hapus anime ID dari cache bookmark notifikasi lokal
   static Future<void> syncBookmarkCache(String animeId, bool isAdded) async {
     try {
       final clean = animeId.trim().toLowerCase();
@@ -667,7 +789,7 @@ class OneSignalService {
     } catch (_) {}
   }
 
-  /// Sinkronkan seluruh list bookmark anime dari server ke lokal
+ /// Sinkronkan seluruh list bookmark anime dari server ke lokal
   static Future<void> syncAllBookmarks(List<String> animeIds) async {
     try {
       final cleanList = animeIds.map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toSet();
@@ -677,7 +799,7 @@ class OneSignalService {
     } catch (_) {}
   }
 
-  /// Simpan atau hapus komik slug dari cache bookmark notifikasi lokal
+ /// Simpan atau hapus komik slug dari cache bookmark notifikasi lokal
   static Future<void> syncComicBookmarkCache(String slug, bool isAdded) async {
     try {
       final clean = slug.trim().toLowerCase();
@@ -692,7 +814,7 @@ class OneSignalService {
     } catch (_) {}
   }
 
-  /// Sinkronkan seluruh list bookmark komik dari server ke lokal
+ /// Sinkronkan seluruh list bookmark komik dari server ke lokal
   static Future<void> syncAllComicBookmarks(List<String> slugs) async {
     try {
       final cleanList = slugs.map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toSet();
@@ -702,7 +824,7 @@ class OneSignalService {
     } catch (_) {}
   }
 
-  /// Sinkronkan seluruh bookmark anime & komik dari server di background
+ /// Sinkronkan seluruh bookmark anime & komik dari server di background
   static Future<void> syncBookmarksFromServer() async {
     try {
       final token = await TokenStore.access;
@@ -736,9 +858,9 @@ class OneSignalService {
     }
   }
 
-  /// Inisialisasi OneSignal (Aman di Android, iOS, Desktop, dan Web)
+ /// Inisialisasi OneSignal (Aman di Android, iOS, Desktop, dan Web)
   Future<void> init([String? customAppId]) async {
-    // OneSignal native SDK hanya aktif di Android & iOS
+  // OneSignal native SDK hanya aktif di Android & iOS
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) {
       debugPrint('[OneSignal] Skipped on non-mobile platform (${Platform.operatingSystem})');
       if (!_initCompleter.isCompleted) {
@@ -771,7 +893,7 @@ class OneSignalService {
       _comicNotifMode = prefs.getString(kComicNotifModeKey) ?? _notifMode;
       _birthdayNotifEnabled = prefs.getBool(kBirthdayNotifEnabledKey) ?? true;
 
-      // Sinkronkan cache in-memory bookmark agar pengecekan instan (0ms)
+   // Sinkronkan cache in-memory bookmark agar pengecekan instan (0ms)
       _cachedAnimeBookmarks = (prefs.getStringList('local_bookmarked_anime_ids') ?? [])
           .map((e) => e.trim().toLowerCase())
           .where((e) => e.isNotEmpty)
@@ -781,17 +903,17 @@ class OneSignalService {
           .where((e) => e.isNotEmpty)
           .toSet();
 
-      // Sinkronkan bookmark segar dari server di background
+   // Sinkronkan bookmark segar dari server di background
       unawaited(syncBookmarksFromServer());
 
-      // 1. Set log level debug agar terlihat jelas proses registrasi di logcat
+   // 1. Set log level debug agar terlihat jelas proses registrasi di logcat
       OneSignal.Debug.setLogLevel(OSLogLevel.debug);
 
-      // 2. Inisialisasi SDK OneSignal
+   // 2. Inisialisasi SDK OneSignal
       debugPrint('[OneSignal] Initializing SDK with App ID: $appId');
       OneSignal.initialize(appId);
 
-      // 3. Listener saat notifikasi tiba di foreground (Pastikan tampil di layar)
+   // 3. Listener saat notifikasi tiba di foreground (Pastikan tampil di layar)
       OneSignal.Notifications.addForegroundWillDisplayListener((event) {
         debugPrint('[OneSignal] Notification received in foreground: ${event.notification.title}');
         UniversalNotificationService.instance.refreshUnreadCounts();
@@ -816,7 +938,7 @@ class OneSignalService {
             body.contains('ulang tahun') ||
             body.contains('happy birthday');
 
-        // Filter notifikasi Ulang Tahun
+    // Filter notifikasi Ulang Tahun
         if (isBirthdayNotif) {
           if (!_birthdayNotifEnabled) {
             debugPrint('[OneSignal] Notifikasi ulang tahun diblokir karena dinonaktifkan oleh pengguna');
@@ -848,7 +970,7 @@ class OneSignalService {
             body.contains('komik') ||
             body.contains('chapter');
 
-        // Filter notifikasi Komik
+    // Filter notifikasi Komik
         if (isComicNotif) {
           if (_comicNotifMode == 'off') {
             debugPrint('[OneSignal] Notifikasi komik diblokir karena dinonaktifkan');
@@ -865,7 +987,7 @@ class OneSignalService {
           }
         }
 
-        // Filter notifikasi Anime
+    // Filter notifikasi Anime
         final isAnimeNotif = type == 'anime_episode' ||
             type == 'anime' ||
             category == 'anime' ||
@@ -888,26 +1010,26 @@ class OneSignalService {
           }
         }
 
-        // Tampilkan banner notifikasi di status bar / heads-up
+    // Tampilkan banner notifikasi di status bar / heads-up
         event.notification.display();
       });
 
-      // 4. Listener saat notifikasi DIKETUK/DIKLIK oleh pengguna (Langsung buka anime/komik)
+   // 4. Listener saat notifikasi DIKETUK/DIKLIK oleh pengguna (Langsung buka anime/komik)
       OneSignal.Notifications.addClickListener(_handleNotificationClicked);
 
-      // 5. Observer perubahan status push subscription (Player ID v5)
+   // 5. Observer perubahan status push subscription (Player ID v5)
       OneSignal.User.pushSubscription.addObserver((state) {
         debugPrint('[OneSignal] Subscription state changed: id=${state.current.id}, token=${state.current.token}, optedIn=${state.current.optedIn}');
         _syncWithBackend();
       });
 
-      // 6. Tandai inisialisasi berhasil SEGERA (agar tidak memblokir login atau tag)
+   // 6. Tandai inisialisasi berhasil SEGERA (agar tidak memblokir login atau tag)
       _isInitialized = true;
       if (!_initCompleter.isCompleted) {
         _initCompleter.complete();
       }
 
-      // 7. Request izin notifikasi di background (non-blocking agar tidak menggantung UI startup)
+   // 7. Request izin notifikasi di background (non-blocking agar tidak menggantung UI startup)
       unawaited(
         OneSignal.Notifications.requestPermission(true).then((granted) {
           debugPrint('[OneSignal] Notification permission granted: $granted');
@@ -916,14 +1038,14 @@ class OneSignalService {
         }),
       );
 
-      // 8. Sinkronkan preferensi tag awal
+   // 8. Sinkronkan preferensi tag awal
       await addTag('notif_preference', _computeCompositePreference());
       await addTag('notif_anime', _animeNotifMode);
       await addTag('notif_comic', _comicNotifMode);
       await addTag('notif_birthday', _birthdayNotifEnabled ? 'true' : 'false');
       await addTag('birthday_notif_enabled', _birthdayNotifEnabled ? 'true' : 'false');
 
-      // Flush pending login jika dipanggil sebelum inisialisasi selesai
+   // Flush pending login jika dipanggil sebelum inisialisasi selesai
       if (_pendingExternalId != null) {
         final extId = _pendingExternalId!;
         try {
@@ -934,7 +1056,7 @@ class OneSignalService {
         }
       }
 
-      // Flush pending tags
+   // Flush pending tags
       if (_pendingTags.isNotEmpty) {
         final entries = Map<String, String>.from(_pendingTags).entries;
         for (final entry in entries) {
@@ -1001,7 +1123,7 @@ class OneSignalService {
     return key;
   }
 
-  /// Menangani aksi klik notifikasi (Membuka anime, komik, atau modal ulang tahun)
+ /// Menangani aksi klik notifikasi (Membuka anime, komik, atau modal ulang tahun)
   void _handleNotificationClicked(OSNotificationClickEvent event) {
     try {
       final data = event.notification.additionalData;
@@ -1023,20 +1145,15 @@ class OneSignalService {
           notifBody.contains('ulang tahun') ||
           notifBody.contains('happy birthday');
 
-      // Navigasi ke Modal Notifikasi jika notifikasi adalah ulang tahun
+   // Navigasi ke Modal Notifikasi jika notifikasi adalah ulang tahun
       if (isBirthday) {
-        Future.delayed(const Duration(milliseconds: 300), () {
-          final ctx = navigatorKey.currentContext;
-          if (ctx != null && ctx.mounted) {
-            UniversalNotificationModal.show(ctx);
-          }
-        });
+        _whenContextReady((ctx) => UniversalNotificationModal.show(ctx));
         return;
       }
 
       if (data == null) return;
 
-      // Navigasi ke Dialog Pemberitahuan jika type adalah announcement
+   // Navigasi ke Dialog Pemberitahuan jika type adalah announcement
       if (type == 'announcement') {
         final title = data['title']?.toString() ?? 'Pemberitahuan';
         final content = data['content']?.toString() ?? '';
@@ -1056,16 +1173,10 @@ class OneSignalService {
 
         AnnouncementRepository.instance.addOrUpdateFromPush(item);
 
-        Future.delayed(const Duration(milliseconds: 300), () {
-          final ctx = navigatorKey.currentContext;
-          if (ctx != null && ctx.mounted) {
-            AnnouncementBanner.showDetail(ctx, item);
-          }
-        });
-        return;
-      }
+        _whenContextReady((ctx) => AnnouncementBanner.showDetail(ctx, item));
+        return;      }
 
-      // Deteksi dan navigasi notifikasi Komik (mencegah komik salah dibuka sebagai anime)
+   // Deteksi dan navigasi notifikasi Komik (mencegah komik salah dibuka sebagai anime)
       final isComic = type == 'comic_chapter' ||
           type == 'comic' ||
           type == 'comic_release' ||
@@ -1093,62 +1204,53 @@ class OneSignalService {
       if (isComic) {
         final cleanSlug = _extractComicSlug(data);
         if (cleanSlug.isNotEmpty) {
-          Future.delayed(const Duration(milliseconds: 300), () {
-            final nav = navigatorKey.currentState;
-            if (nav != null) {
-              nav.push(
-                CupertinoPageRoute(
-                  builder: (_) => ComicDetailScreen(slug: cleanSlug),
-                ),
-              );
-            }
-          });
+          _whenNavigatorReady(
+            (nav) => nav.push(
+              CupertinoPageRoute(
+                builder: (_) => ComicDetailScreen(slug: cleanSlug),
+              ),
+            ),
+          );
           return;
         }
       }
 
-      // Navigasi ke Anime (default)
+   // Navigasi ke Anime (default)
       final seriesKey = data['series_key']?.toString();
       final url = data['url']?.toString();
       final targetId = (seriesKey != null && seriesKey.isNotEmpty) ? seriesKey : url;
 
       if (targetId != null && targetId.isNotEmpty) {
-        // Double check jangan sampai URL komik dibuka di player/detail anime
+    // Double check jangan sampai URL komik dibuka di player/detail anime
         final lowerTarget = targetId.toLowerCase();
         if (lowerTarget.contains('/comic/') || lowerTarget.contains('/komik/') || lowerTarget.contains('/manga/')) {
           final cleanSlug = ComicModel.extractCleanSlug(targetId);
           if (cleanSlug.isNotEmpty) {
-            Future.delayed(const Duration(milliseconds: 300), () {
-              final nav = navigatorKey.currentState;
-              if (nav != null) {
-                nav.push(
-                  CupertinoPageRoute(
-                    builder: (_) => ComicDetailScreen(slug: cleanSlug),
-                  ),
-                );
-              }
-            });
+            _whenNavigatorReady(
+              (nav) => nav.push(
+                CupertinoPageRoute(
+                  builder: (_) => ComicDetailScreen(slug: cleanSlug),
+                ),
+              ),
+            );
             return;
           }
         }
 
-        Future.delayed(const Duration(milliseconds: 300), () {
-          final nav = navigatorKey.currentState;
-          if (nav != null) {
-            nav.push(
-              CupertinoPageRoute(
-                builder: (_) => AnimeDetailScreen(animeId: targetId),
-              ),
-            );
-          }
-        });
+        _whenNavigatorReady(
+          (nav) => nav.push(
+            CupertinoPageRoute(
+              builder: (_) => AnimeDetailScreen(animeId: targetId),
+            ),
+          ),
+        );
       }
     } catch (e) {
       debugPrint('[OneSignal] Error handling click event: $e');
     }
   }
 
-  /// Hubungkan ID User login dengan OneSignal untuk segmentasi personal
+ /// Hubungkan ID User login dengan OneSignal untuk segmentasi personal
   Future<void> login(String externalId) async {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
     _pendingExternalId = externalId;
@@ -1163,7 +1265,7 @@ class OneSignalService {
     }
   }
 
-  /// Logout ID User dari OneSignal
+ /// Logout ID User dari OneSignal
   Future<void> logout() async {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
     _pendingExternalId = null;
@@ -1177,7 +1279,7 @@ class OneSignalService {
     }
   }
 
-  /// Tambah custom tag user
+ /// Tambah custom tag user
   Future<void> addTag(String key, String value) async {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
     _pendingTags[key] = value;
@@ -1190,7 +1292,7 @@ class OneSignalService {
     }
   }
 
-  /// Hapus custom tag user
+ /// Hapus custom tag user
   Future<void> removeTag(String key) async {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
     _pendingTags.remove(key);
@@ -1203,7 +1305,7 @@ class OneSignalService {
     }
   }
 
-  /// Sinkronisasi tag pengguna untuk notifikasi OneSignal (termasuk tanggal lahir, ultah, preferensi)
+ /// Sinkronisasi tag pengguna untuk notifikasi OneSignal (termasuk tanggal lahir, ultah, preferensi)
   Future<void> syncUserTags(UserModel user) async {
     if (kIsWeb || (!Platform.isAndroid && !Platform.isIOS)) return;
     try {
@@ -1277,7 +1379,7 @@ class OneSignalService {
     return null;
   }
 
-  /// Update App ID secara dinamis jika diperlukan
+ /// Update App ID secara dinamis jika diperlukan
   Future<void> updateAppId(String newAppId) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kCustomAppIdKey, newAppId);

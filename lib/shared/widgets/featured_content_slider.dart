@@ -121,11 +121,11 @@ class _FeaturedContentSliderState extends State<FeaturedContentSlider> {
 
   Widget _buildSkeleton(bool isDark, double h) {
     return Shimmer.fromColors(
-      baseColor: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFE5E5EA),
-      highlightColor: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7),
+      baseColor: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
+      highlightColor: isDark ? AppColors.darkSurfaceAlt : AppColors.lightBackground,
       child: Container(
         height: h,
-        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        color: isDark ? AppColors.darkSurface : Colors.white,
       ),
     );
   }
@@ -253,12 +253,12 @@ class _FeaturedCard extends StatelessWidget {
                             item.onTap();
                           },
                           child: GlassContainer(
-                            height: 38,
-                            padding: const EdgeInsets.symmetric(horizontal: 18),
-                            borderRadius: BorderRadius.circular(20),
-                            color: Colors.white.withValues(alpha: 0.92),
+                            height: 52,
+                            padding: const EdgeInsets.symmetric(horizontal: 22),
+                            borderRadius: BorderRadius.circular(999),
+                            color: Colors.white.withValues(alpha: 0.94),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.80),
+                              color: Colors.white.withValues(alpha: 0.85),
                               width: 0.8,
                             ),
                             blur: 10,
@@ -267,15 +267,15 @@ class _FeaturedCard extends StatelessWidget {
                               children: [
                                 Icon(
                                   item.actionIcon,
-                                  size: 14,
+                                  size: 20,
                                   color: Colors.black,
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: 9),
                                 Text(
                                   item.actionLabel.isNotEmpty ? item.actionLabel : 'Watch',
                                   style: GoogleFonts.inter(
                                     color: Colors.black,
-                                    fontSize: 13.5,
+                                    fontSize: 15,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.2,
                                   ),
@@ -284,7 +284,7 @@ class _FeaturedCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 12),
 
                         // More Button (dark frosted glass pill)
                         BouncyTap(
@@ -298,12 +298,12 @@ class _FeaturedCard extends StatelessWidget {
                             }
                           },
                           child: GlassContainer(
-                            height: 38,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            borderRadius: BorderRadius.circular(20),
-                            color: Colors.black.withValues(alpha: 0.45),
+                            height: 52,
+                            padding: const EdgeInsets.symmetric(horizontal: 22),
+                            borderRadius: BorderRadius.circular(999),
+                            color: Colors.black.withValues(alpha: 0.50),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.28),
+                              color: Colors.white.withValues(alpha: 0.30),
                               width: 0.8,
                             ),
                             blur: 10,
@@ -312,17 +312,17 @@ class _FeaturedCard extends StatelessWidget {
                               children: [
                                 const Icon(
                                   CupertinoIcons.chevron_down,
-                                  size: 14,
+                                  size: 18,
                                   color: Colors.white,
                                 ),
-                                const SizedBox(width: 5),
+                                const SizedBox(width: 7),
                                 Text(
                                   item.secondaryActionLabel.isNotEmpty
                                       ? item.secondaryActionLabel
                                       : 'More',
                                   style: GoogleFonts.inter(
                                     color: Colors.white,
-                                    fontSize: 13,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),

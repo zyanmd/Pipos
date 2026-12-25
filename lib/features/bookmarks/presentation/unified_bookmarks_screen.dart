@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../shared/providers/auth_provider.dart';
+import '../../../shared/widgets/app_bars.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../../shared/widgets/common_widgets.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/poster_card.dart';
@@ -113,7 +116,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
     HapticFeedback.lightImpact();
     try {
       await NovelRepository.instance.removeBookmark(n.slug);
-      setState(() => _novel.removeWhere((x) => x.slug == n.slug));
+      if (mounted) setState(() => _novel.removeWhere((x) => x.slug == n.slug));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -134,7 +137,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
         final sKey = a.url!.split('series=').last.split('&').first;
         if (sKey.isNotEmpty) OneSignalService.syncBookmarkCache(sKey, false);
       }
-      setState(() => _anime.removeWhere((x) => x.id == a.id));
+      if (mounted) setState(() => _anime.removeWhere((x) => x.id == a.id));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -160,7 +163,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
     try {
       await ComicRepository.instance.removeBookmark(c.slug);
       OneSignalService.syncComicBookmarkCache(c.slug, false);
-      setState(() => _comic.removeWhere((x) => x.slug == c.slug));
+      if (mounted) setState(() => _comic.removeWhere((x) => x.slug == c.slug));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -179,42 +182,6 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
         );
       }
     }
-  }
-
-  Widget _buildIosActionButton({
-    required IconData icon,
-    required VoidCallback onTap,
-    required bool isDark,
-  }) {
-    return Container(
-      width: 36,
-      height: 36,
-      margin: const EdgeInsets.only(right: 12),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
-              border: Border.all(
-                color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                width: 0.5,
-              ),
-            ),
-            child: Icon(
-              icon,
-              size: 18,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 
   @override
@@ -237,107 +204,65 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
               parent: AlwaysScrollableScrollPhysics(),
             ),
             slivers: [
-              // iOS Large Title SliverAppBar matching AnimeHomeScreen
-              SliverAppBar(
-                expandedHeight: 112,
-                pinned: true,
-                stretch: true,
-                backgroundColor: isDark
-                    ? AppColors.iosBackgroundDark.withValues(alpha: 0.85)
-                    : AppColors.iosBackgroundLight.withValues(alpha: 0.85),
-                surfaceTintColor: Colors.transparent,
-                leading: Navigator.canPop(context)
-                    ? CupertinoNavigationBarBackButton(
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                        onPressed: () => Navigator.maybePop(context),
+              // Floating Bubble Top Bar
+              FloatingBubbleSliverAppBar(
+                title: 'Bookmark',
+                titleTrailing: currentListLength > 0
+                    ? Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: (isDark ? Colors.white : Colors.black)
+                              .withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(
+                            AppMetrics.pillRadius,
+                          ),
+                        ),
+                        child: Text(
+                          '$currentListLength',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
+                        ),
                       )
                     : null,
                 actions: [
-                  _buildIosActionButton(
+                  BubbleIconButton(
                     icon: CupertinoIcons.arrow_clockwise,
-                    onTap: () {
+                    onPressed: () {
                       HapticFeedback.lightImpact();
                       _load();
                     },
-                    isDark: isDark,
                   ),
                 ],
-                flexibleSpace: LayoutBuilder(
-                  builder: (ctx, constraints) {
-                    final currentHeight = constraints.maxHeight;
-                    const minHeight = kToolbarHeight;
-                    const maxHeight = 112.0;
-                    final shrinkProgress = (1 - ((currentHeight - minHeight) / (maxHeight - minHeight))).clamp(0.0, 1.0);
-                    final isShrunk = shrinkProgress > 0.6;
-
-                    return FlexibleSpaceBar(
-                      centerTitle: isShrunk,
-                      titlePadding: EdgeInsets.only(
-                        left: isShrunk ? 0 : 16,
-                        right: isShrunk ? 0 : 16,
-                        bottom: isShrunk ? 13 : 12,
-                      ),
-                      title: Row(
-                        mainAxisSize: isShrunk ? MainAxisSize.min : MainAxisSize.max,
-                        children: [
-                          Text(
-                            'Bookmark',
-                            style: TextStyle(
-                              fontSize: isShrunk ? 17 : 32,
-                              fontWeight: isShrunk ? FontWeight.w600 : FontWeight.w700,
-                              color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                              letterSpacing: isShrunk ? -0.4 : -1.0,
-                            ),
-                          ),
-                          if (!isShrunk && currentListLength > 0) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.3),
-                                  width: 0.5,
-                                ),
-                              ),
-                              child: Text(
-                                '$currentListLength',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : Colors.black,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    );
-                  },
-                ),
               ),
 
               // Segmented Control (Anime vs Komik vs Novel)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
                   child: Container(
                     decoration: BoxDecoration(
                       color: isDark
-                          ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.black.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(14),
+                          ? const Color(0xFF181820)
+                          : Colors.white,
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
-                        color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                        width: 0.5,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: AppMetrics.borderWidth,
                       ),
                     ),
                     padding: const EdgeInsets.all(4),
                     child: CupertinoSlidingSegmentedControl<_Type>(
                       groupValue: _type,
                       backgroundColor: Colors.transparent,
-                      thumbColor: isDark ? const Color(0xFF2C2C2E) : Colors.white,
+                      thumbColor: isDark ? AppColors.darkSurfaceAlt : Colors.white,
                       children: {
                         _Type.anime: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

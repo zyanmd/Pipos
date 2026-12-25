@@ -197,19 +197,19 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
               ),
               child: Column(
                 children: [
-                  // Navigation / App Bar Header
+         // Navigation / App Bar Header
                   _buildTopBar(isDark),
 
-                  // Type Selector (Semua, Manga, Manhwa, Manhua)
+         // Type Selector (Semua, Manga, Manhwa, Manhua)
                   _buildTypeTabs(isDark),
 
-                  // Horizontal Alphabet strip
+         // Horizontal Alphabet strip
                   _buildAlphabetBar(isDark),
 
-                  // Search & View Mode Switcher
+         // Search & View Mode Switcher
                   _buildSearchAndToolsBar(isDark, displayItems.length),
 
-                  // Content Body
+         // Content Body
                   Expanded(
                     child: RefreshIndicator(
                       color: isDark ? Colors.white : Colors.black,
@@ -218,12 +218,12 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
                     ),
                   ),
 
-                  // Bottom Banner Ad
+         // Bottom Banner Ad
                   const AdBannerWidget(
                     margin: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   ),
 
-                  // Bottom Pagination Bar (if multiple pages or loaded)
+         // Bottom Pagination Bar (if multiple pages or loaded)
                   if (!_loading && _totalPages > 1)
                     _buildPaginationBar(isDark),
                 ],
@@ -238,7 +238,7 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
   Widget _buildTopBar(bool isDark) {
     final countStr = _formatTotalCount(_totalComics);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
       child: Row(
         children: [
           GestureDetector(
@@ -247,75 +247,91 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
               Navigator.pop(context);
             },
             child: Container(
-              width: 38,
-              height: 38,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.05),
+                color: isDark ? const Color(0xFF1C1628) : Colors.white,
                 border: Border.all(
-                  color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                  width: 0.5,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.black.withValues(alpha: 0.08),
+                  width: 1.0,
                 ),
               ),
               child: Icon(
                 CupertinoIcons.chevron_left,
-                size: 18,
+                size: 20,
                 color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Daftar Komik',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                    color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
-                  ),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.black.withValues(alpha: 0.08),
+                  width: 1.0,
                 ),
-                Text(
-                  countStr.isNotEmpty
-                      ? '$countStr komik terdaftar'
-                      : 'Katalog komik berdasarkan abjad & tipe',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Daftar Komik',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                        color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
+                      ),
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+                  if (countStr.isNotEmpty)
+                    Text(
+                      countStr,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
-          // View Mode Toggle (Grid vs List)
+          const SizedBox(width: 10),
+     // View Mode Toggle (Grid vs List)
           GestureDetector(
             onTap: () {
               HapticFeedback.selectionClick();
               setState(() => _isGridView = !_isGridView);
             },
             child: Container(
-              padding: const EdgeInsets.all(8),
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.05),
+                color: isDark ? const Color(0xFF1C1628) : Colors.white,
                 border: Border.all(
-                  color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                  width: 0.5,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.black.withValues(alpha: 0.08),
+                  width: 1.0,
                 ),
               ),
               child: Icon(
                 _isGridView ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2,
-                size: 18,
+                size: 20,
                 color: isDark ? Colors.white : Colors.black,
               ),
             ),
@@ -327,8 +343,8 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
 
   Widget _buildTypeTabs(bool isDark) {
     return Container(
-      height: 36,
-      margin: const EdgeInsets.only(top: 4, bottom: 6),
+      height: 44,
+      margin: const EdgeInsets.only(top: 4, bottom: 8),
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
@@ -343,33 +359,28 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
             onTap: () => _onTipeSelected(val),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isSelected
                     ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? AppColors.iosCardDark : AppColors.iosCardLight),
-                borderRadius: BorderRadius.circular(18),
+                    : (isDark ? const Color(0xFF1C1628) : Colors.white),
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
                   color: isSelected
                       ? (isDark ? Colors.white : Colors.black)
-                      : (isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight),
-                  width: 0.5,
+                      : (isDark
+                          ? Colors.white.withValues(alpha: 0.12)
+                          : Colors.black.withValues(alpha: 0.08)),
+                  width: 1.0,
                 ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: (isDark ? Colors.white : Colors.black).withValues(alpha: isDark ? 0.15 : 0.25),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
-                    : null,
               ),
               child: Text(
                 opt['label']!,
                 style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: 13.5,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   color: isSelected
                       ? (isDark ? Colors.black : Colors.white)
                       : (isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight),
@@ -385,8 +396,8 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
 
   Widget _buildAlphabetBar(bool isDark) {
     return Container(
-      height: 38,
-      margin: const EdgeInsets.only(bottom: 6),
+      height: 44,
+      margin: const EdgeInsets.only(bottom: 8),
       child: ListView.separated(
         controller: _letterScrollCtrl,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -400,7 +411,7 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
               ? _selectedHuruf == null
               : _selectedHuruf?.toUpperCase() == letter.toUpperCase();
 
-          // Find server count if exists
+     // Find server count if exists
           String? countBadge;
           if (!isSemua && _serverLetters.isNotEmpty) {
             for (final sl in _serverLetters) {
@@ -419,21 +430,21 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               padding: EdgeInsets.symmetric(
-                horizontal: isSemua ? 14 : 11,
-                vertical: 6,
+                horizontal: isSemua ? 16 : 14,
+                vertical: 8,
               ),
               decoration: BoxDecoration(
                 color: isSelected
                     ? (isDark ? Colors.white : Colors.black)
-                    : (isDark
-                        ? Colors.white.withValues(alpha: 0.06)
-                        : Colors.black.withValues(alpha: 0.04)),
-                borderRadius: BorderRadius.circular(12),
+                    : (isDark ? const Color(0xFF1C1628) : Colors.white),
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
                   color: isSelected
                       ? (isDark ? Colors.white : Colors.black)
-                      : (isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight),
-                  width: 0.5,
+                      : (isDark
+                          ? Colors.white.withValues(alpha: 0.12)
+                          : Colors.black.withValues(alpha: 0.08)),
+                  width: 1.0,
                 ),
               ),
               child: Row(
@@ -480,11 +491,11 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
 
   Widget _buildSearchAndToolsBar(bool isDark, int count) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
       child: IosCapsuleSearchBar(
         controller: _searchCtrl,
         showCancelButton: false,
-        height: 38,
+        height: 50,
         hintText: 'Filter komik di halaman ini...',
         trailing: Container(
           margin: const EdgeInsets.only(right: 8),
@@ -636,7 +647,8 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
           },
         );
       },
-    );
+cacheExtent: 400,
+);
   }
 
   Widget _buildList(bool isDark, List<ComicModel> items) {
@@ -674,7 +686,7 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
             ),
             child: Row(
               children: [
-                // Cover thumbnail
+        // Cover thumbnail
                 ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: SizedBox(
@@ -687,7 +699,7 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                // Title and details
+        // Title and details
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -786,9 +798,7 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
   Widget _buildPaginationBar(bool isDark) {
     return RepaintBoundary(
       child: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
+        child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             color: (isDark ? AppColors.iosBackgroundDark : AppColors.iosBackgroundLight)
@@ -803,7 +813,7 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Previous button
+       // Previous button
               GestureDetector(
                 onTap: (_hasPrev || _currentPage > 1) && !_loading
                     ? () => _goToPage(_currentPage - 1)
@@ -811,15 +821,16 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
                 child: Opacity(
                   opacity: (_hasPrev || _currentPage > 1) && !_loading ? 1.0 : 0.35,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.black.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(12),
+                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                        width: 0.5,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
                       ),
                     ),
                     child: Row(
@@ -845,15 +856,19 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
                 ),
               ),
 
-              // Current page pill
+       // Current page pill
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
-                  borderRadius: BorderRadius.circular(10),
+                  color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                  borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                    width: 0.5,
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.12)
+                        : Colors.black.withValues(alpha: 0.08),
+                    width: 1.0,
                   ),
                 ),
                 child: Text(
@@ -866,7 +881,7 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
                 ),
               ),
 
-              // Next button
+       // Next button
               GestureDetector(
                 onTap: (_hasNext || _currentPage < _totalPages) && !_loading
                     ? () => _goToPage(_currentPage + 1)
@@ -874,15 +889,16 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
                 child: Opacity(
                   opacity: (_hasNext || _currentPage < _totalPages) && !_loading ? 1.0 : 0.35,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.black.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(12),
+                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                        width: 0.5,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
                       ),
                     ),
                     child: Row(
@@ -910,7 +926,6 @@ class _ComicDaftarScreenState extends State<ComicDaftarScreen> {
             ],
           ),
         ),
-      ),
     ),
   );
 }

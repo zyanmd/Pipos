@@ -7,11 +7,13 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/services/anime_watch_progress_service.dart';
 import '../../../core/services/home_widget_service.dart';
 import '../../../core/utils/responsive.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../shared/widgets/common_widgets.dart';
 import '../../../shared/widgets/poster_card.dart';
 import '../../../shared/widgets/shimmer_placeholder.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../anime/data/anime_repository.dart';
 import '../../anime/data/models/anime_model.dart';
 import '../../anime/presentation/anime_detail_screen.dart';
@@ -29,11 +31,7 @@ import '../../../shared/widgets/app_network_image.dart';
 import '../../../shared/widgets/ad_banner_widget.dart';
 import '../../notifications/presentation/widgets/universal_notification_button.dart';
 import '../../announcement/presentation/widgets/announcement_banner.dart';
-import '../../reels/data/models/reel_model.dart';
-import '../../reels/data/reels_repository.dart';
-import '../../reels/presentation/anime_reels_screen.dart';
 import '../../nobar/presentation/widgets/watch_mode_sheet.dart';
-import '../../reels/presentation/widgets/anime_reels_tray.dart';
 import '../../../core/services/adult_content_service.dart';
 import '../../jav/presentation/jav_home_screen.dart';
 import '../../gamification/presentation/widgets/daily_xp_streak_banner.dart';
@@ -57,7 +55,8 @@ class AnimeHomeScreen extends StatefulWidget {
   State<AnimeHomeScreen> createState() => _AnimeHomeScreenState();
 }
 
-class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
+class _AnimeHomeScreenState extends State<AnimeHomeScreen>
+    with WidgetsBindingObserver {
   static const List<Map<String, String>> _popularAnimeGenres = [
     {'name': 'Action', 'slug': 'action'},
     {'name': 'Romance', 'slug': 'romance'},
@@ -82,14 +81,16 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
   List<ContinueWatchingItem> _continueWatching = [];
   List<AnimeModel> _movieAnime = [];
   List<AnimeModel> _hypeAnime = [];
-  List<ReelModel> _reels = [];
   bool _loading = true;
   String? _error;
+  bool _loadInFlight = false;
+  int _emptyRetryToken = 0;
   late final ScrollController _scrollCtrl = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (_repo.hasCachedHome) {
       _applyPrimaryData(
         _repo.cachedHome!,
@@ -112,8 +113,23 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
 
   @override
   void dispose() {
+    _emptyRetryToken++;
+    WidgetsBinding.instance.removeObserver(this);
     _scrollCtrl.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+  // Aplikasi kembali ke depan dan katalog sedang kosong -> muat ulang
+  // otomatis, user tidak perlu pull-refresh manual.
+    if (state == AppLifecycleState.resumed &&
+        !_loadInFlight &&
+        _carouselAnime.isEmpty &&
+        _ongoing.isEmpty &&
+        _newReleases.isEmpty) {
+      _load();
+    }
   }
 
   String _translateDay(String raw) {
@@ -203,20 +219,25 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
       }
     }
 
-    _carouselAnime = carouselAnime;
-    _newReleases = newReleases;
-    if (_newReleases.isNotEmpty) {
+  // ANTI-HILANG: hasil fetch yang kosong (gagal / rate-limit / respons
+  // parsial) TIDAK boleh menimpa section yang sudah berisi data bagus.
+  // Section hanya diganti bila data barunya memang tidak kosong.
+    if (carouselAnime.isNotEmpty) _carouselAnime = carouselAnime;
+    if (newReleases.isNotEmpty) {
+      _newReleases = newReleases;
       HomeWidgetService.instance.updateLatestAnimeList(_newReleases).ignore();
     }
-    _topAnime = topAnime;
-    _todayAnime = todayAnime;
-    _todayDay = todayDay;
-    _ongoing = distinctOngoing;
+    if (topAnime.isNotEmpty) _topAnime = topAnime;
+    if (todayAnime.isNotEmpty) {
+      _todayAnime = todayAnime;
+      _todayDay = todayDay;
+    }
+    if (distinctOngoing.isNotEmpty) _ongoing = distinctOngoing;
     if (_completed.isEmpty) {
       _completed = distinctCompleted;
     }
-    _allAnime = allMap.values.toList();
-    // Gabungkan history lokal terbaru dan cache backend
+    if (allMap.isNotEmpty) _allAnime = allMap.values.toList();
+  // Gabungkan history lokal terbaru dan cache backend
     AnimeWatchProgressService.instance.getRecentContinueWatching().then((localList) {
       if (!mounted) return;
       final Map<String, ContinueWatchingItem> m = {};
@@ -242,6 +263,28 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
   }
 
   Future<void> _load() async {
+    if (_loadInFlight) return;
+    _loadInFlight = true;
+    try {
+      await _loadInner();
+    } finally {
+      _loadInFlight = false;
+    }
+  }
+
+ /// Satu kali muat ulang otomatis tertunda saat katalog masih kosong,
+ /// agar user tidak perlu pull-refresh manual setelah kegagalan sesaat.
+  void _scheduleEmptyRetry() {
+    final token = ++_emptyRetryToken;
+    Future.delayed(const Duration(seconds: 6), () {
+      if (!mounted || token != _emptyRetryToken || _loadInFlight) return;
+      if (_carouselAnime.isEmpty && _ongoing.isEmpty && _newReleases.isEmpty) {
+        _load();
+      }
+    });
+  }
+
+  Future<void> _loadInner() async {
     final hasData = _carouselAnime.isNotEmpty || _ongoing.isNotEmpty;
     if (!hasData) {
       setState(() {
@@ -251,32 +294,73 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
     }
 
     try {
-      // 1. Tahap 1: Tampilkan konten utama secepat kilat (home & schedule telah di-prefetch saat splash)
+   // 1. Tahap 1: konten utama (home & schedule telah di-prefetch saat splash).
+   // Error TIDAK lagi ditelan menjadi map kosong: kegagalan dibedakan dari
+   // hasil sukses agar data lama tidak tertimpa tampilan kosong.
+      Object? primaryError;
+      Future<Map<String, dynamic>?> fetchHome() async {
+        try {
+          return await _repo.home(forceRefresh: !hasData);
+        } catch (e) {
+          primaryError = e;
+          return null;
+        }
+      }
+
+      Future<TodayScheduleModel> fetchToday() async {
+        try {
+          return await _repo.scheduleToday();
+        } catch (_) {
+          return _repo.cachedScheduleToday ?? const TodayScheduleModel();
+        }
+      }
+
       final primaryResults = await Future.wait<dynamic>([
-        _repo.home(forceRefresh: !hasData).catchError((_) => <String, dynamic>{}),
-        _repo.scheduleToday().catchError((_) => const TodayScheduleModel()),
+        fetchHome(),
+        fetchToday(),
       ]);
       if (!mounted) return;
 
-      final homeData = primaryResults[0] as Map<String, dynamic>;
+      final homeData = primaryResults[0] as Map<String, dynamic>?;
       final todayData = primaryResults[1] as TodayScheduleModel;
 
+      if (homeData == null || homeData.isEmpty) {
+    // Repository sudah retry 3x + fallback cache dan tetap kosong/gagal.
+        if (_repo.hasCachedHome && !hasData) {
+     // Tampilkan katalog sukses terakhir, bukan layar kosong.
+          setState(() {
+            _applyPrimaryData(_repo.cachedHome!, todayData);
+            _loading = false;
+            _error = null;
+          });
+          return;
+        }
+        if (!hasData) {
+          setState(() {
+            _loading = false;
+            _error = primaryError != null
+                ? _repo.errorMessage(primaryError)
+                : 'Gagal memuat katalog anime. Periksa koneksi internet kamu.';
+          });
+          _scheduleEmptyRetry();
+          return;
+        }
+    // Data lama masih ada di layar: pertahankan apa adanya (stale).
+        setState(() => _loading = false);
+        return;
+      }
+
+      _emptyRetryToken++;
       setState(() {
         _applyPrimaryData(
           homeData,
           todayData,
         );
         _loading = false;
+        _error = null;
       });
 
-      // Muat Anime Reels dari backend Golang secara asinkron
-      ReelsRepository.instance.getReels(page: 1).then((res) {
-        if (mounted && res.items.isNotEmpty) {
-          setState(() => _reels = res.items);
-        }
-      }).catchError((_) {});
-
-      // 2. Tahap 2: Muat data sekunder (movies, hyper) secara efisien & ter-cache
+   // 2. Tahap 2: Muat data sekunder (movies, hyper) secara efisien & ter-cache
       final secondaryResults = await Future.wait<dynamic>([
         _repo.getMovies(page: 1).catchError((_) => <AnimeModel>[]),
         _repo.getContinueWatching().catchError((_) => <ContinueWatchingItem>[]),
@@ -321,11 +405,11 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
         hypeList.addAll(_topAnime);
       }
 
-      // Prioritaskan history lokal terbaru terlebih dahulu, lalu gabungkan dari backend
+   // Prioritaskan history lokal terbaru terlebih dahulu, lalu gabungkan dari backend
       final localContinue = await AnimeWatchProgressService.instance.getRecentContinueWatching();
       final Map<String, ContinueWatchingItem> mergedMap = {};
 
-      // 1. Masukkan item dari backend terlebih dahulu
+   // 1. Masukkan item dari backend terlebih dahulu
       for (final item in continueList) {
         final key = AnimeWatchProgressService.cleanAnimeSlug(item.animeId ?? item.title);
         if (key.isNotEmpty) {
@@ -333,7 +417,7 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
         }
       }
 
-      // 2. Timpa dengan item lokal (paling update di perangkat ini)
+   // 2. Timpa dengan item lokal (paling update di perangkat ini)
       for (final item in localContinue) {
         final key = AnimeWatchProgressService.cleanAnimeSlug(item.animeId ?? item.title);
         if (key.isNotEmpty) {
@@ -482,7 +566,7 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
           ),
         ),
         SizedBox(
-          height: 220,
+          height: 204,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -492,225 +576,38 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
               final rank = i + 1;
               return _buildNetflixTopCard(a, rank, isDark);
             },
-          ),
+cacheExtent: 400,
+),
         ),
       ],
     );
   }
 
   Widget _buildNetflixTopCard(AnimeModel a, int rank, bool isDark) {
-    return RepaintBoundary(
-      child: Container(
-        width: 175,
-        margin: const EdgeInsets.only(right: 12),
-        child: GestureDetector(
-          onTap: () {
-            HapticFeedback.selectionClick();
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => AnimeDetailScreen(
-                  animeId: a.id,
-                  anime: a,
-                ),
-              ),
-            );
-          },
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // 1. Netflix Iconic Giant Rank Number (Bottom Left)
-              Positioned(
-                left: -4,
-                bottom: -10,
-                child: Stack(
-                  children: [
-                    // Outline Stroke
-                    Text(
-                      '$rank',
-                      style: TextStyle(
-                        fontSize: rank == 10 ? 92 : 106,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -7,
-                        height: 0.88,
-                        foreground: Paint()
-                          ..style = PaintingStyle.stroke
-                          ..strokeWidth = 3.5
-                          ..color = isDark
-                              ? Colors.white.withValues(alpha: 0.6)
-                              : Colors.black.withValues(alpha: 0.45),
-                      ),
-                    ),
-                    // Inner Fill
-                    Text(
-                      '$rank',
-                      style: TextStyle(
-                        fontSize: rank == 10 ? 92 : 106,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: -7,
-                        height: 0.88,
-                        color: isDark
-                            ? const Color(0xFF181818)
-                            : const Color(0xFFECECEC),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // 2. Poster Card (Overlapping to the right)
-              Positioned(
-                left: 48,
-                top: 4,
-                right: 0,
-                bottom: 8,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.18),
-                        blurRadius: 10,
-                        offset: const Offset(2, 4),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(22),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        // Poster Image
-                        a.thumb != null && a.thumb!.isNotEmpty
-                            ? AppNetworkImage(
-                                url: a.thumb!,
-                                fit: BoxFit.cover,
-                                memCacheWidth: 350,
-                                memCacheHeight: 500,
-                              )
-                            : Container(
-                                color: Colors.grey.shade900,
-                                child: const Icon(CupertinoIcons.film, color: Colors.white30),
-                              ),
-
-                      // Gradient Overlay for Title Legibility
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Colors.transparent,
-                                Colors.black.withValues(alpha: 0.2),
-                                Colors.black.withValues(alpha: 0.88),
-                              ],
-                              stops: const [0.4, 0.65, 1.0],
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      // Netflix "TOP 10" Badge (Top Left Corner)
-                      Positioned(
-                        top: 6,
-                        left: 6,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF000000), Color(0xFF262626)],
-                            ),
-                            borderRadius: BorderRadius.circular(3),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.black45,
-                                blurRadius: 4,
-                                offset: Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text(
-                                'TOP',
-                                style: TextStyle(
-                                  fontSize: 8,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                              const SizedBox(width: 2),
-                              Text(
-                                '$rank',
-                                style: const TextStyle(
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      // Title & Subtitle at Bottom
-                      Positioned(
-                        left: 8,
-                        right: 8,
-                        bottom: 8,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              a.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                height: 1.2,
-                                shadows: [
-                                  Shadow(color: Colors.black, blurRadius: 4),
-                                ],
-                              ),
-                            ),
-                            if (a.views != null || a.status != null) ...[
-                              const SizedBox(height: 3),
-                              Text(
-                                a.views != null
-                                    ? '${a.views} penonton'
-                                    : (a.status ?? 'Populer'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white.withValues(alpha: 0.85),
-                                  shadows: const [
-                                    Shadow(color: Colors.black, blurRadius: 3),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+    return Padding(
+      padding: const EdgeInsets.only(right: 12),
+      child: PosterCard(
+        title: a.title,
+        imageUrl: a.thumb,
+        badge: 'TOP #$rank',
+        subtitle: a.views != null
+            ? '${a.views} penonton'
+            : (a.status ?? 'Populer'),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AnimeDetailScreen(
+                animeId: a.id,
+                anime: a,
               ),
             ),
-          ],
-        ),
+          );
+        },
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildMovieShelf(bool isDark) {
     if (_movieAnime.isEmpty) return const SizedBox.shrink();
@@ -745,7 +642,8 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                 ),
               );
             },
-          ),
+cacheExtent: 400,
+),
         ),
       ],
     );
@@ -755,38 +653,44 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
     required IconData icon,
     required VoidCallback onTap,
     required String tooltip,
-    Color? backgroundColor,
-    Color? borderColor,
     Color? iconColor,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Tooltip(
         message: tooltip,
         child: BouncyTap(
           scaleDown: 0.88,
           onTap: onTap,
-          child: GlassContainer(
-            width: 38,
-            height: 38,
-            borderRadius: BorderRadius.circular(19),
-            blur: 10,
-            color: backgroundColor,
-            border: Border.all(
-              color: borderColor ??
-                  (isDark
-                      ? Colors.white.withValues(alpha: 0.15)
-                      : Colors.black.withValues(alpha: 0.08)),
-              width: 0.8,
-            ),
-            child: Center(
-              child: Icon(
-                icon,
-                size: 18,
-                color: iconColor ?? (isDark ? Colors.white : Colors.black),
-              ),
-            ),
+          child: Container(
+   width: 44,
+   height: 44,
+   decoration: BoxDecoration(
+     color: isDark ? const Color(0xFF1C1628) : Colors.white,
+     shape: BoxShape.circle,
+     border: Border.all(
+       color: isDark
+           ? Colors.white.withValues(alpha: 0.14)
+           : Colors.black.withValues(alpha: 0.08),
+       width: 1.0,
+     ),
+     boxShadow: [
+       BoxShadow(
+         color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+         blurRadius: 10,
+         offset: const Offset(0, 3),
+       ),
+     ],
+   ),
+   child: Center(
+     child: Icon(
+       icon,
+                size: 21,
+                color: iconColor ?? (isDark ? Colors.white : Colors.black
+     ),
+   ),
+ ),
           ),
         ),
       ),
@@ -799,34 +703,15 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
     required VoidCallback onTap,
     required bool isDark,
   }) {
-    return BouncyTap(
-      scaleDown: 0.92,
-      onTap: onTap,
-      child: GlassContainer(
-        borderRadius: BorderRadius.circular(24),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        blur: 10,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 14,
-              color: isDark ? Colors.white : Colors.black,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : Colors.black,
-                letterSpacing: -0.2,
-              ),
-            ),
-          ],
-        ),
-      ),
+  // One compact, uniform pill for every quick action.
+    return BubbleButton(
+      label: label,
+      icon: icon,
+      onPressed: onTap,
+      variant: BubbleButtonVariant.secondary,
+      height: AppMetrics.controlHeight,
+      fontSize: 13.5,
+      expanded: true,
     );
   }
 
@@ -849,13 +734,13 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
       Color tagAccent;
       final tagUpper = tag.toUpperCase();
       if (tagUpper.contains('SEDANG TAYANG') || tagUpper.contains('ONGOING')) {
-        tagAccent = const Color(0xFF30D158); // Apple iOS vibrant emerald green
+        tagAccent = const Color(0xFFFFB43A); // Apple iOS vibrant emerald green
       } else if (tagUpper.contains('TAYANG HARI INI')) {
-        tagAccent = const Color(0xFF0A84FF); // Apple iOS vibrant electric blue
+        tagAccent = const Color(0xFFFFB43A); // Apple iOS vibrant electric blue
       } else if (tagUpper.contains('UNGGULAN')) {
         tagAccent = const Color(0xFFFFD60A); // Apple iOS vivid gold
       } else {
-        tagAccent = const Color(0xFF30D158);
+        tagAccent = const Color(0xFFFFB43A);
       }
 
       String effectiveId = a.id;
@@ -923,42 +808,50 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                   parent: BouncingScrollPhysics(),
                 ),
                 slivers: [
-                  // Apple iOS Large Title App Bar (Matches Ulas & Komik)
+         // Telegram-style Floating Bubble Top Bar (Matches ComicHomeScreen)
                   SliverAppBar(
-                    expandedHeight: 112,
+                    toolbarHeight: 62,
+                    floating: true,
                     pinned: true,
-                    stretch: true,
-                    backgroundColor: isDark
-                        ? AppColors.iosBackgroundDark.withValues(alpha: 0.85)
-                        : AppColors.iosBackgroundLight.withValues(alpha: 0.85),
+                    backgroundColor: Colors.transparent,
                     surfaceTintColor: Colors.transparent,
+                    elevation: 0,
+                    scrolledUnderElevation: 0,
                     automaticallyImplyLeading: false,
-                    flexibleSpace: LayoutBuilder(
-                      builder: (ctx, c) {
-                        final shrink = 1 -
-                            ((c.maxHeight - kToolbarHeight) / (112 - kToolbarHeight))
-                                .clamp(0.0, 1.0);
-                        final isShrunk = shrink > 0.6;
-                        return FlexibleSpaceBar(
-                          centerTitle: isShrunk,
-                          titlePadding: EdgeInsets.only(
-                            left: isShrunk ? 0 : 16,
-                            right: isShrunk ? 0 : 16,
-                            bottom: isShrunk ? 13 : 12,
-                          ),
-                          title: Text(
-                            'Anime',
-                            style: TextStyle(
-                                fontSize: isShrunk ? 17 : 32,
-                                fontWeight: isShrunk ? FontWeight.w600 : FontWeight.w700,
+                    titleSpacing: 14,
+                    title: Align(
+                      alignment: Alignment.centerLeft,
+                      child: GlassContainer(
+                        height: 44,
+                        borderRadius: BorderRadius.circular(999),
+                        blur: 18,
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        color: isDark
+                            ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                            : Colors.white.withValues(alpha: 0.92),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.black.withValues(alpha: 0.08),
+                          width: 1.0,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Anime',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
                                 color: isDark
                                     ? AppColors.iosTextPrimaryDark
                                     : AppColors.iosTextPrimaryLight,
-                                letterSpacing: isShrunk ? -0.4 : -1.0,
+                                letterSpacing: -0.5,
                               ),
                             ),
-                        );
-                      },
+                          ],
+                        ),
+                      ),
                     ),
                     actions: [
                       const UniversalNotificationButton(),
@@ -991,7 +884,7 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                           return _buildIosActionButton(
                             icon: CupertinoIcons.film_fill,
                             tooltip: 'Javtiful (JAV)',
-                            iconColor: const Color(0xFFFF2D55),
+                            iconColor: const Color(0xFFFFB43A),
                             onTap: () => Navigator.push(
                               context,
                               CupertinoPageRoute(
@@ -1005,7 +898,7 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                     ],
                   ),
 
-                  // Featured Today Anime Hero Slider
+         // Featured Today Anime Hero Slider
                   SliverToBoxAdapter(
                     child: FeaturedContentSlider(
                       items: sliderItems,
@@ -1013,93 +906,111 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                     ),
                   ),
 
-              // Pemberitahuan / Announcement Banner (Push Alert jika ada)
-              const SliverToBoxAdapter(
-                child: AnnouncementBanner(),
-              ),
-
-              // Daily XP Claim & 7-Day Streak Banner
-              const SliverToBoxAdapter(
-                child: DailyXpStreakBanner(),
-              ),
-
-              // Quick Nav Discovery Bar (Clean matching bottom buttons)
+       // Quick Nav Discovery Bar — 2 kolom, ukuran seragam.
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(),
-                    child: Row(
-                      children: [
-                        _buildCleanNavPill(
-                          icon: CupertinoIcons.flame_fill,
-                          label: 'Top Hype',
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const AnimeHyperScreen()),
-                          ),
-                          isDark: isDark,
-                        ),
-                        const SizedBox(width: 8),
-                        _buildCleanNavPill(
-                          icon: CupertinoIcons.play_rectangle_fill,
-                          label: 'Reels',
-                          onTap: () => Navigator.of(context, rootNavigator: true).push(
-                            CupertinoPageRoute(
-                              builder: (_) => AnimeReelsScreen(initialReels: _reels),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildCleanNavPill(
+                              icon: CupertinoIcons.flame_fill,
+                              label: 'Top Hype',
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const AnimeHyperScreen(),
+                                ),
+                              ),
+                              isDark: isDark,
                             ),
                           ),
-                          isDark: isDark,
-                        ),
-                        const SizedBox(width: 8),
-                        _buildCleanNavPill(
-                          icon: CupertinoIcons.sparkles,
-                          label: 'Baru Diupload',
-                          onTap: () => Navigator.push(
-                            context,
-                            CupertinoPageRoute(builder: (_) => const AnimeNewReleasesScreen()),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildCleanNavPill(
+                              icon: CupertinoIcons.sparkles,
+                              label: 'Baru Tayang',
+                              onTap: () => Navigator.push(
+                                context,
+                                CupertinoPageRoute(
+                                  builder: (_) => const AnimeNewReleasesScreen(),
+                                ),
+                              ),
+                              isDark: isDark,
+                            ),
                           ),
-                          isDark: isDark,
-                        ),
-
-                        const SizedBox(width: 8),
-                        _buildCleanNavPill(
-                          icon: CupertinoIcons.calendar,
-                          label: 'Jadwal Rilis',
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const AnimeScheduleScreen()),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _buildCleanNavPill(
+                              icon: CupertinoIcons.calendar,
+                              label: 'Jadwal Rilis',
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const AnimeScheduleScreen(),
+                                ),
+                              ),
+                              isDark: isDark,
+                            ),
                           ),
-                          isDark: isDark,
-                        ),
-                        const SizedBox(width: 8),
-                        _buildCleanNavPill(
-                          icon: CupertinoIcons.square_grid_2x2,
-                          label: 'Genre',
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const UnifiedGenreScreen(initialType: GenreType.anime)),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildCleanNavPill(
+                              icon: CupertinoIcons.square_grid_2x2,
+                              label: 'Genre',
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const UnifiedGenreScreen(
+                                    initialType: GenreType.anime,
+                                  ),
+                                ),
+                              ),
+                              isDark: isDark,
+                            ),
                           ),
-                          isDark: isDark,
-                        ),
-                        const SizedBox(width: 8),
-                        _buildCleanNavPill(
-                          icon: CupertinoIcons.textformat_abc,
-                          label: 'Daftar A-Z',
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const AnimeListScreen()),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _buildCleanNavPill(
+                              icon: CupertinoIcons.textformat_abc,
+                              label: 'Daftar A-Z',
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const AnimeListScreen(),
+                                ),
+                              ),
+                              isDark: isDark,
+                            ),
                           ),
-                          isDark: isDark,
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
 
-              // Lanjut Nonton (Continue Watching Tray with real % progress)
+       // Pemberitahuan / Announcement Banner (Push Alert jika ada)
+              const SliverToBoxAdapter(
+                child: AnnouncementBanner(),
+              ),
+
+       // Daily XP Claim & 7-Day Streak Banner
+              const SliverToBoxAdapter(
+                child: DailyXpStreakBanner(),
+              ),
+
+       // Lanjut Nonton (Continue Watching Tray with real % progress)
               if (_continueWatching.isNotEmpty) ...[
                 SliverToBoxAdapter(
                   child: SectionHeader(
@@ -1228,72 +1139,53 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                 ),
               ],
 
-              // Anime Reels Section (Go Backend API: /api/ylnime/reels)
-              SliverToBoxAdapter(
-                child: AnimeReelsTray(
-                  reels: _reels,
-                  isLoading: _loading && _reels.isEmpty,
-                ),
-              ),
-
-              // Quick Genre Discovery (iOS HIG Horizontal Pills)
+       // Quick Genre Discovery (iOS HIG Horizontal Pills)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Jelajahi Genre',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.4,
-                              color: isDark
-                                  ? AppColors.iosTextPrimaryDark
-                                  : AppColors.iosTextPrimaryLight,
+                          Expanded(
+                            child: Text(
+                              'Jelajahi Genre',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.6,
+                                color: isDark
+                                    ? AppColors.iosTextPrimaryDark
+                                    : AppColors.iosTextPrimaryLight,
+                              ),
                             ),
                           ),
-                          GestureDetector(
-                            onTap: () => Navigator.push(
+                          BubbleButton(
+                            label: 'Lihat Semua',
+                            onPressed: () => Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (_) => const UnifiedGenreScreen(initialType: GenreType.anime),
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Lihat Semua',
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: isDark ? Colors.white70 : Colors.black87,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
-                                const SizedBox(width: 3),
-                                Icon(
-                                  CupertinoIcons.chevron_right,
-                                  size: 12,
-                                  color: isDark ? Colors.white70 : Colors.black87,
-                                ),
-                              ],
-                            ),
+                            variant: BubbleButtonVariant.secondary,
+                            height: 36,
+                            fontSize: 12.5,
+                            trailingIcon: CupertinoIcons.chevron_right,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       SizedBox(
-                        height: 36,
+                        height: 44,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: _popularAnimeGenres.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          separatorBuilder: (_, __) => const SizedBox(width: 10),
                           itemBuilder: (context, i) {
                             final g = _popularAnimeGenres[i];
                             return BouncyTap(
@@ -1308,15 +1200,15 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                                 ),
                               ),
                               child: GlassContainer(
-                                borderRadius: BorderRadius.circular(24),
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                borderRadius: BorderRadius.circular(999),
+                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                                 blur: 10,
                                 child: Center(
                                   child: Text(
                                     g['name']!,
                                     style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w500,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
                                       letterSpacing: -0.2,
                                       color: isDark
                                           ? AppColors.iosTextPrimaryDark
@@ -1334,7 +1226,7 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                 ),
               ),
 
-              // A-Z Anime Directory Quick Card (iOS Inset Grouped Cell)
+       // A-Z Anime Directory Quick Card (iOS Inset Grouped Cell)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
@@ -1441,7 +1333,8 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                         padding: EdgeInsets.only(right: 12),
                         child: AnimeCardSkeleton(),
                       ),
-                    ),
+cacheExtent: 400,
+),
                   ),
                 ),
                 const SliverToBoxAdapter(
@@ -1461,7 +1354,8 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                         padding: EdgeInsets.only(right: 12),
                         child: AnimeCardSkeleton(),
                       ),
-                    ),
+cacheExtent: 400,
+),
                   ),
                 ),
               ] else if (_error != null) ...[
@@ -1469,8 +1363,8 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                   child: ErrorState(message: _error!, onRetry: _load),
                 ),
               ] else ...[
-                // 1. Tayang Hari Ini (GET /ylnime/schedule/today)
-                // 1. Rilis Terbaru (New Releases)
+        // 1. Tayang Hari Ini (GET /ylnime/schedule/today)
+        // 1. Rilis Terbaru (New Releases)
                 if (_newReleases.isNotEmpty)
                   SliverToBoxAdapter(
                     child: Column(
@@ -1508,14 +1402,15 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                                 ),
                               );
                             },
-                          ),
+cacheExtent: 400,
+),
                         ),
                       ],
                     ),
                   ),
 
 
-                // 2. Top 20 Anime TerHype (Trending / Most Viewed)
+        // 2. Top 20 Anime TerHype (Trending / Most Viewed)
                 if (_hypeAnime.isNotEmpty)
                   SliverToBoxAdapter(
                     child: _buildNetflixTopShelf(isDark),
@@ -1548,13 +1443,14 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                                 ),
                               );
                             },
-                          ),
+cacheExtent: 400,
+),
                         ),
                       ],
                     ),
                   ),
 
-                // 3. Tayang Hari Ini (GET /ylnime/schedule/today)
+        // 3. Tayang Hari Ini (GET /ylnime/schedule/today)
                 if (_todayAnime.isNotEmpty)
                   SliverToBoxAdapter(
                     child: Column(
@@ -1592,13 +1488,14 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                                 ),
                               );
                             },
-                          ),
+cacheExtent: 400,
+),
                         ),
                       ],
                     ),
                   ),
 
-                // 4. Sedang Tayang (Ongoing)
+        // 4. Sedang Tayang (Ongoing)
                 if (_ongoing.isNotEmpty)
                   SliverToBoxAdapter(
                     child: Column(
@@ -1627,19 +1524,20 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                                 ),
                               );
                             },
-                          ),
+cacheExtent: 400,
+),
                         ),
                       ],
                     ),
                   ),
 
-                // Film & Anime Movie (SEBELUM Anime Tamat)
+        // Film & Anime Movie (SEBELUM Anime Tamat)
                 if (_movieAnime.isNotEmpty)
                   SliverToBoxAdapter(
                     child: _buildMovieShelf(isDark),
                   ),
 
-                // 5. Anime Tamat (GET /ylnime/completed)
+        // 5. Anime Tamat (GET /ylnime/completed)
                 if (_completed.isNotEmpty)
                   SliverToBoxAdapter(
                     child: Column(
@@ -1675,7 +1573,8 @@ class _AnimeHomeScreenState extends State<AnimeHomeScreen> {
                                 ),
                               );
                             },
-                          ),
+cacheExtent: 400,
+),
                         ),
                       ],
                     ),

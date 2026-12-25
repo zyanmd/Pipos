@@ -115,16 +115,16 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
               ),
               child: Column(
                 children: [
-                  // Top Header
+         // Top Header
                   _buildHeader(isDark, curResponse),
 
-                  // Horizontal A-Z Selector
+         // Horizontal A-Z Selector
                   _buildLetterBar(isDark),
 
-                  // Search bar & view toggle
+         // Search bar & view toggle
                   _buildSearchBar(isDark, items.length),
 
-                  // Main content
+         // Main content
                   Expanded(
                     child: _buildBody(isDark, items),
                   ),
@@ -139,7 +139,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
 
   Widget _buildHeader(bool isDark, YlnimeAnimeListResponse? response) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
       child: Row(
         children: [
           GestureDetector(
@@ -148,75 +148,76 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
               Navigator.pop(context);
             },
             child: Container(
-              width: 38,
-              height: 38,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.05),
+                color: isDark ? const Color(0xFF1C1628) : Colors.white,
                 border: Border.all(
-                  color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                  width: 0.5,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.black.withValues(alpha: 0.08),
+                  width: 1.0,
                 ),
               ),
               child: Icon(
                 CupertinoIcons.chevron_back,
-                size: 18,
+                size: 20,
                 color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Text(
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.black.withValues(alpha: 0.08),
+                  width: 1.0,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
                       'Daftar Anime A-Z',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.5,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
                         color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: isDark ? Colors.white : Colors.black,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        _selectedLetter,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: isDark ? Colors.black : Colors.white,
-                        ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: isDark ? Colors.white : Colors.black,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      _selectedLetter,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? Colors.black : Colors.white,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  response != null
-                      ? (response.letterDisplay ?? '${response.totalAnime} judul tersedia')
-                      : 'Katalog lengkap semua judul anime',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
+          const SizedBox(width: 10),
           GestureDetector(
             onTap: () {
               HapticFeedback.selectionClick();
@@ -225,21 +226,21 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
               });
             },
             child: Container(
-              width: 38,
-              height: 38,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.05),
+                color: isDark ? const Color(0xFF1C1628) : Colors.white,
                 border: Border.all(
-                  color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                  width: 0.5,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.black.withValues(alpha: 0.08),
+                  width: 1.0,
                 ),
               ),
               child: Icon(
                 _isGridView ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2,
-                size: 18,
+                size: 20,
                 color: isDark ? Colors.white : Colors.black,
               ),
             ),
@@ -251,8 +252,8 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
 
   Widget _buildLetterBar(bool isDark) {
     return Container(
-      height: 38,
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      height: 44,
+      margin: const EdgeInsets.symmetric(vertical: 6),
       child: ListView.separated(
         controller: _letterScrollCtrl,
         physics: const BouncingScrollPhysics(),
@@ -273,30 +274,21 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isSelected
                     ? (isDark ? Colors.white : Colors.black)
-                    : (isDark
-                        ? Colors.white.withValues(alpha: 0.06)
-                        : Colors.black.withValues(alpha: 0.04)),
-                borderRadius: BorderRadius.circular(12),
+                    : (isDark ? const Color(0xFF1C1628) : Colors.white),
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
                   color: isSelected
                       ? (isDark ? Colors.white : Colors.black)
-                      : (isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight),
-                  width: 0.5,
+                      : (isDark
+                          ? Colors.white.withValues(alpha: 0.12)
+                          : Colors.black.withValues(alpha: 0.08)),
+                  width: 1.0,
                 ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: (isDark ? Colors.white : Colors.black).withValues(alpha: isDark ? 0.15 : 0.25),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ]
-                    : null,
               ),
               child: Text(
                 letter,
@@ -322,13 +314,15 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
         children: [
           Expanded(
             child: Container(
-              height: 38,
+              height: 50,
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkCard : AppColors.lightCard,
-                borderRadius: BorderRadius.circular(10),
+                color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                borderRadius: BorderRadius.circular(999),
                 border: Border.all(
-                  color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                  width: 0.5,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.12)
+                      : Colors.black.withValues(alpha: 0.08),
+                  width: 1.0,
                 ),
               ),
               child: TextField(
@@ -453,7 +447,8 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
           },
         );
       },
-    );
+cacheExtent: 400,
+);
   }
 
   Widget _buildList(bool isDark, List<YlnimeAnimeListItem> items) {

@@ -55,23 +55,23 @@ class CalmGif extends StatefulWidget {
     this.errorWidget,
   });
 
-  /// Normalizes any image/GIF source into a valid, reachable URL or local file path.
+ /// Normalizes any image/GIF source into a valid, reachable URL or local file path.
   static String resolveUrl(String src) {
     final trimmed = src.trim();
     if (trimmed.isEmpty) return trimmed;
 
-    // 1. If already full URL
+  // 1. If already full URL
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
       return trimmed;
     }
 
-    // 2. If existing local file path (e.g. from ImagePicker)
+  // 2. If existing local file path (e.g. from ImagePicker)
     try {
       final localFile = File(trimmed);
       if (localFile.existsSync()) return trimmed;
     } catch (_) {}
 
-    // 3. Relative server paths
+  // 3. Relative server paths
     final clean = trimmed.replaceFirst(RegExp(r'^/+'), '');
     if (clean.startsWith('api/')) {
       return '${ApiConfig.baseUrl}/$clean';
@@ -133,7 +133,7 @@ class _CalmGifState extends State<CalmGif> {
 
     final resolved = CalmGif.resolveUrl(rawSrc);
 
-    // 1. Check memory cache
+  // 1. Check memory cache
     if (_cache.containsKey(resolved)) {
       if (mounted) {
         setState(() {
@@ -146,7 +146,7 @@ class _CalmGifState extends State<CalmGif> {
       return;
     }
 
-    // 2. Reuse in-flight request or initiate fetch
+  // 2. Reuse in-flight request or initiate fetch
     try {
       final future = _inFlight[resolved] ??= _fetchAndDecode(resolved);
       final data = await future;
@@ -190,12 +190,12 @@ class _CalmGifState extends State<CalmGif> {
 
       Uint8List? bytes;
 
-      // 1. Check local file
+   // 1. Check local file
       final localFile = File(trimmed);
       if (await localFile.exists()) {
         bytes = await localFile.readAsBytes();
       } else {
-        // 2. Network URL with robust headers, redirect following and SSL support
+    // 2. Network URL with robust headers, redirect following and SSL support
         final client = HttpClient();
         client.connectionTimeout = const Duration(seconds: 25);
         client.badCertificateCallback = ((cert, host, port) => true);
@@ -232,7 +232,7 @@ class _CalmGifState extends State<CalmGif> {
       final images = <ui.Image>[];
       final durations = <int>[];
 
-      // Limit max frames to 24 to guarantee lightweight memory footprint
+   // Limit max frames to 24 to guarantee lightweight memory footprint
       const maxFrames = 24;
       final step = (frameCount > maxFrames) ? (frameCount / maxFrames).ceil() : 1;
 
@@ -261,7 +261,7 @@ class _CalmGifState extends State<CalmGif> {
     final durations = _frameData!.durationsMs;
     final rawMs = durations[_currentIndex % durations.length];
 
-    // If caller requests high frame rate (minFrameDurationMs <= 25), do not artificially clamp to 100ms
+  // If caller requests high frame rate (minFrameDurationMs <= 25), do not artificially clamp to 100ms
     final normalizedMs = (rawMs <= 10 ? (widget.minFrameDurationMs <= 25 ? 16 : 100) : rawMs);
     final targetMs = (normalizedMs / widget.speed.clamp(0.2, 3.0)).round()
         .clamp(widget.minFrameDurationMs, 4000);
@@ -305,12 +305,13 @@ class _CalmGifState extends State<CalmGif> {
         'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
       },
       errorBuilder: (_, __, ___) => widget.errorWidget ?? const SizedBox.shrink(),
-    );
+cacheWidth: 1080,
+);
   }
 
   @override
   Widget build(BuildContext context) {
-    // 1. If custom frame extraction succeeded, render calm frame-by-frame
+  // 1. If custom frame extraction succeeded, render calm frame-by-frame
     if (_frameData != null && _frameData!.images.isNotEmpty) {
       final currentImage = _frameData!.images[_currentIndex % _frameData!.images.length];
       return RawImage(
@@ -322,12 +323,12 @@ class _CalmGifState extends State<CalmGif> {
       );
     }
 
-    // 2. On error or fallback, render native animated Image fallback
+  // 2. On error or fallback, render native animated Image fallback
     if (_hasError) {
       return _buildNativeFallback();
     }
 
-    // 3. While loading, show placeholder if specified, or start native animation immediately
+  // 3. While loading, show placeholder if specified, or start native animation immediately
     if (_isLoading) {
       if (widget.placeholder != null) {
         return widget.placeholder!;

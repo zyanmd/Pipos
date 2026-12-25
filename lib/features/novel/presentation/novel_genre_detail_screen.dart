@@ -3,13 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../core/theme/app_metrics.dart';
 import '../../../core/utils/responsive.dart';
+import '../../../shared/widgets/glass_container.dart';
+import '../../../shared/widgets/app_bars.dart';
 import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../../shared/widgets/poster_card.dart';
 import '../../../shared/widgets/shimmer_placeholder.dart';
 import '../data/models/novel_model.dart';
 import '../data/novel_repository.dart';
 import 'novel_detail_screen.dart';
+import '../../../core/constants/app_colors.dart';
 
 /// Screen for browsing novels of a specific Sakuranovel Genre
 /// (e.g. Action, Romance, Fantasy) with continuous pagination.
@@ -127,23 +132,23 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0D0D10) : const Color(0xFFF6F6F9);
 
-    return Scaffold(
-      backgroundColor: bg,
-      body: SafeArea(
-        top: false,
-        child: RefreshIndicator(
-          color: isDark ? Colors.white : Colors.black,
-          backgroundColor: isDark ? const Color(0xFF1E1E22) : Colors.white,
-          onRefresh: _loadInitial,
-          child: CustomScrollView(
-            controller: _scrollController,
-            physics: const AlwaysScrollableScrollPhysics(
-              parent: BouncingScrollPhysics(),
-            ),
-            slivers: [
-              _buildSliverAppBar(isDark),
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          top: false,
+          child: RefreshIndicator(
+            color: isDark ? Colors.white : Colors.black,
+            backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
+            onRefresh: _loadInitial,
+            child: CustomScrollView(
+              controller: _scrollController,
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              slivers: [
+                _buildSliverAppBar(isDark),
               if (_loading)
                 SliverToBoxAdapter(child: _buildLoadingShimmer(isDark))
               else if (_error != null)
@@ -179,131 +184,45 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
             ],
           ),
         ),
+        ),
       ),
     );
   }
 
   Widget _buildSliverAppBar(bool isDark) {
-    return SliverAppBar(
-      pinned: true,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      backgroundColor: isDark
-          ? const Color(0xFF0D0D10).withValues(alpha: 0.88)
-          : const Color(0xFFF6F6F9).withValues(alpha: 0.88),
-      expandedHeight: 120,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 10, top: 4, bottom: 4),
-        child: BouncyTap(
-          onTap: () => Navigator.of(context).pop(),
-          child: Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E1E22) : const Color(0xFFEBEBF0),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.12)
-                    : Colors.black.withValues(alpha: 0.08),
-                width: 0.8,
-              ),
-            ),
-            child: Icon(
-              CupertinoIcons.chevron_back,
-              size: 20,
-              color: isDark ? Colors.white : Colors.black,
-            ),
-          ),
-        ),
-      ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 14),
-          child: BouncyTap(
-            onTap: () {
-              HapticFeedback.lightImpact();
-              setState(() => _isGridView = !_isGridView);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+    return FloatingBubbleSliverAppBar(
+      title: widget.genre.name,
+      titleTrailing: widget.genre.count > 0
+          ? Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E1E22) : const Color(0xFFEBEBF0),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.12)
-                      : Colors.black.withValues(alpha: 0.08),
-                  width: 0.8,
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.14)
+                    : Colors.black.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+              ),
+              child: Text(
+                '${widget.genre.count}',
+                style: GoogleFonts.inter(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? Colors.white70 : Colors.black87,
                 ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _isGridView
-                        ? CupertinoIcons.rectangle_grid_1x2
-                        : CupertinoIcons.square_grid_2x2,
-                    size: 15,
-                    color: isDark ? Colors.white : Colors.black,
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    _isGridView ? 'List' : 'Grid',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : Colors.black,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+            )
+          : null,
+      actions: [
+        BubbleIconButton(
+          icon: _isGridView
+              ? CupertinoIcons.rectangle_grid_1x2
+              : CupertinoIcons.square_grid_2x2,
+          tooltip: _isGridView ? 'Tampilan List' : 'Tampilan Grid',
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            setState(() => _isGridView = !_isGridView);
+          },
         ),
       ],
-      flexibleSpace: FlexibleSpaceBar(
-        titlePadding: const EdgeInsets.fromLTRB(56, 0, 16, 12),
-        title: Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Flexible(
-              child: Text(
-                widget.genre.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.4,
-                  color: isDark ? Colors.white : const Color(0xFF1D1D1F),
-                ),
-              ),
-            ),
-            if (widget.genre.count > 0) ...[
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.15)
-                      : Colors.black.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  '${widget.genre.count}',
-                  style: GoogleFonts.inter(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white70 : Colors.black87,
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 
@@ -353,7 +272,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF16161A)
+                        ? AppColors.chatChromeDark
                         : Colors.white,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
@@ -493,7 +412,8 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
           height: double.infinity,
           borderRadius: 12.0,
         ),
-      ),
+cacheExtent: 400,
+),
     );
   }
 
@@ -524,7 +444,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E1E22) : const Color(0xFFEBEBF0),
+                  color: isDark ? AppColors.darkSurface : const Color(0xFFF1E9DB),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isDark ? Colors.white12 : Colors.black12,

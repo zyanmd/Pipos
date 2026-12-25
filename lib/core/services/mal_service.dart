@@ -51,7 +51,7 @@ class MalService {
     receiveTimeout: const Duration(seconds: 15),
   ),);
 
-  // SharedPreferences keys
+ // SharedPreferences keys
   static const _kAccessToken = 'mal_access_token';
   static const _kRefreshToken = 'mal_refresh_token';
   static const _kTokenExpiry = 'mal_token_expiry';
@@ -84,7 +84,7 @@ class MalService {
   bool hasLocalMangaMappingForMalId(int malId) => _malToLocalMangaMap.containsKey(malId);
   String? getLocalMangaSlugForMalId(int malId) => _malToLocalMangaMap[malId];
 
-  // Notifiers untuk UI reaktif
+ // Notifiers untuk UI reaktif
   final ValueNotifier<bool> isConnectedNotifier = ValueNotifier(false);
   final ValueNotifier<bool> hasOAuthNotifier = ValueNotifier(false);
   final ValueNotifier<String?> usernameNotifier = ValueNotifier(null);
@@ -124,7 +124,7 @@ class MalService {
     return _prefs!;
   }
 
-  /// Inisialisasi data tersimpan
+ /// Inisialisasi data tersimpan
   Future<void> init() async {
     try {
       final prefs = await _getPrefs();
@@ -193,7 +193,7 @@ class MalService {
       pictureUrlNotifier.value = _pictureUrl;
       autoScrobbleNotifier.value = _autoScrobble;
 
-      // Cek apakah token perlu diperbarui
+   // Cek apakah token perlu diperbarui
       if (hasToken && _tokenExpiry != null) {
         final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
         if (now >= (_tokenExpiry! - 300)) {
@@ -205,7 +205,7 @@ class MalService {
     }
   }
 
-  /// Mengatur status auto-scrobble (update tontonan otomatis)
+ /// Mengatur status auto-scrobble (update tontonan otomatis)
   Future<void> setAutoScrobble(bool enabled) async {
     _autoScrobble = enabled;
     autoScrobbleNotifier.value = enabled;
@@ -213,18 +213,18 @@ class MalService {
     await prefs.setBool(_kAutoScrobble, enabled);
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // OAUTH 2.0 PKCE FLOW
-  // ─────────────────────────────────────────────────────────────
+ // ─────────────────────────────────────────────────────────────
+ // OAUTH 2.0 PKCE FLOW
+ // ─────────────────────────────────────────────────────────────
 
-  /// Menghasilkan random string untuk code_verifier (PKCE)
+ /// Menghasilkan random string untuk code_verifier (PKCE)
   static String generateCodeVerifier() {
     const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~';
     final random = Random.secure();
     return List.generate(128, (_) => chars[random.nextInt(chars.length)]).join();
   }
 
-  /// URL otorisasi MyAnimeList OAuth2
+ /// URL otorisasi MyAnimeList OAuth2
   String getAuthorizationUrl({
     required String codeVerifier,
     required String redirectUri,
@@ -243,7 +243,7 @@ class MalService {
     return 'https://myanimelist.net/v1/oauth2/authorize?$query';
   }
 
-  /// Menukarkan kode otorisasi menjadi access_token
+ /// Menukarkan kode otorisasi menjadi access_token
   Future<bool> exchangeAuthCode({
     required String code,
     required String codeVerifier,
@@ -277,9 +277,9 @@ class MalService {
             refreshToken: refreshToken,
             expiryTimestamp: expiry,
           );
-          // Ambil profil pengguna
+     // Ambil profil pengguna
           await fetchCurrentUserProfile();
-          // 🔥 Otomatis sinkronkan riwayat tontonan/bacaan ke akun MyAnimeList pengguna
+     // Otomatis sinkronkan riwayat tontonan/bacaan ke akun MyAnimeList pengguna
           unawaited(syncWithMal());
           return true;
         }
@@ -290,7 +290,7 @@ class MalService {
     return false;
   }
 
-  /// Memperbarui access token dengan refresh token
+ /// Memperbarui access token dengan refresh token
   Future<bool> refreshToken() async {
     if (_refreshToken == null || _refreshToken!.isEmpty) return false;
     try {
@@ -344,13 +344,13 @@ class MalService {
     isConnectedNotifier.value = true;
   }
 
-  /// Hubungkan dengan Username saja (Mode Cepat & Publik tanpa login OAuth)
+ /// Hubungkan dengan Username saja (Mode Cepat & Publik tanpa login OAuth)
   Future<bool> connectWithUsername(String rawUsername) async {
     final clean = rawUsername.trim();
     if (clean.isEmpty) return false;
 
     try {
-      // Validasi profil via Jikan API v4
+   // Validasi profil via Jikan API v4
       final res = await _dio.get('$_jikanApiBase/users/$clean/full');
       if (res.statusCode == 200 && res.data?['data'] != null) {
         final user = MalUser.fromJson(res.data['data']);
@@ -364,7 +364,7 @@ class MalService {
         usernameNotifier.value = _username;
         pictureUrlNotifier.value = _pictureUrl;
         isConnectedNotifier.value = true;
-        // 🔥 Otomatis impor daftar tontonan MAL ke katalog lokal
+    // Otomatis impor daftar tontonan MAL ke katalog lokal
         unawaited(syncWithMal(uploadLocalToMal: false, importMalToLocal: true));
         return true;
       }
@@ -374,11 +374,11 @@ class MalService {
     return false;
   }
 
-  /// Ambil profil pengguna saat ini
+ /// Ambil profil pengguna saat ini
   Future<MalUser?> fetchCurrentUserProfile() async {
     if (_accessToken == null || _accessToken!.isEmpty) {
       if (_username != null && _username!.isNotEmpty) {
-        // Fallback Jikan
+    // Fallback Jikan
         try {
           final res = await _dio.get('$_jikanApiBase/users/$_username/full');
           if (res.statusCode == 200 && res.data?['data'] != null) {
@@ -414,7 +414,7 @@ class MalService {
     return null;
   }
 
-  /// Logout / Putuskan koneksi MyAnimeList
+ /// Logout / Putuskan koneksi MyAnimeList
   Future<void> disconnect() async {
     final prefs = await _getPrefs();
     await prefs.remove(_kAccessToken);
@@ -438,29 +438,29 @@ class MalService {
     lastSyncReportNotifier.value = null;
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // ANIME MATCHING & SEARCH
-  // ─────────────────────────────────────────────────────────────
+ // ─────────────────────────────────────────────────────────────
+ // ANIME MATCHING & SEARCH
+ // ─────────────────────────────────────────────────────────────
 
-  /// Pembersihan judul anime untuk pencarian akurat
+ /// Pembersihan judul anime untuk pencarian akurat
   static String cleanTitleForMatching(String title) {
     var s = title.trim();
-    // Hilangkan tag batch/resolusi/format dalam kurung siku & kurung biasa
+  // Hilangkan tag batch/resolusi/format dalam kurung siku & kurung biasa
     s = s.replaceAll(RegExp(r'\[[^\]]*\]'), ' ');
     s = s.replaceAll(RegExp(r'\([^)]*\)'), ' ');
-    // Hilangkan kata-kata umum scraper anime & website
+  // Hilangkan kata-kata umum scraper anime & website
     s = s.replaceAll(
       RegExp(r'\b(Nonton\s*Anime\s*Online\s*Gratis|Nonton\s*Anime\s*Gratis|Nonton\s*Anime|Nonton|Anime\s*Online|Subtitle\s*Indonesia|Sub\s*Indo|Online|Gratis|Streaming|Download|Batch|BD|Movie|TV|Season\s*\d+|Part\s*\d+|S\d+)\b', caseSensitive: false),
       ' ',
     );
-    // Hilangkan multiple spaces
+  // Hilangkan multiple spaces
     s = s.replaceAll(RegExp(r'\s+'), ' ').trim();
     return s;
   }
 
-  /// Mencocokkan judul Animeverse dengan ID MyAnimeList
+ /// Mencocokkan judul Animeverse dengan ID MyAnimeList
   Future<MalAnimeItem?> findMalAnime(String title, {String? animeId}) async {
-    // 0. Cek animeId di cache jika tersedia
+  // 0. Cek animeId di cache jika tersedia
     if (animeId != null && animeId.trim().isNotEmpty) {
       final idKey = animeId.trim().toLowerCase();
       if (_titleMatchCache.containsKey(idKey)) {
@@ -487,7 +487,7 @@ class MalService {
     }
 
     try {
-      // 1. Coba Official MAL API jika ada token
+   // 1. Coba Official MAL API jika ada token
       if (_accessToken != null && _accessToken!.isNotEmpty) {
         final res = await _dio.get(
           '$_malApiBase/anime',
@@ -515,7 +515,7 @@ class MalService {
         }
       }
 
-      // 2. Fallback via Jikan API v4
+   // 2. Fallback via Jikan API v4
       final jikanRes = await _dio.get(
         '$_jikanApiBase/anime',
         queryParameters: {'q': clean, 'limit': 3, 'sfw': false},
@@ -544,8 +544,8 @@ class MalService {
     _saveCacheToPrefs();
   }
 
-  /// Hubungkan judul anime secara manual ke MAL ID tertentu (termasuk slug animeId)
-  /// [syncToCloud] jika bernilai true, akan menyimpan tag mapping ke akun MyAnimeList (Cloud)
+ /// Hubungkan judul anime secara manual ke MAL ID tertentu (termasuk slug animeId)
+ /// [syncToCloud] jika bernilai true, akan menyimpan tag mapping ke akun MyAnimeList (Cloud)
   Future<void> setManualAnimeMapping(
     String title,
     int malId, {
@@ -574,7 +574,7 @@ class MalService {
     } catch (_) {}
   }
 
-  /// Memutuskan / mereset hubungan anime ke MAL ID tertentu
+ /// Memutuskan / mereset hubungan anime ke MAL ID tertentu
   Future<void> removeManualAnimeMapping(String title, {String? animeId, int? malId}) async {
     final clean = cleanTitleForMatching(title).toLowerCase();
     _titleMatchCache.remove(clean);
@@ -599,8 +599,8 @@ class MalService {
     unawaited(_saveCacheToPrefs());
   }
 
-  /// Hubungkan judul komik/manga secara manual ke MAL ID tertentu (termasuk slug comicSlug)
-  /// [syncToCloud] jika bernilai true, akan menyimpan tag mapping ke akun MyAnimeList (Cloud)
+ /// Hubungkan judul komik/manga secara manual ke MAL ID tertentu (termasuk slug comicSlug)
+ /// [syncToCloud] jika bernilai true, akan menyimpan tag mapping ke akun MyAnimeList (Cloud)
   Future<void> setManualMangaMapping(
     String title,
     int malId, {
@@ -629,7 +629,7 @@ class MalService {
     } catch (_) {}
   }
 
-  /// Memutuskan / mereset hubungan komik ke MAL ID tertentu
+ /// Memutuskan / mereset hubungan komik ke MAL ID tertentu
   Future<void> removeManualMangaMapping(String title, {String? comicSlug, int? malId}) async {
     final clean = cleanMangaTitleForMatching(title).toLowerCase();
     _mangaTitleMatchCache.remove(clean);
@@ -654,8 +654,8 @@ class MalService {
     unawaited(_saveMangaCacheToPrefs());
   }
 
-  /// Sinkronkan pemetaan judul kustom ke cloud MyAnimeList (via tags)
-  /// sehingga otomatis tersimpan di akun dan terbaca di semua device (HP, Windows, dll)
+ /// Sinkronkan pemetaan judul kustom ke cloud MyAnimeList (via tags)
+ /// sehingga otomatis tersimpan di akun dan terbaca di semua device (HP, Windows, dll)
   Future<void> _syncMappingToMalCloud({
     required int malId,
     required String? localId,
@@ -711,12 +711,12 @@ class MalService {
     }
   }
 
-  /// Cari daftar anime dari MyAnimeList untuk pemilihan manual (mendukung nama, ID angka, atau URL MAL)
+ /// Cari daftar anime dari MyAnimeList untuk pemilihan manual (mendukung nama, ID angka, atau URL MAL)
   Future<List<MalAnimeItem>> searchMalAnime(String query, {int limit = 20}) async {
     final clean = query.trim();
     if (clean.isEmpty) return [];
 
-    // 0. Dukungan direct MAL ID atau URL (contoh: 62018 atau https://myanimelist.net/anime/62018/...)
+  // 0. Dukungan direct MAL ID atau URL (contoh: 62018 atau https://myanimelist.net/anime/62018/...)
     int? directMalId;
     final urlMatch = RegExp(r'myanimelist\.net/anime/(\d+)').firstMatch(clean);
     if (urlMatch != null) {
@@ -776,12 +776,12 @@ class MalService {
     return [];
   }
 
-  /// Cari daftar komik/manga dari MyAnimeList untuk pemilihan manual (mendukung nama, ID angka, atau URL MAL)
+ /// Cari daftar komik/manga dari MyAnimeList untuk pemilihan manual (mendukung nama, ID angka, atau URL MAL)
   Future<List<MalMangaItem>> searchMalManga(String query, {int limit = 20}) async {
     final clean = query.trim();
     if (clean.isEmpty) return [];
 
-    // 0. Dukungan direct Manga ID atau URL (contoh: 1234 atau https://myanimelist.net/manga/1234/...)
+  // 0. Dukungan direct Manga ID atau URL (contoh: 1234 atau https://myanimelist.net/manga/1234/...)
     int? directMangaId;
     final urlMatch = RegExp(r'myanimelist\.net/manga/(\d+)').firstMatch(clean);
     if (urlMatch != null) {
@@ -848,7 +848,7 @@ class MalService {
     } catch (_) {}
   }
 
-  /// Detail anime berdasarkan MAL ID
+ /// Detail anime berdasarkan MAL ID
   Future<MalAnimeItem?> getAnimeDetails(int malId) async {
     try {
       if (_accessToken != null && _accessToken!.isNotEmpty) {
@@ -869,11 +869,11 @@ class MalService {
     return null;
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // AUTO-SCROBBLE & STATUS UPDATE
-  // ─────────────────────────────────────────────────────────────
+ // ─────────────────────────────────────────────────────────────
+ // AUTO-SCROBBLE & STATUS UPDATE
+ // ─────────────────────────────────────────────────────────────
 
-  /// Scrobble tontonan: otomatis update episode ke profil MAL saat nonton
+ /// Scrobble tontonan: otomatis update episode ke profil MAL saat nonton
   Future<bool> scrobbleEpisode({
     required String animeTitle,
     String? animeId,
@@ -883,7 +883,7 @@ class MalService {
   }) async {
     if (!isConnected || !isAutoScrobbleEnabled) return false;
     if (!hasOAuth) {
-      // Tidak ada OAuth token untuk menulis data ke akun pengguna
+   // Tidak ada OAuth token untuk menulis data ke akun pengguna
       return false;
     }
 
@@ -906,7 +906,7 @@ class MalService {
     return false;
   }
 
-  /// Update status anime di daftar pengguna MAL
+ /// Update status anime di daftar pengguna MAL
   Future<bool> updateAnimeStatus({
     required int malId,
     required String status,
@@ -937,7 +937,7 @@ class MalService {
         }
       } on DioException catch (dioErr) {
         if (dioErr.response?.statusCode == 401) {
-          // Token expired, coba refresh
+     // Token expired, coba refresh
           debugPrint('[MAL] Token kadaluwarsa, mencoba refresh token...');
           final refreshed = await refreshToken();
           if (refreshed && _accessToken != null) {
@@ -960,17 +960,17 @@ class MalService {
     return false;
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // USER WATCHLIST & LOCAL CATALOG MATCHING
-  // ─────────────────────────────────────────────────────────────
+ // ─────────────────────────────────────────────────────────────
+ // USER WATCHLIST & LOCAL CATALOG MATCHING
+ // ─────────────────────────────────────────────────────────────
 
-  /// Ambil daftar anime pengguna (Watching, Plan to Watch, Completed, dll)
-  /// dan otomatis periksa apakah anime tersebut tersedia di server Animeverse
+ /// Ambil daftar anime pengguna (Watching, Plan to Watch, Completed, dll)
+ /// dan otomatis periksa apakah anime tersebut tersedia di server Animeverse
   Future<List<MalAnimeListEntry>> getUserWatchlist({String? status}) async {
     final list = <MalAnimeListEntry>[];
 
     try {
-      // 1. Jika terhubung via OAuth, gunakan endpoint resmi MAL
+   // 1. Jika terhubung via OAuth, gunakan endpoint resmi MAL
       if (_accessToken != null && _accessToken!.isNotEmpty) {
         final query = <String, dynamic>{
           'fields': 'list_status{status,score,num_episodes_watched,is_rewatching,updated_at,tags,comments},num_episodes,mean,status,synopsis,alternative_titles',
@@ -992,7 +992,7 @@ class MalService {
           }
         }
       } else if (_username != null && _username!.isNotEmpty) {
-        // 2. Fallback via Jikan user animelist
+    // 2. Fallback via Jikan user animelist
         final jikanStatus = (status == null || status == 'all') ? 'all' : status;
         final res = await _dio.get(
           '$_jikanApiBase/users/$_username/animelist/$jikanStatus',
@@ -1004,7 +1004,7 @@ class MalService {
         }
       }
 
-      // Sinkronkan pemetaan custom (yang tersimpan di akun MAL cloud) ke local memory
+   // Sinkronkan pemetaan custom (yang tersimpan di akun MAL cloud) ke local memory
       for (final item in list) {
         final customId = item.customMappedId;
         if (customId != null && customId.isNotEmpty) {
@@ -1014,7 +1014,7 @@ class MalService {
       }
       unawaited(_saveMalToLocalAnimeMap());
 
-      // 3. Cocokkan ketersediaan anime dengan server Animeverse
+   // 3. Cocokkan ketersediaan anime dengan server Animeverse
       return await checkLocalAvailability(list);
     } catch (e) {
       debugPrint('[MAL] Gagal mengambil daftar tontonan: $e');
@@ -1022,7 +1022,7 @@ class MalService {
     return list;
   }
 
-  /// Mencari anime terbaik di server Animeverse dengan fallback judul alternatif & franchise
+ /// Mencari anime terbaik di server Animeverse dengan fallback judul alternatif & franchise
   Future<AnimeModel?> _findBestAnimeMatchOnServer(MalAnimeItem anime) async {
     final candidates = <String>{};
 
@@ -1070,8 +1070,8 @@ class MalService {
     return null;
   }
 
-  /// Memeriksa ketersediaan anime di katalog Animeverse dan OTOMATIS menghubungkan (auto-map)
-  /// agar langsung tersambung ke server sejak awal.
+ /// Memeriksa ketersediaan anime di katalog Animeverse dan OTOMATIS menghubungkan (auto-map)
+ /// agar langsung tersambung ke server sejak awal.
   Future<List<MalAnimeListEntry>> checkLocalAvailability(List<MalAnimeListEntry> entries) async {
     if (entries.isEmpty) return entries;
     final results = List<MalAnimeListEntry>.from(entries);
@@ -1090,7 +1090,7 @@ class MalService {
           }
           final match = await _findBestAnimeMatchOnServer(entry.anime);
           if (match != null) {
-            // 🔥 OTOMATIS HUBUNGKAN KE SERVER SEJAK AWAL (hanya local, jangan spam cloud)
+      // OTOMATIS HUBUNGKAN KE SERVER SEJAK AWAL (hanya local, jangan spam cloud)
             await setManualAnimeMapping(match.title, entry.anime.id, animeId: match.id, syncToCloud: false);
             results[index] = entry.copyWith(isAvailableLocally: true);
           } else {
@@ -1110,17 +1110,17 @@ class MalService {
     return results;
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // MANGA / KOMIK SYNC & MATCHING
-  // ─────────────────────────────────────────────────────────────
+ // ─────────────────────────────────────────────────────────────
+ // MANGA / KOMIK SYNC & MATCHING
+ // ─────────────────────────────────────────────────────────────
 
-  /// Pembersihan judul komik untuk pencarian akurat di MAL Manga
+ /// Pembersihan judul komik untuk pencarian akurat di MAL Manga
   static String cleanMangaTitleForMatching(String title) {
     var s = title.trim();
-    // Hilangkan tag kurung siku & biasa
+  // Hilangkan tag kurung siku & biasa
     s = s.replaceAll(RegExp(r'\[[^\]]*\]'), ' ');
     s = s.replaceAll(RegExp(r'\([^)]*\)'), ' ');
-    // Hilangkan kata-kata umum scraper komik
+  // Hilangkan kata-kata umum scraper komik
     s = s.replaceAll(
       RegExp(r'\b(Baca\s*Komik|Baca\s*Manga|Bahasa\s*Indonesia|Indo|Sub\s*Indo|Komik|Manga|Manhwa|Manhua|Color|Warna|Batch|Chapter\s*\d+|Ch\s*\d+)\b', caseSensitive: false),
       ' ',
@@ -1129,7 +1129,7 @@ class MalService {
     return s;
   }
 
-  /// Mencocokkan judul komik dengan ID MyAnimeList Manga
+ /// Mencocokkan judul komik dengan ID MyAnimeList Manga
   Future<MalMangaItem?> findMalManga(String title, {String? comicSlug}) async {
     if (comicSlug != null && comicSlug.trim().isNotEmpty) {
       final slugKey = comicSlug.trim().toLowerCase();
@@ -1156,7 +1156,7 @@ class MalService {
     }
 
     try {
-      // 1. Official MAL API jika ada token
+   // 1. Official MAL API jika ada token
       if (_accessToken != null && _accessToken!.isNotEmpty) {
         final res = await _dio.get(
           '$_malApiBase/manga',
@@ -1184,7 +1184,7 @@ class MalService {
         }
       }
 
-      // 2. Fallback via Jikan v4
+   // 2. Fallback via Jikan v4
       final jikanRes = await _dio.get(
         '$_jikanApiBase/manga',
         queryParameters: {'q': clean, 'limit': 3, 'sfw': false},
@@ -1220,7 +1220,7 @@ class MalService {
     } catch (_) {}
   }
 
-  /// Detail manga berdasarkan MAL ID
+ /// Detail manga berdasarkan MAL ID
   Future<MalMangaItem?> getMangaDetails(int malId) async {
     try {
       if (_accessToken != null && _accessToken!.isNotEmpty) {
@@ -1241,7 +1241,7 @@ class MalService {
     return null;
   }
 
-  /// Auto-Scrobble membaca komik/chapter
+ /// Auto-Scrobble membaca komik/chapter
   Future<bool> scrobbleChapter({
     required String comicTitle,
     String? comicSlug,
@@ -1271,7 +1271,7 @@ class MalService {
     return false;
   }
 
-  /// Update status komik di daftar pengguna MAL
+ /// Update status komik di daftar pengguna MAL
   Future<bool> updateMangaStatus({
     required int malId,
     required String status,
@@ -1324,12 +1324,12 @@ class MalService {
     return false;
   }
 
-  /// Ambil daftar manga pengguna dari MAL
+ /// Ambil daftar manga pengguna dari MAL
   Future<List<MalMangaListEntry>> getUserMangaWatchlist({String? status}) async {
     final list = <MalMangaListEntry>[];
 
     try {
-      // 1. Official MAL API
+   // 1. Official MAL API
       if (_accessToken != null && _accessToken!.isNotEmpty) {
         final query = <String, dynamic>{
           'fields': 'list_status{status,score,num_chapters_read,num_volumes_read,is_rereading,updated_at,tags,comments},num_chapters,num_volumes,mean,status,synopsis,alternative_titles',
@@ -1351,7 +1351,7 @@ class MalService {
           }
         }
       } else if (_username != null && _username!.isNotEmpty) {
-        // 2. Fallback via Jikan user mangalist
+    // 2. Fallback via Jikan user mangalist
         final jikanStatus = (status == null || status == 'all') ? 'all' : status;
         final res = await _dio.get(
           '$_jikanApiBase/users/$_username/mangalist/$jikanStatus',
@@ -1363,7 +1363,7 @@ class MalService {
         }
       }
 
-      // Sinkronkan pemetaan custom komik (yang tersimpan di akun MAL cloud) ke local memory
+   // Sinkronkan pemetaan custom komik (yang tersimpan di akun MAL cloud) ke local memory
       for (final item in list) {
         final customSlug = item.customMappedSlug;
         if (customSlug != null && customSlug.isNotEmpty) {
@@ -1373,7 +1373,7 @@ class MalService {
       }
       unawaited(_saveMalToLocalMangaMap());
 
-      // 3. Cocokkan ketersediaan manga di katalog server
+   // 3. Cocokkan ketersediaan manga di katalog server
       return await checkMangaLocalAvailability(list);
     } catch (e) {
       debugPrint('[MAL] Gagal mengambil daftar komik: $e');
@@ -1381,7 +1381,7 @@ class MalService {
     return list;
   }
 
-  /// Mencari komik terbaik di server Comicverse dengan fallback judul alternatif & franchise
+ /// Mencari komik terbaik di server Comicverse dengan fallback judul alternatif & franchise
   Future<ComicModel?> _findBestMangaMatchOnServer(MalMangaItem manga) async {
     final candidates = <String>{};
 
@@ -1429,8 +1429,8 @@ class MalService {
     return null;
   }
 
-  /// Memeriksa ketersediaan komik di katalog Animeverse dan OTOMATIS menghubungkan (auto-map)
-  /// agar langsung tersambung ke server sejak awal.
+ /// Memeriksa ketersediaan komik di katalog Animeverse dan OTOMATIS menghubungkan (auto-map)
+ /// agar langsung tersambung ke server sejak awal.
   Future<List<MalMangaListEntry>> checkMangaLocalAvailability(List<MalMangaListEntry> entries) async {
     if (entries.isEmpty) return entries;
     final results = List<MalMangaListEntry>.from(entries);
@@ -1449,7 +1449,7 @@ class MalService {
           }
           final match = await _findBestMangaMatchOnServer(entry.manga);
           if (match != null) {
-            // 🔥 OTOMATIS HUBUNGKAN KE KOMIK SERVER SEJAK AWAL (hanya local, jangan spam cloud)
+      // OTOMATIS HUBUNGKAN KE KOMIK SERVER SEJAK AWAL (hanya local, jangan spam cloud)
             await setManualMangaMapping(match.title, entry.manga.id, comicSlug: match.slug, syncToCloud: false);
             results[index] = entry.copyWith(isAvailableLocally: true);
           } else {
@@ -1469,12 +1469,12 @@ class MalService {
     return results;
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // FULL BIDIRECTIONAL SYNC (MOKO <-> MYANIMELIST)
-  // ─────────────────────────────────────────────────────────────
+ // ─────────────────────────────────────────────────────────────
+ // FULL BIDIRECTIONAL SYNC (MOKO <-> MYANIMELIST)
+ // ─────────────────────────────────────────────────────────────
 
-  /// Sinkronisasi menyeluruh antara riwayat tontonan/bacaan lokal Moko dengan akun MyAnimeList.
-  /// Sangat optimal dijalankan otomatis saat pengguna baru pertama kali menghubungkan akun MAL.
+ /// Sinkronisasi menyeluruh antara riwayat tontonan/bacaan lokal Moko dengan akun MyAnimeList.
+ /// Sangat optimal dijalankan otomatis saat pengguna baru pertama kali menghubungkan akun MAL.
   Future<MalSyncReport> syncWithMal({
     bool uploadLocalToMal = true,
     bool importMalToLocal = true,
@@ -1506,7 +1506,7 @@ class MalService {
     final logs = <String>[];
 
     try {
-      // 1. Unggah riwayat tontonan anime lokal ke akun MyAnimeList
+   // 1. Unggah riwayat tontonan anime lokal ke akun MyAnimeList
       if (uploadLocalToMal && hasOAuth) {
         syncStatusMessageNotifier.value = 'Menyinkronkan tontonan anime ke MyAnimeList...';
         final recentAnime = await AnimeWatchProgressService.instance.getRecentAnimeHistoryMaps(limit: 100);
@@ -1525,7 +1525,7 @@ class MalService {
               final malAnime = await findMalAnime(title, animeId: animeId);
               if (malAnime != null) {
                 final malWatched = malAnime.myListStatus?.numEpisodesWatched ?? 0;
-                // Hanya update jika episode lokal lebih besar atau sama
+        // Hanya update jika episode lokal lebih besar atau sama
                 if (epNum >= malWatched) {
                   final status = isCompleted ? 'completed' : 'watching';
                   final ok = await updateAnimeStatus(
@@ -1545,7 +1545,7 @@ class MalService {
           }
         }
 
-        // 2. Unggah riwayat bacaan komik lokal ke akun MyAnimeList
+    // 2. Unggah riwayat bacaan komik lokal ke akun MyAnimeList
         syncStatusMessageNotifier.value = 'Menyinkronkan bacaan komik ke MyAnimeList...';
         final recentComics = await ComicReadProgressService.instance.getAllReadComics();
 
@@ -1580,7 +1580,7 @@ class MalService {
         }
       }
 
-      // 3. Impor dari MyAnimeList ke lokal jika lokal belum punya riwayat
+   // 3. Impor dari MyAnimeList ke lokal jika lokal belum punya riwayat
       if (importMalToLocal) {
         syncStatusMessageNotifier.value = 'Mengambil daftar anime dari MyAnimeList...';
         final malAnimeList = await getUserWatchlist(status: 'all');

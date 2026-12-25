@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
+import '../../../shared/widgets/glass_container.dart';
+import '../../../shared/widgets/app_bars.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../../shared/widgets/decorated_avatar.dart';
 import '../data/profile_repository.dart';
 import '../data/models/friendship_model.dart';
@@ -33,7 +37,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _loadData();
-    // Realtime background sync every 3.5 seconds
+  // Realtime background sync every 3.5 seconds
     _realtimeTimer = Timer.periodic(const Duration(milliseconds: 3500), (_) {
       if (mounted) _syncDataSilently();
     });
@@ -123,7 +127,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
 
   Future<void> _acceptRequest(FriendRequestItem item) async {
     HapticFeedback.selectionClick();
-    // Optimistic UI update
+  // Optimistic UI update
     setState(() {
       _incoming.removeWhere((r) => r.id == item.id);
     });
@@ -138,7 +142,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
 
   Future<void> _rejectRequest(FriendRequestItem item) async {
     HapticFeedback.selectionClick();
-    // Optimistic UI update
+  // Optimistic UI update
     setState(() {
       _incoming.removeWhere((r) => r.id == item.id);
     });
@@ -153,7 +157,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
 
   Future<void> _cancelRequest(FriendRequestItem item) async {
     HapticFeedback.selectionClick();
-    // Optimistic UI update
+  // Optimistic UI update
     setState(() {
       _outgoing.removeWhere((r) => r.id == item.id);
     });
@@ -181,75 +185,81 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final scaffoldBg = isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
+    final cardBg = isDark ? const Color(0xFF1C1628) : Colors.white;
     final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
     final borderSide = BorderSide(
-      color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-      width: 0.6,
+      color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
+      width: AppMetrics.borderWidth,
     );
 
-    return Scaffold(
-      backgroundColor: scaffoldBg,
-      appBar: AppBar(
-        backgroundColor: scaffoldBg,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: textPrimary),
-        title: Text(
-          'Teman & Permintaan',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-            letterSpacing: -0.4,
-            color: textPrimary,
-          ),
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: FloatingBubbleAppBar(
+          title: 'Teman & Permintaan',
+          actions: [
+            BubbleIconButton(
+              icon: CupertinoIcons.arrow_clockwise,
+              onPressed: _loadData,
+            ),
+          ],
         ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: Container(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: isDark ? AppColors.darkDivider : AppColors.lightDivider.withValues(alpha: 0.4),
-                  width: 0.5,
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+              child: Container(
+                height: 46,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                  border: Border.all(
+                    color: borderSide.color,
+                    width: AppMetrics.borderWidth,
+                  ),
+                ),
+                child: TabBar(
+                  controller: _tabController,
+                  indicator: BoxDecoration(
+                    color: isDark ? Colors.white : Colors.black,
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                  ),
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  labelColor: isDark ? Colors.black : Colors.white,
+                  unselectedLabelColor: textMuted,
+                  labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
+                  unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+                  tabs: [
+                    Tab(text: 'Teman (${_friends.length})'),
+                    Tab(text: 'Masuk (${_incoming.length})'),
+                    Tab(text: 'Terkirim (${_outgoing.length})'),
+                  ],
                 ),
               ),
             ),
-            child: TabBar(
-              controller: _tabController,
-              indicatorColor: isDark ? Colors.white : Colors.black,
-              indicatorWeight: 2.5,
-              indicatorSize: TabBarIndicatorSize.label,
-              labelColor: textPrimary,
-              unselectedLabelColor: textMuted,
-              labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
-              unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13.5),
-              tabs: [
-                Tab(text: 'Teman (${_friends.length})'),
-                Tab(text: 'Masuk (${_incoming.length})'),
-                Tab(text: 'Terkirim (${_outgoing.length})'),
-              ],
+            Expanded(
+              child: _isLoading
+                  ? Center(
+                      child: CupertinoActivityIndicator(
+                        color: textPrimary,
+                      ),
+                    )
+                  : TabBarView(
+                      controller: _tabController,
+                      children: [
+                        _buildFriendsTab(isDark, cardBg, borderSide, textPrimary, textSecondary, textMuted),
+                        _buildIncomingTab(isDark, cardBg, borderSide, textPrimary, textSecondary, textMuted),
+                        _buildOutgoingTab(isDark, cardBg, borderSide, textPrimary, textSecondary, textMuted),
+                      ],
+                    ),
             ),
-          ),
+          ],
         ),
       ),
-      body: _isLoading
-          ? Center(
-              child: CupertinoActivityIndicator(
-                color: textPrimary,
-              ),
-            )
-          : TabBarView(
-              controller: _tabController,
-              children: [
-                _buildFriendsTab(isDark, cardBg, borderSide, textPrimary, textSecondary, textMuted),
-                _buildIncomingTab(isDark, cardBg, borderSide, textPrimary, textSecondary, textMuted),
-                _buildOutgoingTab(isDark, cardBg, borderSide, textPrimary, textSecondary, textMuted),
-              ],
-            ),
     );
   }
 
@@ -283,68 +293,64 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
         separatorBuilder: (_, __) => const SizedBox(height: 10),
         itemBuilder: (ctx, idx) {
           final f = _friends[idx];
-          return Container(
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: borderSide.color, width: borderSide.width),
-              boxShadow: [
-                if (!isDark)
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+          return BubbleCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            radius: AppMetrics.cardRadius,
+            onTap: () {
+              Navigator.push(
+                context,
+                CupertinoPageRoute(
+                  builder: (_) => OtherUserProfileScreen(username: f.username),
+                ),
+              ).then((_) => _loadData());
+            },
+            child: Row(
+              children: [
+                DecoratedAvatar(
+                  avatarUrl: f.avatarUrl,
+                  decorationUrl: f.avatarDecorationUrl,
+                  radius: 23,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              f.username,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                color: textPrimary,
+                                letterSpacing: -0.2,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (f.verifiedBadge) ...[
+                            const SizedBox(width: 4),
+                            const Icon(CupertinoIcons.checkmark_seal_fill, size: 15, color: Color(0xFFFFB43A)),
+                          ],
+                        ],
+                      ),
+                      if (f.bio != null && f.bio!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            f.bio!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 12.5, color: textSecondary),
+                          ),
+                        ),
+                    ],
                   ),
+                ),
+                Icon(CupertinoIcons.chevron_right, size: 16, color: textMuted),
               ],
-            ),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  CupertinoPageRoute(
-                    builder: (_) => OtherUserProfileScreen(username: f.username),
-                  ),
-                ).then((_) => _loadData());
-              },
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              leading: DecoratedAvatar(
-                avatarUrl: f.avatarUrl,
-                decorationUrl: f.avatarDecorationUrl,
-                radius: 22,
-              ),
-              title: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      f.username,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14.5,
-                        color: textPrimary,
-                        letterSpacing: -0.2,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (f.verifiedBadge) ...[
-                    const SizedBox(width: 4),
-                    const Icon(CupertinoIcons.checkmark_seal_fill, size: 14, color: Color(0xFF007AFF)),
-                  ],
-                ],
-              ),
-              subtitle: f.bio != null && f.bio!.isNotEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        f.bio!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: textSecondary),
-                      ),
-                    )
-                  : null,
-              trailing: Icon(CupertinoIcons.chevron_right, size: 15, color: textMuted),
             ),
           );
         },
@@ -383,21 +389,9 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
         itemBuilder: (ctx, idx) {
           final req = _incoming[idx];
           final u = req.otherUser;
-          return Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: borderSide.color, width: borderSide.width),
-              boxShadow: [
-                if (!isDark)
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-              ],
-            ),
+          return BubbleCard(
+            padding: const EdgeInsets.all(16),
+            radius: AppMetrics.cardRadius,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -417,7 +411,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                       DecoratedAvatar(
                         avatarUrl: u?.avatarUrl,
                         decorationUrl: u?.avatarDecorationUrl,
-                        radius: 22,
+                        radius: 23,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -430,8 +424,8 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                                   child: Text(
                                     u?.username ?? 'User',
                                     style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 15,
                                       color: textPrimary,
                                       letterSpacing: -0.2,
                                     ),
@@ -440,17 +434,17 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                                 ),
                                 if (u?.verifiedBadge == true) ...[
                                   const SizedBox(width: 4),
-                                  const Icon(CupertinoIcons.checkmark_seal_fill, size: 14, color: Color(0xFF007AFF)),
+                                  const Icon(CupertinoIcons.checkmark_seal_fill, size: 15, color: Color(0xFFFFB43A)),
                                 ],
                               ],
                             ),
                             if (req.message != null && req.message!.isNotEmpty)
                               Padding(
-                                padding: const EdgeInsets.only(top: 2),
+                                padding: const EdgeInsets.only(top: 3),
                                 child: Text(
                                   '"${req.message}"',
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 12.5,
                                     fontStyle: FontStyle.italic,
                                     color: textSecondary,
                                   ),
@@ -462,50 +456,54 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Row(
                   children: [
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () => _acceptRequest(req),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF10B981),
+                          backgroundColor: const Color(0xFFFFB43A),
                           foregroundColor: Colors.white,
                           elevation: 0,
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          minimumSize: const Size(0, 42),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                          ),
                         ),
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(CupertinoIcons.checkmark_alt, size: 16),
                             SizedBox(width: 6),
-                            Text('Terima', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                            Text('Terima', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () => _rejectRequest(req),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.iosRed,
+                          minimumSize: const Size(0, 42),
                           side: BorderSide(
                             color: isDark ? AppColors.iosRed.withValues(alpha: 0.5) : AppColors.iosRed.withValues(alpha: 0.3),
                           ),
                           backgroundColor: isDark
-                              ? AppColors.iosRed.withValues(alpha: 0.08)
-                              : AppColors.iosRed.withValues(alpha: 0.05),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ? AppColors.iosRed.withValues(alpha: 0.10)
+                              : AppColors.iosRed.withValues(alpha: 0.06),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                          ),
                         ),
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(CupertinoIcons.xmark, size: 14),
                             SizedBox(width: 6),
-                            Text('Tolak', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                            Text('Tolak', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
                           ],
                         ),
                       ),
@@ -551,100 +549,87 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
         itemBuilder: (ctx, idx) {
           final req = _outgoing[idx];
           final u = req.otherUser;
-          return Container(
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: borderSide.color, width: borderSide.width),
-              boxShadow: [
-                if (!isDark)
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+          return BubbleCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            radius: AppMetrics.cardRadius,
+            onTap: () {
+              if (u != null) {
+                Navigator.push(
+                  context,
+                  CupertinoPageRoute(
+                    builder: (_) => OtherUserProfileScreen(username: u.username),
                   ),
-              ],
-            ),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              onTap: () {
-                if (u != null) {
-                  Navigator.push(
-                    context,
-                    CupertinoPageRoute(
-                      builder: (_) => OtherUserProfileScreen(username: u.username),
-                    ),
-                  ).then((_) => _loadData());
-                }
-              },
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              leading: DecoratedAvatar(
-                avatarUrl: u?.avatarUrl,
-                decorationUrl: u?.avatarDecorationUrl,
-                radius: 22,
-              ),
-              title: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      u?.username ?? 'User',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 14.5,
-                        color: textPrimary,
-                        letterSpacing: -0.2,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (u?.verifiedBadge == true) ...[
-                    const SizedBox(width: 4),
-                    const Icon(CupertinoIcons.checkmark_seal_fill, size: 14, color: Color(0xFF007AFF)),
-                  ],
-                ],
-              ),
-              subtitle: Row(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(top: 3),
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFF9500).withValues(alpha: isDark ? 0.18 : 0.12),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(CupertinoIcons.clock_fill, size: 10, color: isDark ? const Color(0xFFFFB340) : const Color(0xFFD97706)),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Menunggu konfirmasi',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: isDark ? const Color(0xFFFFB340) : const Color(0xFFD97706),
+                ).then((_) => _loadData());
+              }
+            },
+            child: Row(
+              children: [
+                DecoratedAvatar(
+                  avatarUrl: u?.avatarUrl,
+                  decorationUrl: u?.avatarDecorationUrl,
+                  radius: 23,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              u?.username ?? 'User',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                color: textPrimary,
+                                letterSpacing: -0.2,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
+                          if (u?.verifiedBadge == true) ...[
+                            const SizedBox(width: 4),
+                            const Icon(CupertinoIcons.checkmark_seal_fill, size: 15, color: Color(0xFFFFB43A)),
+                          ],
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFF9500).withValues(alpha: isDark ? 0.18 : 0.12),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
-                      ],
-                    ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(CupertinoIcons.clock_fill, size: 11, color: isDark ? const Color(0xFFFFB340) : const Color(0xFFD97706)),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Menunggu konfirmasi',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: isDark ? const Color(0xFFFFB340) : const Color(0xFFD97706),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              trailing: TextButton(
-                onPressed: () => _cancelRequest(req),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.iosRed,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  visualDensity: VisualDensity.compact,
                 ),
-                child: const Text(
-                  'Batalkan',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12.5,
-                  ),
+                const SizedBox(width: 8),
+                BubbleActionPill(
+                  label: 'Batalkan',
+                  height: 36,
+                  expanded: false,
+                  background: AppColors.iosRed.withValues(alpha: 0.12),
+                  foreground: AppColors.iosRed,
+                  onTap: () => _cancelRequest(req),
                 ),
-              ),
+              ],
             ),
           );
         },

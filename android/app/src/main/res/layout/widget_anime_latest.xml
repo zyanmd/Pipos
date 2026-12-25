@@ -34,7 +34,7 @@
             android:paddingHorizontal="7dp"
             android:paddingVertical="2dp"
             android:text="RILIS TERBARU"
-            android:textColor="#FF2D55"
+            android:textColor="#FF6B6B"
             android:textStyle="bold"
             android:textSize="9sp" />
 

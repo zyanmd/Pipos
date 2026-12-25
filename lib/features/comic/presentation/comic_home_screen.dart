@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -63,7 +62,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
   bool _hasMore = true;
   String? _error;
 
-  // Filter parameters for /comic/terbaru
+ // Filter parameters for /comic/terbaru
   String? _selectedTipe; // null (semua), 'manga', 'manhwa', 'manhua'
   String? _selectedStatus; // null (semua), 'ongoing', 'end'
   String _selectedOrderby = 'modified'; // 'modified' (terupdate), 'date' (terbaru)
@@ -264,7 +263,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
       _selectedGenre != null ||
       _selectedOrderby != 'modified';
 
-  // Action Sheet for Status Filter
+ // Action Sheet for Status Filter
   void _showStatusActionSheet(BuildContext context) {
     HapticFeedback.selectionClick();
     showCupertinoModalPopup(
@@ -305,7 +304,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
     );
   }
 
-  // Action Sheet for Order By Filter
+ // Action Sheet for Order By Filter
   void _showOrderbyActionSheet(BuildContext context) {
     HapticFeedback.selectionClick();
     showCupertinoModalPopup(
@@ -338,7 +337,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
     );
   }
 
-  // Modal Sheet for Genre Picker with Search
+ // Modal Sheet for Genre Picker with Search
   void _showGenrePickerSheet(BuildContext context, bool isDark) {
     HapticFeedback.selectionClick();
     final genresToDisplay = _allGenres.isNotEmpty
@@ -373,27 +372,27 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 5),
       child: Tooltip(
         message: tooltip,
         child: BouncyTap(
           scaleDown: 0.88,
           onTap: onTap,
           child: GlassContainer(
-            width: 36,
-            height: 36,
-            borderRadius: BorderRadius.circular(18),
+            width: 44,
+            height: 44,
+            borderRadius: BorderRadius.circular(999),
             blur: 10,
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.15)
                   : Colors.black.withValues(alpha: 0.08),
-              width: 0.8,
+              width: 1.0,
             ),
             child: Center(
               child: Icon(
                 icon,
-                size: 17,
+                size: 20,
                 color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
               ),
             ),
@@ -428,7 +427,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
             builder: (_) => ComicDetailScreen(slug: c.slug, comic: c),
           ),
         ),
-        accentColor: isNew ? const Color(0xFF0A84FF) : const Color(0xFFFFD60A),
+        accentColor: isNew ? const Color(0xFFFFB43A) : const Color(0xFFFFD60A),
         onTap: () => Navigator.push(
           context,
           CupertinoPageRoute(
@@ -458,42 +457,50 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
               parent: BouncingScrollPhysics(),
             ),
             slivers: [
-              // Apple iOS Large Title App Bar
+       // Telegram-style Floating Bubble Top Bar (Compact & Edge-to-Edge)
               SliverAppBar(
-                expandedHeight: 112,
+                toolbarHeight: 62,
+                floating: true,
                 pinned: true,
-                stretch: true,
-                backgroundColor: isDark
-                    ? AppColors.iosBackgroundDark.withValues(alpha: 0.85)
-                    : AppColors.iosBackgroundLight.withValues(alpha: 0.85),
+                backgroundColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
                 automaticallyImplyLeading: false,
-                flexibleSpace: LayoutBuilder(
-                  builder: (ctx, c) {
-                    final shrink = 1 -
-                        ((c.maxHeight - kToolbarHeight) / (112 - kToolbarHeight))
-                            .clamp(0.0, 1.0);
-                    final isShrunk = shrink > 0.6;
-                    return FlexibleSpaceBar(
-                      centerTitle: isShrunk,
-                      titlePadding: EdgeInsets.only(
-                        left: isShrunk ? 0 : 16,
-                        right: isShrunk ? 0 : 16,
-                        bottom: isShrunk ? 13 : 12,
-                      ),
-                      title: Text(
-                        'Komik',
-                        style: TextStyle(
-                          fontSize: isShrunk ? 17 : 32,
-                          fontWeight: isShrunk ? FontWeight.w600 : FontWeight.w700,
-                          color: isDark
-                              ? AppColors.iosTextPrimaryDark
-                              : AppColors.iosTextPrimaryLight,
-                          letterSpacing: isShrunk ? -0.4 : -1.0,
+                titleSpacing: 14,
+                title: Align(
+                  alignment: Alignment.centerLeft,
+                  child: GlassContainer(
+                    height: 44,
+                    borderRadius: BorderRadius.circular(999),
+                    blur: 18,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    color: isDark
+                        ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                        : Colors.white.withValues(alpha: 0.92),
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.14)
+                          : Colors.black.withValues(alpha: 0.08),
+                      width: 1.0,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Komik',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: isDark
+                                ? AppColors.iosTextPrimaryDark
+                                : AppColors.iosTextPrimaryLight,
+                            letterSpacing: -0.5,
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      ],
+                    ),
+                  ),
                 ),
                 actions: [
                   const UniversalNotificationButton(),
@@ -531,7 +538,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                 ],
               ),
 
-              // Featured Latest Comic Hero Slider
+       // Featured Latest Comic Hero Slider
               SliverToBoxAdapter(
                 child: FeaturedContentSlider(
                   items: sliderItems,
@@ -539,17 +546,17 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                 ),
               ),
 
-              // Pemberitahuan / Announcement Banner
+       // Pemberitahuan / Announcement Banner
               const SliverToBoxAdapter(
                 child: AnnouncementBanner(),
               ),
 
-              // Daily XP Claim & 7-Day Streak Banner
+       // Daily XP Claim & 7-Day Streak Banner
               const SliverToBoxAdapter(
                 child: DailyXpStreakBanner(),
               ),
 
-              // Quick Web Novel Gateway
+       // Quick Web Novel Gateway
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
@@ -640,10 +647,10 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                 ),
               ),
 
-              // Quick Genre Discovery
+       // Quick Genre Discovery
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -654,50 +661,66 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                             'Jelajahi Genre',
                             style: TextStyle(
                               fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.4,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.6,
                               color: isDark
                                   ? AppColors.iosTextPrimaryDark
                                   : AppColors.iosTextPrimaryLight,
                             ),
                           ),
                           GestureDetector(
+                            behavior: HitTestBehavior.opaque,
                             onTap: () => Navigator.push(
                               context,
                               CupertinoPageRoute(
                                 builder: (_) => const UnifiedGenreScreen(initialType: GenreType.comic),
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Lihat Semua',
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w500,
-                                    color: isDark ? Colors.white70 : Colors.black87,
-                                    letterSpacing: -0.2,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.08)
+                                    : Colors.black.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: isDark
+                                      ? Colors.white.withValues(alpha: 0.10)
+                                      : Colors.black.withValues(alpha: 0.06),
+                                  width: 0.7,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Lihat Semua',
+                                    style: TextStyle(
+                                      fontSize: 12.8,
+                                      fontWeight: FontWeight.w600,
+                                      color: isDark ? Colors.white : Colors.black87,
+                                      letterSpacing: -0.2,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 3),
-                                Icon(
-                                  CupertinoIcons.chevron_right,
-                                  size: 12,
-                                  color: isDark ? Colors.white70 : Colors.black87,
-                                ),
-                              ],
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    CupertinoIcons.chevron_right,
+                                    size: 13,
+                                    color: isDark ? Colors.white70 : Colors.black87,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       SizedBox(
-                        height: 36,
+                        height: 44,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: _popularComicGenres.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
+                          separatorBuilder: (_, __) => const SizedBox(width: 10),
                           itemBuilder: (context, i) {
                             final g = _popularComicGenres[i];
                             return BouncyTap(
@@ -711,17 +734,16 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                   ),
                                 ),
                               ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(20),
-                                child: BackdropFilter(
-                                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+               // Tanpa BackdropFilter per chip: blur di tiap
+               // item daftar horizontal bikin scroll berat,
+               // warna tembusnya saja sudah cukup.
+                              child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                                     decoration: BoxDecoration(
                                       color: isDark
-                                          ? const Color(0xFF1C1C1E).withValues(alpha: 0.65)
+                                          ? AppColors.darkSurface.withValues(alpha: 0.65)
                                           : Colors.white.withValues(alpha: 0.75),
-                                      borderRadius: BorderRadius.circular(20),
+                                      borderRadius: BorderRadius.circular(999),
                                       border: Border.all(
                                         color: isDark
                                             ? Colors.white.withValues(alpha: 0.15)
@@ -736,18 +758,16 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                         ),
                                       ],
                                     ),
-                                    child: Center(
-                                      child: Text(
-                                        g['name']!,
-                                        style: TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w500,
-                                          letterSpacing: -0.2,
-                                          color: isDark
-                                              ? AppColors.iosTextPrimaryDark
-                                              : AppColors.iosTextPrimaryLight,
-                                        ),
-                                      ),
+                                child: Center(
+                                  child: Text(
+                                    g['name']!,
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: -0.2,
+                                      color: isDark
+                                          ? AppColors.iosTextPrimaryDark
+                                          : AppColors.iosTextPrimaryLight,
                                     ),
                                   ),
                                 ),
@@ -761,7 +781,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                 ),
               ),
 
-              // Banner / CTA Daftar Komik A-Z
+       // Banner / CTA Daftar Komik A-Z
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -809,8 +829,8 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: isDark
-                                    ? const [Colors.white, Color(0xFFE5E5EA)]
-                                    : const [Color(0xFF000000), Color(0xFF2C2C2E)],
+                                    ? const [Colors.white, AppColors.lightSurfaceAlt]
+                                    : const [Color(0xFF000000), AppColors.darkSurfaceAlt],
                               ),
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: [
@@ -882,7 +902,8 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                         padding: EdgeInsets.only(right: 12),
                         child: AnimeCardSkeleton(),
                       ),
-                    ),
+cacheExtent: 400,
+),
                   ),
                 ),
               ] else if (_error != null) ...[
@@ -890,7 +911,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                   child: ErrorState(message: _error!, onRetry: _load),
                 ),
               ] else ...[
-                // Komik Populer Carousel
+        // Komik Populer Carousel
                 if (_populer.isNotEmpty)
                   SliverToBoxAdapter(
                     child: Column(
@@ -918,14 +939,15 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                 ),
                               );
                             },
-                          ),
+cacheExtent: 400,
+),
                         ),
                       ],
                     ),
                   ),
 
 
-                // Rilisan Terbaru Header & Interactive Filter Bar
+        // Rilisan Terbaru Header & Interactive Filter Bar
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -993,7 +1015,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
 
                         const SizedBox(height: 12),
 
-                        // Tipe Segmented Control (Semua, Manga, Manhwa, Manhua)
+            // Tipe Segmented Control (Semua, Manga, Manhwa, Manhua)
                         GlassContainer(
                           borderRadius: BorderRadius.circular(18),
                           padding: const EdgeInsets.all(3.5),
@@ -1014,13 +1036,13 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
 
                         const SizedBox(height: 10),
 
-                        // Sub-filter Chips: Status, Order By, Genre
+            // Sub-filter Chips: Status, Order By, Genre
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           physics: const BouncingScrollPhysics(),
                           child: Row(
                             children: [
-                              // Order By Chip
+               // Order By Chip
                               _buildFilterChip(
                                 label: _selectedOrderby == 'modified' ? 'Terupdate' : 'Terbaru (Rilis)',
                                 icon: CupertinoIcons.arrow_up_arrow_down,
@@ -1031,7 +1053,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
 
                               const SizedBox(width: 8),
 
-                              // Status Chip
+               // Status Chip
                               _buildFilterChip(
                                 label: _selectedStatus == null
                                     ? 'Status'
@@ -1045,7 +1067,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
 
                               const SizedBox(width: 8),
 
-                              // Genre Chip
+               // Genre Chip
                               _buildFilterChip(
                                 label: _selectedGenreName ?? 'Genre',
                                 icon: CupertinoIcons.slider_horizontal_3,
@@ -1064,7 +1086,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                   ),
                 ),
 
-                // Grid of Latest Comics with live filter updates
+        // Grid of Latest Comics with live filter updates
                 if (_loadingTerbaru)
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1162,7 +1184,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                     ),
                   ),
 
-                // Infinite Scroll Loading / End Indicator
+        // Infinite Scroll Loading / End Indicator
                 if (_loadingMore)
                   const SliverToBoxAdapter(
                     child: Padding(
@@ -1206,7 +1228,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
     );
   }
 
-  // Segmented Tab for Tipe
+ // Segmented Tab for Tipe
   Widget _buildTipeTab(String title, String? value, bool isDark) {
     final isSelected = _selectedTipe == value;
     return Expanded(
@@ -1217,7 +1239,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
           padding: const EdgeInsets.symmetric(vertical: 7),
           decoration: BoxDecoration(
             color: isSelected
-                ? (isDark ? const Color(0xFF2C2C2E) : Colors.white)
+                ? (isDark ? AppColors.darkSurfaceAlt : Colors.white)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
             boxShadow: isSelected
@@ -1248,7 +1270,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
     );
   }
 
-  // Filter Pill Chip
+ // Filter Pill Chip
   Widget _buildFilterChip({
     required String label,
     required IconData icon,
@@ -1369,12 +1391,12 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
         maxHeight: MediaQuery.of(context).size.height * 0.75,
       ),
       decoration: BoxDecoration(
-        color: widget.isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        color: widget.isDark ? AppColors.darkSurface : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         children: [
-          // Drag Handle
+     // Drag Handle
           Center(
             child: Container(
               margin: const EdgeInsets.only(top: 10, bottom: 8),
@@ -1389,7 +1411,7 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
             ),
           ),
 
-          // Title & Reset Header
+     // Title & Reset Header
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
             child: Row(
@@ -1420,7 +1442,7 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
             ),
           ),
 
-          // Search Field
+     // Search Field
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: CupertinoSearchTextField(
@@ -1434,7 +1456,7 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
 
           const SizedBox(height: 12),
 
-          // Genre List
+     // Genre List
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

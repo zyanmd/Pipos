@@ -37,7 +37,8 @@ android {
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-
+        // 10135: hanya bahasa yang benar-benar dipakai UI (id) + fallback (en).
+        resourceConfigurations += listOf("en", "id")
     }
 
     signingConfigs {
@@ -52,24 +53,55 @@ android {
         }
     }
 
+    // 10135: native lib tidak diekstrak saat install (dimuat langsung dari APK).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+            pickFirsts += "**/libc++_shared.so"
+        }
+    }
+
     buildTypes {
         release {
-            // R8 minification disabled â€“ Flutter handles Dart tree-shaking.
-            // Enabling R8 strips critical native classes (Dio adapters,
-            // media_kit JNI, WorkManager Room) causing runtime crashes.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 minification + resource shrinking AKTIF untuk release.
+            // Kelas native/JNI yang harus dipertahankan diatur di
+            // proguard-rules.pro; jangan matikan tanpa cek crash runtime.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            val hasValidKeystore = keystorePropertiesFile.exists() &&
-                !(keystoreProperties["storePassword"] as? String).isNullOrBlank()
-            signingConfig = if (hasValidKeystore) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            // Release TIDAK boleh diam-diam jatuh ke signing debug.
+            // Validasi keras hanya saat task release/bundle diminta, supaya
+            // build debug & analyze tetap jalan tanpa key.properties.
+            val releaseTaskRequested = gradle.startParameter.taskNames.any { task ->
+                val name = task.lowercase()
+                name.contains("release") || name.endsWith("assemble") || name.endsWith("bundle")
             }
+            if (releaseTaskRequested) {
+                val requiredProps = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+                val missingProps = requiredProps.filter {
+                    (keystoreProperties[it] as? String).isNullOrBlank()
+                }
+                val storeFilePath = keystoreProperties["storeFile"] as? String
+                val storeFileExists = storeFilePath != null &&
+                    (file(storeFilePath).exists() || rootProject.file(storeFilePath).exists())
+                if (!keystorePropertiesFile.exists() || missingProps.isNotEmpty() || !storeFileExists) {
+                    throw GradleException(
+                        "Signing release tidak lengkap: pastikan android/key.properties ada, " +
+                            "storeFile menunjuk file keystore yang ada, dan storePassword, " +
+                            "keyAlias, keyPassword terisi." +
+                            if (missingProps.isNotEmpty()) {
+                                " Properti kosong: ${missingProps.joinToString()}."
+                            } else {
+                                ""
+                            } +
+                            if (!storeFileExists) " File storeFile tidak ditemukan." else ""
+                    )
+                }
+            }
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

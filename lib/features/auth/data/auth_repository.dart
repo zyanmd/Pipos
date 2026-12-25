@@ -11,49 +11,16 @@ class AuthRepository {
   static final AuthRepository instance = AuthRepository._();
 
   final GoogleSignIn _googleSignIn = GoogleSignIn(
-    serverClientId: '654557227996-vurfir2n689tkhcdde2mjlmbqegehgq9.apps.googleusercontent.com',
-    scopes: ['email', 'profile'],
+    serverClientId: '1035310879162-lmifm65h900dc3ntu5463rdin3npmce5.apps.googleusercontent.com',
+    scopes: ['openid', 'email', 'profile'],
   );
 
-  Future<AuthSession> register({
-    required String username,
-    required String email,
-    required String password,
-    String? displayName,
-  }) async {
-    final resp = await ApiClient.instance.post(
-      ApiEndpoints.authRegister,
-      data: {
-        'username': username,
-        'email': email,
-        'password': password,
-        if (displayName != null) 'display_name': displayName,
-      },
-    );
-    return _parseAuth(resp.data);
-  }
-
-  Future<AuthSession> login({
-    required String emailOrUsername,
-    required String password,
-  }) async {
-    final resp = await ApiClient.instance.post(
-      ApiEndpoints.authLogin,
-      data: {
-        // Backend uses `email` field — but accepts username too based on auth_routes.
-        'email': emailOrUsername,
-        'password': password,
-      },
-    );
-    return _parseAuth(resp.data);
-  }
-
-  /// Sign in with Google on Desktop (RFC 8252 Loopback) or Android/iOS (GoogleSignIn).
-  /// Returns the authenticated email, googleId, and optional displayName.
-  Future<({String email, String googleId, String? displayName})> signInWithGoogleAccount() async {
+  Future<({String email, String googleId, String? displayName, String? idToken, String? accessToken})> signInWithGoogleAccount() async {
     final String email;
     final String googleId;
     final String? displayName;
+    final String? idToken;
+    final String? accessToken;
 
     if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
       // Windows / Desktop: Gunakan RFC 8252 Loopback OAuth Flow
@@ -61,6 +28,8 @@ class AuthRepository {
       email = desktopUser.email;
       googleId = desktopUser.id;
       displayName = desktopUser.displayName;
+      idToken = desktopUser.idToken;
+      accessToken = desktopUser.accessToken;
     } else {
       // Android / iOS: Gunakan Google Play Services native
       try {
@@ -76,9 +45,13 @@ class AuthRepository {
       email = account.email;
       googleId = account.id;
       displayName = account.displayName;
+      // Bukti asli dari Google: id_token (utama) + access_token (cadangan)
+      final authentication = await account.authentication;
+      idToken = authentication.idToken;
+      accessToken = authentication.accessToken;
     }
 
-    return (email: email, googleId: googleId, displayName: displayName);
+    return (email: email, googleId: googleId, displayName: displayName, idToken: idToken, accessToken: accessToken);
   }
 
   Future<AuthSession> loginWithGoogle() async {
@@ -100,6 +73,9 @@ class AuthRepository {
         'email': email,
         'google_id': googleId,
         'username': username,
+        if (displayName != null) 'display_name': displayName,
+        if (gAuth.idToken != null) 'id_token': gAuth.idToken,
+        if (gAuth.accessToken != null) 'access_token': gAuth.accessToken,
       },
     );
     return _parseAuth(resp.data);
@@ -127,111 +103,6 @@ class AuthRepository {
       } catch (_) {}
     }
     await TokenStore.clear();
-  }
-
-  Future<void> resendVerification(String email) async {
-    final cleanEmail = email.trim();
-    try {
-      await ApiClient.instance.post(
-        ApiEndpoints.authResendVerification,
-        data: {'email': cleanEmail},
-      );
-    } catch (_) {
-      try {
-        await ApiClient.instance.post(
-          ApiEndpoints.authResendOtp,
-          data: {'email': cleanEmail},
-        );
-      } catch (_) {
-        rethrow;
-      }
-    }
-  }
-
-  Future<void> verifyEmail(String code, String email) async {
-    final cleanCode = code.trim();
-    final cleanEmail = email.trim();
-    try {
-      await ApiClient.instance.post(
-        ApiEndpoints.authVerifyEmail,
-        data: {
-          'code': cleanCode,
-          'otp': cleanCode,
-          'token': cleanCode,
-          'email': cleanEmail,
-        },
-      );
-    } catch (e) {
-      try {
-        await ApiClient.instance.post(
-          ApiEndpoints.authVerifyOtp,
-          data: {
-            'code': cleanCode,
-            'otp': cleanCode,
-            'email': cleanEmail,
-          },
-        );
-      } catch (_) {
-        rethrow;
-      }
-    }
-  }
-
-  Future<void> forgotPassword(String email) async {
-    await ApiClient.instance.post(
-      ApiEndpoints.authForgotPassword,
-      data: {'email': email},
-    );
-  }
-
-  Future<String?> verifyOtp(String email, String code) async {
-    final cleanEmail = email.trim();
-    final cleanCode = code.trim();
-    final res = await ApiClient.instance.post(
-      ApiEndpoints.authVerifyOtp,
-      data: {
-        'email': cleanEmail,
-        'code': cleanCode,
-      },
-    );
-
-    final data = res.data;
-    if (data is Map) {
-      if (data['data'] is Map) {
-        final inner = Map<String, dynamic>.from(data['data'] as Map);
-        final token = inner['reset_token'] ?? inner['token'];
-        if (token != null && token.toString().isNotEmpty) {
-          return token.toString();
-        }
-      }
-      final token = data['reset_token'] ?? data['token'];
-      if (token != null && token.toString().isNotEmpty) {
-        return token.toString();
-      }
-    }
-    return null;
-  }
-
-  Future<void> resetPassword({
-    required String email,
-    required String newPassword,
-    required String token,
-  }) async {
-    await ApiClient.instance.post(
-      ApiEndpoints.authResetPassword,
-      data: {
-        'email': email.trim(),
-        'new_password': newPassword,
-        'token': token.trim(),
-      },
-    );
-  }
-
-  Future<void> resendOtp(String email) async {
-    await ApiClient.instance.post(
-      ApiEndpoints.authResendOtp,
-      data: {'email': email},
-    );
   }
 
   AuthSession _parseAuth(dynamic data) {

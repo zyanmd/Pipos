@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_metrics.dart';
 
 /// Reusable iOS Capsule Text Field matching the iOS Search Bar aesthetic:
 /// - Smooth rounded pill shape (BorderRadius.circular(22))
@@ -36,7 +37,7 @@ class IosCapsuleTextField extends StatelessWidget {
     this.onSubmitted,
     this.focusNode,
     this.autoFocus = false,
-    this.height = 46,
+    this.height = AppMetrics.controlHeight,
     this.style,
     this.backgroundColor,
     this.maxLines = 1,
@@ -48,12 +49,12 @@ class IosCapsuleTextField extends StatelessWidget {
 
     final capsuleBg = backgroundColor ??
         (isDark
-            ? const Color(0xFF1C1C1E) // iOS Dark Search/Field Background
-            : const Color(0xFFE5E5EA)); // iOS Light Field Background
+            ? const Color(0xFF1C1628)
+            : Colors.white);
 
     final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.04);
+        ? Colors.white.withValues(alpha: 0.12)
+        : Colors.black.withValues(alpha: 0.08);
 
     final iconColor = isDark
         ? Colors.white.withValues(alpha: 0.60)
@@ -70,10 +71,12 @@ class IosCapsuleTextField extends StatelessWidget {
       height: isSingleLine ? height : null,
       decoration: BoxDecoration(
         color: capsuleBg,
-        borderRadius: BorderRadius.circular(isSingleLine ? height / 2 : 18),
+        borderRadius: BorderRadius.circular(
+          isSingleLine ? AppMetrics.pillRadius : AppMetrics.cardRadius,
+        ),
         border: Border.all(
           color: borderColor,
-          width: 0.8,
+          width: AppMetrics.borderWidth,
         ),
       ),
       padding: EdgeInsets.symmetric(
@@ -91,7 +94,7 @@ class IosCapsuleTextField extends StatelessWidget {
               ),
               child: Icon(
                 prefixIcon,
-                size: 18,
+                size: 20,
                 color: iconColor,
               ),
             ),
@@ -105,7 +108,7 @@ class IosCapsuleTextField extends StatelessWidget {
               keyboardType: keyboardType,
               textCapitalization: textCapitalization,
               maxLines: maxLines,
-              cursorColor: const Color(0xFF0A84FF), // iOS System Blue
+              cursorColor: const Color(0xFFFFB43A), // iOS System Blue
               cursorWidth: 2.0,
               cursorRadius: const Radius.circular(1.5),
               style: style ??

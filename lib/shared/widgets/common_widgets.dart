@@ -2,16 +2,18 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_metrics.dart';
 import '../../core/utils/app_error_formatter.dart';
+import 'bubble_decorations.dart';
 
-/// Authentic Apple iOS-style segmented control.
+/// Uniform bubble segmented control.
 class SegmentedControl<T> extends StatelessWidget {
   const SegmentedControl({
     super.key,
     required this.segments,
     required this.current,
     required this.onChanged,
-    this.height = 36,
+    this.height = AppMetrics.compactHeight + 4,
   });
 
   final List<({T value, String label, IconData? icon})> segments;
@@ -25,10 +27,16 @@ class SegmentedControl<T> extends StatelessWidget {
 
     return Container(
       height: height,
-      padding: const EdgeInsets.all(2.5),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFE5E5EA),
-        borderRadius: BorderRadius.circular(10),
+        color: isDark ? const Color(0xFF1C1628) : Colors.white,
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.12)
+              : Colors.black.withValues(alpha: 0.08),
+          width: AppMetrics.borderWidth,
+        ),
       ),
       child: Row(
         children: segments.map((s) {
@@ -42,9 +50,9 @@ class SegmentedControl<T> extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 decoration: BoxDecoration(
                   color: selected
-                      ? (isDark ? const Color(0xFF2C2C2E) : Colors.white)
+                      ? (isDark ? AppColors.darkSurfaceAlt : Colors.white)
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(999),
                   boxShadow: selected
                       ? [
                           BoxShadow(
@@ -61,7 +69,7 @@ class SegmentedControl<T> extends StatelessWidget {
                     if (s.icon != null) ...[
                       Icon(
                         s.icon,
-                        size: 14,
+                        size: 16,
                         color: selected
                             ? (isDark ? Colors.white : Colors.black87)
                             : (isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93)),
@@ -117,18 +125,15 @@ class EmptyState extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isDark
-                  ? const Color(0xFF1C1C1E)
-                  : const Color(0xFFE5E5EA),
-            ),
+     // Clean single icon tile — no decorative bubbles.
+          BubbleTile(
+            size: 84,
             child: Icon(
               icon,
-              size: 40,
-              color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF636366),
+              size: 36,
+              color: isDark
+                  ? const Color(0xFF8E8E93)
+                  : const Color(0xFF636366),
             ),
           ),
           const SizedBox(height: 16),
@@ -268,10 +273,10 @@ class SectionHeader extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
+      padding: const EdgeInsets.fromLTRB(18, 22, 18, 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Column(
@@ -281,18 +286,18 @@ class SectionHeader extends StatelessWidget {
                   title,
                   style: GoogleFonts.inter(
                     fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.4,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
                     color: isDark ? Colors.white : const Color(0xFF000000),
                     height: 1.15,
                   ),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 4),
                   Text(
                     subtitle!,
                     style: GoogleFonts.inter(
-                      fontSize: 12,
+                      fontSize: 12.5,
                       letterSpacing: -0.1,
                       color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF636366),
                     ),
@@ -302,31 +307,15 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
           if (onSeeAll != null)
-            GestureDetector(
-              onTap: onSeeAll,
-              behavior: HitTestBehavior.opaque,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 8, bottom: 2),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      seeAllLabel,
-                      style: GoogleFonts.inter(
-                        color: isDark ? Colors.white70 : Colors.black87,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    Icon(
-                      CupertinoIcons.chevron_right,
-                      color: isDark ? Colors.white70 : Colors.black87,
-                      size: 13,
-                    ),
-                  ],
-                ),
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: BubbleButton(
+                label: seeAllLabel,
+                onPressed: onSeeAll,
+                variant: BubbleButtonVariant.secondary,
+                height: 36,
+                fontSize: 12.5,
+                trailingIcon: CupertinoIcons.chevron_right,
               ),
             ),
         ],

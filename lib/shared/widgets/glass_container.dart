@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Glassmorphism / Frosted-Glass container widget conforming to Apple iOS Materials.
-/// High performance, GPU batch-optimized frosted glass for silky smooth 120 FPS scrolling with zero lag.
+import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_metrics.dart';
+
+/// Bubble container solid ala Moko sosial: amber di arang keunguan,
+/// permukaan solid + border halus, tanpa BackdropFilter/blur/shadow berat.
 class GlassContainer extends StatelessWidget {
   const GlassContainer({
     super.key,
@@ -35,19 +38,17 @@ class GlassContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final radius = borderRadius ?? BorderRadius.circular(18);
+    final radius = borderRadius ?? BorderRadius.circular(AppMetrics.cardRadius);
 
     final defaultColor = color ??
-        (isDark
-            ? const Color(0xFF16161A)
-            : Colors.white);
+        (isDark ? AppColors.darkCard : Colors.white);
 
     final defaultBorder = border ??
         Border.all(
           color: isDark
-              ? Colors.white.withValues(alpha: 0.10)
-              : Colors.black.withValues(alpha: 0.06),
-          width: 0.5,
+              ? AppColors.primary.withValues(alpha: 0.16)
+              : Colors.black.withValues(alpha: 0.08),
+          width: AppMetrics.borderWidth,
         );
 
     Widget content = Container(
@@ -67,14 +68,8 @@ class GlassContainer extends StatelessWidget {
       margin: margin,
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: boxShadow ??
-            [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.06),
-                blurRadius: 14,
-                offset: const Offset(0, 4),
-              ),
-            ],
+    // Tanpa shadow bawaan: bubble ringan, border halus saja.
+        boxShadow: boxShadow,
       ),
       child: clipBehavior == Clip.none
           ? content
@@ -89,11 +84,11 @@ class GlassContainer extends StatelessWidget {
 
 /// Ambient background for Native iPhone dark / light aesthetic.
 /// Clean Apple OLED True Black with subtle, refined depth — zero noise, zero lag.
+///
+/// Deliberately flat: a single gradient wash, no decorative layers, so screens
+/// stay calm and content keeps full contrast.
 class AmbientBackground extends StatelessWidget {
-  const AmbientBackground({
-    super.key,
-    required this.child,
-  });
+  const AmbientBackground({super.key, required this.child});
 
   final Widget child;
 
@@ -101,37 +96,11 @@ class AmbientBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        RepaintBoundary(
-          child: Container(
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
-              gradient: isDark
-                  ? const RadialGradient(
-                      center: Alignment(0.0, -0.8),
-                      radius: 1.2,
-                      colors: [
-                        Color(0xFF141418), // Subtle OLED depth
-                        Color(0xFF0A0A0C),
-                        Color(0xFF000000),
-                      ],
-                      stops: [0.0, 0.45, 1.0],
-                    )
-                  : const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0xFFF2F2F7),
-                        Color(0xFFEBEBF0),
-                      ],
-                    ),
-            ),
-          ),
-        ),
-        child,
-      ],
+  // Latar datar arang keunguan / kertas hangat: tanpa gradasi besar
+  // yang harus digambar ulang di belakang tiap layar.
+    return ColoredBox(
+      color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+      child: child,
     );
   }
 }

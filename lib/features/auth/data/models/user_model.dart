@@ -44,6 +44,8 @@ class UserModel {
   final int level;
   final String? rank;
   final int streak;
+  final DateTime? usernameChangedAt;
+  final DateTime? nextUsernameChangeAt;
 
   UserModel({
     required this.id,
@@ -85,6 +87,8 @@ class UserModel {
     int? level,
     this.rank,
     this.streak = 0,
+    this.usernameChangedAt,
+    this.nextUsernameChangeAt,
   }) : level = level ?? calculateLevel(xp);
 
   /// Quadratic Level progression: BaseXP(L) = 50 * (L - 1) * L
@@ -331,6 +335,12 @@ class UserModel {
           : (j['birthday_notif_enabled'] == true ||
               j['birthday_notif_enabled']?.toString() == '1' ||
               j['birthday_notif_enabled']?.toString().toLowerCase() == 'true'),
+      usernameChangedAt: j['username_changed_at'] != null
+          ? DateTime.tryParse(j['username_changed_at'].toString())
+          : null,
+      nextUsernameChangeAt: j['next_username_change_at'] != null
+          ? DateTime.tryParse(j['next_username_change_at'].toString())
+          : null,
       xp: (j['xp'] as num?)?.toInt() ?? int.tryParse(j['xp']?.toString() ?? '') ?? 0,
       level: (j['level'] as num?)?.toInt() ?? int.tryParse(j['level']?.toString() ?? ''),
       rank: j['rank']?.toString(),
@@ -439,6 +449,8 @@ class UserModel {
         'level': level,
         'rank': rank,
         'streak': streak,
+        'username_changed_at': usernameChangedAt?.toIso8601String(),
+        'next_username_change_at': nextUsernameChangeAt?.toIso8601String(),
       };
 
   UserModel copyWith({
@@ -480,6 +492,8 @@ class UserModel {
     int? level,
     String? rank,
     int? streak,
+    DateTime? usernameChangedAt,
+    DateTime? nextUsernameChangeAt,
   }) =>
       UserModel(
         id: id ?? this.id,
@@ -517,6 +531,8 @@ class UserModel {
         level: level ?? this.level,
         rank: rank ?? this.rank,
         streak: streak ?? this.streak,
+        usernameChangedAt: usernameChangedAt ?? this.usernameChangedAt,
+        nextUsernameChangeAt: nextUsernameChangeAt ?? this.nextUsernameChangeAt,
       );
 }
 

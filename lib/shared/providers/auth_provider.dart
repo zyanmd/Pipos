@@ -112,38 +112,6 @@ class AuthProvider extends ChangeNotifier {
     await refreshProfileInBackground();
   }
 
-  Future<bool> login({
-    required String emailOrUsername,
-    required String password,
-  }) async {
-    _loading = true;
-    _error = null;
-    notifyListeners();
-    try {
-      final session = await AuthRepository.instance.login(
-        emailOrUsername: emailOrUsername,
-        password: password,
-      );
-      await TokenStore.saveTokens(
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken,
-      );
-      if (session.user.username.isNotEmpty) {
-        await TokenStore.saveUser(session.user);
-      }
-      _user = session.user;
-      _notifyUserScope(_user);
-      _loading = false;
-      notifyListeners();
-      return true;
-    } catch (e) {
-      _error = AuthRepository.instance.errorMessage(e);
-      _loading = false;
-      notifyListeners();
-      return false;
-    }
-  }
-
   Future<bool> loginWithGoogle() async {
     _loading = true;
     _error = null;
@@ -170,37 +138,6 @@ class AuthProvider extends ChangeNotifier {
         notifyListeners();
         return false;
       }
-      _error = AuthRepository.instance.errorMessage(e);
-      _loading = false;
-      notifyListeners();
-      return false;
-    }
-  }
-
-  Future<bool> register({
-    required String username,
-    required String email,
-    required String password,
-    String? displayName,
-  }) async {
-    _loading = true;
-    _error = null;
-    notifyListeners();
-    try {
-      await AuthRepository.instance.register(
-        username: username,
-        email: email,
-        password: password,
-        displayName: displayName,
-      );
-      // Clear any tokens or user from previous session so nothing bleeds into the new account
-      await TokenStore.clear();
-      _user = null;
-      _notifyUserScope(null);
-      _loading = false;
-      notifyListeners();
-      return true;
-    } catch (e) {
       _error = AuthRepository.instance.errorMessage(e);
       _loading = false;
       notifyListeners();

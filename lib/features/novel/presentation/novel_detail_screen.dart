@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +10,8 @@ import '../data/novel_repository.dart';
 import 'novel_reader_screen.dart';
 import 'novel_genre_detail_screen.dart';
 import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
+
 
 /// Pure Apple iOS HIG Styled Novel Detail Screen.
 /// Matches ComicDetailScreen aesthetics:
@@ -176,45 +177,42 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
   }) {
     return RepaintBoundary(
       child: ClipOval(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.40),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.25),
-              width: 0.7,
+        child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: const Color(0xCC1C1628),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.20),
+                width: 1.0,
+              ),
             ),
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onTap();
-              },
-              child: Center(
-                child: loading
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : Icon(icon, color: iconColor ?? Colors.white, size: 18),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onTap();
+                },
+                child: Center(
+                  child: loading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Icon(icon, color: iconColor ?? Colors.white, size: 20),
+                ),
               ),
             ),
           ),
-        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -297,7 +295,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
     final d = _detail!;
     final posterUrl = d.effectivePosterUrl;
 
-    // Filter and sort chapters
+  // Filter and sort chapters
     var chapters = List<NovelChapterModel>.from(d.chapters);
     if (!_sortNewestFirst) {
       chapters = chapters.reversed.toList();
@@ -308,7 +306,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
       chapters = chapters.where((c) => c.title.toLowerCase().contains(q) || c.displayTitle.toLowerCase().contains(q)).toList();
     }
 
-    // Determine target chapter to read / resume
+  // Determine target chapter to read / resume
     NovelChapterModel? targetChapter;
     bool isResuming = false;
 
@@ -320,14 +318,14 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
         isResuming = true;
       }
     }
-    // Default to first chapter (which is at the end of the descending Sakuranovel list)
+  // Default to first chapter (which is at the end of the descending Sakuranovel list)
     targetChapter ??= d.chapters.isNotEmpty ? d.chapters.last : null;
 
     return CustomScrollView(
       controller: _scrollController,
       physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
       slivers: [
-        // ── 1. APPLE TV+ PARALLAX BLUR BACKDROP APP BAR ────────────────
+    // ── 1. APPLE TV+ PARALLAX BLUR BACKDROP APP BAR ────────────────
         SliverAppBar(
           expandedHeight: 240,
           pinned: true,
@@ -403,9 +401,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                       ),
                     RepaintBoundary(
                       child: ClipRect(
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                          child: Container(
+                        child: Container(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
@@ -421,7 +417,6 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                               ),
                             ),
                           ),
-                        ),
                       ),
                     ),
                   ],
@@ -431,7 +426,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
           ),
         ),
 
-        // ── 2. HERO POSTER & IDENTITY CARD (Apple Books Layout) ────────
+    // ── 2. HERO POSTER & IDENTITY CARD (Apple Books Layout) ────────
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
@@ -441,7 +436,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Floating Squircle Poster
+          // Floating Squircle Poster
                     Hero(
                       tag: 'novel_${widget.slug}',
                       child: Container(
@@ -458,7 +453,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
-                              blurRadius: 20,
+                              blurRadius: 8,
                               offset: const Offset(0, 8),
                             ),
                           ],
@@ -479,14 +474,14 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                     ),
                     const SizedBox(width: 16),
 
-                    // Title & Essential Metadata Column
+          // Title & Essential Metadata Column
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 2),
 
-                          // Genre Capsules
+             // Genre Capsules
                           if (d.genres.isNotEmpty)
                             Wrap(
                               spacing: 6,
@@ -529,7 +524,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
 
                           const SizedBox(height: 8),
 
-                          // Large iOS Title
+             // Large iOS Title
                           Text(
                             d.displayTitle,
                             maxLines: 3,
@@ -543,7 +538,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                             ),
                           ),
 
-                          // Alternative Title (if available)
+             // Alternative Title (if available)
                           if (d.altTitle.isNotEmpty && d.displayAltTitle.toLowerCase() != d.displayTitle.toLowerCase()) ...[
                             const SizedBox(height: 4),
                             Text(
@@ -560,7 +555,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
 
                           const SizedBox(height: 6),
 
-                          // Metadata Subtitle Dot-Separated
+             // Metadata Subtitle Dot-Separated
                           Text(
                             [
                               d.type.isNotEmpty ? d.type : 'Web Novel',
@@ -578,7 +573,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
 
                           const SizedBox(height: 8),
 
-                          // Rating Pill with Star
+             // Rating Pill with Star
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                             decoration: BoxDecoration(
@@ -613,72 +608,22 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
 
                 const SizedBox(height: 18),
 
-                // ── 3. PRIMARY READ CTA BUTTON (Apple Books Style) ───────
+        // ── 3. PRIMARY READ CTA BUTTON (Apple Books Style) ───────
                 if (targetChapter != null)
-                  Container(
-                    width: double.infinity,
-                    height: 50,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: isDark
-                            ? const [Colors.white, Color(0xFFE5E5EA)]
-                            : const [Color(0xFF000000), Color(0xFF2C2C2E)],
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: (isDark ? Colors.white : Colors.black).withValues(alpha: isDark ? 0.15 : 0.38),
-                          blurRadius: 18,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () => _openReader(targetChapter!),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                CupertinoIcons.book_fill,
-                                color: isDark ? Colors.black : Colors.white,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  isResuming
-                                      ? 'Lanjutkan: ${targetChapter.displayTitle}'
-                                      : 'Mulai Membaca (${targetChapter.displayTitle})',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: isDark ? Colors.black : Colors.white,
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  BubbleCta(
+                    icon: CupertinoIcons.book_fill,
+                    label: isResuming
+                        ? 'Lanjutkan: ${targetChapter.displayTitle}'
+                        : 'Mulai Membaca (${targetChapter.displayTitle})',
+                    onTap: () => _openReader(targetChapter!),
                   ),
 
                 const SizedBox(height: 12),
 
-                // Secondary Quick Action Pills Row (Matches Comic)
+        // Secondary Quick Action Pills Row (Matches Comic)
                 Row(
                   children: [
-                    // Bookmark Action Pill
+          // Bookmark Action Pill
                     Expanded(
                       child: _buildSecondaryActionPill(
                         icon: _isBookmarked ? CupertinoIcons.bookmark_fill : CupertinoIcons.bookmark,
@@ -690,7 +635,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                     ),
                     const SizedBox(width: 8),
 
-                    // Sort Chapter Pill
+          // Sort Chapter Pill
                     Expanded(
                       child: _buildSecondaryActionPill(
                         icon: CupertinoIcons.arrow_up_arrow_down,
@@ -705,7 +650,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                     ),
                     const SizedBox(width: 8),
 
-                    // Share Pill
+          // Share Pill
                     Expanded(
                       child: _buildSecondaryActionPill(
                         icon: CupertinoIcons.share,
@@ -720,7 +665,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
 
                 const SizedBox(height: 18),
 
-                // ── 4. APPLE APP STORE INSET GROUPED STATS CARD ──────────
+        // ── 4. APPLE APP STORE INSET GROUPED STATS CARD ──────────
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                   decoration: BoxDecoration(
@@ -757,7 +702,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                         top: d.status,
                         label: 'STATUS',
                         topColor: d.status.toLowerCase().contains('ongoing')
-                            ? const Color(0xFF34C759)
+                            ? const Color(0xFFFFB43A)
                             : (isDark ? Colors.white : Colors.black),
                         isDark: isDark,
                       ),
@@ -771,7 +716,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                   ),
                 ),
 
-                // ── 5. SYNOPSIS SECTION (Apple Books Inset Grouped) ───────
+        // ── 5. SYNOPSIS SECTION (Apple Books Inset Grouped) ───────
                 if (d.synopsis.isNotEmpty) ...[
                   const SizedBox(height: 22),
                   _buildSectionHeader('Sinopsis', isDark),
@@ -819,7 +764,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                               child: Text(
                                 _synopsisExpanded ? 'Tutup' : 'Baca Selengkapnya',
                                 style: const TextStyle(
-                                  color: Color(0xFF0A84FF),
+                                  color: Color(0xFFFFB43A),
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -831,7 +776,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                   ),
                 ],
 
-                // ── 6. DETAIL INFORMASI (Apple Settings Inset Grouped) ────
+        // ── 6. DETAIL INFORMASI (Apple Settings Inset Grouped) ────
                 const SizedBox(height: 22),
                 _buildSectionHeader('Informasi Novel', isDark),
                 const SizedBox(height: 8),
@@ -888,7 +833,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                   ),
                 ),
 
-                // ── 7. CHAPTERS LIST HEADER & SEARCH ─────────────────────
+        // ── 7. CHAPTERS LIST HEADER & SEARCH ─────────────────────
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -934,7 +879,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                 ),
                 const SizedBox(height: 10),
 
-                // Chapter Search Bar
+        // Chapter Search Bar
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
@@ -974,7 +919,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
           ),
         ),
 
-        // ── 8. CHAPTERS INSET GROUPED LIST ──────────────────────────────
+    // ── 8. CHAPTERS INSET GROUPED LIST ──────────────────────────────
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 60),
           sliver: chapters.isEmpty
@@ -1012,12 +957,12 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                         margin: const EdgeInsets.only(bottom: 8),
                         decoration: BoxDecoration(
                           color: isLastRead
-                              ? const Color(0xFF0A84FF).withValues(alpha: isDark ? 0.12 : 0.08)
+                              ? const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.12 : 0.08)
                               : (isDark ? AppColors.darkCard : Colors.white),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: isLastRead
-                                ? const Color(0xFF0A84FF).withValues(alpha: 0.4)
+                                ? const Color(0xFFFFB43A).withValues(alpha: 0.4)
                                 : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
                             width: 0.6,
                           ),
@@ -1031,18 +976,18 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               child: Row(
                                 children: [
-                                  // Prominent Chapter / Episode Number Badge
+                 // Prominent Chapter / Episode Number Badge
                                   Container(
                                     constraints: const BoxConstraints(minWidth: 46),
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                                     decoration: BoxDecoration(
                                       color: isLastRead
-                                          ? const Color(0xFF0A84FF).withValues(alpha: 0.22)
+                                          ? const Color(0xFFFFB43A).withValues(alpha: 0.22)
                                           : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
                                         color: isLastRead
-                                            ? const Color(0xFF0A84FF).withValues(alpha: 0.55)
+                                            ? const Color(0xFFFFB43A).withValues(alpha: 0.55)
                                             : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
                                         width: 0.7,
                                       ),
@@ -1056,7 +1001,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                                         fontSize: 12,
                                         fontWeight: FontWeight.w800,
                                         color: isLastRead
-                                            ? const Color(0xFF0A84FF)
+                                            ? const Color(0xFFFFB43A)
                                             : (isDark ? Colors.white : Colors.black87),
                                         letterSpacing: -0.2,
                                       ),
@@ -1074,7 +1019,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                                           style: TextStyle(
                                             fontSize: 13.5,
                                             fontWeight: isLastRead ? FontWeight.w700 : FontWeight.w600,
-                                            color: isLastRead ? const Color(0xFF0A84FF) : (isDark ? Colors.white : Colors.black87),
+                                            color: isLastRead ? const Color(0xFFFFB43A) : (isDark ? Colors.white : Colors.black87),
                                             letterSpacing: -0.2,
                                           ),
                                         ),
@@ -1105,13 +1050,13 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF0A84FF).withValues(alpha: 0.15),
+                                        color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: const Text(
                                         'Terakhir',
                                         style: TextStyle(
-                                          color: Color(0xFF0A84FF),
+                                          color: Color(0xFFFFB43A),
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -1155,63 +1100,17 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
     required IconData icon,
     required String label,
     required bool isActive,
-    required bool isDark,
+    required bool isDark, // dipertahankan agar call site lama tidak berubah
     required VoidCallback onTap,
   }) {
-    return Container(
-      height: 42,
-      decoration: BoxDecoration(
-        color: isActive
-            ? const Color(0xFF0A84FF)
-            : (isDark ? AppColors.darkCard : Colors.white),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isActive
-              ? const Color(0xFF0A84FF)
-              : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
-          width: 0.6,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.15 : 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            HapticFeedback.selectionClick();
-            onTap();
-          },
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 15,
-                color: isActive ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: isActive ? Colors.white : (isDark ? Colors.white : Colors.black87),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return BubbleActionPill(
+      icon: icon,
+      label: label,
+      isActive: isActive,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
     );
   }
 

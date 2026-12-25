@@ -46,7 +46,7 @@ class CommentThemeService extends ChangeNotifier {
   static const String _keyEnableGifCard = 'comment_theme_enable_gif_card';
   static const String _keyAnimSpeed = 'comment_theme_anim_speed';
 
-  // Active User Scoping
+ // Active User Scoping
   String? _activeUserId;
 
   String _scopedKey(String key) {
@@ -63,7 +63,7 @@ class CommentThemeService extends ChangeNotifier {
     await init();
   }
 
-  // State
+ // State
   String _selectedPresetId = 'default';
   String? _customMediaUrl;
   String _customMediaType = 'image'; // 'image' or 'gif'
@@ -85,13 +85,13 @@ class CommentThemeService extends ChangeNotifier {
   bool get isLoaded => _isLoaded;
   bool get isCustom => _selectedPresetId == 'custom' && _customMediaUrl != null && _customMediaUrl!.isNotEmpty;
 
-  /// Absolute helper for custom media url
+ /// Absolute helper for custom media url
   String? get fullCustomMediaUrl {
     if (_customMediaUrl == null || _customMediaUrl!.isEmpty) return null;
     if (_customMediaUrl!.startsWith('http://') || _customMediaUrl!.startsWith('https://')) {
       return _customMediaUrl;
     }
-    // If it's a local device file path (from local storage, cache, or picker fallback)
+  // If it's a local device file path (from local storage, cache, or picker fallback)
     if (_customMediaUrl!.startsWith('/data/') ||
         _customMediaUrl!.startsWith('/storage/emulated/') ||
         _customMediaUrl!.contains(':\\') ||
@@ -102,7 +102,7 @@ class CommentThemeService extends ChangeNotifier {
     return '${ApiConfig.baseUrl}/$clean';
   }
 
-  /// Returns the active media URL (GIF/Image) for comment cards if enabled
+ /// Returns the active media URL (GIF/Image) for comment cards if enabled
   String? get currentCardMediaUrl {
     if (isCustom && fullCustomMediaUrl != null) {
       if (!_enableGifCard && _customMediaType == 'gif') return null;
@@ -114,21 +114,21 @@ class CommentThemeService extends ChangeNotifier {
     return null;
   }
 
-  /// Whether current active theme has an animated GIF background
+ /// Whether current active theme has an animated GIF background
   bool get hasGifBackground {
     if (!_enableGifCard) return false;
     if (isCustom && _customMediaType == 'gif') return true;
     return currentPreset.gifUrl != null;
   }
 
-  /// Available preset designs with rich animated looping GIFs
+ /// Available preset designs with rich animated looping GIFs
   static const List<CommentThemePreset> presets = [
     CommentThemePreset(
       id: 'default',
       name: 'Sistem Klasik',
       description: 'Gaya minimalis bersih',
-      gradientColors: [Color(0xFF1C1C1E), Color(0xFF1C1C1E)],
-      borderColor: Color(0xFF2C2C2E),
+      gradientColors: [AppColors.darkSurface, AppColors.darkSurface],
+      borderColor: AppColors.darkSurfaceAlt,
       accentColor: Color(0xFF8E8E93),
       icon: Icons.chat_bubble_outline_rounded,
       isAnimated: false,
@@ -138,8 +138,8 @@ class CommentThemeService extends ChangeNotifier {
       name: 'Sakura Glow',
       description: 'Animasi kelopak bunga sakura berguguran',
       gradientColors: [Color(0xFF281017), Color(0xFF3B1422)],
-      borderColor: Color(0xFFFF2D55),
-      accentColor: Color(0xFFFF2D55),
+      borderColor: Color(0xFFFFB43A),
+      accentColor: Color(0xFFFFB43A),
       icon: Icons.local_florist_rounded,
       gifUrl: 'https://media4.giphy.com/media/PoHVT5kEyNWcN0CWNj/giphy.gif',
       isAnimated: true,
@@ -149,8 +149,8 @@ class CommentThemeService extends ChangeNotifier {
       name: 'Midnight Rain',
       description: 'Animasi jendela hujan malam lo-fi syahdu',
       gradientColors: [Color(0xFF0D1424), Color(0xFF14213D)],
-      borderColor: Color(0xFF007AFF),
-      accentColor: Color(0xFF007AFF),
+      borderColor: Color(0xFFFFB43A),
+      accentColor: Color(0xFFFFB43A),
       icon: Icons.water_drop_rounded,
       gifUrl: 'https://media1.giphy.com/media/ZyFCksxxD9tmLYfGJo/giphy.gif',
       isAnimated: true,
@@ -160,7 +160,7 @@ class CommentThemeService extends ChangeNotifier {
       name: 'Cyberpunk Neon',
       description: 'Animasi 80s retro synthwave neon grid',
       gradientColors: [Color(0xFF1A0F2B), Color(0xFF26123D)],
-      borderColor: Color(0xFFAF52DE),
+      borderColor: Color(0xFFFFB43A),
       accentColor: Color(0xFF00F5D4),
       icon: Icons.electric_bolt_rounded,
       gifUrl: 'https://media0.giphy.com/media/v2WuhMBzb3h5e/200.gif',
@@ -181,9 +181,9 @@ class CommentThemeService extends ChangeNotifier {
       id: 'emerald',
       name: 'Emerald Garden',
       description: 'Animasi taman anime hijau rindang tenang',
-      gradientColors: [Color(0xFF0A1F13), Color(0xFF112E1C)],
-      borderColor: Color(0xFF34C759),
-      accentColor: Color(0xFF34C759),
+      gradientColors: [Color(0xFF1E1830), Color(0xFF2E2447)],
+      borderColor: Color(0xFFFFB43A),
+      accentColor: Color(0xFFFFB43A),
       icon: Icons.eco_rounded,
       gifUrl: 'https://media2.giphy.com/media/8gOtTSdJk6Y6jw3nNV/giphy.gif',
       isAnimated: true,
@@ -197,7 +197,7 @@ class CommentThemeService extends ChangeNotifier {
     );
   }
 
-  /// Initialize and load saved comment background preferences
+ /// Initialize and load saved comment background preferences
   Future<void> init({String? userId}) async {
     if (userId != null) _activeUserId = userId;
     if (_isLoaded) return;
@@ -218,7 +218,7 @@ class CommentThemeService extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Sinkronkan background komentar langsung dari database server user
+ /// Sinkronkan background komentar langsung dari database server user
   Future<void> _syncWithServer() async {
     try {
       final res = await AnimeRepository.instance.getUserCommentBackground();
@@ -268,7 +268,7 @@ class CommentThemeService extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Set selected preset and save to server
+ /// Set selected preset and save to server
   Future<void> setPreset(String presetId) async {
     _selectedPresetId = presetId;
     _customMediaUrl = null;
@@ -291,7 +291,7 @@ class CommentThemeService extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Set custom media background (URL or local path)
+ /// Set custom media background (URL or local path)
   Future<void> setCustomMedia({
     required String mediaUrl,
     String mediaType = 'image',
@@ -317,7 +317,7 @@ class CommentThemeService extends ChangeNotifier {
     }
   }
 
-  /// Toggle enable GIF animation on comment cards
+ /// Toggle enable GIF animation on comment cards
   Future<void> setEnableGifCard(bool val) async {
     _enableGifCard = val;
     notifyListeners();
@@ -325,7 +325,7 @@ class CommentThemeService extends ChangeNotifier {
     await prefs.setBool(_scopedKey(_keyEnableGifCard), val);
   }
 
-  /// Set overlay opacity (0.0 = bright, 0.85 = dark)
+ /// Set overlay opacity (0.0 = bright, 0.85 = dark)
   Future<void> setOverlayOpacity(double val) async {
     _overlayOpacity = val.clamp(0.0, 0.85);
     notifyListeners();
@@ -333,7 +333,7 @@ class CommentThemeService extends ChangeNotifier {
     await prefs.setDouble(_scopedKey(_keyOverlayOpacity), _overlayOpacity);
   }
 
-  /// Toggle apply to all comments or owner comments only
+ /// Toggle apply to all comments or owner comments only
   Future<void> setApplyToAll(bool val) async {
     _applyToAll = val;
     notifyListeners();
@@ -341,7 +341,7 @@ class CommentThemeService extends ChangeNotifier {
     await prefs.setBool(_scopedKey(_keyApplyToAll), val);
   }
 
-  /// Toggle glowing border
+ /// Toggle glowing border
   Future<void> setBorderGlow(bool val) async {
     _borderGlow = val;
     notifyListeners();
@@ -349,7 +349,7 @@ class CommentThemeService extends ChangeNotifier {
     await prefs.setBool(_scopedKey(_keyBorderGlow), val);
   }
 
-  /// Set animation speed multiplier (0.4 - 1.2)
+ /// Set animation speed multiplier (0.4 - 1.2)
   Future<void> setAnimSpeed(double val) async {
     _animSpeed = val.clamp(0.4, 1.2);
     notifyListeners();
@@ -357,7 +357,7 @@ class CommentThemeService extends ChangeNotifier {
     await prefs.setDouble(_scopedKey(_keyAnimSpeed), _animSpeed);
   }
 
-  /// Reset to default system background
+ /// Reset to default system background
   Future<void> reset() async {
     _selectedPresetId = 'default';
     _customMediaUrl = null;
@@ -384,7 +384,7 @@ class CommentThemeService extends ChangeNotifier {
     await prefs.remove(_scopedKey(_keyAnimSpeed));
   }
 
-  /// Simpan konfigurasi ke server database profil user
+ /// Simpan konfigurasi ke server database profil user
   Future<bool> saveToServer() async {
     try {
       if (_selectedPresetId == 'default') {
@@ -408,7 +408,7 @@ class CommentThemeService extends ChangeNotifier {
     }
   }
 
-  /// Upload custom background media directly to user's database record
+ /// Upload custom background media directly to user's database record
   Future<String?> uploadMedia(File file) async {
     try {
       final res = await AnimeRepository.instance.uploadUserCommentBackground(
@@ -431,17 +431,17 @@ class CommentThemeService extends ChangeNotifier {
     return null;
   }
 
-  /// Generates the BoxDecoration for a comment card.
+ /// Generates the BoxDecoration for a comment card.
   BoxDecoration getCardDecoration({
     required bool isDark,
     bool isOwner = false,
     bool isPinned = false,
   }) {
-    // 1. Pinned comment has high priority rose border accent
+  // 1. Pinned comment has high priority rose border accent
     if (isPinned) {
       return BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.6),
           width: 1.2,
@@ -456,7 +456,7 @@ class CommentThemeService extends ChangeNotifier {
       );
     }
 
-    // 2. Active Image / GIF Card Background (Animated preset or custom upload)
+  // 2. Active Image / GIF Card Background (Animated preset or custom upload)
     final activeMedia = currentCardMediaUrl;
     if (activeMedia != null) {
       final borderColor = currentPreset.gifUrl != null ? currentPreset.borderColor : (isDark ? Colors.white : Colors.black);
@@ -464,7 +464,7 @@ class CommentThemeService extends ChangeNotifier {
 
       return BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _borderGlow
               ? borderColor.withValues(alpha: isDark ? 0.65 : 0.45)
@@ -475,7 +475,7 @@ class CommentThemeService extends ChangeNotifier {
             ? [
                 BoxShadow(
                   color: accentColor.withValues(alpha: isDark ? 0.22 : 0.10),
-                  blurRadius: 12,
+                  blurRadius: 8,
                   offset: const Offset(0, 3),
                 ),
               ]
@@ -483,7 +483,7 @@ class CommentThemeService extends ChangeNotifier {
       );
     }
 
-    // 3. Preset Theme (when GIF is disabled or preset has no GIF)
+  // 3. Preset Theme (when GIF is disabled or preset has no GIF)
     if (_selectedPresetId != 'default') {
       final preset = currentPreset;
       return BoxDecoration(
@@ -494,7 +494,7 @@ class CommentThemeService extends ChangeNotifier {
               ? preset.gradientColors
               : preset.gradientColors.map((c) => c.withValues(alpha: 0.15)).toList(),
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _borderGlow
               ? preset.borderColor.withValues(alpha: 0.55)
@@ -505,7 +505,7 @@ class CommentThemeService extends ChangeNotifier {
             ? [
                 BoxShadow(
                   color: preset.accentColor.withValues(alpha: isDark ? 0.20 : 0.08),
-                  blurRadius: 12,
+                  blurRadius: 8,
                   offset: const Offset(0, 3),
                 ),
               ]
@@ -513,21 +513,10 @@ class CommentThemeService extends ChangeNotifier {
       );
     }
 
-    // 4. Default iOS/Telegram Bubble System Card
+  // 4. Default Telegram-style bubble card
     return BoxDecoration(
       color: isDark ? AppColors.darkCard : Colors.white,
-      borderRadius: BorderRadius.circular(22),
-      border: Border.all(
-        color: isDark ? AppColors.darkBorder : Colors.black.withValues(alpha: 0.06),
-        width: 0.6,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
-          blurRadius: 8,
-          offset: const Offset(0, 2),
-        ),
-      ],
+      borderRadius: BorderRadius.circular(16),
     );
   }
 }

@@ -5,6 +5,7 @@ import '../../../../shared/widgets/bouncy_tap.dart';
 import '../../../../shared/widgets/shimmer_placeholder.dart';
 import '../../data/models/jav_model.dart';
 import '../jav_reels_screen.dart';
+import '../../../../core/constants/app_colors.dart';
 
 /// Horizontal tray displaying vertical JAV preview clips on JavHomeScreen.
 class JavReelsTray extends StatelessWidget {
@@ -35,7 +36,7 @@ class JavReelsTray extends StatelessWidget {
     }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF1C1C1E);
+    final textPrimary = isDark ? Colors.white : AppColors.darkSurface;
     final textMuted = isDark ? Colors.white60 : const Color(0xFF8E8E93);
 
     return Padding(
@@ -43,7 +44,7 @@ class JavReelsTray extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── SECTION HEADER ──
+     // ── SECTION HEADER ──
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
@@ -55,7 +56,7 @@ class JavReelsTray extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFFF2D55), Color(0xFFFF375F)],
+                          colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
                         ),
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -116,7 +117,7 @@ class JavReelsTray extends StatelessWidget {
           ),
           const SizedBox(height: 12),
 
-          // ── REELS CAROUSEL ──
+     // ── REELS CAROUSEL ──
           SizedBox(
             height: 200,
             child: isLoading
@@ -132,7 +133,8 @@ class JavReelsTray extends StatelessWidget {
                         borderRadius: 16,
                       ),
                     ),
-                  )
+cacheExtent: 400,
+)
                 : ListView.builder(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -161,7 +163,7 @@ class JavReelsTray extends StatelessWidget {
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  // Poster / Thumbnail
+                 // Poster / Thumbnail
                                   if (item.thumbnail.isNotEmpty)
                                     AppNetworkImage(
                                       url: item.thumbnail,
@@ -171,10 +173,10 @@ class JavReelsTray extends StatelessWidget {
                                     )
                                   else
                                     Container(
-                                      color: isDark ? const Color(0xFF1A1A22) : const Color(0xFFE5E5EA),
+                                      color: isDark ? const Color(0xFF1A1A22) : AppColors.lightSurfaceAlt,
                                     ),
 
-                                  // Gradient Overlay
+                 // Gradient Overlay
                                   Positioned.fill(
                                     child: DecoratedBox(
                                       decoration: BoxDecoration(
@@ -192,17 +194,17 @@ class JavReelsTray extends StatelessWidget {
                                     ),
                                   ),
 
-                                  // Center Play Icon Button
+                 // Center Play Icon Button
                                   Center(
                                     child: Container(
                                       width: 32,
                                       height: 32,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFFF2D55).withValues(alpha: 0.88),
+                                        color: const Color(0xFFFFB43A).withValues(alpha: 0.88),
                                         shape: BoxShape.circle,
                                         boxShadow: [
                                           BoxShadow(
-                                            color: const Color(0xFFFF2D55).withValues(alpha: 0.4),
+                                            color: const Color(0xFFFFB43A).withValues(alpha: 0.4),
                                             blurRadius: 8,
                                           ),
                                         ],
@@ -215,7 +217,7 @@ class JavReelsTray extends StatelessWidget {
                                     ),
                                   ),
 
-                                  // Quality or Duration Badge at Top
+                 // Quality or Duration Badge at Top
                                   if (item.quality.isNotEmpty || item.duration.isNotEmpty)
                                     Positioned(
                                       top: 6,
@@ -237,7 +239,7 @@ class JavReelsTray extends StatelessWidget {
                                       ),
                                     ),
 
-                                  // Title Bottom
+                 // Title Bottom
                                   Positioned(
                                     left: 8,
                                     right: 8,
@@ -264,7 +266,8 @@ class JavReelsTray extends StatelessWidget {
                         ),
                       );
                     },
-                  ),
+cacheExtent: 400,
+),
           ),
         ],
       ),

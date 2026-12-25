@@ -33,10 +33,10 @@ class ZpicRepository {
   }
 
   /// Get video list from Home (NSFW by default from Golang backend)
-  Future<List<ZpicVideoModel>> getHome({int page = 1}) async {
+  Future<List<ZpicVideoModel>> getHome({int page = 1, String? tab}) async {
     try {
       final resp = await ApiClient.instance.get(
-        ApiEndpoints.zpicHomePaged(page: page),
+        ApiEndpoints.zpicHomePaged(page: page, tab: tab),
       );
       final list = _asList(resp.data);
       return list
@@ -65,25 +65,45 @@ class ZpicRepository {
     }
   }
 
-  /// Get video streaming details and source URLs
+  /// Get video streaming details and source URLs.
+  ///
+  /// Returns null on any failure; use [getDetailOrThrow] when the caller needs
+  /// to surface the real backend/network reason (e.g. player error state).
   Future<ZpicVideoModel?> getDetail(String videoId) async {
-    if (videoId.trim().isEmpty) return null;
     try {
-      final resp = await ApiClient.instance.get(
-        ApiEndpoints.zpicDetail(videoId),
-      );
-      if (resp.data is Map<String, dynamic>) {
-        final map = resp.data as Map<String, dynamic>;
-        // If wrapped in 'data'
-        if (map['data'] is Map<String, dynamic>) {
-          return ZpicVideoModel.fromJson(map['data'] as Map<String, dynamic>);
-        }
-        return ZpicVideoModel.fromJson(map);
-      }
-      return null;
+      return await getDetailOrThrow(videoId);
     } catch (_) {
       return null;
     }
+  }
+
+  /// Same as [getDetail] but throws a descriptive [Exception] so the player can
+  /// show why the backend/stream resolution failed instead of a blank message.
+  Future<ZpicVideoModel> getDetailOrThrow(String videoId) async {
+    final id = videoId.trim();
+    if (id.isEmpty) {
+      throw Exception('ID video zPic kosong.');
+    }
+
+    final resp = await ApiClient.instance.get(ApiEndpoints.zpicDetail(id));
+    final raw = resp.data;
+    if (raw is! Map) {
+      throw Exception('Respons backend zPic tidak valid.');
+    }
+
+    final map = Map<String, dynamic>.from(raw);
+    if (map['success'] == false) {
+      final message = (map['message'] ?? map['error'] ?? '').toString().trim();
+      throw Exception(
+        message.isEmpty ? 'Backend zPic menolak permintaan video.' : message,
+      );
+    }
+
+    final unwrapped = _unwrap(map);
+    if (unwrapped is Map) {
+      return ZpicVideoModel.fromJson(Map<String, dynamic>.from(unwrapped));
+    }
+    return ZpicVideoModel.fromJson(map);
   }
 
   /// Get random video

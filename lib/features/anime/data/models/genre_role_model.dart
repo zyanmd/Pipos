@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 class GenreUtils {
   GenreUtils._();
 
-  /// Bersihkan genre dari koma/titik/semicolon/spasi/separator berlebih.
-  ///
-  /// Contoh:
-  ///   "comedy,"     → "comedy"
-  ///   "Romance."    → "romance"
-  ///   " Action , "  → "action"
-  ///   "Sci-Fi,"     → "sci-fi"
-  ///   ",Action,"    → "action"
-  ///   "Comedy, "    → "comedy"
+ /// Bersihkan genre dari koma/titik/semicolon/spasi/separator berlebih.
+ ///
+ /// Contoh:
+ ///  "comedy,"   → "comedy"
+ ///  "Romance."  → "romance"
+ ///  " Action , " → "action"
+ ///  "Sci-Fi,"   → "sci-fi"
+ ///  ",Action,"  → "action"
+ ///  "Comedy, "  → "comedy"
   static String? sanitizeGenre(dynamic raw) {
     if (raw == null) return null;
     var g = raw.toString().trim().toLowerCase();
@@ -40,7 +40,7 @@ class GenreUtils {
     return g.isNotEmpty ? g : null;
   }
 
-  /// Format genre label untuk display yang bersih
+ /// Format genre label untuk display yang bersih
   static String formatGenreLabel(String? genre, [String? fallbackLabel]) {
     if (fallbackLabel != null && fallbackLabel.trim().isNotEmpty) {
       final cleanFallback = fallbackLabel.replaceAll(RegExp(r'^[.,;:!?\-–—\s]+|[.,;:!?\-–—\s]+$'), '').trim();
@@ -121,7 +121,7 @@ class GenreRoleItem {
     this.progress,
   });
 
-  /// Hitung bobot tier (1 untuk wood hingga 6 untuk platinum)
+ /// Hitung bobot tier (1 untuk wood hingga 6 untuk platinum)
   static int tierWeightFor(String? tier) {
     switch (tier?.toLowerCase().trim()) {
       case 'platinum':
@@ -148,13 +148,13 @@ class GenreRoleItem {
         return Color(int.parse('FF$hex', radix: 16));
       }
     } catch (_) {}
-    return const Color(0xFF6366F1);
+    return const Color(0xFFFFB43A);
   }
 
   Color get tierColor {
     switch (roleTier.toLowerCase().trim()) {
       case 'platinum':
-        return const Color(0xFF00E5FF);
+        return const Color(0xFFFFB43A);
       case 'gold':
         return const Color(0xFFFFD700);
       case 'silver':
@@ -327,7 +327,7 @@ class TopGenre {
         return Color(int.parse('FF$hex', radix: 16));
       }
     } catch (_) {}
-    return const Color(0xFF6366F1);
+    return const Color(0xFFFFB43A);
   }
 
   factory TopGenre.fromJson(Map<String, dynamic> json) {
@@ -421,7 +421,7 @@ class UserGenreSummary {
     try {
       return roles.firstWhere((r) => r.isPinned || r.isPrimary);
     } catch (_) {
-      // Prioritaskan role dengan bobot tier tertinggi, lalu jumlah tonton terbanyak
+   // Prioritaskan role dengan bobot tier tertinggi, lalu jumlah tonton terbanyak
       final sorted = List<GenreRoleItem>.from(roles)
         ..sort((a, b) {
           final w = b.tierWeight.compareTo(a.tierWeight);
@@ -467,7 +467,7 @@ class UserGenreSummary {
         isPrimary: true,
       );
     } else {
-      // Check if any item in parsedRoles is pinned
+   // Check if any item in parsedRoles is pinned
       for (final r in parsedRoles) {
         if (r.isPinned) {
           pinned = r;
@@ -477,7 +477,7 @@ class UserGenreSummary {
     }
 
     if (pinned != null) {
-      // Ensure the pinned role in parsedRoles has isPinned=true
+   // Ensure the pinned role in parsedRoles has isPinned=true
       parsedRoles = parsedRoles.map((r) {
         final matches = (r.id != null && pinned?.id != null && r.id == pinned?.id) ||
             (r.genre.toLowerCase() == pinned?.genre.toLowerCase()) ||
@@ -538,7 +538,7 @@ class GenreRoleCatalogTier {
   Color get tierColor {
     switch (tier.toLowerCase().trim()) {
       case 'platinum':
-        return const Color(0xFF00E5FF);
+        return const Color(0xFFFFB43A);
       case 'gold':
         return const Color(0xFFFFD700);
       case 'silver':
@@ -606,7 +606,7 @@ class GenreRoleCatalogItem {
         return Color(int.parse('FF$hex', radix: 16));
       }
     } catch (_) {}
-    return const Color(0xFF6366F1);
+    return const Color(0xFFFFB43A);
   }
 
   factory GenreRoleCatalogItem.fromJson(Map<String, dynamic> json) {

@@ -1,13 +1,15 @@
-import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
+import '../../../core/player/moko_player_backend.dart';
 import '../../../core/services/adult_content_service.dart';
 import '../../../core/services/pip_service.dart';
 import '../../../shared/widgets/app_network_image.dart';
 import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../core/player/moko_player_buttons.dart';
 import '../data/models/jav_model.dart';
 import '../data/jav_repository.dart';
 import 'jav_player_screen.dart';
@@ -48,6 +50,8 @@ class _JavReelsScreenState extends State<JavReelsScreen>
     WidgetsBinding.instance.addObserver(this);
     PipService.instance.pauseAllPlayers();
     PipService.instance.disablePipNow();
+  // Reels ini sebelumnya tidak pernah menyalakan wakelock -> layar mati saat menonton.
+    PipService.instance.acquireKeepScreenOn(this);
 
     _videos = List<JavVideoModel>.from(widget.initialVideos);
     _currentIndex = widget.initialIndex;
@@ -76,6 +80,7 @@ class _JavReelsScreenState extends State<JavReelsScreen>
 
   @override
   void didPopNext() {
+    PipService.instance.acquireKeepScreenOn(this);
     if (mounted) setState(() => _isScreenCovered = false);
   }
 
@@ -96,6 +101,7 @@ class _JavReelsScreenState extends State<JavReelsScreen>
 
   @override
   void dispose() {
+    PipService.instance.releaseKeepScreenOn(this);
     WidgetsBinding.instance.removeObserver(this);
     try {
       PipService.routeObserver.unsubscribe(this);
@@ -181,7 +187,7 @@ class _JavReelsScreenState extends State<JavReelsScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(CupertinoIcons.lock_shield_fill, color: Color(0xFFFF2D55), size: 54),
+                const Icon(CupertinoIcons.lock_shield_fill, color: Color(0xFFFFB43A), size: 54),
                 const SizedBox(height: 16),
                 const Text('Mode 18+ Terkunci', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
@@ -204,7 +210,7 @@ class _JavReelsScreenState extends State<JavReelsScreen>
         value: SystemUiOverlayStyle.light,
         child: Stack(
           children: [
-            // ── 1. VERTICAL PAGE VIEW ──
+      // ── 1. VERTICAL PAGE VIEW ──
             if (_loading && _videos.isEmpty)
               const Center(
                 child: CupertinoActivityIndicator(radius: 16, color: Colors.white),
@@ -222,7 +228,7 @@ class _JavReelsScreenState extends State<JavReelsScreen>
                     ),
                     const SizedBox(height: 16),
                     CupertinoButton(
-                      color: const Color(0xFFFF2D55),
+                      color: const Color(0xFFFFB43A),
                       borderRadius: BorderRadius.circular(14),
                       onPressed: _loadReels,
                       child: const Text('Muat Ulang', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -247,43 +253,29 @@ class _JavReelsScreenState extends State<JavReelsScreen>
                 },
               ),
 
-            // ── 2. TOP BAR OVERLAY ──
+      // ── 2. TOP BAR OVERLAY ──
             Positioned(
               top: MediaQuery.of(context).padding.top + 8,
               left: 16,
               right: 16,
               child: Row(
                 children: [
-                  ClipOval(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white24, width: 0.8),
-                        ),
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(CupertinoIcons.back, color: Colors.white, size: 22),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ),
-                    ),
+                  MokoPlayerCircleButton(
+                    icon: CupertinoIcons.back,
+                    tooltip: 'Kembali',
+                    onTap: () => Navigator.pop(context),
                   ),
                   const SizedBox(width: 12),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFFF2D55), Color(0xFFFF375F)],
+                        colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
                       ),
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF2D55).withValues(alpha: 0.5),
+                          color: const Color(0xFFFFB43A).withValues(alpha: 0.5),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -307,28 +299,13 @@ class _JavReelsScreenState extends State<JavReelsScreen>
                     ),
                   ),
                   const Spacer(),
-                  ClipOval(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white24, width: 0.8),
-                        ),
-                        child: IconButton(
-                          padding: EdgeInsets.zero,
-                          icon: Icon(
-                            _isMuted ? CupertinoIcons.volume_off : CupertinoIcons.volume_up,
-                            color: Colors.white,
-                            size: 19,
-                          ),
-                          onPressed: _toggleMute,
-                        ),
-                      ),
-                    ),
+                  MokoPlayerCircleButton(
+                    icon: _isMuted
+                        ? CupertinoIcons.volume_off
+                        : CupertinoIcons.volume_up,
+                    iconSize: 20,
+                    tooltip: _isMuted ? 'Nyalakan Suara' : 'Bisukan',
+                    onTap: _toggleMute,
                   ),
                 ],
               ),
@@ -366,6 +343,38 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
   bool _isLiked = false;
   bool _showHeartAnim = false;
   late final AnimationController _heartAnimCtrl;
+ // Generasi init: init lama yang kalah race dibuang, tidak bersuara.
+  int _initSession = 0;
+  bool _likeTouched = false;
+
+  String get _likeKey {
+    final v = widget.video;
+    final id = v.id.isNotEmpty ? v.id : (v.code.isNotEmpty ? v.code : v.url);
+    return 'jav_reel_like_$id';
+  }
+
+  Future<void> _loadLiked() async {
+    final key = _likeKey;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted || key != _likeKey || _likeTouched) return;
+      final liked = prefs.getBool(key) ?? false;
+      if (liked != _isLiked) setState(() => _isLiked = liked);
+    } catch (_) {}
+  }
+
+  Future<void> _saveLiked() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_likeKey, _isLiked);
+    } catch (_) {}
+  }
+
+  void _setLiked(bool liked) {
+    _likeTouched = true;
+    if (_isLiked != liked) setState(() => _isLiked = liked);
+    _saveLiked();
+  }
 
   @override
   void initState() {
@@ -374,6 +383,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
       vsync: this,
       duration: const Duration(milliseconds: 650),
     );
+    _loadLiked();
     if (widget.isActive) {
       _initPlayer();
     }
@@ -382,6 +392,13 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
   @override
   void didUpdateWidget(covariant _JavReelPageItem oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.video.id != oldWidget.video.id ||
+        widget.video.code != oldWidget.video.code ||
+        widget.video.url != oldWidget.video.url) {
+      _isLiked = false;
+      _likeTouched = false;
+      _loadLiked();
+    }
     if (widget.isActive != oldWidget.isActive) {
       if (widget.isActive) {
         if (_controller == null) {
@@ -392,7 +409,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
         }
       } else {
         _controller?.pause();
-        setState(() => _isPlaying = false);
+        if (mounted) setState(() => _isPlaying = false);
       }
     }
 
@@ -403,59 +420,85 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
 
   @override
   void dispose() {
+    _initSession++;
     _heartAnimCtrl.dispose();
     _controller?.pause();
-    _controller?.dispose();
+    mokoDisposePlayer(_controller);
+    _controller = null;
     super.dispose();
   }
 
   Future<void> _initPlayer() async {
+    final session = ++_initSession;
+    bool isStale() => !mounted || session != _initSession;
     final streamUrl = widget.video.previewVideo.isNotEmpty
         ? widget.video.previewVideo
         : widget.video.url;
 
     if (streamUrl.isEmpty) {
-      setState(() => _hasError = true);
+      if (mounted) setState(() => _hasError = true);
       return;
     }
 
     try {
-      final ctrl = VideoPlayerController.networkUrl(
-        Uri.parse(streamUrl),
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+      final ctrl = await mokoCreatePlayer(
+        url: Uri.parse(streamUrl),
+        options: VideoPlayerOptions(mixWithOthers: true),
+        initTimeout: const Duration(seconds: 15),
       );
 
-      _controller = ctrl;
-      await ctrl.initialize();
-      if (!mounted) {
-        ctrl.dispose();
+      if (isStale()) {
+        await mokoDisposePlayer(ctrl);
         return;
       }
+      _controller = ctrl;
 
       await ctrl.setLooping(true);
       await ctrl.setVolume(widget.isMuted ? 0.0 : 1.0);
+      if (isStale()) {
+        if (_controller == ctrl) _controller = null;
+        await mokoDisposePlayer(ctrl);
+        return;
+      }
 
       if (widget.isActive) {
         await ctrl.play();
       }
+      if (isStale()) {
+        if (_controller == ctrl) _controller = null;
+        await mokoDisposePlayer(ctrl);
+        return;
+      }
+      if (!widget.isActive) {
+    // Sudah digeser pergi selagi init: jangan bersuara.
+        await ctrl.pause();
+        if (isStale()) {
+          if (_controller == ctrl) _controller = null;
+          await mokoDisposePlayer(ctrl);
+          return;
+        }
+      }
 
+      if (!mounted) return;
       setState(() {
         _initialized = true;
         _isPlaying = widget.isActive;
         _hasError = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (isStale()) return;
       setState(() => _hasError = true);
     }
   }
 
   void _onDoubleTap() {
     HapticFeedback.lightImpact();
+    _likeTouched = true;
     setState(() {
       _isLiked = true;
       _showHeartAnim = true;
     });
+    _saveLiked();
     _heartAnimCtrl.forward(from: 0.0).then((_) {
       if (mounted) setState(() => _showHeartAnim = false);
     });
@@ -494,7 +537,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // ── 1. BACKGROUND THUMBNAIL (FALLBACK & PREVIEW) ──
+     // ── 1. BACKGROUND THUMBNAIL (FALLBACK & PREVIEW) ──
           if (hasValidThumb)
             AppNetworkImage(
               url: widget.video.thumbnail,
@@ -502,7 +545,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
               memCacheWidth: 600,
             ),
 
-          // ── 2. VIDEO LAYER ──
+     // ── 2. VIDEO LAYER ──
           if (_initialized && _controller != null)
             Center(
               child: AspectRatio(
@@ -513,7 +556,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
               ),
             ),
 
-          // ── 3. GRADIENT SHADE OVERLAY ──
+     // ── 3. GRADIENT SHADE OVERLAY ──
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -532,33 +575,42 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
             ),
           ),
 
-          // ── 4. BUFFERING / LOADING INDICATOR ──
+     // ── 4. BUFFERING / LOADING INDICATOR ──
           if (!_initialized && !_hasError)
             const Center(
               child: CupertinoActivityIndicator(radius: 14, color: Colors.white),
             ),
 
-          // ── 5. PAUSE OVERLAY ICON ──
+     // ── 5. PAUSE OVERLAY ICON ──
           if (_initialized && !_isPlaying)
             Center(
-              child: ClipOval(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                  child: Container(
-                    width: 68,
-                    height: 68,
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white30, width: 1.5),
-                    ),
-                    child: const Icon(CupertinoIcons.play_fill, size: 34, color: Colors.white),
+              child: Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.92),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    width: 1,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.35),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  CupertinoIcons.play_fill,
+                  size: 34,
+                  color: Colors.black,
                 ),
               ),
             ),
 
-          // ── 6. DOUBLE TAP HEART ANIMATION ──
+     // ── 6. DOUBLE TAP HEART ANIMATION ──
           if (_showHeartAnim)
             Center(
               child: ScaleTransition(
@@ -568,23 +620,23 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                 child: const Icon(
                   CupertinoIcons.heart_fill,
                   size: 96,
-                  color: Color(0xFFFF2D55),
+                  color: Color(0xFFFFB43A),
                 ),
               ),
             ),
 
-          // ── 7. RIGHT SIDE ACTION BUTTONS ──
+     // ── 7. RIGHT SIDE ACTION BUTTONS ──
           Positioned(
             right: 14,
             bottom: 96,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Like Button
+        // Like Button
                 BouncyTap(
                   onTap: () {
                     HapticFeedback.lightImpact();
-                    setState(() => _isLiked = !_isLiked);
+                    _setLiked(!_isLiked);
                   },
                   child: Column(
                     children: [
@@ -598,7 +650,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                         ),
                         child: Icon(
                           _isLiked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
-                          color: _isLiked ? const Color(0xFFFF2D55) : Colors.white,
+                          color: _isLiked ? const Color(0xFFFFB43A) : Colors.white,
                           size: 24,
                         ),
                       ),
@@ -610,45 +662,11 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                     ],
                   ),
                 ),
-                const SizedBox(height: 18),
-
-                // Share Button
-                BouncyTap(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    Clipboard.setData(ClipboardData(text: widget.video.url));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Tautan video disalin'),
-                        duration: Duration(seconds: 1),
-                      ),
-                    );
-                  },
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.45),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white24, width: 0.8),
-                        ),
-                        child: const Icon(CupertinoIcons.share, color: Colors.white, size: 21),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Bagikan',
-                        style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
 
-          // ── 8. BOTTOM CONTENT METADATA ──
+     // ── 8. BOTTOM CONTENT METADATA ──
           Positioned(
             left: 16,
             right: 76,
@@ -657,14 +675,14 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Quality & Duration Badges
+        // Quality & Duration Badges
                 Row(
                   children: [
                     if (widget.video.quality.isNotEmpty) ...[
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF2D55),
+                          color: const Color(0xFFFFB43A),
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text(
@@ -717,7 +735,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                 ),
                 const SizedBox(height: 8),
 
-                // Video Title
+        // Video Title
                 Text(
                   widget.video.title,
                   maxLines: 2,
@@ -734,19 +752,19 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                 ),
                 const SizedBox(height: 12),
 
-                // "Tonton Full Video" Modern Action Button
+        // "Tonton Full Video" Modern Action Button
                 BouncyTap(
                   onTap: _openFullVideo,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFFF2D55), Color(0xFFFF375F)],
+                        colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
                       ),
                       borderRadius: BorderRadius.circular(22),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF2D55).withValues(alpha: 0.45),
+                          color: const Color(0xFFFFB43A).withValues(alpha: 0.45),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),

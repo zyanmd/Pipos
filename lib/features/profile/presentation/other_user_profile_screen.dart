@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -26,6 +29,8 @@ import 'friend_requests_screen.dart';
 import '../../anime/data/models/genre_role_model.dart';
 import '../../anime/presentation/widgets/genre_role_widgets.dart';
 import '../../gamification/presentation/widgets/level_xp_card.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
 
 class OtherUserProfileScreen extends StatefulWidget {
   final String username;
@@ -50,7 +55,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   bool _isLoadingFriendship = true;
   bool _isFriendActionLoading = false;
 
-  // Stats sama seperti di Profile Card sebelumnya
+ // Stats sama seperti di Profile Card sebelumnya
   int _watchCount = 0;
   int _comicReadCount = 0;
   int _bookmarkCount = 0;
@@ -58,10 +63,10 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   int _friendCount = 0;
   GenreRoleItem? _equippedGenreRole;
 
-  // Filter bookmark / favorit (0: Semua, 1: Anime, 2: Komik)
+ // Filter bookmark / favorit (0: Semua, 1: Anime, 2: Komik)
   int _favoriteFilterIndex = 0;
 
-  // Activities
+ // Activities
   List<UserAnimeFavorite> _animeFavorites = [];
   List<UserComicFavorite> _comicFavorites = [];
   bool _isLoadingFavorites = true;
@@ -163,7 +168,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     String watchDuration = '';
     int comicReadCount = 0;
 
-    // 1. Fetch public YLnime user stats
+  // 1. Fetch public YLnime user stats
     try {
       final ylnimeStatsData = await AnimeRepository.instance.ylnimeUserStats(targetUsername);
       final s = (ylnimeStatsData['stats'] is Map)
@@ -190,7 +195,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       }
     } catch (_) {}
 
-    // 2. Fetch public Komik reading stats
+  // 2. Fetch public Komik reading stats
     try {
       final comicData = await ComicRepository.instance.publicStats(targetUsername);
       final cd = (comicData.containsKey('data') && comicData['data'] is Map)
@@ -205,7 +210,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       }
     } catch (_) {}
 
-    // 3. Authenticated self fallback: raw history & bookmarks
+  // 3. Authenticated self fallback: raw history & bookmarks
     if (_isSelf) {
       try {
         final rawHistory = await AnimeRepository.instance.getWatchHistoryRaw(limit: 100);
@@ -238,7 +243,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       }
     }
 
-    // 4. Generic stats fallback
+  // 4. Generic stats fallback
     if (watchCount == 0 || comicReadCount == 0 || bookmarkCount == 0) {
       try {
         final genericStats = await ProfileRepository.instance.stats(targetUsername);
@@ -340,7 +345,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       var anime = res['anime'] as List<UserAnimeFavorite>? ?? [];
       var comics = res['comics'] as List<UserComicFavorite>? ?? [];
 
-      // Fallback untuk akun sendiri: jika belum ada item pilihan disukai, tampilkan bookmark pengguna
+   // Fallback untuk akun sendiri: jika belum ada item pilihan disukai, tampilkan bookmark pengguna
       if (anime.isEmpty && comics.isEmpty && _isSelf) {
         try {
           final animeBms = await AnimeRepository.instance.bookmarks();
@@ -381,7 +386,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           _animeFavorites = anime;
           _comicFavorites = comics;
           _isLoadingFavorites = false;
-          // Sync bookmark count jika lebih akurat dari list aktual
+     // Sync bookmark count jika lebih akurat dari list aktual
           if (anime.length + comics.length > _bookmarkCount) {
             _bookmarkCount = anime.length + comics.length;
           }
@@ -463,12 +468,13 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  // ─── FRIENDSHIP ACTIONS ───
+ // ─── FRIENDSHIP ACTIONS ───
 
-  void _showAddFriendDialog() {
+  Future<void> _showAddFriendDialog() async {
     final msgCtrl = TextEditingController();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    showCupertinoDialog(
+    try {
+      await showCupertinoDialog<void>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
         title: const Text('Kirim Permintaan Teman'),
@@ -504,14 +510,21 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () async {
+              final message = msgCtrl.text;
               Navigator.pop(ctx);
-              await _sendFriendRequest(msgCtrl.text);
+              await _sendFriendRequest(message);
             },
             child: const Text('Kirim'),
           ),
         ],
       ),
-    );
+      );
+    } finally {
+   // Tunggu animasi tutup dialog selesai sebelum dispose controller.
+      unawaited(
+        Future<void>.delayed(const Duration(milliseconds: 350), msgCtrl.dispose),
+      );
+    }
   }
 
   Future<void> _sendFriendRequest(String message) async {
@@ -682,7 +695,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   void _showOtherUserFriendsModal() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final fontModel = _effectiveFontModel;
-    final bgColor = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final bgColor = isDark ? AppColors.darkSurface : Colors.white;
     final textPrimary = isDark ? Colors.white : Colors.black;
     final textSecondary = isDark ? Colors.white60 : Colors.black54;
 
@@ -849,7 +862,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                 const Icon(
                                   CupertinoIcons.checkmark_seal_fill,
                                   size: 14,
-                                  color: Color(0xFF007AFF),
+                                  color: Color(0xFFFFB43A),
                                 ),
                               ],
                             ],
@@ -902,7 +915,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
         ),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
-        backgroundColor: isDark ? Colors.white : const Color(0xFF1C1C1E),
+        backgroundColor: isDark ? Colors.white : AppColors.darkSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
@@ -913,7 +926,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     final user = _user;
     final fontModel = _effectiveFontModel;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
+    final bgColor = isDark ? const Color(0xFF000000) : AppColors.lightBackground;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -924,59 +937,46 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  // 1. Full Cover Image Header (200px)
+         // 1. Full Cover Image Header (180px, sama seperti Profil sendiri)
                   SizedBox(
-                    height: 200,
+                    height: 180,
                     width: double.infinity,
                     child: _buildCoverHeader(user, isDark),
                   ),
 
-                  // 2. Profile Details & Bento Card overlapping cover naturally
+         // 2. Profile Details & Bento Card overlapping cover naturally
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: 160),
+                      const SizedBox(height: 145),
                       _buildProfileInfoAndActions(user, fontModel, isDark),
                     ],
                   ),
 
-                  // 3. Floating top bar action buttons (Back & Chat)
+         // 3. "Sampul" badge bottom-right (sama seperti Profil sendiri)
+                  if (user?.coverUrl != null && user!.coverUrl!.isNotEmpty)
+                    Positioned(
+                      bottom: 48,
+                      right: 14,
+                      child: _buildCoverBadge(user.coverUrl!),
+                    ),
+
+         // 4. Floating top bar action buttons (Back & Chat)
                   Positioned(
                     top: MediaQuery.of(context).padding.top + 8,
-                    left: 12,
-                    right: 12,
+                    left: 14,
+                    right: 14,
                     child: Row(
                       children: [
-                        GlassContainer(
-                          borderRadius: BorderRadius.circular(20),
-                          blur: 0,
-                          padding: EdgeInsets.zero,
-                          color: (isDark ? Colors.black : Colors.white).withValues(alpha: 0.55),
-                          border: Border.all(
-                            color: isDark ? Colors.white24 : Colors.black12,
-                            width: 0.8,
-                          ),
-                          child: IconButton(
-                            icon: Icon(CupertinoIcons.back, color: isDark ? Colors.white : Colors.black, size: 20),
-                            onPressed: () => Navigator.pop(context),
-                          ),
+                        _buildCoverActionButton(
+                          icon: CupertinoIcons.chevron_back,
+                          onTap: () => Navigator.pop(context),
                         ),
                         const Spacer(),
                         if (!_isSelf)
-                          GlassContainer(
-                            borderRadius: BorderRadius.circular(20),
-                            blur: 0,
-                            padding: EdgeInsets.zero,
-                            color: (isDark ? Colors.black : Colors.white).withValues(alpha: 0.55),
-                            border: Border.all(
-                              color: isDark ? Colors.white24 : Colors.black12,
-                              width: 0.8,
-                            ),
-                            child: IconButton(
-                              icon: Icon(CupertinoIcons.chat_bubble_2_fill, color: isDark ? Colors.white : Colors.black, size: 18),
-                              tooltip: 'Mention di Chat',
-                              onPressed: _navigateToChatWithMention,
-                            ),
+                          _buildCoverActionButton(
+                            icon: CupertinoIcons.chat_bubble_2_fill,
+                            onTap: _navigateToChatWithMention,
                           ),
                       ],
                     ),
@@ -1028,38 +1028,180 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  // ─── COVER HEADER (180PX SMOOTH BLEND) ───
+ // ─── COVER HEADER (180PX SMOOTH BLEND) ───
+
+ // Tombol lingkaran di atas cover — gaya identik _buildIosActionButton(onCover: true)
+ // pada ProfileScreen agar header profil publik konsisten dengan profil sendiri.
+  Widget _buildCoverActionButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      width: 44,
+      height: 44,
+      margin: const EdgeInsets.only(right: 10),
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: Size.zero,
+        onPressed: onTap,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.black.withValues(alpha: 0.55),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.35),
+              width: 1.0,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black26,
+                blurRadius: 4,
+                offset: Offset(0, 1),
+              ),
+            ],
+          ),
+          child: Center(
+            child: Icon(icon, size: 20, color: Colors.white),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCoverBadge(String coverImage) {
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      minimumSize: Size.zero,
+      onPressed: () => _viewFullCover(coverImage),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xCC1C1628),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.22),
+            width: 1.0,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 8,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            Icon(CupertinoIcons.eye_fill, size: 11, color: Colors.white),
+            SizedBox(width: 4),
+            Text(
+              'Sampul',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _viewFullCover(String coverUrl) {
+    HapticFeedback.selectionClick();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (ctx) => Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            backgroundColor: Colors.black,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(CupertinoIcons.xmark, color: Colors.white),
+              onPressed: () => Navigator.pop(ctx),
+            ),
+            title: const Text(
+              'Foto Sampul',
+              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+          ),
+          body: Center(
+            child: (coverUrl.toLowerCase().contains('.gif') || coverUrl.toLowerCase().contains('.webp'))
+                ? CalmGif(
+                    source: coverUrl,
+                    fit: BoxFit.contain,
+                    errorWidget: Image.network(
+                      coverUrl,
+                      fit: BoxFit.contain,
+                      cacheWidth: 800,
+                      errorBuilder: (_, __, ___) => const Center(
+                        child: Icon(Icons.broken_image_rounded, color: Colors.white54, size: 48),
+                      ),
+                    ),
+                  )
+                : PhotoView(
+                    imageProvider: NetworkImage(coverUrl),
+                    minScale: PhotoViewComputedScale.contained,
+                    maxScale: PhotoViewComputedScale.covered * 3.0,
+                    backgroundDecoration: const BoxDecoration(color: Colors.black),
+                    loadingBuilder: (_, __) => const Center(
+                      child: CupertinoActivityIndicator(color: Colors.white),
+                    ),
+                    errorBuilder: (_, __, ___) => const Center(
+                      child: Icon(Icons.broken_image_rounded, color: Colors.white54, size: 48),
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildCoverHeader(UserModel? user, bool isDark) {
     final coverUrl = user?.coverUrl;
-    final bgColor = isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
 
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // Cover Photo
+    // Cover Photo (tap untuk lihat penuh, sama seperti Profil sendiri)
         Positioned.fill(
           child: coverUrl != null && coverUrl.isNotEmpty
-              ? CalmGif(
-                  source: coverUrl,
-                  fit: BoxFit.cover,
-                  errorWidget: _defaultCoverWidget(isDark),
+              ? GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _viewFullCover(coverUrl),
+                  child: CalmGif(
+                    source: coverUrl,
+                    fit: BoxFit.cover,
+                    errorWidget: _defaultCoverWidget(isDark),
+                  ),
                 )
               : _defaultCoverWidget(isDark),
         ),
-        // Gradient overlay
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.15),
-                  Colors.black.withValues(alpha: isDark ? 0.60 : 0.25),
-                  bgColor,
-                ],
-                stops: const [0.0, 0.65, 1.0],
+    // Smooth gradient fade di bagian bawah cover (90px, sama seperti Profil sendiri)
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 90,
+          child: IgnorePointer(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    isDark ? Colors.black.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.5),
+                    isDark ? const Color(0xFF000000) : AppColors.lightBackground,
+                  ],
+                  stops: const [0.0, 0.6, 1.0],
+                ),
               ),
             ),
           ),
@@ -1071,7 +1213,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   Widget _defaultCoverWidget(bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFE5E5EA),
+        color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
       ),
       child: Center(
         child: Icon(
@@ -1083,7 +1225,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  // ─── PROFILE INFO & BENTO GLASS CARD ───
+ // ─── PROFILE INFO & BENTO GLASS CARD ───
 
   Widget _buildProfileInfoAndActions(UserModel? user, ProfileFontModel? fontModel, bool isDark) {
     final rawDisplayName = user?.displayName?.isNotEmpty == true
@@ -1104,11 +1246,11 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ── 1. Hero Bento Card (Overlaps Cover naturally without negative offset) ──────────────
+    // ── 1. Hero Bento Card (Overlaps Cover naturally without negative offset) ──────────────
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: GlassContainer(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
             blur: 0,
             clipBehavior: Clip.none,
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
@@ -1116,12 +1258,12 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               color: isDark
                   ? Colors.white.withValues(alpha: 0.12)
                   : Colors.black.withValues(alpha: 0.08),
-              width: 0.8,
+              width: AppMetrics.borderWidth,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Row: Avatar + User Details
+        // Row: Avatar + User Details
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1136,8 +1278,11 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                           offsetX: user?.avatarDecorationOffsetX ?? 0,
                           offsetY: user?.avatarDecorationOffsetY ?? 0,
                           fallbackName: rawDisplayName,
-                          borderWidth: (decorUrl != null && decorUrl.isNotEmpty) ? 0.0 : 2.5,
-                          borderColor: isDark ? const Color(0xFF1E1E24) : Colors.white,
+                          borderWidth: (decorUrl != null && decorUrl.isNotEmpty) ||
+                                  (user?.avatarDecorationCode != null && user!.avatarDecorationCode!.isNotEmpty)
+                              ? 0.0
+                              : 2.5,
+                          borderColor: isDark ? const Color(0xFF2E2447) : Colors.white,
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -1146,7 +1291,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            // Display Name + Badges
+              // Display Name + Badges
                             Row(
                               children: [
                                 Flexible(
@@ -1157,7 +1302,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                       fontSize: 19,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: -0.4,
-                                      color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                                      color: isDark ? Colors.white : AppColors.darkSurface,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1168,31 +1313,31 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                   const Icon(
                                     CupertinoIcons.checkmark_seal_fill,
                                     size: 16,
-                                    color: Color(0xFF007AFF),
+                                    color: Color(0xFFFFB43A),
                                   ),
                                 ],
                                 if (user?.isAdmin == true) ...[
                                   const SizedBox(width: 6),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                                     decoration: BoxDecoration(
-                                      color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
-                                      borderRadius: BorderRadius.circular(5),
+                                      color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
+                                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                       border: Border.all(
                                         color: isDark ? Colors.white24 : Colors.black12,
-                                        width: 0.5,
+                                        width: 0.6,
                                       ),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(CupertinoIcons.shield_lefthalf_fill, size: 8, color: isDark ? Colors.white : Colors.black),
-                                        const SizedBox(width: 2),
+                                        Icon(CupertinoIcons.shield_lefthalf_fill, size: 9, color: isDark ? Colors.white : Colors.black),
+                                        const SizedBox(width: 3),
                                         Text(
                                           'ADMIN',
                                           style: _heroTextStyle(
                                             fontModel,
-                                            fontSize: 8.5,
+                                            fontSize: 9,
                                             fontWeight: FontWeight.w800,
                                             color: isDark ? Colors.white : Colors.black,
                                             letterSpacing: 0.4,
@@ -1205,12 +1350,12 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                               ],
                             ),
 
-                            const SizedBox(height: 5),
+                            const SizedBox(height: 6),
 
-                            // Metadata row: @username & chips
+              // Metadata row: @username & chips
                             Wrap(
                               spacing: 6,
-                              runSpacing: 4,
+                              runSpacing: 6,
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
                                 GestureDetector(
@@ -1220,54 +1365,54 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                     _showToast('Username @${user?.username ?? widget.username} disalin!');
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
                                     decoration: BoxDecoration(
                                       color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.07),
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: isDark ? Colors.white10 : Colors.black12, width: 0.5),
+                                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                                      border: Border.all(color: isDark ? Colors.white12 : Colors.black12, width: 0.6),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(CupertinoIcons.at, size: 10, color: isDark ? Colors.white60 : Colors.black45),
-                                        const SizedBox(width: 2),
+                                        Icon(CupertinoIcons.at, size: 11, color: isDark ? Colors.white60 : Colors.black45),
+                                        const SizedBox(width: 3),
                                         Text(
                                           user?.username ?? widget.username,
                                           style: _heroTextStyle(
                                             fontModel,
-                                            fontSize: 11.5,
+                                            fontSize: 12,
                                             fontWeight: FontWeight.w600,
                                             color: isDark ? Colors.white70 : Colors.black87,
                                           ),
                                         ),
-                                        const SizedBox(width: 3),
-                                        Icon(CupertinoIcons.doc_on_doc, size: 9, color: isDark ? Colors.white38 : Colors.black38),
+                                        const SizedBox(width: 4),
+                                        Icon(CupertinoIcons.doc_on_doc, size: 10, color: isDark ? Colors.white38 : Colors.black38),
                                       ],
                                     ),
                                   ),
                                 ),
 
-                                // Role Badge
+                // Role Badge (gaya pill sama seperti badge ADMIN di Profil sendiri)
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                                   decoration: BoxDecoration(
-                                    color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.07),
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: isDark ? Colors.white10 : Colors.black12, width: 0.5),
+                                    color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
+                                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                                    border: Border.all(color: isDark ? Colors.white24 : Colors.black12, width: 0.6),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(CupertinoIcons.shield_lefthalf_fill, size: 9, color: isDark ? Colors.white70 : Colors.black54),
+                                      Icon(CupertinoIcons.shield_lefthalf_fill, size: 9, color: isDark ? Colors.white : Colors.black),
                                       const SizedBox(width: 3),
                                       Text(
                                         role.toUpperCase(),
                                         style: _heroTextStyle(
                                           fontModel,
-                                          fontSize: 9.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: isDark ? Colors.white70 : Colors.black87,
-                                          letterSpacing: 0.3,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w800,
+                                          color: isDark ? Colors.white : Colors.black,
+                                          letterSpacing: 0.4,
                                         ),
                                       ),
                                     ],
@@ -1334,17 +1479,17 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                     ],
                   ),
 
-                  // Bio Container
+         // Bio Container
                   if (bio.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
                         color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         border: Border.all(
-                          color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
-                          width: 0.5,
+                          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                          width: AppMetrics.borderWidth,
                         ),
                       ),
                       child: Text(
@@ -1362,25 +1507,25 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
 
                   const SizedBox(height: 14),
 
-                  // Action Buttons row inside Hero Card
+         // Action Buttons row inside Hero Card
                   _buildBentoActionButtons(fontModel, isDark),
                 ],
               ),
             ),
           ),
 
-        // ── 2. Bento Statistics Grid ──────────────────────────
+    // ── 2. Bento Statistics Grid ──────────────────────────
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: Column(
             children: [
-              // Row 1: Anime Ditonton & Komik Dibaca (2 wide cards)
+       // Row 1: Anime Ditonton & Komik Dibaca (2 wide cards)
               Row(
                 children: [
                   Expanded(
                     child: _buildBentoStatCard(
                       icon: CupertinoIcons.play_circle_fill,
-                      accentColor: const Color(0xFFFF2D55),
+                      accentColor: const Color(0xFFFFB43A),
                       value: '$_watchCount',
                       label: 'Anime Ditonton',
                       subtitle: 'Riwayat tontonan',
@@ -1398,7 +1543,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   Expanded(
                     child: _buildBentoStatCard(
                       icon: CupertinoIcons.book_fill,
-                      accentColor: const Color(0xFF007AFF),
+                      accentColor: const Color(0xFFFFB43A),
                       value: '$_comicReadCount',
                       label: 'Komik Dibaca',
                       subtitle: 'Riwayat bacaan',
@@ -1417,7 +1562,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
 
               const SizedBox(height: 10),
 
-              // Row 2: Disukai, Teman, Durasi (3 compact cards)
+       // Row 2: Disukai, Teman, Durasi (3 compact cards)
               Row(
                 children: [
                   Expanded(
@@ -1440,7 +1585,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   Expanded(
                     child: _buildBentoCompactStatCard(
                       icon: CupertinoIcons.person_2_fill,
-                      accentColor: const Color(0xFF34C759),
+                      accentColor: const Color(0xFFFFB43A),
                       value: '$_friendCount',
                       label: 'Teman',
                       isDark: isDark,
@@ -1452,7 +1597,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   Expanded(
                     child: _buildBentoCompactStatCard(
                       icon: CupertinoIcons.bolt_fill,
-                      accentColor: const Color(0xFFAF52DE),
+                      accentColor: const Color(0xFFFFB43A),
                       value: _watchDuration.isNotEmpty ? _formatCompactDuration(_watchDuration) : (user?.role?.toUpperCase() ?? 'AKTIF'),
                       label: _watchDuration.isNotEmpty ? 'Durasi' : 'Status',
                       isDark: isDark,
@@ -1471,7 +1616,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           ),
         ),
 
-        // ── 3. Level & XP Gamification Card ───────────────────
+    // ── 3. Level & XP Gamification Card ───────────────────
         if (_user != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -1481,11 +1626,11 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  // Bento Action Buttons
+ // Bento Action Buttons
   Widget _buildBentoActionButtons(ProfileFontModel? fontModel, bool isDark) {
     if (_isLoadingFriendship || _isFriendActionLoading) {
       return const SizedBox(
-        height: 38,
+        height: 48,
         child: Center(child: CupertinoActivityIndicator()),
       );
     }
@@ -1503,16 +1648,16 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           }
         },
         child: Container(
-          height: 38,
+          height: 48,
           width: double.infinity,
           decoration: BoxDecoration(
             color: isDark ? Colors.white : Colors.black,
-            borderRadius: BorderRadius.circular(19),
+            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.12),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
@@ -1549,19 +1694,19 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 scaleDown: 0.96,
                 onTap: _showFriendsMenu,
                 child: Container(
-                  height: 38,
+                  height: 48,
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
-                    borderRadius: BorderRadius.circular(19),
+                    color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
                       color: isDark ? Colors.white24 : Colors.black12,
-                      width: 0.8,
+                      width: AppMetrics.borderWidth,
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(CupertinoIcons.checkmark_seal_fill, size: 15, color: isDark ? const Color(0xFF34C759) : const Color(0xFF28A745)),
+                      Icon(CupertinoIcons.checkmark_seal_fill, size: 15, color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030)),
                       const SizedBox(width: 5),
                       Text(
                         'Berteman',
@@ -1578,7 +1723,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               flex: 1,
               child: _buildBentoPillButton(
@@ -1601,13 +1746,13 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 scaleDown: 0.96,
                 onTap: _cancelFriendRequest,
                 child: Container(
-                  height: 38,
+                  height: 48,
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
-                    borderRadius: BorderRadius.circular(19),
+                    color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
                       color: isDark ? Colors.white24 : Colors.black12,
-                      width: 0.8,
+                      width: AppMetrics.borderWidth,
                     ),
                   ),
                   child: Row(
@@ -1629,7 +1774,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               flex: 4,
               child: _buildBentoPillButton(
@@ -1652,15 +1797,15 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 scaleDown: 0.96,
                 onTap: _acceptFriendRequest,
                 child: Container(
-                  height: 38,
+                  height: 48,
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white : Colors.black,
-                    borderRadius: BorderRadius.circular(19),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.12),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
@@ -1684,7 +1829,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               flex: 4,
               child: _buildBentoPillButton(
@@ -1708,15 +1853,15 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 scaleDown: 0.96,
                 onTap: _showAddFriendDialog,
                 child: Container(
-                  height: 38,
+                  height: 48,
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white : Colors.black,
-                    borderRadius: BorderRadius.circular(19),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.12),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
@@ -1740,7 +1885,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               flex: 1,
               child: _buildBentoPillButton(
@@ -1769,27 +1914,31 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
         HapticFeedback.selectionClick();
         onTap();
       },
-      child: GlassContainer(
-        height: 38,
-        borderRadius: BorderRadius.circular(19),
-        blur: 10,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
-          width: 0.7,
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.black.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+          border: Border.all(
+            color: isDark ? Colors.white.withValues(alpha: 0.14) : Colors.black.withValues(alpha: 0.08),
+            width: 1.0,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 14, color: isDark ? Colors.white : Colors.black),
-            const SizedBox(width: 4),
+            Icon(icon, size: 16, color: isDark ? Colors.white : Colors.black),
+            const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 style: _heroTextStyle(
                   fontModel,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                   color: isDark ? Colors.white : Colors.black,
                   letterSpacing: -0.2,
                 ),
@@ -1803,7 +1952,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  // Bento Main Stat Card (Row 1) - iOS HIG Inset Card
+ // Bento Main Stat Card (Row 1) - iOS HIG Inset Card
   Widget _buildBentoStatCard({
     required IconData icon,
     required Color accentColor,
@@ -1818,21 +1967,15 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       scaleDown: 0.96,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          color: isDark ? AppColors.darkSurface : Colors.white,
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-            width: 0.6,
+            color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: isDark ? null : AppMetrics.lightSoftShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1841,48 +1984,54 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  width: 34,
-                  height: 34,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    color: accentColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
                   child: Center(
-                    child: Icon(icon, size: 17, color: accentColor),
+                    child: Icon(icon, size: 19, color: accentColor),
                   ),
                 ),
                 Icon(
                   CupertinoIcons.chevron_forward,
-                  size: 13,
+                  size: 14,
                   color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.black.withValues(alpha: 0.2),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                fontSize: 23,
+                fontWeight: FontWeight.w800,
+                color: isDark ? Colors.white : AppColors.darkSurface,
                 letterSpacing: -0.6,
               ),
             ),
-            const SizedBox(height: 1),
+            const SizedBox(height: 2),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
                 color: isDark ? Colors.white.withValues(alpha: 0.85) : const Color(0xFF3C3C43),
                 letterSpacing: -0.2,
               ),
             ),
             Text(
               subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w400,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
                 color: isDark ? Colors.white38 : const Color(0xFF8E8E93),
                 letterSpacing: -0.1,
               ),
@@ -1893,7 +2042,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  // Bento Compact Stat Card (Row 2) - iOS HIG Inset Card
+ // Bento Compact Stat Card (Row 2) - iOS HIG Inset Card
   Widget _buildBentoCompactStatCard({
     required IconData icon,
     required Color accentColor,
@@ -1907,33 +2056,27 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       scaleDown: 0.96,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: isDark ? AppColors.darkSurface : Colors.white,
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
-            width: 0.6,
+            color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: isDark ? null : AppMetrics.lightSoftShadow,
         ),
         child: Column(
           children: [
             Container(
-              width: 28,
-              height: 28,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
-                color: accentColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8.5),
+                color: accentColor.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               ),
               child: Center(
-                child: Icon(icon, size: 14, color: accentColor),
+                child: Icon(icon, size: 17, color: accentColor),
               ),
             ),
             const SizedBox(height: 8),
@@ -1942,9 +2085,9 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                color: isDark ? Colors.white : AppColors.darkSurface,
                 letterSpacing: -0.4,
               ),
             ),
@@ -1954,8 +2097,8 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
                 color: isDark ? Colors.white60 : const Color(0xFF8E8E93),
                 letterSpacing: -0.1,
               ),
@@ -1976,7 +2119,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     return raw;
   }
 
-  // ─── TAB 1: ANIME & KOMIK DISUKAI (VERTIKAL KE BAWAH) ───
+ // ─── TAB 1: ANIME & KOMIK DISUKAI (VERTIKAL KE BAWAH) ───
 
   Widget _buildFavoritesTab(ProfileFontModel? fontModel, bool isDark) {
     if (_isLoadingFavorites) {
@@ -2000,7 +2143,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       );
     }
 
-    // Filter item yang akan dirender ke bawah
+  // Filter item yang akan dirender ke bawah
     final List<dynamic> itemsToShow = [];
     if (_favoriteFilterIndex == 0) {
       itemsToShow.addAll(_animeFavorites);
@@ -2014,7 +2157,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       children: [
-        // Filter Chips (Semua, Anime, Komik)
+    // Filter Chips (Semua, Anime, Komik)
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -2050,7 +2193,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
         ),
         const SizedBox(height: 14),
 
-        // Grid Kartu Vertikal Disusun Ke Bawah
+    // Grid Kartu Vertikal Disusun Ke Bawah
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -2070,7 +2213,8 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
             }
             return const SizedBox.shrink();
           },
-        ),
+cacheExtent: 400,
+),
         const SizedBox(height: 24),
       ],
     );
@@ -2086,25 +2230,27 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   }) {
     final activeBg = isDark ? Colors.white : Colors.black;
     final activeFg = isDark ? Colors.black : Colors.white;
-    final inactiveBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final inactiveBg = isDark ? AppColors.darkSurface : Colors.white;
     final inactiveFg = isDark ? Colors.white60 : Colors.black54;
 
-    return GestureDetector(
+    return BouncyTap(
+      scaleDown: 0.94,
       onTap: () {
         HapticFeedback.selectionClick();
         onTap();
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        height: AppMetrics.compactHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: selected ? activeBg : inactiveBg,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           border: Border.all(
             color: selected
                 ? activeBg
-                : (isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08)),
-            width: 0.8,
+                : (isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08)),
+            width: AppMetrics.borderWidth,
           ),
         ),
         child: Row(
@@ -2112,16 +2258,16 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           children: [
             Icon(
               icon,
-              size: 13,
+              size: 14,
               color: selected ? activeFg : inactiveFg,
             ),
-            const SizedBox(width: 5),
+            const SizedBox(width: 6),
             Text(
               label,
               style: _heroTextStyle(
                 fontModel,
-                fontSize: 12,
-                fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                fontSize: AppMetrics.compactFontSize,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                 color: selected ? activeFg : inactiveFg,
               ),
             ),
@@ -2132,7 +2278,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   }
 
   Widget _buildAnimeBookmarkCard(UserAnimeFavorite a, ProfileFontModel? fontModel, bool isDark) {
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final cardBg = isDark ? AppColors.darkSurface : Colors.white;
     final borderColor = isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08);
 
     return GestureDetector(
@@ -2163,7 +2309,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Poster Anime
+       // Poster Anime
               if (a.thumbnail != null && a.thumbnail!.isNotEmpty)
                 CalmGif(
                   source: a.thumbnail!,
@@ -2171,11 +2317,11 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 )
               else
                 Container(
-                  color: isDark ? const Color(0xFF1B202E) : const Color(0xFFE5E5EA),
+                  color: isDark ? const Color(0xFF1B202E) : AppColors.lightSurfaceAlt,
                   child: Icon(CupertinoIcons.film, color: isDark ? Colors.white30 : Colors.black26, size: 36),
                 ),
 
-              // Gradient Overlay
+       // Gradient Overlay
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
@@ -2193,7 +2339,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               ),
 
-              // Type Badge (ANIME) - Monochrome Apple Pill
+       // Type Badge (ANIME) - Monochrome Apple Pill
               Positioned(
                 top: 8,
                 left: 8,
@@ -2224,7 +2370,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               ),
 
-              // Like / Favorite Heart Badge (Top Right)
+       // Like / Favorite Heart Badge (Top Right)
               Positioned(
                 top: 8,
                 right: 8,
@@ -2249,7 +2395,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               ),
 
-              // Title and Info
+       // Title and Info
               Positioned(
                 bottom: 8,
                 left: 8,
@@ -2275,7 +2421,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   }
 
   Widget _buildComicBookmarkCard(UserComicFavorite c, ProfileFontModel? fontModel, bool isDark) {
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
+    final cardBg = isDark ? AppColors.darkSurface : Colors.white;
     final borderColor = isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08);
 
     return GestureDetector(
@@ -2306,7 +2452,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Poster Komik
+       // Poster Komik
               if (c.thumbnail != null && c.thumbnail!.isNotEmpty)
                 CalmGif(
                   source: c.thumbnail!,
@@ -2314,11 +2460,11 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 )
               else
                 Container(
-                  color: isDark ? const Color(0xFF1B202E) : const Color(0xFFE5E5EA),
+                  color: isDark ? const Color(0xFF1B202E) : AppColors.lightSurfaceAlt,
                   child: Icon(CupertinoIcons.book, color: isDark ? Colors.white30 : Colors.black26, size: 36),
                 ),
 
-              // Gradient Overlay
+       // Gradient Overlay
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
@@ -2336,7 +2482,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               ),
 
-              // Type Badge (KOMIK) - Monochrome Apple Pill
+       // Type Badge (KOMIK) - Monochrome Apple Pill
               Positioned(
                 top: 8,
                 left: 8,
@@ -2367,7 +2513,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               ),
 
-              // Like / Favorite Heart Badge (Top Right)
+       // Like / Favorite Heart Badge (Top Right)
               Positioned(
                 top: 8,
                 right: 8,
@@ -2392,7 +2538,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               ),
 
-              // Chapter badge if available
+       // Chapter badge if available
               if (c.chapterNumber != null)
                 Positioned(
                   top: 36,
@@ -2416,7 +2562,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   ),
                 ),
 
-              // Title and Info
+       // Title and Info
               Positioned(
                 bottom: 8,
                 left: 8,
@@ -2441,7 +2587,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  // ─── TAB 2: KOMENTAR ANIME ───
+ // ─── TAB 2: KOMENTAR ANIME ───
 
   Widget _buildCommentsTab(ProfileFontModel? fontModel, bool isDark) {
     if (_isLoadingComments) {
@@ -2458,8 +2604,6 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       );
     }
 
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final borderColor = isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08);
     final textPrimary = isDark ? Colors.white : Colors.black;
     final textSecondary = isDark ? Colors.white60 : Colors.black54;
 
@@ -2470,16 +2614,20 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       itemBuilder: (ctx, idx) {
         final c = _comments[idx];
         return Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
           decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: borderColor, width: 0.8),
+            color: isDark ? AppColors.darkSurface : Colors.white,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(16),
+              topRight: Radius.circular(16),
+              bottomLeft: Radius.circular(6),
+              bottomRight: Radius.circular(16),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Anime & Episode info
+       // Header Anime & Episode info
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -2513,7 +2661,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               ),
               const SizedBox(height: 8),
 
-              // Content
+       // Content
               if (c.isSpoiler)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -2527,10 +2675,10 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 ),
               Text(
                 c.content,
-                style: _heroTextStyle(fontModel, fontSize: 13, color: isDark ? Colors.white : Colors.black87, height: 1.35),
+                style: _heroTextStyle(fontModel, fontSize: 14.5, color: isDark ? Colors.white : Colors.black87, height: 1.32),
               ),
 
-              // Attached Media
+       // Attached Media
               if (c.mediaUrl != null && c.mediaUrl!.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 ClipRRect(
@@ -2545,7 +2693,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               ],
 
               const SizedBox(height: 10),
-              // Footer Likes & Replies
+       // Footer Likes & Replies
               Row(
                 children: [
                   Icon(CupertinoIcons.heart_fill, size: 13, color: textSecondary),
@@ -2564,7 +2712,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  // ─── TAB 3: CHAT KOMUNITAS ───
+ // ─── TAB 3: CHAT KOMUNITAS ───
 
   Widget _buildChatsTab(ProfileFontModel? fontModel, bool isDark) {
     if (_isLoadingChats) {
@@ -2581,8 +2729,6 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       );
     }
 
-    final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-    final borderColor = isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08);
     final textSecondary = isDark ? Colors.white60 : Colors.black54;
 
     return ListView.separated(
@@ -2592,11 +2738,15 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       itemBuilder: (ctx, idx) {
         final m = _chats[idx];
         return Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
           decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: borderColor, width: 0.8),
+            color: isDark ? AppColors.darkSurface : Colors.white,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(16),
+              topRight: Radius.circular(16),
+              bottomLeft: Radius.circular(6),
+              bottomRight: Radius.circular(16),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -2625,7 +2775,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               if (m.message.isNotEmpty)
                 Text(
                   m.message,
-                  style: _heroTextStyle(fontModel, fontSize: 13, color: isDark ? Colors.white : Colors.black87, height: 1.35),
+                  style: _heroTextStyle(fontModel, fontSize: 14.5, color: isDark ? Colors.white : Colors.black87, height: 1.32),
                 ),
               if (m.mediaUrl != null && m.mediaUrl!.isNotEmpty) ...[
                 const SizedBox(height: 8),
@@ -2646,7 +2796,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     );
   }
 
-  // ─── HELPERS ───
+ // ─── HELPERS ───
 
   Widget _buildEmptyState(IconData icon, String title, String desc, ProfileFontModel? fontModel, bool isDark) {
     return Center(
@@ -2681,21 +2831,21 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     bool isFestive = false,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         color: isFestive
             ? (isDark ? const Color(0xFF381524) : const Color(0xFFFFEBF0))
             : (isDark
                 ? Colors.white.withValues(alpha: 0.06)
                 : Colors.black.withValues(alpha: 0.04)),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         border: Border.all(
           color: isFestive
-              ? const Color(0xFFFF2D55).withValues(alpha: 0.55)
+              ? const Color(0xFFFFB43A).withValues(alpha: 0.55)
               : (isDark
-                  ? Colors.white.withValues(alpha: 0.10)
-                  : Colors.black.withValues(alpha: 0.07)),
-          width: 0.6,
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.08)),
+          width: 0.8,
         ),
       ),
       child: Row(
@@ -2705,7 +2855,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
             icon,
             size: 12,
             color: isFestive
-                ? const Color(0xFFFF2D55)
+                ? const Color(0xFFFFB43A)
                 : (isDark ? Colors.white70 : Colors.black54),
           ),
           const SizedBox(width: 5),

@@ -25,6 +25,11 @@ class DeepLinkService {
   String? _lastHandledUri;
   DateTime? _lastHandledAt;
 
+  /// One-shot handler for the MAL OAuth callback (`moko://mal-callback?code=...`).
+  /// Set by the MAL login sheet while it waits for the external browser round-trip.
+  void Function(String code)? onMalAuthCode;
+  void Function(String error)? onMalAuthError;
+
   static String buildAnimeLink({required String animeId, String? title}) {
     return Uri(
       scheme: 'moko',
@@ -152,6 +157,16 @@ class DeepLinkService {
     final params = uri.queryParameters;
 
     switch (routeType) {
+      case 'mal-callback':
+        final code = (params['code'] ?? '').trim();
+        final error = (params['error'] ?? '').trim();
+        if (code.isNotEmpty) {
+          onMalAuthCode?.call(code);
+        } else if (error.isNotEmpty) {
+          onMalAuthError?.call(error);
+        }
+        break;
+
       case 'anime':
         final id = (params['id'] ?? '').trim();
         if (id.isEmpty) return;

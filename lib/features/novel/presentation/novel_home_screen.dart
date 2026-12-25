@@ -179,16 +179,14 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
         child: GestureDetector(
           onTap: onTap,
           child: Container(
-            width: 36,
-            height: 36,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
+              color: isDark ? const Color(0xFF1C1628) : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                width: 0.5,
+                width: 1.0,
               ),
             ),
             child: Icon(
@@ -219,7 +217,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
         actionLabel: 'Baca',
         secondaryActionLabel: 'Detail',
         onSecondaryTap: () => _openDetail(n),
-        accentColor: const Color(0xFF0A84FF),
+        accentColor: const Color(0xFFFFB43A),
         onTap: () => _openDetail(n),
       );
     }).toList();
@@ -244,51 +242,63 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                   parent: BouncingScrollPhysics(),
                 ),
                 slivers: [
-                  // Apple iOS Large Title App Bar (Matches Comic)
+         // Telegram-style Floating Bubble Top Bar (Matches ComicHomeScreen)
                   SliverAppBar(
-                    expandedHeight: 112,
+                    toolbarHeight: 62,
+                    floating: true,
                     pinned: true,
-                    stretch: true,
-                    backgroundColor: isDark
-                        ? AppColors.iosBackgroundDark.withValues(alpha: 0.85)
-                        : AppColors.iosBackgroundLight.withValues(alpha: 0.85),
+                    backgroundColor: Colors.transparent,
                     surfaceTintColor: Colors.transparent,
+                    elevation: 0,
+                    scrolledUnderElevation: 0,
                     automaticallyImplyLeading: false,
+                    leadingWidth: Navigator.canPop(context) ? 58 : null,
                     leading: Navigator.canPop(context)
-                        ? Center(
-                            child: _buildIosActionButton(
-                              icon: CupertinoIcons.back,
-                              tooltip: 'Kembali',
-                              onTap: () => Navigator.pop(context),
+                        ? Padding(
+                            padding: const EdgeInsets.only(left: 10),
+                            child: Center(
+                              child: _buildIosActionButton(
+                                icon: CupertinoIcons.back,
+                                tooltip: 'Kembali',
+                                onTap: () => Navigator.pop(context),
+                              ),
                             ),
                           )
                         : null,
-                    flexibleSpace: LayoutBuilder(
-                      builder: (ctx, c) {
-                        final shrink = 1 -
-                            ((c.maxHeight - kToolbarHeight) / (112 - kToolbarHeight))
-                                .clamp(0.0, 1.0);
-                        final isShrunk = shrink > 0.6;
-                        return FlexibleSpaceBar(
-                          centerTitle: isShrunk,
-                          titlePadding: EdgeInsets.only(
-                            left: isShrunk ? (Navigator.canPop(context) ? 48 : 0) : 16,
-                            right: isShrunk ? 0 : 16,
-                            bottom: isShrunk ? 13 : 12,
-                          ),
-                          title: Text(
-                            'Web Novel',
-                            style: TextStyle(
-                              fontSize: isShrunk ? 17 : 32,
-                              fontWeight: isShrunk ? FontWeight.w600 : FontWeight.w700,
-                              color: isDark
-                                  ? AppColors.iosTextPrimaryDark
-                                  : AppColors.iosTextPrimaryLight,
-                              letterSpacing: isShrunk ? -0.4 : -1.0,
+                    titleSpacing: Navigator.canPop(context) ? 4 : 14,
+                    title: Align(
+                      alignment: Alignment.centerLeft,
+                      child: GlassContainer(
+                        height: 44,
+                        borderRadius: BorderRadius.circular(999),
+                        blur: 18,
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        color: isDark
+                            ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                            : Colors.white.withValues(alpha: 0.92),
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.black.withValues(alpha: 0.08),
+                          width: 1.0,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Web Novel',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: isDark
+                                    ? AppColors.iosTextPrimaryDark
+                                    : AppColors.iosTextPrimaryLight,
+                                letterSpacing: -0.5,
+                              ),
                             ),
-                          ),
-                        );
-                      },
+                          ],
+                        ),
+                      ),
                     ),
                     actions: [
                       _buildIosActionButton(
@@ -326,7 +336,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                     ],
                   ),
 
-                  // Featured Latest Novel Hero Slider (shown on "Semua")
+         // Featured Latest Novel Hero Slider (shown on "Semua")
                   if (_selectedType == null && _selectedStatus == null)
                     SliverToBoxAdapter(
                       child: FeaturedContentSlider(
@@ -335,25 +345,25 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                       ),
                     ),
 
-                  // Quick Genre Discovery (shown on "Semua")
+         // Quick Genre Discovery (shown on "Semua")
                   if (_selectedType == null && _selectedStatus == null)
                     SliverToBoxAdapter(
                       child: _buildGenreSection(isDark),
                     ),
 
-                  // Bookmarks / Penanda Saya (shown on "Semua")
+         // Bookmarks / Penanda Saya (shown on "Semua")
                   if (_selectedType == null && _selectedStatus == null && _bookmarks.isNotEmpty)
                     SliverToBoxAdapter(
                       child: _buildBookmarksSection(isDark),
                     ),
 
-                  // Rekomendasi & Populer (shown on "Semua")
+         // Rekomendasi & Populer (shown on "Semua")
                   if (_selectedType == null && _selectedStatus == null && _novels.length > 5)
                     SliverToBoxAdapter(
                       child: _buildRecommendedSection(isDark),
                     ),
 
-                  // Header with Segmented Submenu Tabs (Semua | Light Novel | Web Novel | Tamat)
+         // Header with Segmented Submenu Tabs (Semua | Light Novel | Web Novel | Tamat)
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
@@ -396,13 +406,13 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF34C759).withValues(alpha: 0.15),
+                                  color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: const Text(
                                   'LIVE',
                                   style: TextStyle(
-                                    color: Color(0xFF34C759),
+                                    color: Color(0xFFFFB43A),
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 0.5,
@@ -412,7 +422,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                             ],
                           ),
                           const SizedBox(height: 12),
-                          // iOS Segmented Submenu Tabs
+             // iOS Segmented Submenu Tabs
                           Container(
                             padding: const EdgeInsets.all(3.5),
                             decoration: BoxDecoration(
@@ -435,7 +445,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                             ),
                           ),
 
-                          // Shortcut to full A-Z Directory
+             // Shortcut to full A-Z Directory
                           Padding(
                             padding: const EdgeInsets.only(top: 10),
                             child: GestureDetector(
@@ -462,7 +472,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                                     Icon(
                                       CupertinoIcons.textformat_abc,
                                       size: 18,
-                                      color: isDark ? const Color(0xFF0A84FF) : const Color(0xFF007AFF),
+                                      color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFFFB43A),
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
@@ -504,7 +514,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                     ),
                   ),
 
-                  // Loading State (Shimmer matching Comic)
+         // Loading State (Shimmer matching Comic)
                   if (_loading && _novels.isEmpty)
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -524,7 +534,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                         ),
                       ),
                     )
-                  // Error State
+         // Error State
                   else if (_error != null && _novels.isEmpty)
                     SliverToBoxAdapter(
                       child: Padding(
@@ -566,7 +576,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                         ),
                       ),
                     )
-                  // Empty State
+         // Empty State
                   else if (!_loading && _novels.isEmpty)
                     SliverToBoxAdapter(
                       child: Padding(
@@ -594,7 +604,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                         ),
                       ),
                     )
-                  // Novel Items Grid (Matches Comic 1:1)
+         // Novel Items Grid (Matches Comic 1:1)
                   else
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -625,7 +635,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                       ),
                     ),
 
-                  // Loading More Indicator
+         // Loading More Indicator
                   if (_loadingMore)
                     SliverToBoxAdapter(
                       child: Padding(
@@ -639,8 +649,8 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                       ),
                     ),
 
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: 100),
+                  SliverToBoxAdapter(
+                    child: SizedBox(height: Responsive.bottomNavPadding(context)),
                   ),
                 ],
               ),
@@ -762,8 +772,8 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1E1E22)
-                          : const Color(0xFFEBEBF0),
+                          ? AppColors.darkSurface
+                          : const Color(0xFFF1E9DB),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isDark
@@ -979,7 +989,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
           padding: const EdgeInsets.symmetric(vertical: 7),
           decoration: BoxDecoration(
             color: isSelected
-                ? (isDark ? const Color(0xFF2C2C2E) : Colors.white)
+                ? (isDark ? AppColors.darkSurfaceAlt : Colors.white)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
             boxShadow: isSelected

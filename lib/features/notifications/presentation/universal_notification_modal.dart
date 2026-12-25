@@ -18,6 +18,10 @@ import '../../../core/services/onesignal_service.dart';
 import '../../announcement/data/models/announcement_model.dart';
 import '../../announcement/data/announcement_repository.dart';
 import '../../announcement/presentation/widgets/announcement_banner.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
+import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 
 /// Notification category types for unified feed
 enum UnifiedNotifType {
@@ -96,7 +100,7 @@ class UniversalNotificationModal extends StatefulWidget {
 }
 
 class _UniversalNotificationModalState extends State<UniversalNotificationModal> {
-  // 0: Semua (All), 1: Pengumuman, 2: Komen Anime, 3: Chat Umum
+ // 0: Semua (All), 1: Pengumuman, 2: Komen Anime, 3: Chat Umum
   int _selectedFilter = 0;
   bool _loading = false;
 
@@ -133,7 +137,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
   List<UnifiedNotificationItem> get _unifiedItems {
     final List<UnifiedNotificationItem> items = [];
 
-    // Add Announcements
+  // Add Announcements
     for (final a in _announcements) {
       final isRead = AnnouncementRepository.instance.isRead(a.id);
       items.add(
@@ -154,7 +158,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
       );
     }
 
-    // Add Anime Comment & Birthday notifications
+  // Add Anime Comment & Birthday notifications
     for (final n in _commentsNotifs) {
       if (n.type == 'birthday') {
         items.add(
@@ -195,7 +199,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
       );
     }
 
-    // Add Chat Mentions
+  // Add Chat Mentions
     for (final m in _chatMentions) {
       items.add(
         UnifiedNotificationItem(
@@ -215,7 +219,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
       );
     }
 
-    // Add Chat Replies
+  // Add Chat Replies
     for (final r in _chatReplies) {
       items.add(
         UnifiedNotificationItem(
@@ -237,7 +241,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
       );
     }
 
-    // Sort chronologically (newest first)
+  // Sort chronologically (newest first)
     items.sort((a, b) {
       if (a.createdAt == null && b.createdAt == null) return 0;
       if (a.createdAt == null) return 1;
@@ -289,7 +293,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
 
       UniversalNotificationService.instance.refreshUnreadCounts();
 
-      // Automatically register avatars & resolve profile decorations for notification actors
+   // Automatically register avatars & resolve profile decorations for notification actors
       final usernames = <String?>{};
       for (final c in comments) {
         if (c.actorUsername != null && c.actorUsername!.isNotEmpty) {
@@ -347,17 +351,17 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
         content: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(CupertinoIcons.checkmark_circle_fill, color: Colors.white, size: 16),
-            SizedBox(width: 8),
-            Text('Semua notifikasi ditandai sudah dibaca', style: TextStyle(fontSize: 12.5)),
+            Icon(CupertinoIcons.checkmark_circle_fill, color: Colors.white, size: 18),
+            SizedBox(width: 10),
+            Text('Semua notifikasi ditandai sudah dibaca', style: TextStyle(fontSize: 13)),
           ],
         ),
-        backgroundColor: Colors.black.withValues(alpha: 0.9),
+        backgroundColor: Colors.black.withValues(alpha: 0.92),
         behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+        margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: Colors.white24, width: 0.8),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          side: const BorderSide(color: Colors.white24, width: AppMetrics.borderWidth),
         ),
         duration: const Duration(seconds: 2),
       ),
@@ -366,7 +370,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
 
   Future<void> _onCommentTap(CommentNotificationModel notif) async {
     HapticFeedback.lightImpact();
-    // ⚡ Hapus tanda belum dibaca seketika (optimistic update)
+  // Hapus tanda belum dibaca seketika (optimistic update)
     if (!notif.isRead) {
       if (mounted) {
         setState(() {
@@ -421,7 +425,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
 
   Future<void> _onMentionTap(ChatMentionItemModel m) async {
     HapticFeedback.lightImpact();
-    // ⚡ Hapus tanda belum dibaca seketika (optimistic update)
+  // Hapus tanda belum dibaca seketika (optimistic update)
     if (!m.isRead) {
       if (mounted) {
         setState(() {
@@ -450,7 +454,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
 
   Future<void> _onReplyTap(ChatReplyNotificationItemModel r) async {
     HapticFeedback.lightImpact();
-    // ⚡ Hapus tanda belum dibaca seketika (optimistic update)
+  // Hapus tanda belum dibaca seketika (optimistic update)
     if (!r.isRead) {
       if (mounted) {
         setState(() {
@@ -503,7 +507,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
 
   void _onBirthdayTap(CommentNotificationModel notif) {
     HapticFeedback.lightImpact();
-    // Optimistic mark as read
+  // Optimistic mark as read
     setState(() {
       final idx = _commentsNotifs.indexWhere((c) => c.id == notif.id);
       if (idx != -1) {
@@ -533,28 +537,44 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).brightness == Brightness.dark
-            ? const Color(0xFF1E1E24)
-            : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
-          children: [
-            Text('🎂 ', style: TextStyle(fontSize: 24)),
-            Text('Hari Ulang Tahun', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-          ],
-        ),
-        content: Text(
-          notif.message,
-          style: const TextStyle(fontSize: 14, height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Tutup', style: TextStyle(fontWeight: FontWeight.bold)),
+      builder: (ctx) {
+        final dialogDark = Theme.of(ctx).brightness == Brightness.dark;
+        return AlertDialog(
+          backgroundColor: dialogDark ? const Color(0xFF1A1A20) : Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
+            side: BorderSide(
+              color: dialogDark ? Colors.white12 : Colors.black12,
+              width: AppMetrics.borderWidth,
+            ),
           ),
-        ],
-      ),
+          titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 10),
+          contentPadding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
+          actionsPadding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
+          title: const Row(
+            children: [
+              Text('🎂 ', style: TextStyle(fontSize: 26)),
+              SizedBox(width: 4),
+              Text(
+                'Hari Ulang Tahun',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 19),
+              ),
+            ],
+          ),
+          content: Text(
+            notif.message,
+            style: const TextStyle(fontSize: 14.5, height: 1.45),
+          ),
+          actions: [
+            BubbleButton(
+              label: 'Tutup',
+              height: 44,
+              expanded: true,
+              onPressed: () => Navigator.of(ctx).pop(),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -565,9 +585,12 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
     final screenHeight = media.size.height;
     final bottomInset = media.padding.bottom;
 
-    final announcementUnread = _announcements.where((a) => !AnnouncementRepository.instance.isRead(a.id)).length;
+    final announcementUnread = _announcements
+        .where((a) => !AnnouncementRepository.instance.isRead(a.id))
+        .length;
     final commentUnread = _commentsNotifs.where((c) => !c.isRead).length;
-    final chatUnread = _chatMentions.where((m) => !m.isRead).length +
+    final chatUnread =
+        _chatMentions.where((m) => !m.isRead).length +
         _chatReplies.where((r) => !r.isRead).length;
     final totalUnread = announcementUnread + commentUnread + chatUnread;
 
@@ -577,254 +600,221 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
       height: screenHeight * 0.88,
       padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF111113) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        color: isDark ? const Color(0xFF111115) : const Color(0xFFF7F7FA),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppMetrics.sheetRadius),
+        ),
         border: Border(
           top: BorderSide(
             color: isDark ? Colors.white12 : Colors.black12,
-            width: 0.8,
+            width: AppMetrics.borderWidth,
           ),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.7 : 0.2),
-            blurRadius: 24,
-            offset: const Offset(0, -6),
+            color: Colors.black.withValues(alpha: isDark ? 0.72 : 0.2),
+            blurRadius: 8,
+            offset: const Offset(0, -8),
           ),
         ],
       ),
       child: Column(
         children: [
-          // Drag Handle Pill
+     // Drag Handle Pill
           Center(
             child: Container(
-              margin: const EdgeInsets.only(top: 10, bottom: 6),
-              width: 36,
-              height: 4,
+              margin: const EdgeInsets.only(top: 12, bottom: 8),
+              width: 44,
+              height: 5,
               decoration: BoxDecoration(
                 color: isDark ? Colors.white24 : Colors.black26,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
             ),
           ),
 
-          // Header: Title & Actions
+     // Header: Floating Bubble Title & Actions
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 4, 14, 8),
+            padding: const EdgeInsets.fromLTRB(16, 2, 12, 10),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Title with Notification Bell
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.06),
-                      ),
-                      child: Icon(
-                        CupertinoIcons.bell_fill,
-                        size: 16,
-                        color: isDark ? Colors.white : Colors.black,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Notifikasi',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                        color: isDark ? Colors.white : Colors.black,
-                      ),
-                    ),
-                    if (totalUnread > 0) ...[
-                      const SizedBox(width: 8),
+        // Circular Bell Bubble + Title + Unread Pill
+                Expanded(
+                  child: Row(
+                    children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        width: AppMetrics.iconButtonSize,
+                        height: AppMetrics.iconButtonSize,
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white : Colors.black,
-                          borderRadius: BorderRadius.circular(10),
+                          shape: BoxShape.circle,
+                          color: isDark
+                              ? const Color(0xFF1D1D24)
+                              : Colors.white,
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : Colors.black.withValues(alpha: 0.08),
+                            width: AppMetrics.borderWidth,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(
+                                alpha: isDark ? 0.28 : 0.06,
+                              ),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
-                        child: Text(
-                          totalUnread > 99 ? '99+' : '$totalUnread baru',
-                          style: TextStyle(
-                            color: isDark ? Colors.black : Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.2,
+                        child: Center(
+                          child: Icon(
+                            CupertinoIcons.bell_fill,
+                            size: AppMetrics.iconSize,
+                            color: isDark ? Colors.white : Colors.black,
                           ),
                         ),
                       ),
-                    ],
-                  ],
-                ),
-
-                // Top Right Action Buttons
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Mark All As Read Button
-                    if (totalUnread > 0)
-                      GestureDetector(
-                        onTap: _markAllAsRead,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                          margin: const EdgeInsets.only(right: 6),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: Text(
+                          'Notifikasi',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
+                        ),
+                      ),
+                      if (totalUnread > 0) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.06),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: isDark ? Colors.white24 : Colors.black12,
-                              width: 0.6,
+                            color: isDark ? Colors.white : Colors.black,
+                            borderRadius: BorderRadius.circular(
+                              AppMetrics.pillRadius,
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                CupertinoIcons.checkmark_alt,
-                                size: 12,
-                                color: isDark ? Colors.white : Colors.black,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Tandai dibaca',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : Colors.black,
-                                ),
-                              ),
-                            ],
+                          child: Text(
+                            totalUnread > 99 ? '99+ baru' : '$totalUnread baru',
+                            style: TextStyle(
+                              color: isDark ? Colors.black : Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.2,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
+                    ],
+                  ),
+                ),
 
-                    // Notification Settings Button
-                    GestureDetector(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        OneSignalService.showPreferenceModal(context).then((_) {
-                          if (mounted) setState(() {});
-                        });
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        margin: const EdgeInsets.only(right: 8),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                        ),
-                        child: Icon(
-                          CupertinoIcons.gear_alt_fill,
-                          size: 15,
-                          color: isDark ? Colors.white70 : Colors.black87,
-                        ),
-                      ),
-                    ),
-
-                    // Close Button
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                        ),
-                        child: Icon(
-                          CupertinoIcons.xmark,
-                          size: 15,
-                          color: isDark ? Colors.white70 : Colors.black87,
-                        ),
-                      ),
-                    ),
-                  ],
+        // Top Right Circular Bubble Actions
+                if (totalUnread > 0)
+                  BubbleIconButton(
+                    icon: CupertinoIcons.checkmark_alt_circle_fill,
+                    tooltip: 'Tandai semua dibaca',
+                    onPressed: _markAllAsRead,
+                  ),
+                BubbleIconButton(
+                  icon: CupertinoIcons.gear_alt_fill,
+                  tooltip: 'Pengaturan Notifikasi Push',
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    OneSignalService.showPreferenceModal(context).then((_) {
+                      if (mounted) setState(() {});
+                    });
+                  },
+                ),
+                BubbleIconButton(
+                  icon: CupertinoIcons.xmark,
+                  tooltip: 'Tutup',
+                  onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
           ),
 
-          // Notification Permission Prompt Card (if disabled)
+     // Notification Permission Prompt Card (if disabled)
           if (!OneSignalService.instance.hasNotificationPermission)
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E1E22) : const Color(0xFFF2F2F7),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                  width: 0.8,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFFFF9500).withValues(alpha: 0.15),
-                    ),
-                    child: const Icon(CupertinoIcons.bell_fill, color: Color(0xFFFF9500), size: 16),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Izin Notifikasi HP Belum Aktif',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : Colors.black87,
-                          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+              child: BubbleCard(
+                padding: const EdgeInsets.all(14),
+                radius: AppMetrics.cardRadius,
+                child: Row(
+                  children: [
+                    Container(
+                      width: AppMetrics.iconButtonSize,
+                      height: AppMetrics.iconButtonSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: const Color(0xFFFF9500).withValues(alpha: 0.16),
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          CupertinoIcons.bell_fill,
+                          color: Color(0xFFFF9500),
+                          size: 20,
                         ),
-                        const SizedBox(height: 1),
-                        Text(
-                          'Aktifkan agar update episode & pengumuman muncul di HP.',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            color: isDark ? Colors.white60 : Colors.black54,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    color: isDark ? Colors.white : Colors.black,
-                    borderRadius: BorderRadius.circular(10),
-                    minimumSize: const Size(0, 30),
-                    onPressed: () async {
-                      HapticFeedback.lightImpact();
-                      await OneSignalService.instance.promptNotificationPermission();
-                      if (mounted) setState(() {});
-                    },
-                    child: Text(
-                      'Aktifkan',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.black : Colors.white,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Izin Notifikasi HP Belum Aktif',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Aktifkan agar update episode & pengumuman muncul di HP.',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              height: 1.3,
+                              color: isDark ? Colors.white60 : Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    BubbleButton(
+                      label: 'Aktifkan',
+                      height: AppMetrics.compactHeight,
+                      fontSize: 12.5,
+                      onPressed: () async {
+                        HapticFeedback.lightImpact();
+                        await OneSignalService.instance
+                            .promptNotificationPermission();
+                        if (mounted) setState(() {});
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
 
-          // Horizontal Segment Filter Tabs (Semua, Pengumuman, Komen Anime, Chat Umum)
+     // Horizontal Segment Filter Pills (Semua, Pengumuman, Komen Anime, Chat Umum)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            padding: const EdgeInsets.fromLTRB(0, 4, 0, 12),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 children: [
                   _buildFilterTab(
@@ -875,32 +865,29 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
             ),
           ),
 
-          // Notification Feed List
+     // Notification Feed List
           Expanded(
             child: _loading
                 ? const Center(
-                    child: CupertinoActivityIndicator(radius: 13),
+                    child: CupertinoActivityIndicator(radius: 14),
                   )
                 : items.isEmpty
                     ? _buildEmptyState(isDark)
                     : RefreshIndicator(
                         onRefresh: _loadAll,
                         color: isDark ? Colors.white : Colors.black,
-                        backgroundColor: isDark ? const Color(0xFF1E1E22) : Colors.white,
+                        backgroundColor:
+                            isDark ? AppColors.darkSurface : Colors.white,
                         child: ListView.separated(
                           physics: const AlwaysScrollableScrollPhysics(
                             parent: BouncingScrollPhysics(),
                           ),
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                           itemCount: items.length,
-                          separatorBuilder: (_, __) => Divider(
-                            height: 1,
-                            thickness: 0.6,
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.08)
-                                : Colors.black.withValues(alpha: 0.06),
-                          ),
-                          itemBuilder: (ctx, i) => _buildNotificationTile(items[i], isDark),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (ctx, i) =>
+                              _buildNotificationTile(items[i], isDark),
                         ),
                       ),
           ),
@@ -916,64 +903,71 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
     required VoidCallback onTap,
     required bool isDark,
   }) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
+    return BouncyTap(
+      scaleDown: 0.94,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: AppMetrics.compactHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (isDark ? Colors.white : Colors.black)
+              : (isDark ? const Color(0xFF1C1C23) : Colors.white),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+          border: Border.all(
             color: isSelected
                 ? (isDark ? Colors.white : Colors.black)
-                : (isDark ? const Color(0xFF1A1A1E) : const Color(0xFFF0F0F2)),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected
-                  ? (isDark ? Colors.white : Colors.black)
-                  : (isDark ? Colors.white12 : Colors.black12),
-              width: 0.8,
-            ),
+                : (isDark
+                    ? Colors.white.withValues(alpha: 0.14)
+                    : Colors.black.withValues(alpha: 0.08)),
+            width: AppMetrics.borderWidth,
           ),
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
+          boxShadow: isSelected
+              ? (isDark ? AppMetrics.softShadow : AppMetrics.lightSoftShadow)
+              : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: AppMetrics.compactFontSize,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                letterSpacing: -0.2,
+                color: isSelected
+                    ? (isDark ? Colors.black : Colors.white)
+                    : (isDark ? Colors.white70 : Colors.black87),
+              ),
+            ),
+            if (count > 0) ...[
+              const SizedBox(width: 7),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 7,
+                  vertical: 2.5,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? (isDark ? Colors.black : Colors.white)
+                      : (isDark ? Colors.white : Colors.black),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                ),
+                child: Text(
+                  count > 99 ? '99+' : '$count',
                   style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    letterSpacing: -0.2,
+                    fontSize: 10.5,
                     color: isSelected
-                        ? (isDark ? Colors.black : Colors.white)
-                        : (isDark ? Colors.white70 : Colors.black87),
+                        ? (isDark ? Colors.white : Colors.black)
+                        : (isDark ? Colors.black : Colors.white),
+                    fontWeight: FontWeight.w800,
+                    height: 1.0,
                   ),
                 ),
-                if (count > 0) ...[
-                  const SizedBox(width: 5),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? (isDark ? Colors.black : Colors.white)
-                          : (isDark ? Colors.white : Colors.black),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      count > 99 ? '99+' : '$count',
-                      style: TextStyle(
-                        fontSize: 9,
-                        color: isSelected
-                            ? (isDark ? Colors.white : Colors.black)
-                            : (isDark ? Colors.black : Colors.white),
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -983,55 +977,71 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
     return RefreshIndicator(
       onRefresh: _loadAll,
       color: isDark ? Colors.white : Colors.black,
-      backgroundColor: isDark ? const Color(0xFF1E1E22) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
         children: [
-          const SizedBox(height: 70),
+          const SizedBox(height: 68),
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  width: 84,
+                  height: 84,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04),
+                    color: isDark
+                        ? const Color(0xFF1C1C23)
+                        : Colors.white,
                     border: Border.all(
                       color: isDark ? Colors.white12 : Colors.black12,
-                      width: 1,
+                      width: AppMetrics.borderWidth,
+                    ),
+                    boxShadow: isDark
+                        ? AppMetrics.softShadow
+                        : AppMetrics.lightSoftShadow,
+                  ),
+                  child: Center(
+                    child: Icon(
+                      CupertinoIcons.bell_slash,
+                      size: 36,
+                      color: isDark ? Colors.white54 : Colors.black45,
                     ),
                   ),
-                  child: Icon(
-                    CupertinoIcons.bell_slash,
-                    size: 38,
-                    color: isDark ? Colors.white38 : Colors.black38,
-                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 Text(
                   'Belum Ada Notifikasi',
                   style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
                     color: isDark ? Colors.white : Colors.black87,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 42),
                   child: Text(
                     'Semua balasan komentar anime, sebutan (@mention), dan pesan chat umum akan masuk ke sini.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 12,
-                      height: 1.4,
-                      color: isDark ? Colors.white38 : Colors.black45,
+                      fontSize: 13,
+                      height: 1.45,
+                      color: isDark ? Colors.white54 : Colors.black54,
                     ),
                   ),
+                ),
+                const SizedBox(height: 18),
+                BubbleButton(
+                  label: 'Muat Ulang',
+                  icon: CupertinoIcons.refresh,
+                  variant: BubbleButtonVariant.secondary,
+                  height: 44,
+                  onPressed: _loadAll,
                 ),
               ],
             ),
@@ -1072,47 +1082,64 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
         break;
     }
 
-    final contentWidget = Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => _onItemTap(item),
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-          decoration: BoxDecoration(
-            color: item.isRead
-                ? Colors.transparent
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.black.withValues(alpha: 0.04)),
-            borderRadius: BorderRadius.circular(14),
+    final cardBg = isDark
+        ? (item.isRead ? const Color(0xFF17171D) : const Color(0xFF202028))
+        : (item.isRead ? Colors.white : const Color(0xFFFFFFFF));
+
+    final cardBorder = isDark
+        ? Colors.white.withValues(alpha: item.isRead ? 0.08 : 0.18)
+        : Colors.black.withValues(alpha: item.isRead ? 0.06 : 0.14);
+
+    final contentWidget = BouncyTap(
+      scaleDown: 0.985,
+      onTap: () => _onItemTap(item),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: cardBg,
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          border: Border.all(
+            color: cardBorder,
+            width: AppMetrics.borderWidth,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Actor Avatar with Decorated Frame & Mini Corner Badge
-              if (item.type == UnifiedNotifType.announcement)
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
-                    border: Border.all(
-                      color: isDark ? Colors.white24 : Colors.black12,
-                      width: 0.8,
-                    ),
+          boxShadow: isDark
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.25),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
                   ),
-                  child: Center(
-                    child: Icon(
-                      CupertinoIcons.speaker_2_fill,
-                      size: 18,
-                      color: isDark ? Colors.white : Colors.black87,
-                    ),
+                ]
+              : AppMetrics.lightSoftShadow,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+      // Actor Avatar with Decorated Frame & Corner Badge
+            if (item.type == UnifiedNotifType.announcement)
+              Container(
+                width: AppMetrics.iconButtonSize,
+                height: AppMetrics.iconButtonSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isDark
+                      ? AppColors.darkSurfaceAlt
+                      : AppColors.lightSurfaceAlt,
+                  border: Border.all(
+                    color: isDark ? Colors.white24 : Colors.black12,
+                    width: AppMetrics.borderWidth,
                   ),
-                )
-              else
-                GestureDetector(
+                ),
+                child: Center(
+                  child: Icon(
+                    CupertinoIcons.speaker_2_fill,
+                    size: AppMetrics.iconSize,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+              )
+            else
+              GestureDetector(
                 onTap: () {
                   if (item.actorUsername != null &&
                       item.actorUsername!.isNotEmpty &&
@@ -1126,17 +1153,23 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                 },
                 child: Builder(
                   builder: (context) {
-                    final decor = UserDecorResolver.instance.get(item.actorUsername);
-                    final rawAvatar = (item.actorAvatar != null && item.actorAvatar!.isNotEmpty)
+                    final decor = UserDecorResolver.instance.get(
+                      item.actorUsername,
+                    );
+                    final rawAvatar =
+                        (item.actorAvatar != null &&
+                            item.actorAvatar!.isNotEmpty)
                         ? item.actorAvatar
                         : decor?.avatarUrl;
-                    final resolvedAvatarUrl = UserModel.normalizeAvatarUrl(rawAvatar);
+                    final resolvedAvatarUrl = UserModel.normalizeAvatarUrl(
+                      rawAvatar,
+                    );
 
                     return Stack(
                       clipBehavior: Clip.none,
                       children: [
                         DecoratedAvatar(
-                          radius: 20,
+                          radius: 22,
                           avatarUrl: resolvedAvatarUrl,
                           decorationUrl: decor?.decorationUrl,
                           decorationCode: decor?.decorationCode,
@@ -1145,27 +1178,36 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                           offsetY: decor?.decorationOffsetY ?? 0,
                           fallbackName: item.actorUsername?.isNotEmpty == true
                               ? item.actorUsername!
-                              : (item.type == UnifiedNotifType.birthday ? 'Moko' : 'User'),
-                          borderColor: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
-                          borderWidth: 0.5,
+                              : (item.type == UnifiedNotifType.birthday
+                                  ? 'Moko'
+                                  : 'User'),
+                          borderColor: isDark
+                              ? AppColors.darkSurfaceAlt
+                              : AppColors.lightSurfaceAlt,
+                          borderWidth: 0.8,
                         ),
                         Positioned(
                           bottom: -2,
                           right: -2,
                           child: Container(
-                            padding: const EdgeInsets.all(3.5),
+                            width: 20,
+                            height: 20,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: isDark ? Colors.white : Colors.black,
                               border: Border.all(
-                                color: isDark ? const Color(0xFF111113) : Colors.white,
-                                width: 1.5,
+                                color: isDark
+                                    ? const Color(0xFF17171D)
+                                    : Colors.white,
+                                width: 1.8,
                               ),
                             ),
-                            child: Icon(
-                              badgeIcon,
-                              size: 8,
-                              color: isDark ? Colors.black : Colors.white,
+                            child: Center(
+                              child: Icon(
+                                badgeIcon,
+                                size: 10,
+                                color: isDark ? Colors.black : Colors.white,
+                              ),
                             ),
                           ),
                         ),
@@ -1174,160 +1216,173 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                   },
                 ),
               ),
-              const SizedBox(width: 12),
+            const SizedBox(width: 14),
 
-              // Notification Content Body
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Top Row: Category Tag, Subtitle Context & Relative Timestamp
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? Colors.white.withValues(alpha: 0.12)
-                                : Colors.black.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(4),
+      // Notification Content Body
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+         // Top Row: Category Pill, Subtitle Context & Relative Timestamp
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 3.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.12)
+                              : Colors.black.withValues(alpha: 0.07),
+                          borderRadius: BorderRadius.circular(
+                            AppMetrics.pillRadius,
                           ),
+                        ),
+                        child: Text(
+                          categoryLabel,
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.1,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
+                        ),
+                      ),
+                      if (item.subtitle != null &&
+                          item.subtitle!.isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
                           child: Text(
-                            categoryLabel,
+                            item.subtitle!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.2,
-                              color: isDark ? Colors.white : Colors.black,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: isDark ? Colors.white54 : Colors.black54,
                             ),
                           ),
                         ),
-                        if (item.subtitle != null && item.subtitle!.isNotEmpty) ...[
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              item.subtitle!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w500,
-                                color: isDark ? Colors.white54 : Colors.black54,
+                      ],
+                      const Spacer(),
+                      const SizedBox(width: 6),
+                      Text(
+                        AppDateUtils.formatTimeAgo(item.rawCreatedAt),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: isDark ? Colors.white38 : Colors.black45,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 7),
+
+         // Actor Name & Action Title
+                  RichText(
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    text: TextSpan(
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        color: isDark ? Colors.white : Colors.black87,
+                        height: 1.32,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: item.actorUsername ?? 'Seseorang',
+                          style: const TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        if (item.isActorVerified)
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 4, right: 3),
+                              child: Icon(
+                                CupertinoIcons.checkmark_seal_fill,
+                                size: 13,
+                                color: isDark ? Colors.white : Colors.black,
                               ),
                             ),
                           ),
-                        ],
-                        const Spacer(),
-                        Text(
-                          AppDateUtils.formatTimeAgo(item.rawCreatedAt),
+                        TextSpan(
+                          text: ' ${item.title}',
                           style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                            color: isDark ? Colors.white38 : Colors.black38,
+                            fontWeight: FontWeight.w400,
+                            color: isDark ? Colors.white70 : Colors.black54,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 5),
+                  ),
 
-                    // Actor Name & Action Title
-                    RichText(
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      text: TextSpan(
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: isDark ? Colors.white : Colors.black87,
-                          height: 1.25,
+         // Preview Text Bubble (if available)
+                  if (item.previewText != null &&
+                      item.previewText!.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.06)
+                            : Colors.black.withValues(alpha: 0.04),
+                        borderRadius: BorderRadius.circular(
+                          AppMetrics.tileRadius,
                         ),
-                        children: [
-                          TextSpan(
-                            text: item.actorUsername ?? 'Seseorang',
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                          if (item.isActorVerified)
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.middle,
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 3, right: 3),
-                                child: Icon(
-                                  CupertinoIcons.checkmark_seal_fill,
-                                  size: 12,
-                                  color: isDark ? Colors.white : Colors.black,
-                                ),
-                              ),
-                            ),
-                          TextSpan(
-                            text: ' ${item.title}',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w400,
-                              color: isDark ? Colors.white70 : Colors.black54,
-                            ),
-                          ),
-                        ],
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.08)
+                              : Colors.black.withValues(alpha: 0.05),
+                          width: AppMetrics.borderWidth,
+                        ),
+                      ),
+                      child: Text(
+                        item.previewText!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.35,
+                          color: isDark ? Colors.white70 : Colors.black87,
+                        ),
                       ),
                     ),
+                  ],
+                ],
+              ),
+            ),
 
-                    // Preview Text Bubble (if available)
-                    if (item.previewText != null && item.previewText!.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? Colors.white.withValues(alpha: 0.05)
-                              : Colors.black.withValues(alpha: 0.035),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border(
-                            left: BorderSide(
-                              color: isDark ? Colors.white30 : Colors.black26,
-                              width: 2.2,
-                            ),
-                          ),
-                        ),
-                        child: Text(
-                          item.previewText!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontStyle: FontStyle.italic,
-                            height: 1.25,
-                            color: isDark ? Colors.white70 : Colors.black87,
-                          ),
-                        ),
-                      ),
-                    ],
+      // Unread Dot Indicator
+            if (!item.isRead) ...[
+              const SizedBox(width: 10),
+              Container(
+                margin: const EdgeInsets.only(top: 6),
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isDark ? Colors.white : Colors.black,
+                  boxShadow: [
+                    BoxShadow(
+                      color: (isDark ? Colors.white : Colors.black)
+                          .withValues(alpha: 0.45),
+                      blurRadius: 6,
+                    ),
                   ],
                 ),
               ),
-
-              // Unread Dot Indicator
-              if (!item.isRead) ...[
-                const SizedBox(width: 8),
-                Container(
-                  margin: const EdgeInsets.only(top: 8),
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isDark ? Colors.white : Colors.black,
-                    boxShadow: [
-                      BoxShadow(
-                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.4),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
             ],
-          ),
+          ],
         ),
       ),
     );
 
-    // Swipe-to-delete for comment notifications
+  // Swipe-to-delete for comment notifications
     if (item.isComment) {
       final commentNotif = item.originalObject as CommentNotificationModel;
       return Dismissible(
@@ -1335,15 +1390,15 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
         direction: DismissDirection.endToStart,
         background: Container(
           alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20),
+          padding: const EdgeInsets.only(right: 22),
           decoration: BoxDecoration(
             color: isDark ? Colors.white12 : Colors.black12,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           ),
           child: Icon(
-            CupertinoIcons.trash,
+            CupertinoIcons.trash_fill,
             color: isDark ? Colors.white : Colors.black,
-            size: 18,
+            size: 20,
           ),
         ),
         onDismissed: (_) => _deleteCommentNotif(commentNotif),

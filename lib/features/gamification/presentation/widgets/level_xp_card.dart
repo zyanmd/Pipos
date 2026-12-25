@@ -133,7 +133,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7),
+          color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
@@ -243,7 +243,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
                           fontSize: 14.5,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.3,
-                          color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                          color: isDark ? Colors.white : AppColors.darkSurface,
                         ),
                       ),
                       const SizedBox(height: 1),

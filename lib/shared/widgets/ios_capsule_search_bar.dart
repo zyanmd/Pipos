@@ -1,15 +1,16 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/theme/app_metrics.dart';
 
 /// True iOS Native Search Bar matching:
-/// [ 🔍  Search query...      ✕ ]   Cancel
+/// [  Search query...    ]  Cancel
 ///
 /// Features:
 /// - Capsule pill container (border radius 22, height ~42)
-/// - Inside leading: iOS Search magnifying glass icon [🔍]
+/// - Inside leading: iOS Search magnifying glass icon []
 /// - Inside body: Clean Cupertino text input
-/// - Inside trailing: Circle clear button [✕] when text is not empty
+/// - Inside trailing: Circle clear button [] when text is not empty
 /// - Outside trailing: iOS blue "Cancel" button (optional, default true)
 class IosCapsuleSearchBar extends StatefulWidget {
   final TextEditingController controller;
@@ -43,7 +44,7 @@ class IosCapsuleSearchBar extends StatefulWidget {
     this.autoFocus = false,
     this.trailing,
     this.backgroundColor,
-    this.height = 42,
+    this.height = AppMetrics.controlHeight,
     this.cursorColor,
   });
 
@@ -74,12 +75,12 @@ class _IosCapsuleSearchBarState extends State<IosCapsuleSearchBar> {
 
     final capsuleBg = widget.backgroundColor ??
         (isDark
-            ? const Color(0xFF1C1C1E) // iOS Dark Search Field Background
-            : const Color(0xFFE5E5EA)); // iOS Light Search Field Background
+            ? const Color(0xFF1C1628)
+            : Colors.white);
 
     final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.04);
+        ? Colors.white.withValues(alpha: 0.12)
+        : Colors.black.withValues(alpha: 0.08);
 
     final iconColor = isDark
         ? Colors.white.withValues(alpha: 0.65)
@@ -94,27 +95,27 @@ class _IosCapsuleSearchBarState extends State<IosCapsuleSearchBar> {
         ? Colors.white.withValues(alpha: 0.40)
         : const Color(0xFF8E8E93);
 
-    final cancelBtnColor = widget.cancelColor ?? const Color(0xFF0A84FF); // iOS System Blue
+    final cancelBtnColor = widget.cancelColor ?? const Color(0xFFFFB43A); // iOS System Blue
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // ── 1. THE CAPSULE SEARCH FIELD ──
+    // ── 1. THE CAPSULE SEARCH FIELD ──
         Expanded(
           child: Container(
             height: widget.height,
             decoration: BoxDecoration(
               color: capsuleBg,
-              borderRadius: BorderRadius.circular(widget.height / 2),
+              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               border: Border.all(
                 color: borderColor,
-                width: 0.8,
+                width: AppMetrics.borderWidth,
               ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Inside Leading: Magnifying Glass [🔍]
+        // Inside Leading: Magnifying Glass []
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
@@ -127,20 +128,20 @@ class _IosCapsuleSearchBarState extends State<IosCapsuleSearchBar> {
                     padding: const EdgeInsets.only(left: 12, right: 8),
                     child: Icon(
                       CupertinoIcons.search,
-                      size: 19,
+                      size: 21,
                       color: iconColor,
                     ),
                   ),
                 ),
 
-                // Middle: Text Field
+        // Middle: Text Field
                 Expanded(
                   child: TextField(
                     controller: widget.controller,
                     focusNode: widget.focusNode,
                     autofocus: widget.autoFocus,
                     textInputAction: TextInputAction.search,
-                    cursorColor: widget.cursorColor ?? const Color(0xFF0A84FF),
+                    cursorColor: widget.cursorColor ?? const Color(0xFFFFB43A),
                     cursorWidth: 2.0,
                     cursorRadius: const Radius.circular(1.5),
                     style: TextStyle(
@@ -173,7 +174,7 @@ class _IosCapsuleSearchBarState extends State<IosCapsuleSearchBar> {
                   ),
                 ),
 
-                // Inside Trailing: Clear Button [✕]
+        // Inside Trailing: Clear Button []
                 if (widget.controller.text.isNotEmpty)
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
@@ -202,7 +203,7 @@ class _IosCapsuleSearchBarState extends State<IosCapsuleSearchBar> {
           ),
         ),
 
-        // ── 2. OUTSIDE TRAILING: CANCEL BUTTON ──
+    // ── 2. OUTSIDE TRAILING: CANCEL BUTTON ──
         if (widget.showCancelButton) ...[
           const SizedBox(width: 12),
           GestureDetector(

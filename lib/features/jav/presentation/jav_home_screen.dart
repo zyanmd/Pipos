@@ -38,7 +38,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
   bool _hasMore = true;
   String? _errorMessage;
 
-  // Filters
+ // Filters
   int _selectedFilterIndex = 0;
   final List<_FilterItem> _filterItems = const [
     _FilterItem(label: '🔥 Rekomendasi', type: null, isHome: true),
@@ -202,7 +202,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
 
   void _openActressDetail(JavActressModel actress) {
     HapticFeedback.lightImpact();
-    // Extract slug from URL if needed
+  // Extract slug from URL if needed
     var slug = actress.url.replaceAll(RegExp(r'.*\/actress\/'), '').replaceAll(RegExp(r'\/.*'), '').trim();
     if (slug.isEmpty) {
       slug = actress.name.toLowerCase().replaceAll(RegExp(r'\s+'), '-');
@@ -223,9 +223,9 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0D0D12) : const Color(0xFFF2F2F7);
+    final bg = isDark ? const Color(0xFF1C1628) : AppColors.lightBackground;
     final cardBg = isDark ? const Color(0xFF16161F) : Colors.white;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF1A1A1F);
+    final textPrimary = isDark ? Colors.white : const Color(0xFF221A33);
     final textMuted = isDark ? Colors.white60 : const Color(0xFF8E8E93);
 
     if (!AdultContentService.instance.is18Unlocked) {
@@ -244,7 +244,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
       );
     }
 
-    // Hero slider items
+  // Hero slider items
     final sliderItems = _featuredVideos.map((v) {
       return FeaturedContentItem(
         title: v.title,
@@ -257,7 +257,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
         badge: v.quality.isNotEmpty ? v.quality : 'FHD',
         actionIcon: CupertinoIcons.play_fill,
         actionLabel: 'Watch',
-        accentColor: const Color(0xFFFF2D55),
+        accentColor: const Color(0xFFFFB43A),
         onTap: () {
           Navigator.push(
             context,
@@ -275,117 +275,204 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
         controller: _scrollController,
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
         slivers: [
-          // ── 1. iOS LARGE TITLE APP BAR (Matches AnimeHomeScreen) ──
+     // ── 1. FLOATING BUBBLE APP BAR (Matches ComicHomeScreen) ──
           SliverAppBar(
-            expandedHeight: 112,
+            toolbarHeight: 62,
+            floating: true,
             pinned: true,
-            stretch: true,
-            backgroundColor: isDark
-                ? AppColors.iosBackgroundDark.withValues(alpha: 0.88)
-                : AppColors.iosBackgroundLight.withValues(alpha: 0.88),
+            backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
-            leading: CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: () => Navigator.of(context).pop(),
-              child: Icon(CupertinoIcons.back, color: textPrimary),
-            ),
-            flexibleSpace: LayoutBuilder(
-              builder: (ctx, c) {
-                final shrink = 1 -
-                    ((c.maxHeight - kToolbarHeight) / (112 - kToolbarHeight))
-                        .clamp(0.0, 1.0);
-                final isShrunk = shrink > 0.6;
-                return FlexibleSpaceBar(
-                  centerTitle: isShrunk,
-                  titlePadding: EdgeInsets.only(
-                    left: isShrunk ? 0 : 48,
-                    right: isShrunk ? 0 : 16,
-                    bottom: isShrunk ? 13 : 12,
-                  ),
-                  title: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'JAV',
-                        style: TextStyle(
-                          fontSize: isShrunk ? 17 : 32,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: isShrunk ? -0.4 : -0.8,
-                          color: textPrimary,
-                        ),
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            automaticallyImplyLeading: false,
+            leadingWidth: 58,
+            leading: Padding(
+              padding: const EdgeInsets.only(left: 10),
+              child: Center(
+                child: BouncyTap(
+                  scaleDown: 0.88,
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
                       ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFF2D55),
-                          borderRadius: BorderRadius.circular(6),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
                         ),
-                        child: const Text(
-                          '18+',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            actions: [
-              // Reels quick button
-              BouncyTap(
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  Navigator.of(context, rootNavigator: true).push(
-                    CupertinoPageRoute(
-                      builder: (_) => JavReelsScreen(initialVideos: _reels),
+                      ],
                     ),
-                  );
-                },
-                child: Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E1E26) : Colors.black.withValues(alpha: 0.05),
-                    shape: BoxShape.circle,
+                    child: Center(
+                      child: Icon(CupertinoIcons.back, size: 20, color: textPrimary),
+                    ),
                   ),
-                  child: const Icon(CupertinoIcons.play_rectangle_fill, size: 20, color: Color(0xFFFF2D55)),
                 ),
               ),
-              // Search button
-              BouncyTap(
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  Navigator.push(
-                    context,
-                    CupertinoPageRoute(
-                      builder: (_) => const JavSearchScreen(),
-                    ),
-                  );
-                },
-                child: Container(
-                  margin: const EdgeInsets.only(right: 14),
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E1E26) : Colors.black.withValues(alpha: 0.05),
-                    shape: BoxShape.circle,
+            ),
+            titleSpacing: 4,
+            title: Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                      : Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.14)
+                        : Colors.black.withValues(alpha: 0.08),
+                    width: 1.0,
                   ),
-                  child: Icon(CupertinoIcons.search, size: 20, color: textPrimary),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'JAV',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        color: textPrimary,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFB43A),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: const Text(
+                        '18+',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+       // Reels quick button (Uniform 44x44 Circular Glass Bubble)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Center(
+                  child: BouncyTap(
+                    scaleDown: 0.88,
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      Navigator.of(context, rootNavigator: true).push(
+                        CupertinoPageRoute(
+                          builder: (_) => JavReelsScreen(initialVideos: _reels),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.black.withValues(alpha: 0.08),
+                          width: 1.0,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: Icon(
+                          CupertinoIcons.play_rectangle_fill,
+                          size: 20,
+                          color: Color(0xFFFFB43A),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+       // Search button (Uniform 44x44 Circular Glass Bubble)
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Center(
+                  child: BouncyTap(
+                    scaleDown: 0.88,
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      Navigator.push(
+                        context,
+                        CupertinoPageRoute(
+                          builder: (_) => const JavSearchScreen(),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isDark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.black.withValues(alpha: 0.08),
+                          width: 1.0,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Icon(CupertinoIcons.search, size: 20, color: textPrimary),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
 
-          // ── 2. PULL TO REFRESH ──
+     // ── 2. PULL TO REFRESH ──
           CupertinoSliverRefreshControl(
             onRefresh: _loadInitialData,
           ),
 
-          // ── 3. FEATURED HERO CAROUSEL (Top Slider) ──
+     // ── 3. FEATURED HERO CAROUSEL (Top Slider) ──
           if (_selectedFilterIndex == 0 && sliderItems.isNotEmpty)
             SliverToBoxAdapter(
               child: FeaturedContentSlider(
@@ -394,7 +481,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
               ),
             ),
 
-          // ── 4. QUICK NAV DISCOVERY BAR (Filter Pills) ──
+     // ── 4. QUICK NAV DISCOVERY BAR (Uniform Filter Pills) ──
           SliverToBoxAdapter(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -402,49 +489,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
               physics: const BouncingScrollPhysics(),
               child: Row(
                 children: [
-                  // Reels Pill
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: BouncyTap(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context, rootNavigator: true).push(
-                          CupertinoPageRoute(
-                            builder: (_) => JavReelsScreen(initialVideos: _reels),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFF2D55), Color(0xFFFF375F)],
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFFF2D55).withValues(alpha: 0.4),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(CupertinoIcons.play_rectangle_fill, size: 13, color: Colors.white),
-                            SizedBox(width: 5),
-                            Text(
-                              'Reels JAV',
-                              style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Filter Items
+         // Filter Items
                   ..._filterItems.asMap().entries.map((entry) {
                     final idx = entry.key;
                     final item = entry.value;
@@ -456,21 +501,26 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         onTap: () => _onFilterSelected(idx),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? const Color(0xFFFF2D55)
-                                : (isDark ? const Color(0xFF191922) : Colors.white),
-                            borderRadius: BorderRadius.circular(20),
+                                ? const Color(0xFFFFB43A)
+                                : (isDark ? const Color(0xFF1C1628) : Colors.white),
+                            borderRadius: BorderRadius.circular(999),
                             border: Border.all(
                               color: isSelected
                                   ? Colors.transparent
-                                  : (isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight),
+                                  : (isDark
+                                      ? Colors.white.withValues(alpha: 0.12)
+                                      : Colors.black.withValues(alpha: 0.08)),
+                              width: 1.0,
                             ),
                             boxShadow: isSelected
                                 ? [
                                     BoxShadow(
-                                      color: const Color(0xFFFF2D55).withValues(alpha: 0.35),
+                                      color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
                                       blurRadius: 8,
                                       offset: const Offset(0, 3),
                                     ),
@@ -481,8 +531,8 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                             item.label,
                             style: TextStyle(
                               color: isSelected ? Colors.white : textPrimary,
-                              fontSize: 12,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                              fontSize: 13,
+                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                             ),
                           ),
                         ),
@@ -494,7 +544,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
             ),
           ),
 
-          // ── 5. JAV REELS TRAY (Horizontal preview clips) ──
+     // ── 5. JAV REELS TRAY (Horizontal preview clips) ──
           if (_selectedFilterIndex == 0 && _reels.isNotEmpty)
             SliverToBoxAdapter(
               child: JavReelsTray(
@@ -503,25 +553,25 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
               ),
             ),
 
-          // ── 6. POPULAR ACTRESSES SECTION ──
+     // ── 6. POPULAR ACTRESSES SECTION ──
           if (_actresses.isNotEmpty && _selectedFilterIndex == 0)
             SliverToBoxAdapter(
               child: _buildActressesSection(isDark, cardBg, textPrimary, textMuted),
             ),
 
-          // ── 7. CATEGORIES SECTION ──
+     // ── 7. CATEGORIES SECTION ──
           if (_categories.isNotEmpty && _selectedFilterIndex == 0)
             SliverToBoxAdapter(
               child: _buildCategoriesSection(isDark, cardBg, textPrimary, textMuted),
             ),
 
-          // ── 8. SECTION TITLE FOR MAIN GRID ──
+     // ── 8. SECTION TITLE FOR MAIN GRID ──
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
               child: Row(
                 children: [
-                  const Icon(CupertinoIcons.film_fill, color: Color(0xFFFF2D55), size: 18),
+                  const Icon(CupertinoIcons.film_fill, color: Color(0xFFFFB43A), size: 18),
                   const SizedBox(width: 8),
                   Text(
                     _filterItems[_selectedFilterIndex].label,
@@ -537,7 +587,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
             ),
           ),
 
-          // ── 9. MAIN VIDEO GRID ──
+     // ── 9. MAIN VIDEO GRID ──
           if (_isLoading)
             SliverToBoxAdapter(
               child: SizedBox(
@@ -574,7 +624,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFF2D55),
+                            color: const Color(0xFFFFB43A),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: const Text(
@@ -608,7 +658,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
               ),
             ),
 
-          // ── 10. PAGINATION LOADING ──
+     // ── 10. PAGINATION LOADING ──
           if (_isLoadingMore)
             const SliverToBoxAdapter(
               child: Padding(
@@ -621,7 +671,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
     );
   }
 
-  // ── ACTRESSES HORIZONTAL SECTION ──
+ // ── ACTRESSES HORIZONTAL SECTION ──
   Widget _buildActressesSection(
     bool isDark,
     Color cardBg,
@@ -638,7 +688,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(CupertinoIcons.heart_fill, color: Color(0xFFFF2D55), size: 18),
+                  const Icon(CupertinoIcons.heart_fill, color: Color(0xFFFFB43A), size: 18),
                   const SizedBox(width: 8),
                   Text(
                     'Aktris Populer',
@@ -678,10 +728,10 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         height: 72,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFFF2D55), width: 2),
+                          border: Border.all(color: const Color(0xFFFFB43A), width: 2),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFF2D55).withValues(alpha: 0.35),
+                              color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
@@ -720,13 +770,14 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                 ),
               );
             },
-          ),
+cacheExtent: 400,
+),
         ),
       ],
     );
   }
 
-  // ── CATEGORIES SECTION ──
+ // ── CATEGORIES SECTION ──
   Widget _buildCategoriesSection(
     bool isDark,
     Color cardBg,
@@ -740,7 +791,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
           child: Row(
             children: [
-              const Icon(CupertinoIcons.square_grid_2x2_fill, color: Color(0xFFFF2D55), size: 18),
+              const Icon(CupertinoIcons.square_grid_2x2_fill, color: Color(0xFFFFB43A), size: 18),
               const SizedBox(width: 8),
               Text(
                 'Kategori & Genre',
@@ -796,13 +847,14 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                 ),
               );
             },
-          ),
+cacheExtent: 400,
+),
         ),
       ],
     );
   }
 
-  // ── MODERN VIDEO CARD ──
+ // ── MODERN VIDEO CARD ──
   Widget _buildVideoCard(
     JavVideoModel item,
     bool isDark,
@@ -837,7 +889,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Poster Thumbnail
+       // Poster Thumbnail
               Expanded(
                 child: Stack(
                   fit: StackFit.expand,
@@ -849,9 +901,9 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         memCacheWidth: 350,
                       )
                     else
-                      Container(color: isDark ? const Color(0xFF1F1F28) : const Color(0xFFE5E5EA)),
+                      Container(color: isDark ? const Color(0xFF1F1F28) : AppColors.lightSurfaceAlt),
 
-                    // Duration badge bottom right
+          // Duration badge bottom right
                     if (item.duration.isNotEmpty)
                       Positioned(
                         right: 6,
@@ -873,7 +925,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         ),
                       ),
 
-                    // Quality badge top left
+          // Quality badge top left
                     if (item.quality.isNotEmpty)
                       Positioned(
                         left: 6,
@@ -881,7 +933,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFF2D55),
+                            color: const Color(0xFFFFB43A),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -895,7 +947,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         ),
                       ),
 
-                    // Play preview icon hint
+          // Play preview icon hint
                     if (item.previewVideo.isNotEmpty)
                       Positioned(
                         right: 6,
@@ -908,7 +960,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                           ),
                           child: const Icon(
                             CupertinoIcons.play_circle_fill,
-                            color: Color(0xFFFF2D55),
+                            color: Color(0xFFFFB43A),
                             size: 15,
                           ),
                         ),
@@ -917,7 +969,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                 ),
               ),
 
-              // Title and views metadata
+       // Title and views metadata
               Padding(
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                 child: Column(
@@ -974,16 +1026,16 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: const Color(0xFFFF2D55).withValues(alpha: 0.12),
+                color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFFFF2D55).withValues(alpha: 0.3),
+                  color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
                   width: 2,
                 ),
               ),
               child: const Icon(
                 CupertinoIcons.lock_shield_fill,
-                color: Color(0xFFFF2D55),
+                color: Color(0xFFFFB43A),
                 size: 56,
               ),
             ),
@@ -992,7 +1044,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
               'Mode 18+ Terkunci',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                color: isDark ? Colors.white : AppColors.darkSurface,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -1017,13 +1069,13 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFFF2D55), Color(0xFFFF375F)],
+                    colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
                   ),
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFF2D55).withValues(alpha: 0.35),
-                      blurRadius: 14,
+                      color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                      blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
                   ],

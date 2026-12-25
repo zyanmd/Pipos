@@ -3,6 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
+import '../../../shared/widgets/glass_container.dart';
+import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../../shared/widgets/ios_capsule_search_bar.dart';
 import '../data/models/zpic_model.dart';
 import '../data/zpic_repository.dart';
@@ -62,40 +66,40 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.darkBackground : AppColors.lightBackground;
-    final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
+    final cardBg = isDark ? const Color(0xFF1C1628) : Colors.white;
     final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
-    return Scaffold(
-      backgroundColor: bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Modern Capsule Search Bar Header
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-              color: bg,
-              child: IosCapsuleSearchBar(
-                controller: _searchController,
-                hintText: 'Cari video di zPic...',
-                autoFocus: true,
-                onSubmitted: _performSearch,
-                onChanged: (_) => setState(() {}),
-                onClear: () {
-                  _searchController.clear();
-                  setState(() {
-                    _results.clear();
-                    _hasSearched = false;
-                  });
-                },
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(
+            children: [
+       // Modern Capsule Search Bar Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                child: IosCapsuleSearchBar(
+                  controller: _searchController,
+                  hintText: 'Cari video di zPic...',
+                  autoFocus: true,
+                  onSubmitted: _performSearch,
+                  onChanged: (_) => setState(() {}),
+                  onClear: () {
+                    _searchController.clear();
+                    setState(() {
+                      _results.clear();
+                      _hasSearched = false;
+                    });
+                  },
+                ),
               ),
-            ),
-            // Body Content
-            Expanded(
-              child: _buildBody(isDark, cardBg, textPrimary, textMuted),
-            ),
-          ],
+       // Body Content
+              Expanded(
+                child: _buildBody(isDark, cardBg, textPrimary, textMuted),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -125,12 +129,12 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(color: textMuted, fontSize: 13),
               ),
-              const SizedBox(height: 12),
-              CupertinoButton(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                color: isDark ? Colors.white24 : Colors.black12,
+              const SizedBox(height: 14),
+              BubbleButton(
+                label: 'Coba Lagi',
+                icon: CupertinoIcons.refresh,
+                height: 44,
                 onPressed: () => _performSearch(_searchController.text),
-                child: Text('Coba Lagi', style: TextStyle(color: textPrimary, fontSize: 13)),
               ),
             ],
           ),
@@ -140,11 +144,11 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
 
     if (!_hasSearched) {
       final suggestions = [
-        {'title': 'Trending', 'icon': '🔥', 'query': 'trending'},
-        {'title': 'Populer', 'icon': '⚡', 'query': 'populer'},
-        {'title': 'HD 1080p', 'icon': '✨', 'query': '1080p'},
-        {'title': 'Terbaru', 'icon': '🕒', 'query': 'terbaru'},
-        {'title': 'Shorts', 'icon': '🎬', 'query': 'shorts'},
+        {'title': 'Trending', 'icon': '', 'query': 'trending'},
+        {'title': 'Populer', 'icon': '', 'query': 'populer'},
+        {'title': 'HD 1080p', 'icon': '', 'query': '1080p'},
+        {'title': 'Terbaru', 'icon': '', 'query': 'terbaru'},
+        {'title': 'Shorts', 'icon': '', 'query': 'shorts'},
       ];
 
       return ListView(
@@ -154,24 +158,24 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
           Row(
             children: [
               Container(
-                width: 24,
-                height: 24,
+                width: 30,
+                height: 30,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.16),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   CupertinoIcons.flame_fill,
-                  size: 13,
+                  size: 15,
                   color: Color(0xFFF59E0B),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Text(
                 'Kategori Populer',
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
                   letterSpacing: -0.2,
                   color: isDark ? Colors.white : Colors.black87,
                 ),
@@ -180,75 +184,68 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
           ),
           const SizedBox(height: 12),
           Wrap(
-            spacing: 8,
+            spacing: 10,
             runSpacing: 10,
             children: suggestions.map((s) {
-              return Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    _searchController.text = s['query']!;
-                    _performSearch(s['query']!);
-                  },
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.12 : 0.08),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.28 : 0.20),
-                        width: 1,
-                      ),
+              return BouncyTap(
+                scaleDown: 0.94,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  _searchController.text = s['query']!;
+                  _performSearch(s['query']!);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.14 : 0.09),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                    border: Border.all(
+                      color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.30 : 0.22),
+                      width: AppMetrics.borderWidth,
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(s['icon']!, style: const TextStyle(fontSize: 13)),
-                        const SizedBox(width: 6),
-                        Text(
-                          s['title']!,
-                          style: TextStyle(
-                            color: isDark ? Colors.white : Colors.black87,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(s['icon']!, style: const TextStyle(fontSize: 14)),
+                      const SizedBox(width: 7),
+                      Text(
+                        s['title']!,
+                        style: TextStyle(
+                          color: isDark ? Colors.white : Colors.black87,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               );
             }).toList(),
           ),
-          const SizedBox(height: 26),
-          // Discovery Card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF14141E) : Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isDark ? const Color(0xFFF59E0B).withValues(alpha: 0.18) : Colors.black.withValues(alpha: 0.08),
-                width: 1,
-              ),
-            ),
+          const SizedBox(height: 24),
+     // Discovery Card
+          BubbleCard(
+            padding: const EdgeInsets.all(18),
+            radius: AppMetrics.cardRadius,
+            borderColor: isDark
+                ? const Color(0xFFF59E0B).withValues(alpha: 0.22)
+                : null,
             child: Row(
               children: [
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 46,
+                  height: 46,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
                     ),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
                   child: const Icon(
                     CupertinoIcons.sparkles,
                     color: Colors.white,
-                    size: 20,
+                    size: 22,
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -259,17 +256,18 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                       Text(
                         'Pencarian Video zPic',
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 14.5,
                           color: isDark ? Colors.white : Colors.black87,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
                       Text(
                         'Temukan ribuan klip dan video pilihan berdasarkan judul atau kata kunci.',
                         style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? Colors.white54 : Colors.black54,
+                          fontSize: 12.5,
+                          height: 1.4,
+                          color: isDark ? Colors.white60 : Colors.black54,
                         ),
                       ),
                     ],
@@ -335,7 +333,8 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
         final item = _results[index];
         return _buildVideoCard(item, isDark, cardBg, textPrimary, textMuted);
       },
-    );
+cacheExtent: 400,
+);
   }
 
   Widget _buildVideoCard(
@@ -345,7 +344,8 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
     Color textPrimary,
     Color textMuted,
   ) {
-    return GestureDetector(
+    return BouncyTap(
+      scaleDown: 0.96,
       onTap: () {
         HapticFeedback.selectionClick();
         Navigator.of(context).push(
@@ -357,16 +357,18 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
-            color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+            color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
           ),
+          boxShadow: isDark ? null : AppMetrics.lightSoftShadow,
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Thumbnail with aspect ratio
+      // Thumbnail with aspect ratio
             Expanded(
               child: Stack(
                 fit: StackFit.expand,
@@ -385,13 +387,18 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                       child: Icon(CupertinoIcons.play_rectangle, color: textMuted),
                     ),
                   ),
-                  // Play button overlay
+         // Play button overlay
                   Center(
                     child: Container(
-                      padding: const EdgeInsets.all(8),
+                      width: 42,
+                      height: 42,
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.55),
+                        color: Colors.black.withValues(alpha: 0.58),
                         shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.25),
+                          width: 1,
+                        ),
                       ),
                       child: const Icon(
                         CupertinoIcons.play_fill,
@@ -400,20 +407,20 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                       ),
                     ),
                   ),
-                  // NSFW badge
-                  if (item.isNsfw)
+         // Views overlay
+                  if (item.views.isNotEmpty)
                     Positioned(
-                      top: 6,
-                      left: 6,
+                      bottom: 8,
+                      right: 8,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: Colors.redAccent.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(4),
+                          color: Colors.black.withValues(alpha: 0.72),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
-                        child: const Text(
-                          '18+',
-                          style: TextStyle(
+                        child: Text(
+                          item.views,
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -421,42 +428,21 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                         ),
                       ),
                     ),
-                  // Views overlay
-                  if (item.views.isNotEmpty)
-                    Positioned(
-                      bottom: 6,
-                      right: 6,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.7),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          item.views,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
-            // Title
+      // Title
             Padding(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               child: Text(
                 item.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
                   color: textPrimary,
-                  height: 1.25,
+                  height: 1.28,
                 ),
               ),
             ),

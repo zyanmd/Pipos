@@ -9,6 +9,7 @@ import '../../../anime/presentation/anime_episode_player.dart';
 import '../../data/models/nobar_model.dart';
 import '../nobar_hub_screen.dart';
 import '../nobar_room_screen.dart';
+import '../../../../core/constants/app_colors.dart';
 
 /// Shows an iOS-style modal allowing user to choose between "Nonton Sendiri" or "Nobar Bersama"
 Future<void> showWatchModeSheet({
@@ -26,8 +27,8 @@ Future<void> showWatchModeSheet({
   HapticFeedback.lightImpact();
   final isDark = Theme.of(context).brightness == Brightness.dark;
 
-  final cardBg = isDark ? const Color(0xFF1C1C1E) : Colors.white;
-  final surfaceBg = isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7);
+  final cardBg = isDark ? AppColors.darkSurface : Colors.white;
+  final surfaceBg = isDark ? AppColors.darkSurfaceAlt : AppColors.lightBackground;
   final textColor = isDark ? Colors.white : Colors.black;
   final subtextColor = isDark ? Colors.white60 : Colors.black54;
 
@@ -43,7 +44,7 @@ Future<void> showWatchModeSheet({
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.25),
-              blurRadius: 20,
+              blurRadius: 8,
               offset: const Offset(0, -4),
             ),
           ],
@@ -54,7 +55,7 @@ Future<void> showWatchModeSheet({
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // iOS Drag Handle
+       // iOS Drag Handle
               Container(
                 width: 38,
                 height: 5,
@@ -65,7 +66,7 @@ Future<void> showWatchModeSheet({
                 ),
               ),
 
-              // Header
+       // Header
               Row(
                 children: [
                   if (animeThumb.isNotEmpty)
@@ -76,6 +77,7 @@ Future<void> showWatchModeSheet({
                         width: 44,
                         height: 56,
                         fit: BoxFit.cover,
+                        cacheWidth: 140,
                         errorBuilder: (_, __, ___) => Container(
                           width: 44,
                           height: 56,
@@ -116,7 +118,7 @@ Future<void> showWatchModeSheet({
 
               const SizedBox(height: 18),
 
-              // Option 1: Nonton Sendiri
+       // Option 1: Nonton Sendiri
               BouncyTap(
                 onTap: () => Navigator.pop(ctx, 'solo'),
                 child: Container(
@@ -134,12 +136,12 @@ Future<void> showWatchModeSheet({
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF007AFF).withValues(alpha: 0.15),
+                          color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           CupertinoIcons.play_circle_fill,
-                          color: Color(0xFF007AFF),
+                          color: Color(0xFFFFB43A),
                           size: 26,
                         ),
                       ),
@@ -179,7 +181,7 @@ Future<void> showWatchModeSheet({
 
               const SizedBox(height: 12),
 
-              // Option 2: Nobar Bersama (Watch Party)
+       // Option 2: Nobar Bersama (Watch Party)
               BouncyTap(
                 onTap: () => Navigator.pop(ctx, 'nobar'),
                 child: Container(
@@ -188,7 +190,7 @@ Future<void> showWatchModeSheet({
                     color: surfaceBg,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: const Color(0xFFFF2E93).withValues(alpha: 0.35),
+                      color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
                       width: 1.2,
                     ),
                   ),
@@ -199,7 +201,7 @@ Future<void> showWatchModeSheet({
                         height: 44,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFFF2E93), Color(0xFFFF8E3C)],
+                            colors: [Color(0xFFFFB43A), Color(0xFFFF8E3C)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -230,13 +232,13 @@ Future<void> showWatchModeSheet({
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFF2E93).withValues(alpha: 0.2),
+                                    color: const Color(0xFFFFB43A).withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: const Text(
                                     'LIVE',
                                     style: TextStyle(
-                                      color: Color(0xFFFF2E93),
+                                      color: Color(0xFFFFB43A),
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -267,7 +269,7 @@ Future<void> showWatchModeSheet({
 
               const SizedBox(height: 16),
 
-              // Batal Button
+       // Batal Button
               BouncyTap(
                 onTap: () => Navigator.pop(ctx),
                 child: Container(
@@ -322,9 +324,6 @@ Future<void> showWatchModeSheet({
         initialAnimeId: animeId,
         initialAnimeTitle: animeTitle,
         initialAnimeThumb: animeThumb,
-        initialEpisodeId: episodeId,
-        initialEpisodeLabel: episodeLabel,
-        initialEpisodeUrl: episodeUrl,
       ),
     );
 

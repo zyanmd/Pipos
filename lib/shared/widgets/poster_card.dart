@@ -69,22 +69,22 @@ class PosterCard extends StatelessWidget {
               tag: heroTag ?? 'poster_${title}_${imageUrl.hashCode}',
               child: Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(22),
                   color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
                   border: Border.all(
                     color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                    width: 0.5,
+                    width: 0.8,
                   ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(17.5),
+                  borderRadius: BorderRadius.circular(21.2),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -99,7 +99,7 @@ class PosterCard extends StatelessWidget {
                             ? (cardHeight * 3.0).toInt().clamp(240, 1080)
                             : 720,
                       ),
-                      // Smooth iOS gradient vignette
+           // Smooth iOS gradient vignette
                       Container(
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
@@ -115,16 +115,20 @@ class PosterCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      // Rating Badge (Top Left - Vibrant Green Pill matching Reference UI)
+           // Rating Badge (Top Left - Uniform Pill)
                       if (score != null && score!.isNotEmpty)
                         Positioned(
                           top: 8,
                           left: 8,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2.5),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: AppColors.primary,
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.22),
+                                width: 0.6,
+                              ),
                               boxShadow: [
                                 BoxShadow(
                                   color: AppColors.primary.withValues(alpha: 0.45),
@@ -144,7 +148,7 @@ class PosterCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                      // Episode / Status Badge (Top Right - Crisp Red Pill without expensive GPU blur)
+           // Episode / Status Badge (Top Right - Crisp Red Pill without expensive GPU blur)
                       if (cleanBadge != null && cleanBadge.isNotEmpty)
                         Positioned(
                           top: 8,
@@ -182,7 +186,7 @@ class PosterCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                      // Bottom Title & Subtitle Info (Apple HIG Typography)
+           // Bottom Title & Subtitle Info (Apple HIG Typography)
                       Positioned(
                         bottom: 0,
                         left: 0,
@@ -233,7 +237,7 @@ class PosterCard extends StatelessWidget {
       );
     }
 
-    // Classic style: title below image
+  // Classic style: title below image
     return RepaintBoundary(
       child: BouncyTap(
         scaleDown: 0.94,
@@ -257,7 +261,7 @@ class PosterCard extends StatelessWidget {
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
-                        blurRadius: 12,
+                        blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
                     ],
@@ -526,7 +530,7 @@ class FeaturedHeroCard extends StatelessWidget {
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
-                  blurRadius: 16,
+                  blurRadius: 8,
                   offset: const Offset(0, 5),
                 ),
               ],

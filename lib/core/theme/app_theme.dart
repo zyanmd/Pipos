@@ -1,7 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'app_colors.dart';
+import '../constants/app_colors.dart';
+import 'app_metrics.dart';
 
 /// Modern light & dark theme with smooth bubble design and fluid transitions.
 class AppTheme {
@@ -26,19 +27,19 @@ class AppTheme {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       primary: AppColors.primary,
-      onPrimary: Colors.white,
-      secondary: const Color(0xFF262626),
+      onPrimary: AppColors.onPrimary,
+      secondary: AppColors.lightTextSecondary,
       onSecondary: Colors.white,
       surface: AppColors.lightSurface,
       onSurface: AppColors.lightTextPrimary,
       error: AppColors.error,
       brightness: Brightness.light,
     ).copyWith(
-      primaryContainer: const Color(0xFFE5E5EA),
-      onPrimaryContainer: Colors.black,
-      secondaryContainer: const Color(0xFFEFEFEF),
+      primaryContainer: AppColors.lightSurfaceAlt,
+      onPrimaryContainer: const Color(0xFF9A620F),
+      secondaryContainer: AppColors.lightSurfaceAlt,
       onSecondaryContainer: Colors.black,
-      surfaceContainerHighest: const Color(0xFFE8E8E8),
+      surfaceContainerHighest: AppColors.lightSurfaceAlt,
       outline: AppColors.lightBorder,
       outlineVariant: AppColors.lightDivider,
     );
@@ -55,81 +56,121 @@ class AppTheme {
       hoverColor: const Color(0x06000000),
       primaryColor: AppColors.primary,
       primaryColorDark: AppColors.primaryDark,
+   // Larger, thumb-friendly chrome everywhere (iOS bubble feel).
+      visualDensity: VisualDensity.comfortable,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: GoogleFonts.inter(
           color: AppColors.lightTextPrimary,
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
           letterSpacing: -0.4,
         ),
         iconTheme: const IconThemeData(color: AppColors.lightTextPrimary),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.primary,
+        labelColor: const Color(0xFF9A620F),
         unselectedLabelColor: AppColors.lightTextMuted,
         indicatorColor: AppColors.primary,
-        labelStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
+        labelStyle:
+            GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
+        unselectedLabelStyle:
+            GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.glassLight,
+        color: Colors.white,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: const BorderSide(color: AppColors.glassLightBorder, width: 0.5),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          side: BorderSide(
+            color: Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
+          ),
         ),
       ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
-        backgroundColor: AppColors.glassLight,
-        side: const BorderSide(color: AppColors.glassLightBorder, width: 0.5),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        labelStyle: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w600),
+        backgroundColor: Colors.white,
+        side: BorderSide(
+          color: Colors.black.withValues(alpha: 0.08),
+          width: AppMetrics.borderWidth,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        labelStyle:
+            GoogleFonts.inter(fontSize: AppMetrics.compactFontSize, fontWeight: FontWeight.w600),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.glassLightStrong,
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: AppColors.glassLightBorder, width: 0.5),
+          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
+          side: BorderSide(
+            color: Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
+          ),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.glassLightStrong,
-        modalBackgroundColor: AppColors.glassLightStrong,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: Colors.white,
+        modalBackgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          side: BorderSide(color: AppColors.glassLightBorder, width: 0.5),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppMetrics.sheetRadius),
+          ),
+          side: BorderSide(
+            color: Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
+          ),
         ),
       ),
       inputDecorationTheme: _inputDecoration(true),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          elevation: 3,
-          shadowColor: Colors.black.withValues(alpha: 0.20),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
+          elevation: 0,
+          minimumSize: const Size(64, AppMetrics.controlHeight),
+          padding: AppMetrics.pillPadding,
           shape: const StadiumBorder(),
           textStyle: GoogleFonts.outfit(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
+            fontSize: AppMetrics.buttonFontSize,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
+          ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
+          minimumSize: const Size(64, AppMetrics.controlHeight),
+          padding: AppMetrics.pillPadding,
+          shape: const StadiumBorder(),
+          textStyle: GoogleFonts.outfit(
+            fontSize: AppMetrics.buttonFontSize,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.black,
-          side: const BorderSide(color: Colors.black87, width: 1.5),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+          backgroundColor: Colors.white,
+          side: BorderSide(
+            color: Colors.black.withValues(alpha: 0.16),
+            width: AppMetrics.borderWidth,
+          ),
+          minimumSize: const Size(64, AppMetrics.controlHeight),
+          padding: AppMetrics.pillPadding,
           shape: const StadiumBorder(),
           textStyle: GoogleFonts.outfit(
-            fontSize: 15,
+            fontSize: AppMetrics.buttonFontSize,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
           ),
@@ -138,20 +179,41 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
-          textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w500),
+          minimumSize: const Size(44, AppMetrics.compactHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          shape: const StadiumBorder(),
+          textStyle: GoogleFonts.inter(
+            fontSize: AppMetrics.buttonFontSize,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
-      iconTheme: const IconThemeData(color: AppColors.lightTextPrimary, size: 22),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(
+            AppMetrics.iconButtonSize,
+            AppMetrics.iconButtonSize,
+          ),
+          padding: const EdgeInsets.all(10),
+          iconSize: AppMetrics.iconSize,
+          shape: const CircleBorder(),
+        ),
+      ),
+      iconTheme:
+          const IconThemeData(color: AppColors.lightTextPrimary, size: AppMetrics.iconSize),
       listTileTheme: const ListTileThemeData(
         iconColor: AppColors.primary,
         textColor: AppColors.lightTextPrimary,
-        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        minVerticalPadding: 10,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: const Color(0xFF1C1C1E),
+        backgroundColor: AppColors.darkSurface,
         contentTextStyle: GoogleFonts.inter(color: Colors.white, fontSize: 14),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+        ),
       ),
       progressIndicatorTheme:
           const ProgressIndicatorThemeData(color: AppColors.primary),
@@ -186,21 +248,21 @@ class AppTheme {
     );
 
     final scheme = ColorScheme.fromSeed(
-      seedColor: Colors.white,
-      primary: Colors.white,
-      onPrimary: Colors.black,
-      secondary: const Color(0xFFE0E0E0),
+      seedColor: AppColors.primary,
+      primary: AppColors.primary,
+      onPrimary: AppColors.onPrimary,
+      secondary: AppColors.darkTextSecondary,
       onSecondary: Colors.black,
       surface: AppColors.darkSurface,
       onSurface: AppColors.darkTextPrimary,
       error: AppColors.error,
       brightness: Brightness.dark,
     ).copyWith(
-      primaryContainer: const Color(0xFF2C2C2E),
-      onPrimaryContainer: Colors.white,
-      secondaryContainer: const Color(0xFF1E1E1E),
+      primaryContainer: AppColors.primaryLight,
+      onPrimaryContainer: AppColors.primary,
+      secondaryContainer: AppColors.darkSurfaceAlt,
       onSecondaryContainer: Colors.white,
-      surfaceContainerHighest: const Color(0xFF242424),
+      surfaceContainerHighest: AppColors.darkCardElevated,
       outline: AppColors.darkBorder,
       outlineVariant: AppColors.darkDivider,
     );
@@ -215,84 +277,123 @@ class AppTheme {
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
       hoverColor: const Color(0x0CFFFFFF),
-      primaryColor: Colors.white,
-      primaryColorDark: const Color(0xFFE0E0E0),
+      primaryColor: AppColors.primary,
+      primaryColorDark: AppColors.primaryDark,
+   // Larger, thumb-friendly chrome everywhere (iOS bubble feel).
+      visualDensity: VisualDensity.comfortable,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: GoogleFonts.inter(
           color: AppColors.darkTextPrimary,
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
           letterSpacing: -0.4,
         ),
         iconTheme: const IconThemeData(color: AppColors.darkTextPrimary),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: Colors.white,
+        labelColor: AppColors.primary,
         unselectedLabelColor: AppColors.darkTextMuted,
-        indicatorColor: Colors.white,
-        labelStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
+        indicatorColor: AppColors.primary,
+        labelStyle:
+            GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
+        unselectedLabelStyle:
+            GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.glassDark,
+        color: AppColors.darkCard,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: const BorderSide(color: AppColors.glassDarkBorder, width: 0.5),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          side: BorderSide(
+            color: Colors.white.withValues(alpha: 0.11),
+            width: AppMetrics.borderWidth,
+          ),
         ),
       ),
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
-        backgroundColor: AppColors.glassDark,
-        side: const BorderSide(color: AppColors.glassDarkBorder, width: 0.5),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        labelStyle: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w600),
+        backgroundColor: AppColors.darkCard,
+        side: BorderSide(
+          color: Colors.white.withValues(alpha: 0.12),
+          width: AppMetrics.borderWidth,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        labelStyle:
+            GoogleFonts.inter(fontSize: AppMetrics.compactFontSize, fontWeight: FontWeight.w600),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.glassDarkStrong,
+        backgroundColor: AppColors.darkCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: AppColors.glassDarkBorder, width: 0.5),
+          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
+          side: BorderSide(
+            color: Colors.white.withValues(alpha: 0.14),
+            width: AppMetrics.borderWidth,
+          ),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.glassDarkStrong,
-        modalBackgroundColor: AppColors.glassDarkStrong,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: AppColors.darkCard,
+        modalBackgroundColor: AppColors.darkCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          side: BorderSide(color: AppColors.glassDarkBorder, width: 0.5),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppMetrics.sheetRadius),
+          ),
+          side: BorderSide(
+            color: Colors.white.withValues(alpha: 0.14),
+            width: AppMetrics.borderWidth,
+          ),
         ),
       ),
       inputDecorationTheme: _inputDecoration(false),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
-          elevation: 3,
-          shadowColor: Colors.white.withValues(alpha: 0.30),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
+          elevation: 0,
+          minimumSize: const Size(64, AppMetrics.controlHeight),
+          padding: AppMetrics.pillPadding,
           shape: const StadiumBorder(),
           textStyle: GoogleFonts.outfit(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
+            fontSize: AppMetrics.buttonFontSize,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
+          ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.onPrimary,
+          minimumSize: const Size(64, AppMetrics.controlHeight),
+          padding: AppMetrics.pillPadding,
+          shape: const StadiumBorder(),
+          textStyle: GoogleFonts.outfit(
+            fontSize: AppMetrics.buttonFontSize,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.white,
-          backgroundColor: Colors.white.withValues(alpha: 0.10),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.85), width: 1.5),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+          backgroundColor: Colors.white.withValues(alpha: 0.08),
+          side: BorderSide(
+            color: Colors.white.withValues(alpha: 0.16),
+            width: AppMetrics.borderWidth,
+          ),
+          minimumSize: const Size(64, AppMetrics.controlHeight),
+          padding: AppMetrics.pillPadding,
           shape: const StadiumBorder(),
           textStyle: GoogleFonts.outfit(
-            fontSize: 15,
+            fontSize: AppMetrics.buttonFontSize,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
           ),
@@ -300,24 +401,49 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: Colors.white,
-          textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w500),
+          foregroundColor: AppColors.primary,
+          minimumSize: const Size(44, AppMetrics.compactHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          shape: const StadiumBorder(),
+          textStyle: GoogleFonts.inter(
+            fontSize: AppMetrics.buttonFontSize,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
-      iconTheme: const IconThemeData(color: AppColors.darkTextPrimary, size: 22),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(
+            AppMetrics.iconButtonSize,
+            AppMetrics.iconButtonSize,
+          ),
+          padding: const EdgeInsets.all(10),
+          iconSize: AppMetrics.iconSize,
+          shape: const CircleBorder(),
+        ),
+      ),
+      iconTheme:
+          const IconThemeData(color: AppColors.darkTextPrimary, size: AppMetrics.iconSize),
       listTileTheme: const ListTileThemeData(
-        iconColor: Colors.white,
+        iconColor: AppColors.primary,
         textColor: AppColors.darkTextPrimary,
-        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        minVerticalPadding: 10,
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: const Color(0xFF2C2C2E),
+        backgroundColor: AppColors.darkSurfaceAlt,
         contentTextStyle: GoogleFonts.inter(color: Colors.white, fontSize: 14),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          side: BorderSide(
+            color: Colors.white.withValues(alpha: 0.12),
+            width: AppMetrics.borderWidth,
+          ),
+        ),
       ),
       progressIndicatorTheme:
-          const ProgressIndicatorThemeData(color: Colors.white),
+          const ProgressIndicatorThemeData(color: AppColors.primary),
       dividerTheme: const DividerThemeData(
         color: AppColors.darkDivider,
         thickness: 0.5,
@@ -341,7 +467,8 @@ class AppTheme {
     );
   }
 
-  static PageTransitionsTheme _buildPageTransitionsTheme(bool animationsEnabled) {
+  static PageTransitionsTheme _buildPageTransitionsTheme(
+      bool animationsEnabled,) {
     if (!animationsEnabled) {
       const noAnim = _NoAnimationPageTransitionsBuilder();
       return const PageTransitionsTheme(
@@ -369,40 +496,55 @@ class AppTheme {
   }
 
   static InputDecorationTheme _inputDecoration(bool light) {
-    final bgColor = light ? const Color(0xFFE5E5EA) : const Color(0xFF1C1C1E);
-    final borderColor = light ? AppColors.lightDivider : AppColors.darkDivider;
-    final hintColor = light ? AppColors.lightTextMuted : AppColors.darkTextMuted;
+    final borderColor = light
+        ? Colors.black.withValues(alpha: 0.08)
+        : Colors.white.withValues(alpha: 0.12);
+    final hintColor =
+        light ? AppColors.lightTextMuted : AppColors.darkTextMuted;
 
     return InputDecorationTheme(
-      filled: true,
-      fillColor: bgColor,
-      hintStyle: GoogleFonts.inter(color: hintColor, fontSize: 15, fontWeight: FontWeight.w400),
-      labelStyle: GoogleFonts.inter(color: hintColor, fontSize: 14, fontWeight: FontWeight.w500),
+      filled: false,
+      hintStyle: GoogleFonts.inter(
+        color: hintColor,
+        fontSize: 15,
+        fontWeight: FontWeight.w400,
+      ),
+      labelStyle: GoogleFonts.inter(
+        color: hintColor,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
       floatingLabelStyle: GoogleFonts.inter(
-        color: light ? Colors.black : Colors.white,
+        color: light ? const Color(0xFF9A620F) : AppColors.primary,
         fontSize: 12,
         fontWeight: FontWeight.w600,
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(24),
-        borderSide: BorderSide(color: borderColor, width: 0.5),
+      prefixIconConstraints: const BoxConstraints(
+        minWidth: AppMetrics.controlHeight,
+        minHeight: AppMetrics.controlHeight,
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(24),
-        borderSide: BorderSide(color: borderColor, width: 0.5),
+      suffixIconConstraints: const BoxConstraints(
+        minWidth: AppMetrics.controlHeight,
+        minHeight: AppMetrics.controlHeight,
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(24),
-        borderSide: BorderSide(color: light ? Colors.black : Colors.white, width: 1.2),
+   // Form tanpa kotak: garis bawah tipis ala Moko sosial.
+      border: UnderlineInputBorder(
+        borderSide: BorderSide(color: borderColor, width: AppMetrics.borderWidth),
+      ),
+      enabledBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: borderColor, width: AppMetrics.borderWidth),
+      ),
+      focusedBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: AppColors.primary, width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(24),
-        borderSide: const BorderSide(color: AppColors.error, width: 1),
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+        borderSide: const BorderSide(color: AppColors.error, width: 1.2),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(24),
-        borderSide: const BorderSide(color: AppColors.error, width: 1.2),
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+        borderSide: const BorderSide(color: AppColors.error, width: 1.4),
       ),
       prefixIconColor: hintColor,
       suffixIconColor: hintColor,

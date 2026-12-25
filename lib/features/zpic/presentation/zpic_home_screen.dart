@@ -35,9 +35,15 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
   int _currentPage = 1;
   bool _hasMore = true;
   String? _errorMessage;
-  int _selectedFilterIndex = 0; // 0: Semua, 1: Terbaru, 2: Populer
+  int _selectedFilterIndex = 0; // 0: For you, 1: Hot 24h, 2: Random
 
-  final List<String> _filters = ['🔥 Semua Video', '⚡ Terbaru', '👁 Paling Populer'];
+  static const List<({String label, String tab, IconData icon})> _tabFilters = [
+    (label: 'For you', tab: 'foryou', icon: CupertinoIcons.sparkles),
+    (label: 'Hot 24h', tab: 'hot', icon: CupertinoIcons.flame_fill),
+    (label: 'Random', tab: 'random', icon: CupertinoIcons.shuffle),
+  ];
+
+  String get _currentTab => _tabFilters[_selectedFilterIndex].tab;
 
   @override
   void initState() {
@@ -70,7 +76,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
     });
 
     try {
-      final list = await _repo.getHome(page: 1);
+      final list = await _repo.getHome(page: 1, tab: _currentTab);
       if (mounted) {
         setState(() {
           _videos = list;
@@ -93,7 +99,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
     final nextPage = _currentPage + 1;
 
     try {
-      final list = await _repo.getHome(page: nextPage);
+      final list = await _repo.getHome(page: nextPage, tab: _currentTab);
       if (mounted) {
         setState(() {
           _isLoadingMore = false;
@@ -147,21 +153,19 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
         child: GestureDetector(
           onTap: onTap,
           child: Container(
-            width: 36,
-            height: 36,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
+              color: isDark ? const Color(0xFF1C1628) : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                width: 0.5,
+                width: 1.0,
               ),
             ),
             child: Icon(
               icon,
-              size: 17,
+              size: 20,
               color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
             ),
           ),
@@ -177,7 +181,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
     final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
-    // Build Featured Carousel Items (Top 6 videos)
+  // Build Featured Carousel Items (Top 6 videos)
     final sliderItems = _videos.take(6).map((item) {
       return FeaturedContentItem(
         title: item.title.isNotEmpty ? item.title : 'zPic Video',
@@ -207,18 +211,20 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
         controller: _scrollController,
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
           SliverAppBar(
-            expandedHeight: 56,
+            toolbarHeight: 62,
+            floating: true,
             pinned: true,
-            backgroundColor: isDark
-                ? AppColors.darkBackground.withValues(alpha: 0.92)
-                : AppColors.lightBackground.withValues(alpha: 0.92),
+            backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            automaticallyImplyLeading: false,
+            leadingWidth: widget.isEmbedded ? null : 58,
             leading: widget.isEmbedded
                 ? null
                 : Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.only(left: 10),
+                    child: Center(
                       child: _buildIosActionButton(
                         icon: CupertinoIcons.back,
                         onTap: () => Navigator.of(context).pop(),
@@ -227,39 +233,67 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                       ),
                     ),
                   ),
-            title: Row(
-              children: [
-                Text(
-                  'zPic',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: textPrimary,
-                    letterSpacing: -0.6,
+            titleSpacing: widget.isEmbedded ? 14 : 4,
+            title: Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                      : Colors.white.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.14)
+                        : Colors.black.withValues(alpha: 0.08),
+                    width: 1.0,
                   ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-                  decoration: BoxDecoration(
-                    color: Colors.redAccent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: Colors.redAccent.withValues(alpha: 0.45),
-                      width: 0.8,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
                     ),
-                  ),
-                  child: const Text(
-                    '18+ NSFW',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.redAccent,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
+                  ],
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'zPic',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: textPrimary,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.redAccent.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Colors.redAccent.withValues(alpha: 0.45),
+                          width: 0.8,
+                        ),
+                      ),
+                      child: const Text(
+                        '18+',
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.redAccent,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
             actions: [
               _buildIosActionButton(
@@ -281,7 +315,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                 tooltip: 'Cari Video',
                 isDark: isDark,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
             ],
           ),
         ],
@@ -349,7 +383,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
-        // 1. Featured Content Slider (Matching Anime style)
+    // 1. Featured Content Slider (Matching Anime style)
         if (sliderItems.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
@@ -361,42 +395,60 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
             ),
           ),
 
-        // 2. Quick Filter Pills
+    // 2. Quick Tab Pills (For you, Hot 24h, Random)
         SliverToBoxAdapter(
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
-              children: List.generate(_filters.length, (i) {
+              children: List.generate(_tabFilters.length, (i) {
+                final item = _tabFilters[i];
                 final selected = _selectedFilterIndex == i;
                 return Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsets.only(right: 10),
                   child: GestureDetector(
                     onTap: () {
                       HapticFeedback.selectionClick();
                       setState(() => _selectedFilterIndex = i);
+                      _loadVideos();
                     },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: selected
                             ? Colors.redAccent
-                            : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
-                        borderRadius: BorderRadius.circular(20),
+                            : (isDark ? const Color(0xFF1C1628) : Colors.white),
+                        borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                           color: selected
                               ? Colors.redAccent
-                              : (isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight),
-                          width: 0.5,
+                              : (isDark
+                                  ? Colors.white.withValues(alpha: 0.12)
+                                  : Colors.black.withValues(alpha: 0.08)),
+                          width: 1.0,
                         ),
                       ),
-                      child: Text(
-                        _filters[i],
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                          color: selected ? Colors.white : textPrimary,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            item.icon,
+                            size: 16,
+                            color: selected ? Colors.white : textPrimary,
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            item.label,
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                              color: selected ? Colors.white : textPrimary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -406,52 +458,23 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
           ),
         ),
 
-        // 3. Section Title Header
+    // 3. Section Title Header (Clean uniform style)
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 3.5,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: Colors.redAccent,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Koleksi Video zPic',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: textPrimary,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    '${_videos.length} Video',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: textMuted,
-                    ),
-                  ),
-                ),
-              ],
+            child: Text(
+              'Koleksi Video',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: textPrimary,
+                letterSpacing: -0.5,
+              ),
             ),
           ),
         ),
 
-        // 4. Video Grid (Signature Animeverse Poster Card style)
+    // 4. Video Grid (Signature Animeverse Poster Card style)
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverGrid(
@@ -471,7 +494,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
           ),
         ),
 
-        // 5. Loading More Indicator
+    // 5. Loading More Indicator
         if (_isLoadingMore)
           const SliverToBoxAdapter(
             child: Padding(
@@ -499,26 +522,28 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
       },
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
+          borderRadius: BorderRadius.circular(22),
+          color: isDark ? const Color(0xFF1C1628) : Colors.white,
           border: Border.all(
-            color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-            width: 0.5,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.12)
+                : Colors.black.withValues(alpha: 0.08),
+            width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(13.5),
+          borderRadius: BorderRadius.circular(21),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // 1. Thumbnail Image
+       // 1. Thumbnail Image
               CachedNetworkImage(
                 imageUrl: item.thumbnail,
                 fit: BoxFit.cover,
@@ -529,14 +554,14 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                   ),
                 ),
                 errorWidget: (context, url, error) => Container(
-                  color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFE5E5EA),
+                  color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
                   child: const Center(
                     child: Icon(CupertinoIcons.play_rectangle, color: Colors.grey, size: 30),
                   ),
                 ),
               ),
 
-              // 2. Cinematic Gradient Vignette (Animeverse Standard)
+       // 2. Cinematic Gradient Vignette (Animeverse Standard)
               Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
@@ -553,56 +578,26 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                 ),
               ),
 
-              // 3. NSFW Badge (Top Left)
-              if (item.isNsfw)
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6.5, vertical: 2.5),
-                    decoration: BoxDecoration(
-                      color: Colors.redAccent,
-                      borderRadius: BorderRadius.circular(6),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.redAccent.withValues(alpha: 0.45),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: const Text(
-                      '18+',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                  ),
-                ),
-
-              // 4. Views Badge (Top Right)
+       // 3. Views Badge (Top Right)
               if (item.views.isNotEmpty)
                 Positioned(
                   top: 8,
                   right: 8,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.65),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.15),
-                        width: 0.5,
+                        color: Colors.white.withValues(alpha: 0.18),
+                        width: 0.8,
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(CupertinoIcons.eye_fill, size: 10, color: Colors.white70),
-                        const SizedBox(width: 3.5),
+                        const SizedBox(width: 4),
                         Text(
                           item.views,
                           style: const TextStyle(
@@ -616,7 +611,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                   ),
                 ),
 
-              // 5. Play Icon Accent
+       // 5. Play Icon Accent
               Positioned(
                 right: 10,
                 bottom: 46,
@@ -642,7 +637,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                 ),
               ),
 
-              // 6. Title & Subtitle overlay at bottom
+       // 6. Title & Subtitle overlay at bottom
               Positioned(
                 left: 10,
                 right: 10,
@@ -669,15 +664,6 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    const Text(
-                      'play.zpic.org',
-                      style: TextStyle(
-                        color: Colors.white60,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -690,7 +676,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
 
   Widget _buildSkeletonLoader(bool isDark) {
     return Shimmer.fromColors(
-      baseColor: isDark ? AppColors.darkCard : const Color(0xFFE5E5EA),
+      baseColor: isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt,
       highlightColor: isDark ? AppColors.darkCardElevated : Colors.white,
       child: CustomScrollView(
         slivers: [

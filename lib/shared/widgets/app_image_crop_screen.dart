@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import '../../core/constants/app_colors.dart';
 
 enum CropType {
   avatar,
@@ -21,7 +22,7 @@ class AppImageCropScreen extends StatefulWidget {
     required this.cropType,
   });
 
-  /// Helper static method to open the crop screen and return the cropped File.
+ /// Helper static method to open the crop screen and return the cropped File.
   static Future<File?> open({
     required BuildContext context,
     required File imageFile,
@@ -51,7 +52,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
   bool _isProcessing = false;
   bool _circularAvatarPreview = true;
 
-  // Cover aspect ratio options: 16/9, 2.5/1, 4/3
+ // Cover aspect ratio options: 16/9, 2.5/1, 4/3
   double _coverAspectRatio = 16 / 9;
 
   @override
@@ -87,7 +88,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
         throw Exception('Crop view tidak ditemukan');
       }
 
-      // Render boundary at 3.0 pixel ratio for crystal-clear output
+   // Render boundary at 3.0 pixel ratio for crystal-clear output
       final uiImage = await boundary.toImage(pixelRatio: 3.0);
       final byteData = await uiImage.toByteData(format: ui.ImageByteFormat.png);
       if (byteData == null) {
@@ -122,7 +123,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
     final title = isAvatar ? 'Sesuaikan Foto Profil' : 'Sesuaikan Foto Sampul';
     final screenSize = MediaQuery.of(context).size;
 
-    // Calculate crop viewport dimensions
+  // Calculate crop viewport dimensions
     final maxAvailableWidth = screenSize.width - 36;
     final maxAvailableHeight = screenSize.height * 0.52;
 
@@ -147,9 +148,9 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
         : 14.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F12),
+      backgroundColor: AppColors.chatBgDark,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF16161A),
+        backgroundColor: AppColors.chatChromeDark,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(CupertinoIcons.xmark, color: Colors.white, size: 22),
@@ -197,7 +198,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Center crop stage
+      // Center crop stage
             Expanded(
               child: Center(
                 child: SingleChildScrollView(
@@ -205,11 +206,11 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Crop container
+           // Crop container
                       Stack(
                         alignment: Alignment.center,
                         children: [
-                          // 1. The Capturable Image Viewport
+             // 1. The Capturable Image Viewport
                           ClipRRect(
                             borderRadius: BorderRadius.circular(cornerRadius),
                             child: RepaintBoundary(
@@ -237,7 +238,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
                             ),
                           ),
 
-                          // 2. Visual Guide & Grid (Not captured in output image)
+             // 2. Visual Guide & Grid (Not captured in output image)
                           IgnorePointer(
                             child: Container(
                               width: cropWidth,
@@ -251,7 +252,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.6),
-                                    blurRadius: 24,
+                                    blurRadius: 8,
                                     spreadRadius: 4,
                                   ),
                                 ],
@@ -268,7 +269,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
 
                       const SizedBox(height: 18),
 
-                      // Hint indicator
+           // Hint indicator
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                         decoration: BoxDecoration(
@@ -297,11 +298,11 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
               ),
             ),
 
-            // Bottom toolbar
+      // Bottom toolbar
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
               decoration: const BoxDecoration(
-                color: Color(0xFF16161A),
+                color: AppColors.chatChromeDark,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(20),
                   topRight: Radius.circular(20),
@@ -310,7 +311,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Mode / Aspect ratio selector
+         // Mode / Aspect ratio selector
                   if (isAvatar) ...[
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -372,7 +373,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
 
                   const SizedBox(height: 14),
 
-                  // Big apply button (Welcome Screen Pill Style)
+         // Big apply button (Welcome Screen Pill Style)
                   SizedBox(
                     width: double.infinity,
                     height: 54,
@@ -464,17 +465,17 @@ class _CropGridPainter extends CustomPainter {
       ..strokeWidth = 0.8
       ..style = PaintingStyle.stroke;
 
-    // Horizontal lines
+  // Horizontal lines
     final rowH = size.height / 3;
     canvas.drawLine(Offset(0, rowH), Offset(size.width, rowH), paint);
     canvas.drawLine(Offset(0, rowH * 2), Offset(size.width, rowH * 2), paint);
 
-    // Vertical lines
+  // Vertical lines
     final colW = size.width / 3;
     canvas.drawLine(Offset(colW, 0), Offset(colW, size.height), paint);
     canvas.drawLine(Offset(colW * 2, 0), Offset(colW * 2, size.height), paint);
 
-    // If circle guide, draw inner circle outline
+  // If circle guide, draw inner circle outline
     if (isCircle) {
       final circlePaint = Paint()
         ..color = Colors.white.withValues(alpha: 0.5)

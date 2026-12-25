@@ -1,6 +1,5 @@
 library;
 
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -76,7 +75,7 @@ class GenreRoleBadge extends StatelessWidget {
               style: TextStyle(
                 fontSize: compact ? 10.5 : 12,
                 fontWeight: FontWeight.w700,
-                color: effectiveIsDark ? Colors.white : const Color(0xFF1C1C1E),
+                color: effectiveIsDark ? Colors.white : AppColors.darkSurface,
                 letterSpacing: -0.2,
               ),
             ),
@@ -142,20 +141,20 @@ class GenreMasteryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Row
+     // Header Row
           Row(
             children: [
               Container(
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                  color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   CupertinoIcons.flame_fill,
                   size: 16,
-                  color: Color(0xFF6366F1),
+                  color: Color(0xFFFFB43A),
                 ),
               ),
               const SizedBox(width: 8),
@@ -178,7 +177,7 @@ class GenreMasteryCard extends StatelessWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
-                        color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                        color: isDark ? Colors.white : AppColors.darkSurface,
                       ),
                     ),
                   ],
@@ -267,10 +266,10 @@ class GenreMasteryCard extends StatelessWidget {
           const SizedBox(height: 14),
 
           if (hasRoles) ...[
-            // Top Primary Role Card
+      // Top Primary Role Card
             if (roles.isNotEmpty) _buildPrimaryRoleBanner(context, summary.primaryRole ?? roles.first),
 
-            // Other Unlocked Roles
+      // Other Unlocked Roles
             if (roles.length > 1) ...[
               const SizedBox(height: 12),
               Text(
@@ -292,7 +291,7 @@ class GenreMasteryCard extends StatelessWidget {
               ),
             ],
           ] else ...[
-            // Empty State
+      // Empty State
             Container(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
               decoration: BoxDecoration(
@@ -323,7 +322,7 @@ class GenreMasteryCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                                color: isDark ? Colors.white : AppColors.darkSurface,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -346,20 +345,20 @@ class GenreMasteryCard extends StatelessWidget {
                       width: double.infinity,
                       child: CupertinoButton(
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                        color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                         onPressed: onRecalculate,
                         child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(CupertinoIcons.arrow_2_circlepath, size: 14, color: Color(0xFF6366F1)),
+                            Icon(CupertinoIcons.arrow_2_circlepath, size: 14, color: Color(0xFFFFB43A)),
                             SizedBox(width: 6),
                             Text(
                               'Sync Genre Role',
                               style: TextStyle(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF6366F1),
+                                color: Color(0xFFFFB43A),
                               ),
                             ),
                           ],
@@ -399,7 +398,7 @@ class GenreMasteryCard extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [
               tierColor.withValues(alpha: isDark ? 0.16 : 0.10),
-              isDark ? const Color(0xFF1E1E24) : Colors.white,
+              isDark ? const Color(0xFF2E2447) : Colors.white,
             ],
           ),
           borderRadius: BorderRadius.circular(14),
@@ -431,7 +430,7 @@ class GenreMasteryCard extends StatelessWidget {
                                 fontSize: 15,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.3,
-                                color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                                color: isDark ? Colors.white : AppColors.darkSurface,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -540,12 +539,10 @@ void showGenreRoleDetailModal(
           final isPinned = currentRole.isPinned;
 
           return RepaintBoundary(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-              child: Container(
+            child: Container(
                 padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.paddingOf(context).bottom),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1C1C1E).withValues(alpha: 0.95) : Colors.white.withValues(alpha: 0.96),
+                  color: isDark ? AppColors.darkSurface.withValues(alpha: 0.95) : Colors.white.withValues(alpha: 0.96),
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
                   border: Border.all(
                     color: isDark ? Colors.white12 : Colors.black12,
@@ -556,7 +553,7 @@ void showGenreRoleDetailModal(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Drag handle
+         // Drag handle
                   Container(
                     width: 38,
                     height: 4,
@@ -567,7 +564,7 @@ void showGenreRoleDetailModal(
                   ),
                   const SizedBox(height: 18),
 
-                  // Large Emoji Avatar with tier glow
+         // Large Emoji Avatar with tier glow
                   Container(
                     width: 72,
                     height: 72,
@@ -582,7 +579,7 @@ void showGenreRoleDetailModal(
                           ? [
                               BoxShadow(
                                 color: const Color(0xFFFFB300).withValues(alpha: 0.35),
-                                blurRadius: 14,
+                                blurRadius: 8,
                                 spreadRadius: 1,
                               ),
                             ]
@@ -619,14 +616,14 @@ void showGenreRoleDetailModal(
 
                   const SizedBox(height: 12),
 
-                  // Role Title & Badges
+         // Role Title & Badges
                   Text(
                     currentRole.roleName,
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.4,
-                      color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                      color: isDark ? Colors.white : AppColors.darkSurface,
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -697,7 +694,7 @@ void showGenreRoleDetailModal(
 
                   const SizedBox(height: 18),
 
-                  // Stat Counter Box
+         // Stat Counter Box
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
@@ -758,7 +755,7 @@ void showGenreRoleDetailModal(
                     ),
                   ),
 
-                  // Progression Box
+         // Progression Box
                   if (prog != null && prog.needed > 0) ...[
                     const SizedBox(height: 14),
                     Container(
@@ -819,7 +816,7 @@ void showGenreRoleDetailModal(
                     ),
                   ],
 
-                  // Other Unlocked Roles in Collection
+         // Other Unlocked Roles in Collection
                   if (currentAllRoles.length > 1) ...[
                     const SizedBox(height: 14),
                     Align(
@@ -858,7 +855,7 @@ void showGenreRoleDetailModal(
 
                   const SizedBox(height: 16),
 
-                  // 🔥 EQUIP / UNEQUIP BUTTON
+         // EQUIP / UNEQUIP BUTTON
                   SizedBox(
                     width: double.infinity,
                     child: CupertinoButton(
@@ -874,7 +871,7 @@ void showGenreRoleDetailModal(
                               setModalState(() => isActionLoading = true);
 
                               if (isPinned) {
-                                // UNEQUIP / LEPAS GELAR
+                // UNEQUIP / LEPAS GELAR
                                 final ok = await AnimeRepository.instance.unequipGenreRole();
                                 if (!ctx.mounted) return;
                                 setModalState(() {
@@ -914,7 +911,7 @@ void showGenreRoleDetailModal(
                                   );
                                 }
                               } else {
-                                // EQUIP / PASANG GELAR
+                // EQUIP / PASANG GELAR
                                 final ok = await AnimeRepository.instance.equipGenreRole(
                                   currentRole.id ?? 0,
                                   genre: currentRole.genre,
@@ -989,13 +986,13 @@ void showGenreRoleDetailModal(
 
                   const SizedBox(height: 10),
 
-                  // Bottom Action Buttons: Katalog Gelar & Tutup
+         // Bottom Action Buttons: Katalog Gelar & Tutup
                   Row(
                     children: [
                       Expanded(
                         child: CupertinoButton(
                           padding: const EdgeInsets.symmetric(vertical: 10),
-                          color: const Color(0xFF6366F1).withValues(alpha: isDark ? 0.20 : 0.12),
+                          color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.20 : 0.12),
                           borderRadius: BorderRadius.circular(12),
                           onPressed: () {
                             Navigator.pop(ctx);
@@ -1004,14 +1001,14 @@ void showGenreRoleDetailModal(
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(CupertinoIcons.square_grid_2x2, size: 14, color: Color(0xFF6366F1)),
+                              const Icon(CupertinoIcons.square_grid_2x2, size: 14, color: Color(0xFFFFB43A)),
                               const SizedBox(width: 6),
                               Text(
                                 'Katalog Gelar',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : const Color(0xFF6366F1),
+                                  color: isDark ? Colors.white : const Color(0xFFFFB43A),
                                 ),
                               ),
                             ],
@@ -1040,7 +1037,6 @@ void showGenreRoleDetailModal(
                 ],
               ),
             ),
-          ),
         );
       },
       );
@@ -1055,15 +1051,13 @@ void showGenreRoleCatalogModal(BuildContext context, {bool isDark = true}) {
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (ctx) => RepaintBoundary(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        child: DraggableScrollableSheet(
+      child: DraggableScrollableSheet(
         initialChildSize: 0.82,
         minChildSize: 0.5,
         maxChildSize: 0.95,
         builder: (_, scrollController) => Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF141416) : Colors.white,
+            color: isDark ? const Color(0xFF1A1426) : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: Border.all(
               color: isDark ? Colors.white12 : Colors.black12,
@@ -1072,7 +1066,7 @@ void showGenreRoleCatalogModal(BuildContext context, {bool isDark = true}) {
           ),
           child: Column(
             children: [
-              // Header & Drag handle
+       // Header & Drag handle
               const SizedBox(height: 10),
               Container(
                 width: 38,
@@ -1102,7 +1096,7 @@ void showGenreRoleCatalogModal(BuildContext context, {bool isDark = true}) {
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.3,
-                              color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                              color: isDark ? Colors.white : AppColors.darkSurface,
                             ),
                           ),
                           Text(
@@ -1125,7 +1119,7 @@ void showGenreRoleCatalogModal(BuildContext context, {bool isDark = true}) {
               ),
               const Divider(height: 1, thickness: 0.5),
 
-              // Content FutureBuilder
+       // Content FutureBuilder
               Expanded(
                 child: FutureBuilder<List<GenreRoleCatalogItem>>(
                   future: AnimeRepository.instance.getGenreRolesCatalog(),
@@ -1191,7 +1185,6 @@ void showGenreRoleCatalogModal(BuildContext context, {bool isDark = true}) {
           ),
         ),
       ),
-    ),
   ),
 );
 }
@@ -1219,7 +1212,7 @@ Widget _buildCatalogGenreCard(GenreRoleCatalogItem item, bool isDark) {
               style: TextStyle(
                 fontSize: 15.5,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : const Color(0xFF1C1C1E),
+                color: isDark ? Colors.white : AppColors.darkSurface,
               ),
             ),
           ],

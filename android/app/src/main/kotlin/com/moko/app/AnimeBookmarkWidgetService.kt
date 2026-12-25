@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.util.Log
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import es.antonborri.home_widget.HomeWidgetPlugin
@@ -41,7 +42,7 @@ class AnimeBookmarkViewsFactory(private val context: Context) : RemoteViewsServi
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w("MokoWidget", "loadData Bookmark failed: ${e.message}")
         }
     }
 

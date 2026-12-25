@@ -112,7 +112,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     _cancelToken = CancelToken();
 
     try {
-      // 1. Resolve direct APK URL (resolves GitHub release assets or direct URLs)
+   // 1. Resolve direct APK URL (resolves GitHub release assets or direct URLs)
       final directApkUrl = await AppApkInstaller.instance.resolveDirectApkUrl(widget.update.updateUrl);
       if (!mounted) return;
 
@@ -120,7 +120,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         _statusText = 'Mengunduh Moko ${widget.update.version}...';
       });
 
-      // 2. Download APK to cache/temp directory
+   // 2. Download APK to cache/temp directory
       final savePath = await AppApkInstaller.instance.downloadApk(
         downloadUrl: directApkUrl,
         cancelToken: _cancelToken,
@@ -145,7 +145,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         _statusText = 'Unduhan selesai! Membuka installer...';
       });
 
-      // 3. Trigger APK install via native Android PackageInstaller
+   // 3. Trigger APK install via native Android PackageInstaller
       await _triggerInstall(savePath);
     } on DioException catch (e) {
       if (!mounted) return;
@@ -257,7 +257,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.55 : 0.15),
-              blurRadius: 28,
+              blurRadius: 8,
               offset: const Offset(0, 10),
             ),
           ],
@@ -267,7 +267,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Header Section with App Icon & Title
+       // Header Section with App Icon & Title
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 14),
                 child: Row(
@@ -276,7 +276,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                       width: 52,
                       height: 52,
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFF2F2F7),
+                        color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightBackground,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -299,7 +299,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Eyebrow Tag Pill
+             // Eyebrow Tag Pill
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7.5, vertical: 2.5),
                             decoration: BoxDecoration(
@@ -307,7 +307,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                   ? AppColors.iosRed.withValues(alpha: 0.15)
                                   : (isUpToDate
                                       ? AppColors.iosGreen.withValues(alpha: 0.15)
-                                      : const Color(0xFF007AFF).withValues(alpha: 0.15)),
+                                      : const Color(0xFFFFB43A).withValues(alpha: 0.15)),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
@@ -322,7 +322,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                   size: 10,
                                   color: isMandatory
                                       ? AppColors.iosRed
-                                      : (isUpToDate ? AppColors.iosGreen : const Color(0xFF007AFF)),
+                                      : (isUpToDate ? AppColors.iosGreen : const Color(0xFFFFB43A)),
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
@@ -334,7 +334,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                   style: TextStyle(
                                     color: isMandatory
                                         ? AppColors.iosRed
-                                        : (isUpToDate ? AppColors.iosGreen : const Color(0xFF007AFF)),
+                                        : (isUpToDate ? AppColors.iosGreen : const Color(0xFFFFB43A)),
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.4,
@@ -387,7 +387,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 ),
               ),
 
-              // Version Badges Bar (Apple Inset Strip)
+       // Version Badges Bar (Apple Inset Strip)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 color: isDark
@@ -447,7 +447,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 ),
               ),
 
-              // Release Notes / Changelog (Scrollable Body)
+       // Release Notes / Changelog (Scrollable Body)
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 200),
                 child: SingleChildScrollView(
@@ -482,7 +482,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 ),
               ),
 
-              // Action Area (Download Progress, Install Button, or Update CTA)
+       // Action Area (Download Progress, Install Button, or Update CTA)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
                 child: Column(
@@ -494,7 +494,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                     ] else if (_errorMessage != null) ...[
                       _buildErrorCard(isDark),
                     ] else if (isUpToDate) ...[
-                      // If already up-to-date
+           // If already up-to-date
                       SizedBox(
                         width: double.infinity,
                         height: 50,
@@ -546,7 +546,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                         ),
                       ],
                     ] else ...[
-                      // Update Available - Primary In-App Update Button
+           // Update Available - Primary In-App Update Button
                       SizedBox(
                         width: double.infinity,
                         height: 52,
@@ -579,7 +579,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      // External link fallback
+           // External link fallback
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -764,10 +764,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           child: ElevatedButton(
             onPressed: () => _triggerInstall(_downloadedFilePath!),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF10B981),
+              backgroundColor: const Color(0xFFFFB43A),
               foregroundColor: Colors.white,
               elevation: 4,
-              shadowColor: const Color(0xFF10B981).withValues(alpha: 0.35),
+              shadowColor: const Color(0xFFFFB43A).withValues(alpha: 0.35),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
             ),
             child: const Row(

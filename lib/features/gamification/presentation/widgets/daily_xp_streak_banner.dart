@@ -2,12 +2,20 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/constants/app_colors.dart';
+import '../../../../core/theme/app_metrics.dart';
 import '../../../../shared/providers/auth_provider.dart';
+import '../../../../shared/providers/theme_provider.dart';
+import '../../../../shared/widgets/bouncy_tap.dart';
 import '../../../../shared/widgets/glass_container.dart';
 import '../../../auth/presentation/login_screen.dart';
 import '../../data/gamification_repository.dart';
 import '../../data/models/leaderboard_user_model.dart';
 import '../leaderboard_screen.dart';
+
+/// Aksen XP (identik dengan LevelXpCard) untuk tema Moko Bubble.
+const Color _accent = Color(0xFFFF9500);
+const Color _accentDeep = Color(0xFFFF5E3A);
 
 class DailyXpStreakBanner extends StatefulWidget {
   final VoidCallback? onClaimSuccess;
@@ -27,6 +35,8 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
     with SingleTickerProviderStateMixin {
   XpSummaryModel? _summary;
   bool _isClaiming = false;
+  bool _isFetching = false;
+  bool _loadAttempted = false;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
 
@@ -38,13 +48,28 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
-
-    _pulseAnimation = Tween<double>(begin: 0.97, end: 1.0).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+      value: 1.0,
     );
 
-    _loadSummary();
+    _pulseAnimation = Tween<double>(begin: 0.985, end: 1.0).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPulse();
+
+  // Sinkron dengan status login: muat ringkasan XP saat user masuk,
+  // dan bersihkan cache saat user keluar.
+    final auth = context.read<AuthProvider>();
+    if (auth.isAuthenticated) {
+      if (!_loadAttempted) _scheduleLoad();
+    } else if (_summary != null || _loadAttempted) {
+      _summary = null;
+      _loadAttempted = false;
+    }
   }
 
   @override
@@ -53,18 +78,44 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
     super.dispose();
   }
 
+ /// Menyalakan animasi "breathing" hanya bila motion diizinkan
+ /// (hemat baterai & hormati reduce motion OS).
+  void _syncPulse() {
+    if (_motionAllowed && !_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
+    } else if (!_motionAllowed && _pulseController.isAnimating) {
+      _pulseController.stop();
+      _pulseController.value = 1.0;
+    }
+  }
+
+ /// Load awal + auto-retry sekali setelah user login tanpa perlu rebuild manual.
+  void _scheduleLoad() {
+    _loadAttempted = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadSummary();
+    });
+  }
+
   Future<void> _loadSummary() async {
+    if (_isFetching) return;
     final auth = context.read<AuthProvider>();
     if (!auth.isAuthenticated) return;
 
-    final summary = await GamificationRepository.instance.getXpSummary();
-    if (mounted) {
-      setState(() {
-        _summary = summary;
-      });
-      if (summary != null && auth.user != null && summary.xp != auth.user!.xp) {
-        auth.refreshUser();
-      }
+    _isFetching = true;
+    XpSummaryModel? summary;
+    try {
+      summary = await GamificationRepository.instance.getXpSummary();
+    } finally {
+      _isFetching = false;
+    }
+    if (!mounted) return;
+
+    setState(() {
+      _summary = summary;
+    });
+    if (summary != null && auth.user != null && summary.xp != auth.user!.xp) {
+      auth.refreshUser();
     }
   }
 
@@ -92,7 +143,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
       final streak = (res['streak'] as num?)?.toInt() ?? 1;
       final isGrand = res['is_grand_bonus'] == true || streak % 7 == 0;
 
-      // Refresh auth profile & summary
+   // Refresh auth profile & summary
       await auth.refreshUser();
       await _loadSummary();
       widget.onClaimSuccess?.call();
@@ -145,7 +196,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
                 decoration: BoxDecoration(
                   gradient: isGrand
                       ? const LinearGradient(
-                          colors: [Color(0xFFFF9500), Color(0xFFFF2D55)],
+                          colors: [Color(0xFFFF9500), Color(0xFFFFB43A)],
                         )
                       : null,
                   color: isGrand ? null : const Color(0xFFFF9500).withValues(alpha: 0.15),
@@ -194,455 +245,624 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
     final isLoggedIn = auth.isAuthenticated;
     final user = auth.user;
 
-    // Hitung streak & cycle
+  // Hitung streak & cycle
     final streak = _summary?.streak ?? user?.streak ?? 0;
     final canClaim = !isLoggedIn || (_summary?.canClaimDaily ?? true);
     final rewards = _summary?.streakRewards.isNotEmpty == true
         ? _summary!.streakRewards
         : _defaultRewards;
 
-    // Hari ke-berapa di dalam siklus 7 hari (1..7)
+  // Hari ke-berapa di dalam siklus 7 hari (1..7)
     int cycleDay = _summary?.streakCycleDay ?? 1;
     if (cycleDay < 1) cycleDay = 1;
     if (cycleDay > 7) cycleDay = 7;
 
-    final nextBonus = rewards[(cycleDay - 1).clamp(0, rewards.length - 1)];
+    final todayReward = rewards[(cycleDay - 1).clamp(0, rewards.length - 1)];
+    final tomorrowReward = rewards[cycleDay.clamp(0, rewards.length - 1)];
     final isGrandDay = cycleDay == 7;
+    final level = _summary?.level ?? user?.level ?? 1;
+    final celebrate = isLoggedIn && canClaim && isGrandDay;
 
     return GlassContainer(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      borderRadius: BorderRadius.circular(20),
-      padding: const EdgeInsets.all(14),
-      blur: 10,
-      border: Border.all(
-        color: isGrandDay && canClaim
-            ? const Color(0xFFFF9500).withValues(alpha: 0.6)
-            : (isDark
-                ? Colors.white.withValues(alpha: 0.15)
-                : Colors.black.withValues(alpha: 0.08)),
-        width: isGrandDay && canClaim ? 1.5 : 0.8,
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppMetrics.pagePadding,
+        vertical: 8,
       ),
+      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+      padding: const EdgeInsets.all(18),
+      blur: 14,
+      border: Border.all(
+        color: celebrate ? _accent.withValues(alpha: 0.40) : _hairline(isDark),
+        width: AppMetrics.borderWidth,
+      ),
+      boxShadow: isDark ? AppMetrics.softShadow : AppMetrics.lightSoftShadow,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-              // ── Header: Streak & Level / Papan Peringkat ──
-              Row(
-                children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFF9500).withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Text('🔥', style: TextStyle(fontSize: 16)),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    'Klaim XP Harian',
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: isDark ? Colors.white : Colors.black,
-                                      letterSpacing: -0.3,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 5,
-                                      vertical: 1.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: streak > 0
-                                          ? const Color(0xFFFF9500).withValues(alpha: 0.2)
-                                          : (isDark ? Colors.white12 : Colors.black12),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Text(
-                                      streak > 0 ? '$streak Hari' : 'Mulai',
-                                      style: TextStyle(
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: streak > 0
-                                            ? const Color(0xFFFF9500)
-                                            : (isDark ? Colors.white60 : Colors.black54),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 1),
-                              Text(
-                                'Bonus streak 7 hari (+150 XP)',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: isDark ? Colors.white54 : Colors.black45,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                          builder: (_) => const LeaderboardScreen(),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            isLoggedIn
-                                ? 'Lv. ${_summary?.level ?? user?.level ?? 1} • ${(_summary?.xp ?? user?.xp ?? 0)} XP'
-                                : 'Peringkat',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFFFF9500),
-                            ),
-                          ),
-                          const SizedBox(width: 2),
-                          const Icon(
-                            CupertinoIcons.chevron_forward,
-                            size: 11,
-                            color: Color(0xFFFF9500),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+          _buildHeader(
+            isDark: isDark,
+            isLoggedIn: isLoggedIn,
+            canClaim: canClaim,
+            streak: streak,
+            level: level,
+            cycleDay: cycleDay,
+            reward: todayReward,
+            tomorrowReward: tomorrowReward,
+            isGrandDay: isGrandDay,
+          ),
+          if (!widget.compact) ...[
+            const SizedBox(height: 16),
+            _buildWeekTracker(
+              isDark: isDark,
+              canClaim: canClaim,
+              cycleDay: cycleDay,
+              rewards: rewards,
+            ),
+          ],
+          const SizedBox(height: 16),
+          _buildAction(
+            isDark: isDark,
+            isLoggedIn: isLoggedIn,
+            canClaim: canClaim,
+            reward: todayReward,
+            tomorrowReward: tomorrowReward,
+            isGrandDay: isGrandDay,
+          ),
+        ],
+      ),
+    );
+  }
+
+ // ── Header: roomy icon bubble + title + clean streak/level pill ───────
+  Widget _buildHeader({
+    required bool isDark,
+    required bool isLoggedIn,
+    required bool canClaim,
+    required int streak,
+    required int level,
+    required int cycleDay,
+    required int reward,
+    required int tomorrowReward,
+    required bool isGrandDay,
+  }) {
+    final String subtitle;
+    if (!isLoggedIn) {
+      subtitle = 'Masuk untuk kumpulkan XP harian';
+    } else if (!canClaim) {
+      subtitle = 'Check-in selesai • besok +$tomorrowReward XP';
+    } else if (isGrandDay) {
+      subtitle = 'Hari ke-7 • jackpot +$reward XP';
+    } else {
+      subtitle = 'Hari ke-$cycleDay dari 7 • +$reward XP';
+    }
+
+    return Row(
+      children: [
+        _HeaderBubble(
+          isDark: isDark,
+          icon: isGrandDay && isLoggedIn && canClaim
+              ? CupertinoIcons.gift_fill
+              : CupertinoIcons.sparkles,
+          highlighted: isLoggedIn && canClaim,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Check-in Harian',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.3,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
               ),
-
-              const SizedBox(height: 12),
-
-              // ── 7-Day Numbers Row ("angka-angka gitu") ──
-              Row(
-                children: List.generate(7, (index) {
-                  final dayNum = index + 1;
-                  final reward = rewards[index.clamp(0, rewards.length - 1)];
-                  final isGrand = dayNum == 7;
-
-                  // Status hari
-                  final isClaimed = !canClaim
-                      ? dayNum <= cycleDay
-                      : dayNum < cycleDay;
-                  final isCurrentTarget = canClaim && dayNum == cycleDay;
-                  final isFuture = dayNum > cycleDay;
-
-                  return Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(right: index < 6 ? 4.0 : 0.0),
-                      child: _buildDayChip(
-                        isDark: isDark,
-                        dayNum: dayNum,
-                        reward: reward,
-                        isGrand: isGrand,
-                        isClaimed: isClaimed,
-                        isCurrentTarget: isCurrentTarget,
-                        isFuture: isFuture,
-                      ),
-                    ),
-                  );
-                }),
+              const SizedBox(height: 3),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  height: 1.25,
+                  color: _muted(isDark),
+                ),
               ),
+            ],
+          ),
+        ),
+        if (isLoggedIn && streak > 0) ...[
+          const SizedBox(width: 8),
+          _streakPill(isDark: isDark, streak: streak),
+        ],
+        const SizedBox(width: 6),
+        _levelPill(isDark: isDark, level: level),
+      ],
+    );
+  }
 
-              const SizedBox(height: 12),
+  Widget _streakPill({required bool isDark, required int streak}) {
+    return Container(
+      height: 32,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: _accent.withValues(alpha: isDark ? 0.18 : 0.12),
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+        border: Border.all(
+          color: _accent.withValues(alpha: 0.30),
+          width: AppMetrics.borderWidth,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(CupertinoIcons.flame_fill, size: 13, color: _accent),
+          const SizedBox(width: 4),
+          Text(
+            '$streak',
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: _accent,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-              // ── Action CTA Button ──
-              if (!isLoggedIn)
-                GestureDetector(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    Navigator.push(
-                      context,
-                      CupertinoPageRoute(builder: (_) => const LoginScreen()),
-                    );
-                  },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+  Widget _levelPill({required bool isDark, required int level}) {
+    return BouncyTap(
+      onTap: () => Navigator.push(
+        context,
+        CupertinoPageRoute(builder: (_) => const LeaderboardScreen()),
+      ),
+      child: Container(
+        height: 32,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.black.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+          border: Border.all(
+            color: _hairline(isDark),
+            width: AppMetrics.borderWidth,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              CupertinoIcons.chart_bar_alt_fill,
+              size: 13,
+              color: _accent,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              'Lv.$level',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: isDark ? Colors.white : Colors.black,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+ // ── 7 hari: circular bubble tracker yang lega & bersih ─────────────────
+  Widget _buildWeekTracker({
+    required bool isDark,
+    required bool canClaim,
+    required int cycleDay,
+    required List<int> rewards,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: List.generate(7, (index) {
+        final dayNum = index + 1;
+        final reward = rewards[index.clamp(0, rewards.length - 1)];
+        final isClaimed = !canClaim ? dayNum <= cycleDay : dayNum < cycleDay;
+        final isTarget = canClaim && dayNum == cycleDay;
+
+        return Expanded(
+          child: _DayBubble(
+            isDark: isDark,
+            dayNum: dayNum,
+            reward: reward,
+            isClaimed: isClaimed,
+            isTarget: isTarget,
+            isGrand: dayNum == 7,
+            animate: _motionAllowed,
+          ),
+        );
+      }),
+    );
+  }
+
+ // ── CTA: klaim / sudah klaim / belum login ─────────────────────────────
+  Widget _buildAction({
+    required bool isDark,
+    required bool isLoggedIn,
+    required bool canClaim,
+    required int reward,
+    required int tomorrowReward,
+    required bool isGrandDay,
+  }) {
+    if (!isLoggedIn) {
+      return _pillCta(
+        isDark: isDark,
+        icon: CupertinoIcons.person_crop_circle_fill,
+        label: 'Masuk untuk Klaim XP',
+        onPressed: _claim,
+      );
+    }
+
+    if (_isClaiming) {
+      return _pillCta(
+        isDark: isDark,
+        icon: CupertinoIcons.sparkles,
+        label: 'Mengklaim...',
+        accent: true,
+        loading: true,
+      );
+    }
+
+    if (!canClaim) {
+      return _pillStatus(
+        isDark: isDark,
+        label: 'Sudah check-in • besok +$tomorrowReward XP',
+      );
+    }
+
+    final button = _pillCta(
+      isDark: isDark,
+      icon: isGrandDay ? CupertinoIcons.gift_fill : CupertinoIcons.sparkles,
+      label: 'Klaim +$reward XP',
+      onPressed: _claim,
+      accent: true,
+      grand: isGrandDay,
+    );
+
+    if (isGrandDay && _motionAllowed) {
+      return ScaleTransition(scale: _pulseAnimation, child: button);
+    }
+    return button;
+  }
+
+
+  Widget _pillCta({
+    required bool isDark,
+    required String label,
+    required IconData icon,
+    VoidCallback? onPressed,
+    bool accent = false,
+    bool grand = false,
+    bool loading = false,
+  }) {
+    final enabled = onPressed != null && !loading;
+    final fill = isDark ? Colors.white : Colors.black;
+    final fg = accent ? Colors.white : (isDark ? Colors.black : Colors.white);
+    final sheen = accent || !isDark ? Colors.white : Colors.black;
+    final glow = accent ? _accent : Colors.black;
+
+    final content = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (loading)
+          SizedBox(
+            width: 15,
+            height: 15,
+            child: CupertinoActivityIndicator(radius: 7.5, color: fg),
+          )
+        else
+          Icon(icon, size: 16, color: fg),
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.1,
+              color: fg,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return BouncyTap(
+      onTap: enabled ? onPressed : null,
+      haptic: enabled,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.6,
+        child: Container(
+          height: AppMetrics.controlHeight,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: accent ? null : fill,
+            gradient: accent
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: grand
+                        ? const [_accentDeep, _accent]
+                        : const [_accent, _accentDeep],
+                  )
+                : null,
+            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+            boxShadow: enabled
+                ? [
+                    BoxShadow(
+                      color: glow.withValues(alpha: accent ? 0.28 : 0.18),
+                      blurRadius: 8,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF9500).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: const Color(0xFFFF9500).withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        Icon(
-                          CupertinoIcons.person_crop_circle_badge_plus,
-                          size: 16,
-                          color: Color(0xFFFF9500),
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'Masuk Akun untuk Mulai Klaim XP',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFFFF9500),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              else if (!canClaim)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.05)
-                        : Colors.black.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: const Color(0xFF34C759).withValues(alpha: 0.25),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        CupertinoIcons.checkmark_seal_fill,
-                        size: 15,
-                        color: Color(0xFF34C759),
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          cycleDay == 7
-                              ? 'Selamat! Hadiah Besar 7 Hari sudah diklaim 🎉'
-                              : 'Sudah check-in hari ini! Besok: Hari $cycleDay (+${rewards[(cycleDay).clamp(0, rewards.length - 1)]} XP)',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF34C759),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                ScaleTransition(
-                  scale: isGrandDay ? _pulseAnimation : const AlwaysStoppedAnimation(1.0),
-                  child: GestureDetector(
-                    onTap: _isClaiming ? null : _claim,
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        gradient: isGrandDay
-                            ? const LinearGradient(
-                                colors: [Color(0xFFFF9500), Color(0xFFFF2D55)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              )
-                            : const LinearGradient(
-                                colors: [Color(0xFFFF9500), Color(0xFFFF5E3A)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFFF9500).withValues(alpha: 0.35),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          sheen.withValues(alpha: 0.18),
+                          sheen.withValues(alpha: 0.0),
                         ],
-                      ),
-                      child: Center(
-                        child: _isClaiming
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    isGrandDay
-                                        ? CupertinoIcons.gift_fill
-                                        : CupertinoIcons.sparkles,
-                                    size: 16,
-                                    color: Colors.white,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      isGrandDay
-                                          ? '🎁 Klaim Hadiah Hari ke-7 (+150 XP)!'
-                                          : 'Klaim Bonus Hari ke-$cycleDay (+$nextBonus XP)',
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800,
-                                        color: Colors.white,
-                                        letterSpacing: -0.2,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                        stops: const [0.0, 0.6],
                       ),
                     ),
                   ),
                 ),
+              ),
+              Center(child: content),
             ],
           ),
+        ),
+      ),
     );
   }
 
-  Widget _buildDayChip({
-    required bool isDark,
-    required int dayNum,
-    required int reward,
-    required bool isGrand,
-    required bool isClaimed,
-    required bool isCurrentTarget,
-    required bool isFuture,
-  }) {
-    Color borderColor;
-    Color bgColor;
 
-    if (isClaimed) {
-      borderColor = const Color(0xFF34C759).withValues(alpha: 0.6);
-      bgColor = const Color(0xFF34C759).withValues(alpha: 0.12);
-    } else if (isCurrentTarget) {
-      borderColor = const Color(0xFFFF9500);
-      bgColor = const Color(0xFFFF9500).withValues(alpha: 0.20);
-    } else if (isGrand) {
-      borderColor = const Color(0xFFFFD60A).withValues(alpha: 0.5);
-      bgColor = const Color(0xFFFFD60A).withValues(alpha: 0.08);
-    } else {
-      borderColor = isDark
-          ? Colors.white.withValues(alpha: 0.08)
-          : Colors.black.withValues(alpha: 0.06);
-      bgColor = isDark
-          ? Colors.white.withValues(alpha: 0.03)
-          : Colors.black.withValues(alpha: 0.02);
-    }
-
-    Widget centerIcon;
-    if (isClaimed) {
-      centerIcon = const Icon(
-        CupertinoIcons.checkmark_alt,
-        size: 13,
-        color: Color(0xFF34C759),
-      );
-    } else if (isGrand) {
-      centerIcon = const Text('🎁', style: TextStyle(fontSize: 12));
-    } else if (isCurrentTarget) {
-      centerIcon = const Text('🔥', style: TextStyle(fontSize: 12));
-    } else {
-      centerIcon = Icon(
-        CupertinoIcons.lock_fill,
-        size: 11,
-        color: isDark ? Colors.white30 : Colors.black26,
-      );
-    }
-
+  Widget _pillStatus({required bool isDark, required String label}) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+      height: AppMetrics.controlHeight,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(10),
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.07)
+            : Colors.black.withValues(alpha: 0.045),
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         border: Border.all(
-          color: borderColor,
-          width: isCurrentTarget ? 1.6 : 1.0,
+          color: _hairline(isDark),
+          width: AppMetrics.borderWidth,
         ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Hari ke-X
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              'H$dayNum',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: isCurrentTarget
-                    ? const Color(0xFFFF9500)
-                    : isGrand
-                        ? const Color(0xFFFFD60A)
-                        : isDark
-                            ? Colors.white60
-                            : Colors.black54,
-              ),
-            ),
+          const Icon(
+            CupertinoIcons.checkmark_alt,
+            size: 15,
+            color: AppColors.success,
           ),
-          const SizedBox(height: 3),
-          // Icon
-          centerIcon,
-          const SizedBox(height: 3),
-          // XP
-          FittedBox(
-            fit: BoxFit.scaleDown,
+          const SizedBox(width: 7),
+          Flexible(
             child: Text(
-              '+$reward',
-              style: TextStyle(
-                fontSize: isGrand ? 9.5 : 9.0,
-                fontWeight: isGrand || isCurrentTarget
-                    ? FontWeight.w900
-                    : FontWeight.w600,
-                color: isGrand
-                    ? const Color(0xFFFFD60A)
-                    : isCurrentTarget
-                        ? const Color(0xFFFF9500)
-                        : isClaimed
-                            ? const Color(0xFF34C759)
-                            : isDark
-                                ? Colors.white54
-                                : Colors.black45,
-              ),
+              label,
               maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: isDark ? Colors.white70 : Colors.black87,
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+ // ── Helpers ────────────────────────────────────────────────────────────
+  bool get _motionAllowed {
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    return !reduceMotion && ThemeProvider.instance.isAnimationEnabled;
+  }
+
+  static Color _hairline(bool isDark) => isDark
+      ? Colors.white.withValues(alpha: 0.10)
+      : Colors.black.withValues(alpha: 0.07);
+
+  static Color _muted(bool isDark) =>
+      isDark ? Colors.white60 : Colors.black54;
+}
+
+/// Circular day bubble yang rapi dan lega (tidak padat).
+class _DayBubble extends StatelessWidget {
+  const _DayBubble({
+    required this.isDark,
+    required this.dayNum,
+    required this.reward,
+    required this.isClaimed,
+    required this.isTarget,
+    required this.isGrand,
+    required this.animate,
+  });
+
+  final bool isDark;
+  final int dayNum;
+  final int reward;
+  final bool isClaimed;
+  final bool isTarget;
+  final bool isGrand;
+  final bool animate;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color captionColor;
+    final Color bg;
+    final Color border;
+    final Widget center;
+
+    if (isTarget) {
+      captionColor = _accent;
+      bg = _accent;
+      border = _accent;
+      center = Icon(
+        isGrand ? CupertinoIcons.gift_fill : CupertinoIcons.flame_fill,
+        size: 16,
+        color: Colors.white,
+      );
+    } else if (isClaimed) {
+      captionColor = AppColors.success;
+      bg = AppColors.success.withValues(alpha: isDark ? 0.18 : 0.12);
+      border = AppColors.success.withValues(alpha: 0.40);
+      center = const Icon(
+        CupertinoIcons.checkmark_alt,
+        size: 16,
+        color: AppColors.success,
+      );
+    } else if (isGrand) {
+      captionColor = _accent;
+      bg = _accent.withValues(alpha: isDark ? 0.14 : 0.10);
+      border = _accent.withValues(alpha: 0.35);
+      center = const Icon(CupertinoIcons.gift, size: 15, color: _accent);
+    } else {
+      captionColor = isDark ? Colors.white54 : Colors.black45;
+      bg = isDark
+          ? Colors.white.withValues(alpha: 0.06)
+          : Colors.black.withValues(alpha: 0.04);
+      border = isDark
+          ? Colors.white.withValues(alpha: 0.10)
+          : Colors.black.withValues(alpha: 0.08);
+      center = Text(
+        '+$reward',
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w700,
+          color: isDark ? Colors.white60 : Colors.black54,
+        ),
+      );
+    }
+
+    return Semantics(
+      label: 'Hari $dayNum, $reward XP',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedContainer(
+            duration: animate ? const Duration(milliseconds: 220) : Duration.zero,
+            curve: Curves.easeOutCubic,
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: isTarget ? null : bg,
+              gradient: isTarget
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [_accent, _accentDeep],
+                    )
+                  : null,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: border,
+                width: isTarget ? 1.5 : AppMetrics.borderWidth,
+              ),
+              boxShadow: isTarget
+                  ? [
+                      BoxShadow(
+                        color: _accent.withValues(alpha: 0.35),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Center(child: center),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'H$dayNum',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: isTarget ? FontWeight.w800 : FontWeight.w600,
+              color: captionColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Circular badge bubble di kiri judul.
+class _HeaderBubble extends StatelessWidget {
+  const _HeaderBubble({
+    required this.isDark,
+    required this.icon,
+    required this.highlighted,
+  });
+
+  final bool isDark;
+  final IconData icon;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: highlighted
+              ? const [_accent, _accentDeep]
+              : [
+                  isDark
+                      ? Colors.white.withValues(alpha: 0.14)
+                      : Colors.black.withValues(alpha: 0.08),
+                  isDark
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : Colors.black.withValues(alpha: 0.04),
+                ],
+        ),
+        boxShadow: highlighted
+            ? [
+                BoxShadow(
+                  color: _accent.withValues(alpha: 0.30),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
+      ),
+      child: Icon(
+        icon,
+        size: 20,
+        color: highlighted
+            ? Colors.white
+            : (isDark ? Colors.white70 : Colors.black54),
       ),
     );
   }

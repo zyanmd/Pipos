@@ -4,11 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
+import '../../../core/player/moko_player_backend.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/adult_content_service.dart';
-import '../../../core/services/deep_link_service.dart';
+import '../../../core/services/auto_rotate_service.dart';
 import '../../../core/services/pip_service.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../shared/widgets/bouncy_tap.dart';
@@ -32,6 +32,7 @@ class JavPlayerScreen extends StatefulWidget {
 
 class _JavPlayerScreenState extends State<JavPlayerScreen>
     with WidgetsBindingObserver, RouteAware {
+  int? _lastPlayerUiSig;
   final _repo = JavRepository.instance;
 
   late JavVideoModel _currentVideo;
@@ -44,15 +45,17 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
 
   bool _isFullscreen = false;
   double _playbackSpeed = 1.0;
-  String _selectedQuality = 'Auto';
   bool _isUsingProxy = false;
+ // Generasi player: tiap _startPlayer baru menaikkan nomor ini; init
+ // lama yang kalah race dibuang dan tidak boleh bersuara/menimpa yang baru.
+  int _playerSession = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _currentVideo = widget.video;
-    WakelockPlus.enable().catchError((_) {});
+    PipService.instance.acquireKeepScreenOn(this);
     _loadVideoDetailAndPlay();
   }
 
@@ -101,15 +104,17 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
 
   @override
   void dispose() {
+    _playerSession++;
     WidgetsBinding.instance.removeObserver(this);
     try {
       PipService.routeObserver.unsubscribe(this);
     } catch (_) {}
     _onPausePlayer();
-    WakelockPlus.disable().catchError((_) {});
+    PipService.instance.releaseKeepScreenOn(this);
     PipService.instance.unregisterActivePlayer(onPause: _onPausePlayer);
     PipService.instance.disablePipNow();
-    _videoPlayerController?.dispose();
+    AutoRotateService.instance.handlePlayerDisposed();
+    mokoDisposePlayer(_videoPlayerController);
     super.dispose();
   }
 
@@ -138,27 +143,6 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
     PipService.instance.enterPip();
   }
 
-  void _shareJav() {
-    HapticFeedback.selectionClick();
-    final title = _detail?.title ?? _currentVideo.title;
-    final code = _detail?.code ?? _currentVideo.code;
-    final link = DeepLinkService.buildJavLink(
-      id: _currentVideo.id,
-      code: code,
-      title: title,
-      url: _currentVideo.url,
-    );
-    final label = code.isNotEmpty ? '[$code] $title' : title;
-    Clipboard.setData(ClipboardData(text: 'Tonton $label di MOKO!\n$link'));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Tautan video berhasil disalin untuk dibagikan!'),
-        behavior: SnackBarBehavior.floating,
-        duration: Duration(seconds: 2),
-      ),
-    );
-  }
-
   Future<void> _loadVideoDetailAndPlay() async {
     if (!AdultContentService.instance.is18Unlocked) {
       setState(() {
@@ -172,9 +156,10 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
       _errorMessage = null;
     });
 
+    final requestedId = _currentVideo.id;
     try {
-      final detail = await _repo.getDetail(_currentVideo.id);
-      if (!mounted) return;
+      final detail = await _repo.getDetail(requestedId);
+      if (!mounted || _currentVideo.id != requestedId) return;
 
       if (detail != null) {
         setState(() {
@@ -212,6 +197,10 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
   }
 
   Future<void> _startPlayer(String url, {bool useProxyFallback = true, Duration? seekToPos}) async {
+    if (!mounted) return;
+    final session = ++_playerSession;
+    bool isStale() => !mounted || session != _playerSession;
+    PipService.instance.acquireKeepScreenOn(this);
     setState(() {
       _isPlayerInitializing = true;
       _errorMessage = null;
@@ -220,30 +209,38 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
     try {
       final old = _videoPlayerController;
       _videoPlayerController = null;
-      await old?.dispose();
+      await mokoDisposePlayer(old);
+      if (isStale()) return;
 
-      final controller = VideoPlayerController.networkUrl(
-        Uri.parse(url),
+      final controller = await mokoCreatePlayer(
+        url: Uri.parse(url),
         httpHeaders: const {
           'User-Agent':
               'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
           'Referer': 'https://javtiful.com/',
           'Accept': '*/*',
         },
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false),
+        options: VideoPlayerOptions(mixWithOthers: false),
+        initTimeout: const Duration(seconds: 20),
       );
-
-      await controller.initialize();
+      if (isStale()) {
+        await mokoDisposePlayer(controller);
+        return;
+      }
       controller.setLooping(false);
       controller.setPlaybackSpeed(_playbackSpeed);
 
       if (seekToPos != null) {
         await controller.seekTo(seekToPos);
+        if (isStale()) {
+          await mokoDisposePlayer(controller);
+          return;
+        }
       }
       await controller.play();
 
-      if (!mounted) {
-        controller.dispose();
+      if (isStale()) {
+        await mokoDisposePlayer(controller);
         return;
       }
 
@@ -256,21 +253,31 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
         _isPlayerInitializing = false;
       });
 
+      _lastPlayerUiSig = null;
       controller.addListener(() {
-        if (mounted) {
-          _syncPipState();
-          setState(() {});
-        }
+        if (!mounted || session != _playerSession) return;
+    // Ringan: jangan rebuild seluruh layar tiap tick posisi.
+    // Kontrol punya listener sendiri yang sudah ter-throttle;
+    // layar hanya perlu rebuild saat status putar/buffering/
+    // inisialisasi berubah.
+        final v = controller.value;
+        final sig = Object.hash(v.isPlaying, v.isBuffering, v.isInitialized,
+            v.hasError, v.size.width, v.size.height,);
+        if (sig == _lastPlayerUiSig) return;
+        _lastPlayerUiSig = sig;
+        _syncPipState();
+        setState(() {});
       });
       _syncPipState();
     } catch (e) {
+      if (isStale()) return;
       if (useProxyFallback && !_isUsingProxy && _detail != null) {
         _isUsingProxy = true;
         final rawUrl = _detail!.videoUrl.isNotEmpty ? _detail!.videoUrl : _detail!.streamUrl;
         final proxyUrl = _repo.getStreamProxyUrl(rawUrl);
         await _startPlayer(proxyUrl, useProxyFallback: false, seekToPos: seekToPos);
       } else {
-        if (!mounted) return;
+        if (isStale()) return;
         setState(() {
           _isPlayerInitializing = false;
           _errorMessage = 'Gagal memutar video ($e).';
@@ -354,7 +361,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(CupertinoIcons.lock_shield_fill, color: Color(0xFFFF2D55), size: 54),
+                const Icon(CupertinoIcons.lock_shield_fill, color: Color(0xFFFFB43A), size: 54),
                 const SizedBox(height: 16),
                 const Text('Mode 18+ Terkunci', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
@@ -391,7 +398,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
         }
 
         final isDark = Theme.of(context).brightness == Brightness.dark;
-        final bg = isDark ? const Color(0xFF0D0D12) : const Color(0xFFF2F2F7);
+        final bg = isDark ? const Color(0xFF1C1628) : AppColors.lightBackground;
 
         final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
         final isFullscreenActive = isLandscape || _isFullscreen;
@@ -434,7 +441,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
                         )
                       : Column(
                           children: [
-                            // Video Player Box (Anime Style Controls, Adaptive Portrait/Landscape Aspect Ratio)
+              // Video Player Box (Anime Style Controls, Adaptive Portrait/Landscape Aspect Ratio)
                             AspectRatio(
                               aspectRatio: _isPortraitVideo
                                   ? (_videoPlayerController?.value.aspectRatio ?? 9 / 16).clamp(0.5, 0.95)
@@ -442,12 +449,12 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
                               child: _buildPlayerContent(isDark, isFs: false),
                             ),
 
-                            // Video Details, Meta & Related
+              // Video Details, Meta & Related
                             Expanded(
                               child: NotificationListener<ScrollNotification>(
                                 onNotification: (notification) {
                                   if (_isFullscreen) return false;
-                                  // Hanya trigger fullscreen jika ditarik ke bawah secara sengaja (overscroll > 60-70px)
+                 // Hanya trigger fullscreen jika ditarik ke bawah secara sengaja (overscroll > 60-70px)
                                   if (notification is OverscrollNotification &&
                                       notification.overscroll < -60.0) {
                                     HapticFeedback.mediumImpact();
@@ -557,7 +564,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFF2D55),
+                    color: const Color(0xFFFFB43A),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Text(
@@ -577,10 +584,8 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
     }
 
     if (initialized && !_isPlayerInitializing && !_isLoadingDetail) {
-      final qualities = ['720p HD', 'Auto'];
-      if (!qualities.contains(_selectedQuality)) {
-        _selectedQuality = qualities.first;
-      }
+   // Tidak ada sumber kualitas nyata untuk video ini, jadi pill
+   // kualitas tidak ditampilkan (qualities kosong menyembunyikannya).
 
       return Container(
         key: ValueKey('jav_player_${_currentVideo.id}'),
@@ -598,12 +603,10 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
               AnimePlayerCustomControls(
                 player: c,
                 title: _detail?.title ?? _currentVideo.title,
-                episodeLabel: _selectedQuality,
-                qualities: qualities,
-                selectedQuality: _selectedQuality,
-                onSelectQuality: (q) {
-                  setState(() => _selectedQuality = q);
-                },
+                episodeLabel: _currentVideo.quality,
+                qualities: const [],
+                selectedQuality: '',
+                onSelectQuality: (_) {},
                 playbackSpeed: _playbackSpeed,
                 onSpeedChange: (speed) {
                   setState(() => _playbackSpeed = speed);
@@ -627,7 +630,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
       );
     }
 
-    // Loading / Initializing State with Thumbnail Poster Background
+  // Loading / Initializing State with Thumbnail Poster Background
     return Container(
       color: Colors.black,
       child: Stack(
@@ -661,13 +664,26 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
                 }
               },
               child: Container(
-                padding: const EdgeInsets.all(8),
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.55),
+                  color: const Color(0xCC1C1628),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.20),
+                    width: 1.0,
+                  ),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Colors.black38,
+                      blurRadius: 10,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
                 ),
-                child: const Icon(CupertinoIcons.back, color: Colors.white, size: 20),
+                child: const Center(
+                  child: Icon(CupertinoIcons.back, color: Colors.white, size: 20),
+                ),
               ),
             ),
           ),
@@ -677,14 +693,14 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
   }
 
   Widget _buildDetailsList(bool isDark) {
-    final textPrimary = isDark ? Colors.white : const Color(0xFF1A1A1F);
+    final textPrimary = isDark ? Colors.white : const Color(0xFF221A33);
     final textMuted = isDark ? Colors.white54 : const Color(0xFF8E8E93);
     final cardBg = isDark ? const Color(0xFF15151D) : Colors.white;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
       children: [
-        // Title
+    // Title
         Text(
           _detail?.title ?? _currentVideo.title,
           style: TextStyle(
@@ -696,7 +712,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
         ),
         const SizedBox(height: 10),
 
-        // Badges: Code, Quality, Duration, Views, Channel, Type
+    // Essential Badges: Code, Quality, Duration, Views
         Wrap(
           spacing: 8,
           runSpacing: 6,
@@ -704,56 +720,22 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
             if ((_detail?.code ?? _currentVideo.code).isNotEmpty)
               _buildBadge(
                 _detail?.code ?? _currentVideo.code,
-                const Color(0xFFFF2D55),
+                const Color(0xFFFFB43A),
               ),
             if (_currentVideo.quality.isNotEmpty)
-              _buildBadge(_currentVideo.quality, const Color(0xFF5856D6)),
+              _buildBadge(_currentVideo.quality, const Color(0xFFFFB43A)),
             if ((_detail?.duration ?? _currentVideo.duration).isNotEmpty)
-              _buildBadge(_detail?.duration ?? _currentVideo.duration, const Color(0xFF007AFF)),
+              _buildBadge(_detail?.duration ?? _currentVideo.duration, const Color(0xFFFFB43A)),
             if ((_detail?.views ?? _currentVideo.views).isNotEmpty)
               _buildBadge(
                 _detail?.views ?? _currentVideo.views,
                 isDark ? Colors.white24 : Colors.black12,
                 textColor: textPrimary,
               ),
-            if ((_detail?.channel ?? '').isNotEmpty)
-              _buildBadge(_detail!.channel, const Color(0xFFFF9500)),
-            if (_currentVideo.type.isNotEmpty)
-              _buildBadge(_currentVideo.type, const Color(0xFF34C759)),
           ],
         ),
 
-        const SizedBox(height: 14),
-        BouncyTap(
-          onTap: _shareJav,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: cardBg,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(CupertinoIcons.share, size: 17, color: Color(0xFFFF2D55)),
-                const SizedBox(width: 8),
-                Text(
-                  'Bagikan Tautan',
-                  style: TextStyle(
-                    color: textPrimary,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        // Actresses Section (if available)
+    // Actresses Section (if available)
         if (_detail != null && _detail!.actresses.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text(
@@ -845,7 +827,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
           ),
         ],
 
-        // Categories & Tags
+    // Categories & Tags
         if (_detail != null && (_detail!.categories.isNotEmpty || _detail!.tags.isNotEmpty)) ...[
           const SizedBox(height: 20),
           Text(
@@ -868,12 +850,12 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
           ),
         ],
 
-        // Related Videos Section
+    // Related Videos Section
         if (_detail != null && _detail!.relatedVideos.isNotEmpty) ...[
           const SizedBox(height: 28),
           Row(
             children: [
-              const Icon(CupertinoIcons.flame_fill, color: Color(0xFFFF2D55), size: 18),
+              const Icon(CupertinoIcons.flame_fill, color: Color(0xFFFFB43A), size: 18),
               const SizedBox(width: 6),
               Text(
                 'Video Terkait',
@@ -900,7 +882,8 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
               final rel = _detail!.relatedVideos[i];
               return _buildRelatedCard(rel, isDark, cardBg, textPrimary, textMuted);
             },
-          ),
+cacheExtent: 400,
+),
         ],
       ],
     );
@@ -938,7 +921,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E1E28) : const Color(0xFFE5E5EA),
+          color: isDark ? const Color(0xFF1E1E28) : AppColors.lightSurfaceAlt,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Text(
@@ -982,7 +965,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
                     imageUrl: item.thumbnail,
                     fit: BoxFit.cover,
                     placeholder: (_, __) => Container(
-                      color: isDark ? const Color(0xFF1E1E28) : const Color(0xFFE5E5EA),
+                      color: isDark ? const Color(0xFF1E1E28) : AppColors.lightSurfaceAlt,
                     ),
                     errorWidget: (_, __, ___) => const Center(
                       child: Icon(CupertinoIcons.film, color: Colors.white24),

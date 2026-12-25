@@ -59,7 +59,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="50%"
-                android:textColor="#00D2FF"
+                android:textColor="#FFB43A"
                 android:textStyle="bold"
                 android:textSize="10sp" />
         </LinearLayout>
@@ -84,7 +84,7 @@
         android:background="@drawable/widget_item_play_bg"
         android:gravity="center"
         android:text="▶"
-        android:textColor="#FF2D55"
+        android:textColor="#FF6B6B"
         android:textSize="11sp" />
 
 </LinearLayout>

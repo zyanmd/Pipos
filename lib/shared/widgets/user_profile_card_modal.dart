@@ -1,9 +1,10 @@
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/app_metrics.dart';
+import 'bubble_decorations.dart';
 import '../../features/anime/data/anime_repository.dart';
 import '../../features/auth/data/models/user_model.dart';
 import '../../features/avatar_decoration/presentation/avatar_decoration_screen.dart';
@@ -140,7 +141,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
       int comicBookmarkCount = 0;
       int comicUniqueRead = 0;
 
-      // 1. Fetch public YLnime user stats (/ylnime/user/<username>/stats)
+   // 1. Fetch public YLnime user stats (/ylnime/user/<username>/stats)
       try {
         final ylnimeStatsData = await AnimeRepository.instance.ylnimeUserStats(targetUsername);
         final s = (ylnimeStatsData['stats'] is Map)
@@ -159,7 +160,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
         }
       } catch (_) {}
 
-      // 2. Fetch public Komik reading stats (/comic/public/stats/<username>)
+   // 2. Fetch public Komik reading stats (/comic/public/stats/<username>)
       try {
         final comicData = await ComicRepository.instance.publicStats(targetUsername);
         final cd = (comicData.containsKey('data') && comicData['data'] is Map)
@@ -172,7 +173,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
         }
       } catch (_) {}
 
-      // 3. Fetch or sync user profile
+   // 3. Fetch or sync user profile
       if (isMe) {
         fetchedUser = currentAuthUser;
         try {
@@ -180,7 +181,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
           if (mounted) context.read<AuthProvider>().setUser(fetchedUser);
         } catch (_) {}
 
-        // Fallback for self if public stats returned 0 or wasn't reachable
+    // Fallback for self if public stats returned 0 or wasn't reachable
         if (watchCount == 0) {
           try {
             final history = await AnimeRepository.instance.watchHistory();
@@ -206,24 +207,24 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
           } catch (_) {}
         }
 
-        // Fetch generic stats
+    // Fetch generic stats
         try {
           stats = await ProfileRepository.instance.stats(targetUsername);
         } catch (_) {}
       } else {
-        // Fetch target user profile from API /users/<username>
+    // Fetch target user profile from API /users/<username>
         try {
           fetchedUser = await ProfileRepository.instance.byUsername(targetUsername);
         } catch (_) {
           fetchedUser = _user ?? UserModel(id: 0, username: targetUsername, email: '');
         }
 
-        // Fetch target user generic stats
+    // Fetch target user generic stats
         try {
           stats = await ProfileRepository.instance.stats(targetUsername);
         } catch (_) {}
 
-        // Fallback calculation if watchCount or bookmarkCount still 0
+    // Fallback calculation if watchCount or bookmarkCount still 0
         if (watchCount == 0) {
           if (stats.containsKey('watch_count')) {
             watchCount = (stats['watch_count'] as num?)?.toInt() ?? 0;
@@ -243,7 +244,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
         }
       }
 
-      // 3. Fetch Genre Roles Summary (/ylnime/user/<username>/genre-roles)
+   // 3. Fetch Genre Roles Summary (/ylnime/user/<username>/genre-roles)
       UserGenreSummary? genreSummary;
       try {
         genreSummary = await AnimeRepository.instance.getUserGenreRoles(targetUsername);
@@ -308,7 +309,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 32,
+            blurRadius: 8,
             offset: const Offset(0, -6),
           ),
         ],
@@ -318,7 +319,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Top iOS drag indicator pill
+      // Top iOS drag indicator pill
             Center(
               child: Container(
                 margin: const EdgeInsets.only(top: 10, bottom: 4),
@@ -405,11 +406,11 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          // ── 1. COVER PHOTO BANNER & OVERLAYS ─────────────────────────
+     // ── 1. COVER PHOTO BANNER & OVERLAYS ─────────────────────────
           Stack(
             clipBehavior: Clip.none,
             children: [
-              // Cover Image / Gradient
+       // Cover Image / Gradient
               SizedBox(
                 height: 130,
                 width: double.infinity,
@@ -427,7 +428,8 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                               user.coverUrl!,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) => _buildCoverFallback(isDark),
-                            ),
+cacheWidth: 1080,
+),
                           )
                         : Image.network(
                             user.coverUrl!,
@@ -437,11 +439,12 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                               return _buildCoverFallback(isDark);
                             },
                             errorBuilder: (_, __, ___) => _buildCoverFallback(isDark),
-                          ))
+cacheWidth: 1080,
+))
                     : _buildCoverFallback(isDark),
               ),
 
-              // Gradient Vignette
+       // Gradient Vignette
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
@@ -460,7 +463,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                 ),
               ),
 
-              // Close Button (Top Right)
+       // Close Button (Top Right)
               Positioned(
                 top: 10,
                 right: 14,
@@ -469,9 +472,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                   child: RepaintBoundary(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                        child: Container(
+                      child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.38),
@@ -487,13 +488,12 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                             size: 18,
                           ),
                         ),
-                      ),
                     ),
                   ),
                 ),
               ),
 
-              // Self Preview Badge (Top Left)
+       // Self Preview Badge (Top Left)
               if (isMe)
                 Positioned(
                   top: 10,
@@ -501,9 +501,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                   child: RepaintBoundary(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                        child: Container(
+                      child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color: (isDark ? Colors.black : Colors.black).withValues(alpha: 0.75),
@@ -530,12 +528,11 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                             ],
                           ),
                         ),
-                      ),
                     ),
                   ),
                 ),
 
-              // ── 2. AVATAR WITH EQUIPPED BINGKAI ───────────────────
+       // ── 2. AVATAR WITH EQUIPPED BINGKAI ───────────────────
               Positioned(
                 bottom: -44,
                 left: 20,
@@ -545,7 +542,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.35),
-                        blurRadius: 16,
+                        blurRadius: 8,
                         offset: const Offset(0, 6),
                       ),
                     ],
@@ -568,13 +565,13 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
 
           const SizedBox(height: 52),
 
-          // ── 3. USER INFO & IDENTITY ──────────────────────────────────
+     // ── 3. USER INFO & IDENTITY ──────────────────────────────────
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Display Name + Badges + 1 Genre Role next to name
+        // Display Name + Badges + 1 Genre Role next to name
                 Row(
                   children: [
                     Flexible(
@@ -596,7 +593,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                       const Icon(
                         CupertinoIcons.checkmark_seal_fill,
                         size: 18,
-                        color: Color(0xFF007AFF),
+                        color: Color(0xFFFFB43A),
                       ),
                     ],
                     if (isAdmin) ...[
@@ -639,7 +636,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
 
                 const SizedBox(height: 2),
 
-                // Username handle (@username)
+        // Username handle (@username)
                 Text(
                   '@${user.username}',
                   style: _cardTextStyle(
@@ -652,10 +649,10 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
 
                 const SizedBox(height: 10),
 
-                // Level & XP Mini Card
+        // Level & XP Mini Card
                 LevelXpCard(user: user, compact: true),
 
-                // ── PERAYAAN SELAMAT ULANG TAHUN (FESTIVE BANNER DI CARD) ──
+        // ── PERAYAAN SELAMAT ULANG TAHUN (FESTIVE BANNER DI CARD) ──
                 if (_isBirthdayToday(user) && !user.isBirthdayPrivate) ...[
                   const SizedBox(height: 12),
                   _buildFestiveBirthdayBanner(
@@ -666,7 +663,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                   ),
                 ],
 
-                // Bio
+        // Bio
                 if (user.bio != null && user.bio!.trim().isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Container(
@@ -696,7 +693,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                   ),
                 ],
 
-                // Metadata (Location, Website, Birthday, Join Date)
+        // Metadata (Location, Website, Birthday, Join Date)
                 () {
                   final bdayText = _formatBirthdayDisplay(user);
                   final hasLocation = user.location != null && user.location!.trim().isNotEmpty;
@@ -741,11 +738,11 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
 
                 const SizedBox(height: 18),
 
-                // ── 4. STATISTIK KARTU (Anime & Komik) ──
+        // ── 4. STATISTIK KARTU (Anime & Komik) ──
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E1E22) : const Color(0xFFF7F7FA),
+                    color: isDark ? AppColors.darkSurface : const Color(0xFFF7F7FA),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
                       color: isDark
@@ -757,7 +754,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Header Anime
+           // Header Anime
                       Row(
                         children: [
                           Icon(
@@ -781,7 +778,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          // Jumlah Tontonan
+             // Jumlah Tontonan
                           Expanded(
                             child: _buildStatItem(
                               icon: CupertinoIcons.play_rectangle_fill,
@@ -797,7 +794,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                             height: 38,
                             color: isDark ? Colors.white12 : Colors.black12,
                           ),
-                          // Koleksi Bookmark
+             // Koleksi Bookmark
                           Expanded(
                             child: _buildStatItem(
                               icon: CupertinoIcons.bookmark_fill,
@@ -814,11 +811,11 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                               height: 38,
                               color: isDark ? Colors.white12 : Colors.black12,
                             ),
-                            // Durasi Tonton
+              // Durasi Tonton
                             Expanded(
                               child: _buildStatItem(
                                 icon: CupertinoIcons.time_solid,
-                                iconColor: const Color(0xFF34C759),
+                                iconColor: const Color(0xFFFFB43A),
                                 value: _watchDuration,
                                 label: 'Durasi',
                                 isDark: isDark,
@@ -829,7 +826,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                         ],
                       ),
 
-                      // Hairline Divider
+           // Hairline Divider
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         child: Divider(
@@ -841,7 +838,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                         ),
                       ),
 
-                      // Header Komik
+           // Header Komik
                       Row(
                         children: [
                           const Icon(
@@ -865,7 +862,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          // Total Bab Dibaca
+             // Total Bab Dibaca
                           Expanded(
                             child: _buildStatItem(
                               icon: CupertinoIcons.book_circle_fill,
@@ -881,11 +878,11 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                             height: 38,
                             color: isDark ? Colors.white12 : Colors.black12,
                           ),
-                          // Judul Komik Unik
+             // Judul Komik Unik
                           Expanded(
                             child: _buildStatItem(
                               icon: CupertinoIcons.square_grid_2x2_fill,
-                              iconColor: const Color(0xFF5856D6),
+                              iconColor: const Color(0xFFFFB43A),
                               value: '$_comicUniqueRead',
                               label: 'Judul Unik',
                               isDark: isDark,
@@ -897,11 +894,11 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                             height: 38,
                             color: isDark ? Colors.white12 : Colors.black12,
                           ),
-                          // Bookmark Komik
+             // Bookmark Komik
                           Expanded(
                             child: _buildStatItem(
                               icon: CupertinoIcons.heart_fill,
-                              iconColor: const Color(0xFFFF2D55),
+                              iconColor: const Color(0xFFFFB43A),
                               value: '$_comicBookmarkCount',
                               label: 'Favorit',
                               isDark: isDark,
@@ -916,7 +913,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
 
                 const SizedBox(height: 18),
 
-                // ── 5. ACTION BUTTONS ──────────────────────────────────
+        // ── 5. ACTION BUTTONS ──────────────────────────────────
                 if (isMe) ...[
                   Row(
                     children: [
@@ -1058,7 +1055,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xFFFF2D55),
+            Color(0xFFFFB43A),
             Color(0xFF8E44AD),
             Color(0xFF2C3E50),
           ],
@@ -1094,7 +1091,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
     if (!hasDob && !hasAge && !hasZodiac) return null;
 
     if (user.isBirthdayAgeOnly) {
-      // Hanya umur & zodiak (tanggal lahir disembunyikan!)
+   // Hanya umur & zodiak (tanggal lahir disembunyikan!)
       if (isToday) {
         return '🎂 Ultah Hari Ini! (${hasAge ? '${user.age} thn' : ''})';
       }
@@ -1108,7 +1105,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
       return null;
     }
 
-    // Public / default: tampilkan tanggal lahir lengkap
+  // Public / default: tampilkan tanggal lahir lengkap
     if (isToday) {
       return '🎂 Ultah Hari Ini! (${hasAge ? '${user.age} thn' : ''})';
     }
@@ -1134,18 +1131,18 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFFFF2D55),
-            Color(0xFFFF375F),
+            Color(0xFFFFB43A),
+            Color(0xFFFFB43A),
             Color(0xFFFF9500),
             Color(0xFFFFCC00),
           ],
           stops: [0.0, 0.35, 0.75, 1.0],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFF2D55).withValues(alpha: 0.38),
-            blurRadius: 14,
+            color: const Color(0xFFFFB43A).withValues(alpha: 0.38),
+            blurRadius: 8,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
@@ -1213,12 +1210,12 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFFFF2D55), Color(0xFFFF9500)],
+            colors: [Color(0xFFFFB43A), Color(0xFFFF9500)],
           ),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFFF2D55).withValues(alpha: 0.30),
+              color: const Color(0xFFFFB43A).withValues(alpha: 0.30),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -1344,10 +1341,11 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                 color: isDark ? Colors.white : AppColors.lightTextPrimary,
               ),
             ),
-            const SizedBox(height: 14),
-            TextButton(
+            const SizedBox(height: 16),
+            BubbleButton(
+              label: 'Tutup',
+              height: 44,
               onPressed: () => Navigator.pop(context),
-              child: const Text('Tutup'),
             ),
           ],
         ),

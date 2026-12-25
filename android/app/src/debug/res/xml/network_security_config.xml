@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Override DEBUG saja: sertifikat user (mis. proxy lokal) hanya dipercaya
+     di build debug. Release memakai konfigurasi main (system saja).
+     Cleartext dipertahankan sama seperti main untuk backend/stream HTTP. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

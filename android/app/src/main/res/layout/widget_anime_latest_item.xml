@@ -54,7 +54,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
             android:text="Baru Saja"
-            android:textColor="#FF2D55"
+            android:textColor="#FF6B6B"
             android:textSize="9sp"
             android:maxLines="1" />
     </LinearLayout>
@@ -67,7 +67,7 @@
         android:background="@drawable/widget_item_play_bg"
         android:gravity="center"
         android:text="▶"
-        android:textColor="#FF2D55"
+        android:textColor="#FF6B6B"
         android:textSize="11sp" />
 
 </LinearLayout>

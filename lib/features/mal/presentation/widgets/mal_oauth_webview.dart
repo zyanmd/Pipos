@@ -1,3 +1,4 @@
+import 'dart:async' show Timer;
 import 'dart:io' show Platform, HttpServer, HttpRequest, HttpStatus, ContentType, InternetAddress;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -5,14 +6,23 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/deep_link_service.dart';
 import '../../../../core/services/mal_service.dart';
 
-/// In-App WebView untuk login MyAnimeList via OAuth 2.0 PKCE (Mobile)
-/// atau Desktop Browser Dialog (Windows / macOS / Linux / Web)
+/// Login MyAnimeList via OAuth 2.0 PKCE.
+/// Mobile: dibuka di browser eksternal (Chrome) lalu kembali lewat deep link
+/// `moko://mal-callback` (lihat [_MobileMalAuthSheet]); WebView di bawah ini
+/// hanya fallback bila login browser eksternal tidak bisa.
+/// Desktop (Windows / macOS / Linux / Web): Browser Dialog + loopback server.
 class MalOAuthWebView extends StatefulWidget {
   const MalOAuthWebView({super.key});
 
   static const String redirectUri = 'http://localhost/mal-callback';
+
+ /// Redirect URI untuk login mobile lewat browser eksternal.
+ /// HARUS terdaftar di pengaturan aplikasi MAL (myanimelist.net/apiconfig),
+ /// kalau tidak MAL menolak authorize dengan 401.
+  static const String mobileRedirectUri = 'moko://mal-callback';
 
   static Future<bool?> show(BuildContext context) {
     if (kIsWeb || (!kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux))) {
@@ -25,7 +35,7 @@ class MalOAuthWebView extends StatefulWidget {
     return showCupertinoModalPopup<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const MalOAuthWebView(),
+      builder: (_) => const _MobileMalAuthSheet(),
     );
   }
 
@@ -52,11 +62,16 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageStarted: (_) => setState(() => _isLoading = true),
-          onPageFinished: (_) => setState(() => _isLoading = false),
+          onPageStarted: (_) {
+            if (mounted) setState(() => _isLoading = true);
+          },
+          onPageFinished: (_) {
+            if (mounted) setState(() => _isLoading = false);
+          },
           onWebResourceError: (error) {
-            // Abaikan error koneksi saat redirect ke localhost
-            if (error.url?.startsWith(MalOAuthWebView.redirectUri) != true) {
+      // Abaikan error koneksi saat redirect ke localhost
+            if (mounted &&
+                error.url?.startsWith(MalOAuthWebView.redirectUri) != true) {
               setState(() => _errorMessage = error.description);
             }
           },
@@ -73,6 +88,7 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
   }
 
   Future<void> _handleRedirect(String url) async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
     final uri = Uri.parse(url);
     final code = uri.queryParameters['code'];
@@ -113,7 +129,7 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
       ),
       child: Column(
         children: [
-          // Drag indicator handle
+     // Drag indicator handle
           Container(
             margin: const EdgeInsets.symmetric(vertical: 10),
             width: 40,
@@ -124,7 +140,7 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
             ),
           ),
 
-          // Header
+     // Header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
@@ -167,7 +183,7 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
           ),
           const Divider(height: 1, thickness: 0.5),
 
-          // Content / WebView
+     // Content / WebView
           Expanded(
             child: Stack(
               children: [
@@ -199,6 +215,243 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
                     ),
                   ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Login MAL di HP lewat browser eksternal (Chrome), bukan WebView.
+/// Alur: buka URL otorisasi di Chrome -> MAL redirect ke `moko://mal-callback?code=...`
+/// -> [DeepLinkService] meneruskan kode ke sheet ini -> tukar kode jadi token.
+/// Bila redirect URI belum terdaftar di MAL (atau browser tidak kembali),
+/// pengguna bisa pindah ke login WebView lewat tombol di sheet ini.
+class _MobileMalAuthSheet extends StatefulWidget {
+  const _MobileMalAuthSheet();
+
+  @override
+  State<_MobileMalAuthSheet> createState() => _MobileMalAuthSheetState();
+}
+
+class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
+  late final String _codeVerifier;
+  late final String _authUrl;
+  bool _useWebView = false;
+  bool _isExchanging = false;
+  bool _showHint = false;
+  String? _errorMessage;
+  Timer? _hintTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _codeVerifier = MalService.generateCodeVerifier();
+    _authUrl = MalService.instance.getAuthorizationUrl(
+      codeVerifier: _codeVerifier,
+      redirectUri: MalOAuthWebView.mobileRedirectUri,
+    );
+    DeepLinkService.instance.onMalAuthCode = _handleAuthCode;
+    DeepLinkService.instance.onMalAuthError = _handleAuthError;
+    _hintTimer = Timer(const Duration(seconds: 90), () {
+      if (mounted && !_useWebView) setState(() => _showHint = true);
+    });
+    _openBrowser();
+  }
+
+  @override
+  void dispose() {
+    _hintTimer?.cancel();
+    if (DeepLinkService.instance.onMalAuthCode == _handleAuthCode) {
+      DeepLinkService.instance.onMalAuthCode = null;
+    }
+    if (DeepLinkService.instance.onMalAuthError == _handleAuthError) {
+      DeepLinkService.instance.onMalAuthError = null;
+    }
+    super.dispose();
+  }
+
+  Future<void> _openBrowser() async {
+    final uri = Uri.parse(_authUrl);
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } else if (mounted) {
+        setState(() => _errorMessage = 'Tidak dapat membuka browser.');
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _errorMessage = 'Tidak dapat membuka browser.');
+      }
+    }
+  }
+
+  Future<void> _handleAuthCode(String code) async {
+    if (!mounted || _useWebView || _isExchanging) return;
+    setState(() => _isExchanging = true);
+    final success = await MalService.instance.exchangeAuthCode(
+      code: code,
+      codeVerifier: _codeVerifier,
+      redirectUri: MalOAuthWebView.mobileRedirectUri,
+    );
+    if (!mounted) return;
+    if (success) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() {
+        _isExchanging = false;
+        _errorMessage = 'Gagal menukarkan token otorisasi MAL.';
+      });
+    }
+  }
+
+  void _handleAuthError(String error) {
+    if (!mounted || _useWebView) return;
+    setState(() => _errorMessage = 'Otorisasi dibatalkan di browser.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_useWebView) return const MalOAuthWebView();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.90,
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkCard : AppColors.lightCard,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 10),
+            width: 40,
+            height: 4.5,
+            decoration: BoxDecoration(
+              color: isDark ? Colors.white24 : Colors.black12,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: Icon(
+                    CupertinoIcons.xmark_circle_fill,
+                    color: isDark ? Colors.white38 : Colors.black38,
+                    size: 26,
+                  ),
+                  onPressed: () => Navigator.of(context).pop(false),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Masuk ke MyAnimeList',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? Colors.white : Colors.black,
+                        ),
+                      ),
+                      Text(
+                        'Login dibuka di Chrome, lalu kembali ke aplikasi',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: isDark ? Colors.white54 : Colors.black54,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_isExchanging)
+                  const CupertinoActivityIndicator(radius: 10),
+              ],
+            ),
+          ),
+          const Divider(height: 1, thickness: 0.5),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2E51A2).withValues(alpha: 0.15),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Center(
+                        child: CupertinoActivityIndicator(radius: 16),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    _isExchanging
+                        ? 'Menghubungkan Akun...'
+                        : 'Menunggu Otorisasi di Chrome...',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Halaman login MyAnimeList telah dibuka di Chrome.\n'
+                    'Klik "Allow" / "Authorize" di sana, aplikasi akan otomatis mendeteksi dan menyelesaikan login.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      height: 1.5,
+                      color: isDark ? Colors.white60 : Colors.black54,
+                    ),
+                  ),
+                  if (_showHint) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      'Belum ada balasan dari Chrome? Pastikan redirect URI moko://mal-callback sudah terdaftar di pengaturan aplikasi MAL, atau pakai tombol WebView di bawah.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.orangeAccent, fontSize: 12),
+                    ),
+                  ],
+                  const SizedBox(height: 22),
+                  OutlinedButton.icon(
+                    onPressed: _openBrowser,
+                    icon: const Icon(CupertinoIcons.compass, size: 16),
+                    label: const Text('Buka Ulang Chrome'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF2E51A2),
+                      side: const BorderSide(color: Color(0xFF2E51A2)),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: () => setState(() => _useWebView = true),
+                    child: const Text('Login lewat WebView'),
+                  ),
+                  if (_errorMessage != null) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      _errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ],
@@ -395,7 +648,7 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 30,
+              blurRadius: 8,
               offset: const Offset(0, 10),
             ),
           ],
@@ -404,7 +657,7 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Header
+      // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 16, 14),
               child: Row(
@@ -449,7 +702,7 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
             ),
             const Divider(height: 1, thickness: 0.5),
 
-            // Content
+      // Content
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
               child: Column(

@@ -60,28 +60,26 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
     String? tooltip,
   }) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 44,
+      height: 44,
       margin: const EdgeInsets.only(right: 8),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(999),
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
+              color: isDark ? const Color(0xFF1C1628) : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                width: 0.5,
+                width: 1.0,
               ),
             ),
             child: Icon(
               icon,
-              size: 18,
+              size: 20,
               color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
             ),
           ),
@@ -148,7 +146,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final rawRankings = _data?.rankings ?? [];
 
-    // Synthesize rankings list: ensure Champion (#1) is represented without duplication
+  // Synthesize rankings list: ensure Champion (#1) is represented without duplication
     final List<HyperRankingModel> fullRankings = [];
     if (_data?.champion != null) {
       final champ = _data!.champion!;
@@ -184,21 +182,60 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
               parent: AlwaysScrollableScrollPhysics(),
             ),
             slivers: [
-              // iOS Large Title SliverAppBar
+       // Floating Bubble Top Bar (Matches ComicHomeScreen)
               SliverAppBar(
-                expandedHeight: 112,
+                toolbarHeight: 62,
+                floating: true,
                 pinned: true,
-                stretch: true,
-                backgroundColor: isDark
-                    ? AppColors.iosBackgroundDark.withValues(alpha: 0.85)
-                    : AppColors.iosBackgroundLight.withValues(alpha: 0.85),
+                backgroundColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                automaticallyImplyLeading: false,
+                leadingWidth: Navigator.canPop(context) ? 58 : null,
                 leading: Navigator.canPop(context)
-                    ? CupertinoNavigationBarBackButton(
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                        onPressed: () => Navigator.maybePop(context),
+                    ? Padding(
+                        padding: const EdgeInsets.only(left: 10),
+                        child: Center(
+                          child: _buildIosActionButton(
+                            icon: CupertinoIcons.chevron_back,
+                            tooltip: 'Kembali',
+                            onTap: () => Navigator.maybePop(context),
+                            isDark: isDark,
+                          ),
+                        ),
                       )
                     : null,
+                titleSpacing: Navigator.canPop(context) ? 4 : 14,
+                title: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF1C1628).withValues(alpha: 0.92)
+                          : Colors.white.withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
+                      ),
+                    ),
+                    child: Text(
+                      'Top 20 Anime',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                  ),
+                ),
                 actions: [
                   _buildIosActionButton(
                     icon: _isGridView ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2,
@@ -220,36 +257,9 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                   ),
                   const SizedBox(width: 4),
                 ],
-                flexibleSpace: LayoutBuilder(
-                  builder: (ctx, constraints) {
-                    final currentHeight = constraints.maxHeight;
-                    const minHeight = kToolbarHeight;
-                    const maxHeight = 112.0;
-                    final shrinkProgress = (1 - ((currentHeight - minHeight) / (maxHeight - minHeight))).clamp(0.0, 1.0);
-                    final isShrunk = shrinkProgress > 0.6;
-
-                    return FlexibleSpaceBar(
-                      centerTitle: isShrunk,
-                      titlePadding: EdgeInsets.only(
-                        left: isShrunk ? 0 : 16,
-                        right: isShrunk ? 0 : 16,
-                        bottom: isShrunk ? 13 : 12,
-                      ),
-                      title: Text(
-                        'Top 20 Anime',
-                        style: TextStyle(
-                          fontSize: isShrunk ? 17 : 28,
-                          fontWeight: isShrunk ? FontWeight.w600 : FontWeight.w700,
-                          color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                          letterSpacing: isShrunk ? -0.4 : -0.8,
-                        ),
-                      ),
-                    );
-                  },
-                ),
               ),
 
-              // Clean Subtitle
+       // Clean Subtitle
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
@@ -292,7 +302,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                 ),
               ),
 
-              // Content Area
+       // Content Area
               if (_loading)
                 _buildShimmerList(isDark)
               else if (_error != null)
@@ -438,11 +448,11 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
             padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
             child: Row(
               children: [
-                // Rank number
+        // Rank number
                 _buildRankNumber(rank, isDark),
                 const SizedBox(width: 8),
 
-                // Poster
+        // Poster
                 ClipRRect(
                   borderRadius: BorderRadius.circular(9),
                   child: SizedBox(
@@ -454,7 +464,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                             fit: BoxFit.cover,
                           )
                         : Container(
-                            color: isDark ? const Color(0xFF2C2C2E) : Colors.grey.shade200,
+                            color: isDark ? AppColors.darkSurfaceAlt : Colors.grey.shade200,
                             child: Icon(
                               CupertinoIcons.film,
                               color: isDark ? Colors.white24 : Colors.black26,
@@ -465,7 +475,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                 ),
                 const SizedBox(width: 14),
 
-                // Info
+        // Info
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,7 +500,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: (isDark ? const Color(0xFF30D158) : const Color(0xFF34C759))
+                                color: (isDark ? const Color(0xFFFFB43A) : const Color(0xFFFFB43A))
                                     .withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(6),
                               ),
@@ -499,7 +509,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                                 style: TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w600,
-                                  color: isDark ? const Color(0xFF30D158) : const Color(0xFF34C759),
+                                  color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFFFB43A),
                                 ),
                               ),
                             ),
@@ -529,7 +539,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
 
                 const SizedBox(width: 8),
 
-                // Trailing chevron
+        // Trailing chevron
                 Icon(
                   CupertinoIcons.chevron_forward,
                   size: 15,
@@ -578,21 +588,21 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Poster
+       // Poster
               anime.cover != null && anime.cover!.isNotEmpty
                   ? AppNetworkImage(
                       url: anime.cover!,
                       fit: BoxFit.cover,
                     )
                   : Container(
-                      color: isDark ? const Color(0xFF1C1C1E) : Colors.grey.shade300,
+                      color: isDark ? AppColors.darkSurface : Colors.grey.shade300,
                       child: Icon(
                         CupertinoIcons.film,
                         color: isDark ? Colors.white30 : Colors.black26,
                       ),
                     ),
 
-              // Gradient Overlay
+       // Gradient Overlay
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -610,7 +620,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                 ),
               ),
 
-              // Top-left Rank Badge
+       // Top-left Rank Badge
               Positioned(
                 top: 8,
                 left: 8,
@@ -640,7 +650,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                 ),
               ),
 
-              // Bottom Title
+       // Bottom Title
               Positioned(
                 left: 8,
                 right: 8,

@@ -11,12 +11,16 @@ class DesktopGoogleAuthUser {
   final String email;
   final String displayName;
   final String? photoUrl;
+  final String? idToken;
+  final String? accessToken;
 
   const DesktopGoogleAuthUser({
     required this.id,
     required this.email,
     required this.displayName,
     this.photoUrl,
+    this.idToken,
+    this.accessToken,
   });
 }
 
@@ -156,6 +160,9 @@ class DesktopGoogleAuthService {
       if (accessToken == null || accessToken.isEmpty) {
         throw Exception('Gagal memperoleh access token dari Google.');
       }
+      // Scope 'openid' membuat token response memuat id_token:
+      // bukti identitas asli dari Google yang diverifikasi server.
+      final idToken = tokenData['id_token']?.toString();
 
       // Ambil data profil pengguna dari Google UserInfo Endpoint
       final userInfoResp = await dio.get(
@@ -180,6 +187,8 @@ class DesktopGoogleAuthService {
         email: email,
         displayName: name,
         photoUrl: picture,
+        idToken: idToken,
+        accessToken: accessToken,
       );
     } finally {
       await server.close(force: true);

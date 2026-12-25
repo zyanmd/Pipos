@@ -22,5 +22,8 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    - 'backup*/**'
+    - '.bak-*/**'
+    - 'release*/**'
   errors:
     invalid_annotation_target: ignore

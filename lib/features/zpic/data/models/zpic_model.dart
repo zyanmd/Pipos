@@ -30,6 +30,10 @@ class ZpicVideoModel {
   final String videoId;
   final String? videoSrc;
   final String? poster;
+
+  /// HTML <video> mentah yang dikirim backend; dipakai sebagai cadangan
+  /// ketika `video_src` / `video_sources` kosong.
+  final String? videoHtml;
   final List<ZpicSource> videoSources;
 
   const ZpicVideoModel({
@@ -42,17 +46,49 @@ class ZpicVideoModel {
     required this.videoId,
     this.videoSrc,
     this.poster,
+    this.videoHtml,
     this.videoSources = const [],
   });
 
+  /// URL stream terbaik yang bisa diputar: `video_src`, lalu `video_sources`,
+  /// lalu hasil ekstraksi dari `video_html`. Null bila semuanya kosong.
+  String? get resolvedStreamUrl {
+    final direct = videoSrc?.trim();
+    if (direct != null && direct.isNotEmpty) return direct;
+
+    for (final source in videoSources) {
+      final url = source.url.trim();
+      if (url.isNotEmpty) return url;
+    }
+
+    final html = videoHtml;
+    if (html != null && html.isNotEmpty) {
+      final sourceMatch = RegExp(
+        r'''<source[^>]+src=["']([^"']+)["']''',
+        caseSensitive: false,
+      ).firstMatch(html);
+      final rawMatch = RegExp(
+        r'''["'](https?://[^"']+\.(?:mp4|m3u8)[^"']*)["']''',
+        caseSensitive: false,
+      ).firstMatch(html);
+      final found = (sourceMatch ?? rawMatch)?.group(1)?.trim();
+      if (found != null && found.isNotEmpty) return found;
+    }
+
+    return null;
+  }
+
   factory ZpicVideoModel.fromJson(Map<String, dynamic> json) {
-    final rawSources = json['video_sources'] as List<dynamic>?;
-    final parsedSources = rawSources != null
-        ? rawSources
-            .whereType<Map<String, dynamic>>()
-            .map(ZpicSource.fromJson)
-            .toList()
-        : <ZpicSource>[];
+    final rawSources = json['video_sources'];
+    final parsedSources = <ZpicSource>[];
+    if (rawSources is List) {
+      for (final item in rawSources) {
+        if (item is Map) {
+          final source = ZpicSource.fromJson(Map<String, dynamic>.from(item));
+          if (source.url.isNotEmpty) parsedSources.add(source);
+        }
+      }
+    }
 
     // Extract videoId if empty
     String id = (json['video_id'] ?? '').toString();
@@ -66,13 +102,14 @@ class ZpicVideoModel {
     return ZpicVideoModel(
       title: (json['title'] ?? '').toString().trim(),
       url: (json['url'] ?? '').toString(),
-      fullUrl: (json['full_url'] ?? '').toString(),
+      fullUrl: (json['full_url'] ?? json['url'] ?? '').toString(),
       thumbnail: (json['thumbnail'] ?? json['poster'] ?? '').toString(),
       views: (json['views'] ?? '').toString(),
       isNsfw: json['is_nsfw'] == true,
       videoId: id,
       videoSrc: json['video_src']?.toString(),
-      poster: json['poster']?.toString(),
+      poster: (json['poster'] ?? json['thumbnail'])?.toString(),
+      videoHtml: json['video_html']?.toString(),
       videoSources: parsedSources,
     );
   }
@@ -87,6 +124,7 @@ class ZpicVideoModel {
         'video_id': videoId,
         'video_src': videoSrc,
         'poster': poster,
+        'video_html': videoHtml,
         'video_sources': videoSources.map((e) => e.toJson()).toList(),
       };
 }

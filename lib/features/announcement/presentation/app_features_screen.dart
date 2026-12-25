@@ -3,7 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../core/utils/responsive.dart';
+import '../../../shared/widgets/glass_container.dart';
+import '../../../shared/widgets/app_bars.dart';
+import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
+import '../../../shared/widgets/ios_capsule_search_bar.dart';
 import '../../update/services/app_update_service.dart';
 
 /// Halaman dokumentasi interaktif yang merangkum seluruh fitur aplikasi Moko / Animeverse
@@ -52,237 +58,173 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
       return matchesCategory && matchesQuery;
     }).toList();
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.iosBackgroundDark : AppColors.iosBackgroundLight,
-      appBar: AppBar(
-        title: Text(
-          'Semua Fitur Aplikasi',
-          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 17),
-        ),
-        elevation: 0,
-        backgroundColor: isDark ? AppColors.iosBackgroundDark : AppColors.iosBackgroundLight,
-        surfaceTintColor: Colors.transparent,
-        leading: GestureDetector(
-          onTap: () {
-            HapticFeedback.lightImpact();
-            Navigator.maybePop(context);
-          },
-          child: Container(
-            margin: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkCard : const Color(0xFFE5E5EA),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isDark ? AppColors.darkBorder : Colors.transparent,
-                width: 0.5,
-              ),
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: const FloatingBubbleAppBar(title: 'Semua Fitur Aplikasi'),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: Responsive.isDesktop(context) ? 800 : double.infinity,
             ),
-            child: Icon(
-              CupertinoIcons.chevron_back,
-              size: 18,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-            ),
-          ),
-        ),
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: Responsive.isDesktop(context) ? 800 : double.infinity,
-          ),
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              // ── HERO HEADER ────────────────────────────────────────────────
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-                  child: Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: cardBg,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: borderColor),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
-                                shape: BoxShape.circle,
+            child: CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+        // ── HERO HEADER ────────────────────────────────────────────────
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                    child: BubbleCard(
+                      padding: const EdgeInsets.all(20),
+                      radius: AppMetrics.cardRadius,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  CupertinoIcons.sparkles,
+                                  size: 24,
+                                  color: primaryColor,
+                                ),
                               ),
-                              child: Icon(
-                                CupertinoIcons.sparkles,
-                                size: 24,
-                                color: primaryColor,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(
-                                        'Moko / Animeverse',
-                                        style: GoogleFonts.inter(
-                                          fontSize: 19,
-                                          fontWeight: FontWeight.w800,
-                                          color: primaryColor,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: isDark ? Colors.white24 : Colors.black.withValues(alpha: 0.08),
-                                          borderRadius: BorderRadius.circular(6),
-                                        ),
-                                        child: Text(
-                                          'v${AppUpdateService.currentVersion}',
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'Moko / Animeverse',
                                           style: GoogleFonts.inter(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                            color: isDark ? Colors.white70 : Colors.black87,
+                                            fontSize: 19,
+                                            fontWeight: FontWeight.w800,
+                                            color: primaryColor,
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    'Platform Streaming Anime & Komik Bebas Iklan',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 12.5,
-                                      color: isDark ? Colors.white60 : Colors.black54,
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: isDark ? Colors.white24 : Colors.black.withValues(alpha: 0.08),
+                                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                                          ),
+                                          child: Text(
+                                            'v${AppUpdateService.currentVersion}',
+                                            style: GoogleFonts.inter(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w800,
+                                              color: isDark ? Colors.white70 : Colors.black87,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          'Aplikasi ini didesain dari nol dengan fokus pada kecepatan tinggi, pemutar video jernih dan lancar, pembaca komik interaktif yang nyaman, serta kenyamanan dan privasi maksimal.',
-                          style: GoogleFonts.inter(
-                            fontSize: 13,
-                            height: 1.5,
-                            color: isDark ? Colors.white70 : Colors.black87,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── SEARCH BAR ─────────────────────────────────────────────────
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: cardBg,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: borderColor),
-                    ),
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: (val) => setState(() => _searchQuery = val.trim()),
-                      decoration: InputDecoration(
-                        hintText: 'Cari fitur (misal: Pemutar Video, Komik, Notifikasi, Spoiler)...',
-                        hintStyle: GoogleFonts.inter(
-                          fontSize: 13,
-                          color: isDark ? Colors.white38 : Colors.black38,
-                        ),
-                        prefixIcon: Icon(
-                          CupertinoIcons.search,
-                          size: 18,
-                          color: isDark ? Colors.white54 : Colors.black54,
-                        ),
-                        suffixIcon: _searchQuery.isNotEmpty
-                            ? GestureDetector(
-                                onTap: () {
-                                  _searchController.clear();
-                                  setState(() => _searchQuery = '');
-                                },
-                                child: Icon(
-                                  CupertinoIcons.xmark_circle_fill,
-                                  size: 16,
-                                  color: isDark ? Colors.white38 : Colors.black38,
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      'Platform Streaming Anime & Komik Bebas Iklan',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 12.5,
+                                        color: isDark ? Colors.white60 : Colors.black54,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              )
-                            : null,
-                        border: InputBorder.none,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            'Aplikasi ini didesain dari nol dengan fokus pada kecepatan tinggi, pemutar video jernih dan lancar, pembaca komik interaktif yang nyaman, serta kenyamanan dan privasi maksimal.',
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              height: 1.5,
+                              color: isDark ? Colors.white70 : Colors.black87,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-              ),
 
-              // ── CATEGORY PILLS ─────────────────────────────────────────────
-              SliverToBoxAdapter(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Row(
-                    children: _categories.map((cat) {
-                      final isSelected = _selectedCategory == cat;
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: GestureDetector(
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _selectedCategory = cat);
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? (isDark ? Colors.white : Colors.black)
-                                  : cardBg,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
+        // ── SEARCH BAR ─────────────────────────────────────────────────
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: IosCapsuleSearchBar(
+                      controller: _searchController,
+                      hintText: 'Cari fitur (Pemutar Video, Komik, Notif)...',
+                      showCancelButton: false,
+                      onChanged: (val) => setState(() => _searchQuery = val.trim()),
+                      onClear: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                    ),
+                  ),
+                ),
+
+        // ── CATEGORY PILLS ─────────────────────────────────────────────
+                SliverToBoxAdapter(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Row(
+                      children: _categories.map((cat) {
+                        final isSelected = _selectedCategory == cat;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: BouncyTap(
+                            scaleDown: 0.94,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _selectedCategory = cat);
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              height: AppMetrics.compactHeight,
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
                                 color: isSelected
-                                    ? Colors.transparent
-                                    : borderColor,
+                                    ? (isDark ? Colors.white : Colors.black)
+                                    : cardBg,
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? Colors.transparent
+                                      : borderColor,
+                                  width: AppMetrics.borderWidth,
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              cat,
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                color: isSelected
-                                    ? (isDark ? Colors.black : Colors.white)
-                                    : (isDark ? Colors.white70 : Colors.black87),
+                              child: Text(
+                                cat,
+                                style: GoogleFonts.inter(
+                                  fontSize: AppMetrics.compactFontSize,
+                                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                                  color: isSelected
+                                      ? (isDark ? Colors.black : Colors.white)
+                                      : (isDark ? Colors.white70 : Colors.black87),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    }).toList(),
+                        );
+                      }).toList(),
+                    ),
                   ),
                 ),
-              ),
 
-              // ── FEATURE CARDS LIST ─────────────────────────────────────────
+       // ── FEATURE CARDS LIST ─────────────────────────────────────────
               if (filteredFeatures.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
@@ -325,6 +267,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -347,7 +290,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Row: Icon, Category Badge, Title
+      // Header Row: Icon, Category Badge, Title
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -391,7 +334,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF34C759).withValues(alpha: 0.14),
+                                color: const Color(0xFFFFB43A).withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -400,7 +343,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.3,
-                                  color: const Color(0xFF34C759),
+                                  color: const Color(0xFFFFB43A),
                                 ),
                               ),
                             ),
@@ -423,7 +366,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
             ),
             const SizedBox(height: 10),
 
-            // Description
+      // Description
             Text(
               item.description,
               style: GoogleFonts.inter(
@@ -434,7 +377,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
             ),
             const SizedBox(height: 12),
 
-            // Bullet Highlights
+      // Bullet Highlights
             Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -478,13 +421,13 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
 
   List<_FeatureItem> _getAllFeatures() {
     return [
-      // ── ANIME & PLAYER ──────────────────────────────────────────────────────
+   // ── ANIME & PLAYER ──────────────────────────────────────────────────────
       _FeatureItem(
         category: 'Anime & Player',
         title: 'Pemutar Video Super Cepat & Jernih',
         badge: 'Unggulan',
         icon: CupertinoIcons.play_circle_fill,
-        iconColor: const Color(0xFF007AFF),
+        iconColor: const Color(0xFFFFB43A),
         description:
             'Nonton anime favorit dengan gambar jernih berkualitas tinggi tanpa jeda buffering. Video dimuat seketika, sangat hemat kuota internet, dan mendukung berbagai format video secara langsung.',
         highlights: [
@@ -499,7 +442,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Pilihan Server Alternatif Otomatis',
         badge: 'Lancar',
         icon: Icons.dns_rounded,
-        iconColor: const Color(0xFF5856D6),
+        iconColor: const Color(0xFFFFB43A),
         description:
             'Tersedia beragam server cadangan berkecepatan tinggi. Jika salah satu server sedang bermasalah atau lambat, aplikasi secara otomatis merekomendasikan server alternatif agar tontonan Anda tetap lancar.',
         highlights: [
@@ -529,7 +472,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Kontrol Sentuh Praktis & Lanjut Nonton',
         badge: 'Praktis',
         icon: CupertinoIcons.hand_draw_fill,
-        iconColor: const Color(0xFFFF2D55),
+        iconColor: const Color(0xFFFFB43A),
         description:
             'Navigasi video serba mudah: Ketuk dua kali untuk maju/mundur 10 detik, tahan layar untuk kecepatan 2x instan, kunci sentuhan layar, dan otomatis melanjutkan dari menit terakhir tontonan Anda.',
         highlights: [
@@ -544,7 +487,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Jadwal Rilis Anime Setiap Hari',
         badge: 'Terjadwal',
         icon: CupertinoIcons.calendar_today,
-        iconColor: const Color(0xFF34C759),
+        iconColor: const Color(0xFFFFB43A),
         description:
             'Pantau jadwal tayang anime ongoing setiap harinya dari hari Senin sampai Minggu. Informasi update selalu tepat waktu sesuai jam penayangan dan ketersediaan takarir bahasa Indonesia.',
         highlights: [
@@ -555,13 +498,13 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         ],
       ),
 
-      // ── KOMIK & MANGA ───────────────────────────────────────────────────────
+   // ── KOMIK & MANGA ───────────────────────────────────────────────────────
       _FeatureItem(
         category: 'Komik & Manga',
         title: 'Pembaca Komik & Webtoon Sangat Mulus',
         badge: 'Nyaman',
         icon: CupertinoIcons.book_fill,
-        iconColor: const Color(0xFFAF52DE),
+        iconColor: const Color(0xFFFFB43A),
         description:
             'Nikmati puluhan ribu judul Manga, Manhwa, dan Manhua dalam Bahasa Indonesia dengan mode gulir vertikal tanpa jeda unduhan antar gambar. Tampilan gambar tajam dan ramah untuk mata.',
         highlights: [
@@ -587,13 +530,13 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         ],
       ),
 
-      // ── KOMUNITAS & CHAT ────────────────────────────────────────────────────
+   // ── KOMUNITAS & CHAT ────────────────────────────────────────────────────
       _FeatureItem(
         category: 'Komunitas & Chat',
         title: 'Komentar Episode & Diskusi Bersama',
         badge: 'Sosial',
         icon: CupertinoIcons.chat_bubble_2_fill,
-        iconColor: const Color(0xFF007AFF),
+        iconColor: const Color(0xFFFFB43A),
         description:
             'Diskusikan momen terbaik tiap episode bersama ribuan sesama penggemar anime. Kamu bisa melampirkan gambar meme reaksi, membalas komentar teman dengan geser jari, dan memberi like pada ulasan seru.',
         highlights: [
@@ -634,7 +577,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         ],
       ),
 
-      // ── PROFIL & GAMIFIKASI ────────────────────────────────────────────────
+   // ── PROFIL & GAMIFIKASI ────────────────────────────────────────────────
       _FeatureItem(
         category: 'Profil & Gamifikasi',
         title: 'Level Penonton & Gelar Penggemar',
@@ -666,7 +609,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         ],
       ),
 
-      // ── KEAMANAN & SISTEM ───────────────────────────────────────────────────
+   // ── KEAMANAN & SISTEM ───────────────────────────────────────────────────
       _FeatureItem(
         category: 'Keamanan & Sistem',
         title: 'Panggilan Darurat Cepat (SOS 112)',
@@ -702,7 +645,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Tampilan Halus & Ramah Baterai',
         badge: 'Performa',
         icon: CupertinoIcons.bolt_fill,
-        iconColor: const Color(0xFF34C759),
+        iconColor: const Color(0xFFFFB43A),
         description:
             'Navigasi dan animasi aplikasi dirancang sangat halus, cepat, dan ringan di ponsel mana pun. Tema Gelap murni membuat mata tidak lelah di malam hari sekaligus menghemat daya baterai.',
         highlights: [

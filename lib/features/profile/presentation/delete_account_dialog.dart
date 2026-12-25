@@ -7,6 +7,7 @@ import '../../../features/auth/data/auth_repository.dart';
 import '../../../features/auth/presentation/welcome_screen.dart';
 import '../../../shared/providers/auth_provider.dart';
 import '../data/profile_repository.dart';
+import '../../../core/constants/app_colors.dart';
 
 const String _kGoogleSvg = '''
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
@@ -178,7 +179,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
       elevation: 16,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: Padding(

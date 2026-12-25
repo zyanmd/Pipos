@@ -27,8 +27,8 @@ class TokenStore {
     required String refreshToken,
   }) async {
     _inMemoryAccess = accessToken;
-    // We avoid flutter_secure_storage here for cross-platform simplicity;
-    // swap in secure_storage in production builds.
+  // We avoid flutter_secure_storage here for cross-platform simplicity;
+  // swap in secure_storage in production builds.
     await _prefs.setString(_kAccess, accessToken);
     await _prefs.setString(_kRefresh, refreshToken);
   }
@@ -150,7 +150,7 @@ class AuthInterceptor extends Interceptor {
     final token = await TokenStore.ensureValidToken();
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
-      // 🔥 cPanel Apache Fallback: Apache seringkali memotong header Authorization secara default
+   // cPanel Apache Fallback: Apache seringkali memotong header Authorization secara default
       options.headers['X-Access-Token'] = token;
       options.headers['X-Authorization'] = 'Bearer $token';
     }
@@ -163,7 +163,7 @@ class AuthInterceptor extends Interceptor {
       return handler.next(err);
     }
 
-    // Try to refresh
+  // Try to refresh
     final refreshToken = await TokenStore.refresh;
     if (refreshToken == null || refreshToken.isEmpty) {
       await TokenStore.clear();
@@ -207,7 +207,7 @@ class AuthInterceptor extends Interceptor {
           accessToken: newAccess,
           refreshToken: newRefresh ?? refreshToken,
         );
-        // Retry original request
+    // Retry original request
         final opts = err.requestOptions;
         opts.headers['Authorization'] = 'Bearer $newAccess';
         opts.headers['X-Access-Token'] = newAccess;
@@ -270,13 +270,13 @@ class ApiClient {
     instance = dio;
   }
 
-  /// Update base URL dynamically (e.g. switching cPanel domain/host)
+ /// Update base URL dynamically (e.g. switching cPanel domain/host)
   static Future<void> updateBaseUrl(String newUrl) async {
     await ApiConfig.setCustomBaseUrl(newUrl);
     _buildDio();
   }
 
-  /// Reset base URL to default
+ /// Reset base URL to default
   static Future<void> resetBaseUrl() async {
     await ApiConfig.resetBaseUrl();
     _buildDio();

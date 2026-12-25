@@ -46,7 +46,7 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
       duration: const Duration(milliseconds: 1400),
     );
 
-    // Zoom scale: video scales smoothly on transition
+  // Zoom scale: video scales smoothly on transition
     _scaleAnimation = TweenSequence<double>([
       TweenSequenceItem(
         tween: Tween<double>(begin: 0.93, end: 1.02)
@@ -65,19 +65,19 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
       ),
     );
 
-    // Radial shockwave ring expanding outwards
+  // Radial shockwave ring expanding outwards
     _shockwaveAnimation = CurvedAnimation(
       parent: _transitionController,
       curve: const Interval(0.0, 0.55, curve: Curves.easeOutQuart),
     );
 
-    // Viewfinder 4-corner brackets expansion
+  // Viewfinder 4-corner brackets expansion
     _bracketExpandAnimation = CurvedAnimation(
       parent: _transitionController,
       curve: const Interval(0.0, 0.40, curve: Curves.easeOutCubic),
     );
 
-    // Floating HUD pill entrance and exit
+  // Floating HUD pill entrance and exit
     _hudOpacityAnimation = TweenSequence<double>([
       TweenSequenceItem(
         tween: Tween<double>(begin: 0.0, end: 1.0)
@@ -157,39 +157,39 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
         return Stack(
           fit: StackFit.expand,
           children: [
-            // Konten Video Utama dengan Zoom Transform
+      // Konten Video Utama dengan Zoom Transform
             Transform.scale(
               scale: scale,
               alignment: Alignment.center,
               child: widget.child,
             ),
 
-            // Layer Efek Transisi (Hanya aktif selama animasi)
+      // Layer Efek Transisi (Hanya aktif selama animasi)
             if (_isTransitioning) ...[
-              // 1. Radial Shockwave Ring Pulse
+       // 1. Radial Shockwave Ring Pulse
               IgnorePointer(
                 child: CustomPaint(
                   painter: _ShockwavePainter(
                     progress: _shockwaveAnimation.value,
                     color: widget.isFullscreen
-                        ? const Color(0xFF00E5FF)
-                        : const Color(0xFFFF2D55),
+                        ? const Color(0xFFFFB43A)
+                        : const Color(0xFFFFB43A),
                   ),
                 ),
               ),
 
-              // 2. Cinematic 4-Corner Viewfinder Brackets
+       // 2. Cinematic 4-Corner Viewfinder Brackets
               if (widget.isFullscreen)
                 IgnorePointer(
                   child: CustomPaint(
                     painter: _ViewfinderPainter(
                       progress: _bracketExpandAnimation.value,
-                      color: const Color(0xFF00E5FF),
+                      color: const Color(0xFFFFB43A),
                     ),
                   ),
                 ),
 
-              // 3. Floating Dynamic Island HUD Bubble
+       // 3. Floating Dynamic Island HUD Bubble
               Positioned(
                 top: widget.isFullscreen ? 28 : 16,
                 left: 0,
@@ -214,13 +214,11 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
 
   Widget _buildHudPill() {
     final isEnter = widget.isFullscreen;
-    final primaryColor = isEnter ? const Color(0xFF00E5FF) : const Color(0xFFFF9500);
+    final primaryColor = isEnter ? const Color(0xFFFFB43A) : const Color(0xFFFF9500);
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(30),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
+      child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.68),
@@ -232,12 +230,12 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
             boxShadow: [
               BoxShadow(
                 color: primaryColor.withValues(alpha: 0.25),
-                blurRadius: 16,
+                blurRadius: 8,
                 spreadRadius: 2,
               ),
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.50),
-                blurRadius: 12,
+                blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
             ],
@@ -245,7 +243,7 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Glowing Status Dot with Pulse
+       // Glowing Status Dot with Pulse
               Container(
                 width: 8,
                 height: 8,
@@ -263,7 +261,7 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
               ),
               const SizedBox(width: 10),
 
-              // Rotating Animated Icon
+       // Rotating Animated Icon
               AnimatedRotation(
                 turns: isEnter ? 0.5 : 0.0,
                 duration: const Duration(milliseconds: 400),
@@ -278,7 +276,7 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
               ),
               const SizedBox(width: 10),
 
-              // Label Text & Pill Badge
+       // Label Text & Pill Badge
               Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,7 +330,6 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
             ],
           ),
         ),
-      ),
     );
   }
 }
@@ -387,7 +384,7 @@ class _ViewfinderPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    // Jarak dari tepi layar (mengecil mendekati tepi saat progress -> 1)
+  // Jarak dari tepi layar (mengecil mendekati tepi saat progress -> 1)
     final margin = (1.0 - progress) * 60.0 + 16.0;
     const bracketSize = 24.0;
 
@@ -396,28 +393,28 @@ class _ViewfinderPainter extends CustomPainter {
     final right = size.width - margin;
     final bottom = size.height - margin;
 
-    // Top-Left ┌
+  // Top-Left ┌
     final pathTL = Path()
       ..moveTo(left, top + bracketSize)
       ..lineTo(left, top)
       ..lineTo(left + bracketSize, top);
     canvas.drawPath(pathTL, paint);
 
-    // Top-Right ┐
+  // Top-Right ┐
     final pathTR = Path()
       ..moveTo(right - bracketSize, top)
       ..lineTo(right, top)
       ..lineTo(right, top + bracketSize);
     canvas.drawPath(pathTR, paint);
 
-    // Bottom-Left └
+  // Bottom-Left └
     final pathBL = Path()
       ..moveTo(left, bottom - bracketSize)
       ..lineTo(left, bottom)
       ..lineTo(left + bracketSize, bottom);
     canvas.drawPath(pathBL, paint);
 
-    // Bottom-Right ┘
+  // Bottom-Right ┘
     final pathBR = Path()
       ..moveTo(right - bracketSize, bottom)
       ..lineTo(right, bottom)
@@ -480,7 +477,7 @@ class _AnimatedFullscreenButtonState extends State<AnimatedFullscreenButton> {
             ),
             boxShadow: [
               BoxShadow(
-                color: (widget.isFullscreen ? const Color(0xFF00E5FF) : Colors.black)
+                color: (widget.isFullscreen ? const Color(0xFFFFB43A) : Colors.black)
                     .withValues(alpha: widget.isFullscreen ? 0.35 : 0.25),
                 blurRadius: 8,
                 spreadRadius: widget.isFullscreen ? 1 : 0,
@@ -496,7 +493,7 @@ class _AnimatedFullscreenButtonState extends State<AnimatedFullscreenButton> {
                 widget.isFullscreen
                     ? Icons.fullscreen_exit_rounded
                     : Icons.fullscreen_rounded,
-                color: widget.isFullscreen ? const Color(0xFF00E5FF) : Colors.white,
+                color: widget.isFullscreen ? const Color(0xFFFFB43A) : Colors.white,
                 size: widget.iconSize,
               ),
             ),

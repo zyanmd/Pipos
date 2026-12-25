@@ -6,8 +6,12 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/models/mal_models.dart';
 import '../../../../core/services/mal_service.dart';
+import '../../../../core/theme/app_metrics.dart';
 import '../../../../core/utils/responsive.dart';
+import '../../../../shared/widgets/glass_container.dart';
+import '../../../../shared/widgets/app_bars.dart';
 import '../../../../shared/widgets/bouncy_tap.dart';
+import '../../../../shared/widgets/bubble_decorations.dart';
 import '../../anime/data/anime_repository.dart';
 import '../../anime/data/models/anime_model.dart';
 import '../../anime/presentation/anime_detail_screen.dart';
@@ -248,7 +252,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
 
   void _openInAnimeverse(MalAnimeListEntry entry) async {
     HapticFeedback.selectionClick();
-    // 1. Cek apakah sudah ada pemetaan lokal sebelumnya
+  // 1. Cek apakah sudah ada pemetaan lokal sebelumnya
     if (MalService.instance.hasLocalMappingForMalId(entry.anime.id)) {
       final mappedId = MalService.instance.getLocalAnimeIdForMalId(entry.anime.id)!;
       Navigator.push(
@@ -281,7 +285,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
             ),
           );
         } else {
-          // Buka sheet pencarian manual server jika belum ditemukan otomatis
+     // Buka sheet pencarian manual server jika belum ditemukan otomatis
           _showManualMatchServerSheet(entry);
         }
       }
@@ -295,7 +299,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
 
   void _openInComicverse(MalMangaListEntry entry) async {
     HapticFeedback.selectionClick();
-    // 1. Cek apakah sudah ada pemetaan komik lokal sebelumnya
+  // 1. Cek apakah sudah ada pemetaan komik lokal sebelumnya
     if (MalService.instance.hasLocalMangaMappingForMalId(entry.manga.id)) {
       final mappedSlug = MalService.instance.getLocalMangaSlugForMalId(entry.manga.id)!;
       Navigator.push(
@@ -328,7 +332,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
             ),
           );
         } else {
-          // Buka sheet pencarian manual server jika belum ditemukan otomatis
+     // Buka sheet pencarian manual server jika belum ditemukan otomatis
           _showManualMatchServerMangaSheet(entry);
         }
       }
@@ -407,126 +411,59 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isConnected = MalService.instance.isConnected;
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-      appBar: AppBar(
-        centerTitle: true,
-        elevation: 0,
+    return AmbientBackground(
+      child: Scaffold(
         backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 12),
-          child: Center(
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.05),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isDark ? Colors.white12 : Colors.black12,
-                  width: 0.6,
-                ),
-              ),
-              child: IconButton(
-                padding: EdgeInsets.zero,
-                icon: Icon(
-                  CupertinoIcons.chevron_back,
-                  size: 18,
-                  color: isDark ? Colors.white : Colors.black,
-                ),
-                onPressed: () => Navigator.pop(context),
+        appBar: FloatingBubbleAppBar(
+          title: 'MyAnimeList Sync',
+          titleTrailing: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2E51A2),
+              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+            ),
+            child: const Text(
+              'MAL',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 10.5,
+                letterSpacing: 0.4,
               ),
             ),
           ),
-        ),
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-              decoration: BoxDecoration(
-                color: const Color(0xFF2E51A2),
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF2E51A2).withValues(alpha: 0.35),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+          actions: [
+            if (isConnected)
+              BubbleIconButton(
+                icon: CupertinoIcons.arrow_clockwise,
+                tooltip: 'Perbarui Data',
+                onPressed: _isLoading ? null : _loadData,
               ),
-              child: const Text(
-                'MAL',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 11,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'MyAnimeList Sync',
-              style: GoogleFonts.inter(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white : Colors.black,
-                letterSpacing: -0.3,
-              ),
-            ),
           ],
         ),
-        actions: [
-          if (isConnected)
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: Center(
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.05),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isDark ? Colors.white12 : Colors.black12,
-                      width: 0.6,
-                    ),
-                  ),
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(CupertinoIcons.arrow_clockwise, size: 16),
-                    tooltip: 'Perbarui Data',
-                    onPressed: _isLoading ? null : _loadData,
-                  ),
-                ),
-              ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: Responsive.isDesktop(context)
+                  ? Responsive.maxProfileWidth
+                  : double.infinity,
             ),
-        ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: Responsive.isDesktop(context)
-                ? Responsive.maxProfileWidth
-                : double.infinity,
+            child: isConnected ? _buildConnectedView(isDark) : _buildUnconnectedView(isDark),
           ),
-          child: isConnected ? _buildConnectedView(isDark) : _buildUnconnectedView(isDark),
         ),
       ),
     );
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // TAMPILAN BELUM TERHUBUNG
-  // ─────────────────────────────────────────────────────────────
+ // ─────────────────────────────────────────────────────────────
+ // TAMPILAN BELUM TERHUBUNG
+ // ─────────────────────────────────────────────────────────────
 
   Widget _buildUnconnectedView(bool isDark) {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       children: [
-        // Hero Card
+    // Hero Card
         Container(
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
@@ -545,7 +482,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFF2E51A2).withValues(alpha: 0.12),
-                blurRadius: 18,
+                blurRadius: 8,
                 offset: const Offset(0, 6),
               ),
             ],
@@ -561,7 +498,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFF2E51A2).withValues(alpha: 0.4),
-                      blurRadius: 12,
+                      blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
                   ],
@@ -604,7 +541,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
 
         const SizedBox(height: 24),
 
-        // Keunggulan Fitur
+    // Keunggulan Fitur
         _buildFeatureRow(
           icon: CupertinoIcons.sparkles,
           title: 'Auto-Scrobble Episode & Chapter',
@@ -628,7 +565,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
 
         const SizedBox(height: 32),
 
-        // Tombol Login Akun MyAnimeList (OAuth PKCE)
+    // Tombol Login Akun MyAnimeList (OAuth PKCE)
         BouncyTap(
           onTap: _loginWithOAuth,
           child: Container(
@@ -643,7 +580,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
               boxShadow: [
                 BoxShadow(
                   color: const Color(0xFF2E51A2).withValues(alpha: 0.35),
-                  blurRadius: 12,
+                  blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
               ],
@@ -717,9 +654,9 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────
-  // TAMPILAN TERHUBUNG
-  // ─────────────────────────────────────────────────────────────
+ // ─────────────────────────────────────────────────────────────
+ // TAMPILAN TERHUBUNG
+ // ─────────────────────────────────────────────────────────────
 
   Widget _buildConnectedView(bool isDark) {
     final user = _userProfile;
@@ -728,7 +665,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       children: [
-        // Profile Card
+    // Profile Card
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -772,7 +709,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF34C759).withValues(alpha: 0.2),
+                                color: const Color(0xFFFFB43A).withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: const Text(
@@ -780,7 +717,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                                 style: TextStyle(
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF34C759),
+                                  color: Color(0xFFFFB43A),
                                 ),
                               ),
                             ),
@@ -797,7 +734,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 ],
               ),
 
-              // Stats Row if available
+       // Stats Row if available
               if (user?.stats != null) ...[
                 const SizedBox(height: 14),
                 const Divider(height: 1, thickness: 0.5),
@@ -818,7 +755,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
 
         const SizedBox(height: 14),
 
-        // Auto-Scrobble Toggle
+    // Auto-Scrobble Toggle
         ValueListenableBuilder<bool>(
           valueListenable: MalService.instance.autoScrobbleNotifier,
           builder: (context, autoScrobble, _) {
@@ -873,7 +810,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
 
         const SizedBox(height: 12),
 
-        // ── KARTU SINKRONISASI MENYELURUH (SYNC LOCAL <-> MAL) ───────
+    // ── KARTU SINKRONISASI MENYELURUH (SYNC LOCAL <-> MAL) ───────
         AnimatedBuilder(
           animation: Listenable.merge([
             MalService.instance.isSyncingNotifier,
@@ -1029,7 +966,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
 
         const SizedBox(height: 16),
 
-        // ── MEDIA SEGMENTED CONTROL: ANIME vs KOMIK ─────────────────
+    // ── MEDIA SEGMENTED CONTROL: ANIME vs KOMIK ─────────────────
         CupertinoSlidingSegmentedControl<String>(
           groupValue: _selectedMedia,
           backgroundColor: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
@@ -1052,11 +989,11 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
 
         const SizedBox(height: 12),
 
-        // ── STATUS FILTER SEGMENTED CONTROL ────────────────────────
+    // ── STATUS FILTER SEGMENTED CONTROL ────────────────────────
         CupertinoSlidingSegmentedControl<String>(
           groupValue: _selectedFilter,
           backgroundColor: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
-          thumbColor: isDark ? const Color(0xFF2C2C2E) : Colors.white,
+          thumbColor: isDark ? AppColors.darkSurfaceAlt : Colors.white,
           children: _selectedMedia == 'anime'
               ? {
                   'all': _segmentText('Semua', _selectedFilter == 'all', isDark),
@@ -1081,7 +1018,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
 
         const SizedBox(height: 14),
 
-        // Watchlist Entries
+    // Watchlist Entries
         if (_isLoading)
           const Padding(
             padding: EdgeInsets.all(40),
@@ -1205,7 +1142,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Poster
+     // Poster
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: SizedBox(
@@ -1216,13 +1153,14 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                       anime.mainPicture!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade800),
-                    )
+cacheWidth: 1080,
+)
                   : Container(color: Colors.grey.shade800),
             ),
           ),
           const SizedBox(width: 12),
 
-          // Details
+     // Details
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1239,7 +1177,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 ),
                 const SizedBox(height: 4),
 
-                // Episode & Score Pill
+        // Episode & Score Pill
                 Row(
                   children: [
                     Text(
@@ -1279,7 +1217,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 ),
                 const SizedBox(height: 8),
 
-                // Ketersediaan Server Badge & Action
+        // Ketersediaan Server Badge & Action
                 Wrap(
                   spacing: 6,
                   runSpacing: 4,
@@ -1291,21 +1229,21 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF34C759).withValues(alpha: 0.15),
+                            color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFF34C759).withValues(alpha: 0.4)),
+                            border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.4)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(CupertinoIcons.play_circle_fill, size: 11, color: Color(0xFF34C759)),
+                              Icon(CupertinoIcons.play_circle_fill, size: 11, color: Color(0xFFFFB43A)),
                               SizedBox(width: 3),
                               Text(
                                 'Tersedia',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF34C759),
+                                  color: Color(0xFFFFB43A),
                                 ),
                               ),
                             ],
@@ -1344,6 +1282,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                         onTap: () async {
                           HapticFeedback.lightImpact();
                           await MalService.instance.removeManualAnimeMapping('', malId: entry.anime.id);
+                          if (!mounted) return;
                           setState(() {
                             final idx = _animeWatchlist.indexWhere((e) => e.anime.id == entry.anime.id);
                             if (idx != -1) {
@@ -1433,7 +1372,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
             ),
           ),
 
-          // Action +1 Episode
+     // Action +1 Episode
           if (MalService.instance.hasOAuth)
             Padding(
               padding: const EdgeInsets.only(left: 6),
@@ -1468,7 +1407,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Poster
+     // Poster
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: SizedBox(
@@ -1479,13 +1418,14 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                       manga.mainPicture!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade800),
-                    )
+cacheWidth: 1080,
+)
                   : Container(color: Colors.grey.shade800),
             ),
           ),
           const SizedBox(width: 12),
 
-          // Details
+     // Details
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1502,7 +1442,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 ),
                 const SizedBox(height: 4),
 
-                // Chapter & Score Pill
+        // Chapter & Score Pill
                 Row(
                   children: [
                     Text(
@@ -1542,7 +1482,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 ),
                 const SizedBox(height: 8),
 
-                // Ketersediaan Server Badge & Action
+        // Ketersediaan Server Badge & Action
                 Wrap(
                   spacing: 6,
                   runSpacing: 4,
@@ -1554,21 +1494,21 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF34C759).withValues(alpha: 0.15),
+                            color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFF34C759).withValues(alpha: 0.4)),
+                            border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.4)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(CupertinoIcons.book_fill, size: 11, color: Color(0xFF34C759)),
+                              Icon(CupertinoIcons.book_fill, size: 11, color: Color(0xFFFFB43A)),
                               SizedBox(width: 3),
                               Text(
                                 'Tersedia',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF34C759),
+                                  color: Color(0xFFFFB43A),
                                 ),
                               ),
                             ],
@@ -1607,6 +1547,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                         onTap: () async {
                           HapticFeedback.lightImpact();
                           await MalService.instance.removeManualMangaMapping('', malId: entry.manga.id);
+                          if (!mounted) return;
                           setState(() {
                             final idx = _mangaWatchlist.indexWhere((e) => e.manga.id == entry.manga.id);
                             if (idx != -1) {
@@ -1696,7 +1637,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
             ),
           ),
 
-          // Action +1 Chapter
+     // Action +1 Chapter
           if (MalService.instance.hasOAuth)
             Padding(
               padding: const EdgeInsets.only(left: 6),
@@ -1788,7 +1729,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
       ),
       child: Column(
         children: [
-          // Drag handle
+     // Drag handle
           Container(
             width: 36,
             height: 4,
@@ -1799,7 +1740,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
             ),
           ),
 
-          // Header
+     // Header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
             child: Row(
@@ -1842,7 +1783,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
           ),
           const SizedBox(height: 10),
 
-          // Search Field
+     // Search Field
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: IosCapsuleTextField(
@@ -1855,7 +1796,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
           ),
           const SizedBox(height: 12),
 
-          // Results list or loader
+     // Results list or loader
           Expanded(
             child: _isLoading
                 ? const Center(child: CupertinoActivityIndicator(radius: 14))
@@ -1922,7 +1863,8 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                                             item.thumb!,
                                             fit: BoxFit.cover,
                                             errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade800),
-                                          )
+cacheWidth: 1080,
+)
                                         : Container(color: Colors.grey.shade800),
                                   ),
                                 ),
@@ -2096,7 +2038,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
       ),
       child: Column(
         children: [
-          // Drag handle
+     // Drag handle
           Container(
             width: 36,
             height: 4,
@@ -2107,7 +2049,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
             ),
           ),
 
-          // Header
+     // Header
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
             child: Row(
@@ -2150,7 +2092,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
           ),
           const SizedBox(height: 10),
 
-          // Search Field
+     // Search Field
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: IosCapsuleTextField(
@@ -2163,7 +2105,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
           ),
           const SizedBox(height: 12),
 
-          // Results list or loader
+     // Results list or loader
           Expanded(
             child: _isLoading
                 ? const Center(child: CupertinoActivityIndicator(radius: 14))
@@ -2230,7 +2172,8 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                                             item.thumb!,
                                             fit: BoxFit.cover,
                                             errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade800),
-                                          )
+cacheWidth: 1080,
+)
                                         : Container(color: Colors.grey.shade800),
                                   ),
                                 ),

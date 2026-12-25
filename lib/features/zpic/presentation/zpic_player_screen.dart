@@ -4,11 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
+import '../../../core/player/moko_player_backend.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/services/deep_link_service.dart';
+import '../../../core/services/auto_rotate_service.dart';
 import '../../../core/services/pip_service.dart';
 import '../../../core/utils/responsive.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../../shared/widgets/cinematic_fullscreen_hud.dart';
 import '../../anime/presentation/widgets/anime_player_custom_controls.dart';
 import '../data/models/zpic_model.dart';
@@ -28,6 +29,7 @@ class ZpicPlayerScreen extends StatefulWidget {
 
 class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
     with WidgetsBindingObserver, RouteAware {
+  int? _lastPlayerUiSig;
   final _repo = ZpicRepository.instance;
 
   late ZpicVideoModel _currentVideo;
@@ -41,13 +43,15 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
   bool _isFullscreen = false;
   double _playbackSpeed = 1.0;
   String _selectedQuality = 'Auto';
+ // Generasi player: init lama yang kalah race dibuang, tidak bersuara.
+  int _playerSession = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _currentVideo = widget.video;
-    WakelockPlus.enable().catchError((_) {});
+    PipService.instance.acquireKeepScreenOn(this);
     _initVideo();
     _loadRecommendations();
   }
@@ -63,7 +67,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
 
   @override
   void didPushNext() {
-    // Tidak perlu mem-pause video hanya karena modal/sheet dibuka di atas player
+  // Tidak perlu mem-pause video hanya karena modal/sheet dibuka di atas player
   }
 
   @override
@@ -80,6 +84,19 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
     if (c == null || !c.value.isInitialized) return false;
     final size = c.value.size;
     return (size.height > size.width) || (c.value.aspectRatio > 0 && c.value.aspectRatio < 0.95);
+  }
+
+ /// Rasio bingkai mengikuti video asli supaya tidak ada letterbox/pillarbox di
+ /// dalam frame (fallback 16:9 landscape, 9:16 potret sebelum video siap).
+  double get _playerAspectRatio {
+    final c = _videoPlayerController;
+    if (c != null && c.value.isInitialized) {
+      final ratio = c.value.aspectRatio;
+      if (ratio.isFinite && ratio > 0) {
+        return ratio.clamp(0.5, 2.4).toDouble();
+      }
+    }
+    return _isPortraitVideo ? 9 / 16 : 16 / 9;
   }
 
   void _syncPipState() {
@@ -99,15 +116,17 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
 
   @override
   void dispose() {
+    _playerSession++;
     WidgetsBinding.instance.removeObserver(this);
     try {
       PipService.routeObserver.unsubscribe(this);
     } catch (_) {}
     _onPausePlayer();
-    WakelockPlus.disable().catchError((_) {});
+    PipService.instance.releaseKeepScreenOn(this);
     PipService.instance.unregisterActivePlayer(onPause: _onPausePlayer);
     PipService.instance.disablePipNow();
-    _videoPlayerController?.dispose();
+    AutoRotateService.instance.handlePlayerDisposed();
+    mokoDisposePlayer(_videoPlayerController);
     super.dispose();
   }
 
@@ -147,38 +166,51 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
     } catch (_) {}
   }
 
-  Future<void> _initVideo({String? overrideUrl, Duration? seekToPos}) async {
+  Future<void> _initVideo({
+    String? overrideUrl,
+    Duration? seekToPos,
+    bool forceRefresh = false,
+  }) async {
+    if (!mounted) return;
+    final session = ++_playerSession;
+    bool isStale() => !mounted || session != _playerSession;
+    PipService.instance.acquireKeepScreenOn(this);
     setState(() {
       _playerInitializing = true;
       _errorMessage = null;
     });
 
-    String? streamUrl = overrideUrl ?? _currentVideo.videoSrc;
+  // Link CDN zPic bisa kadaluarsa / ditolak (403), jadi "Coba Lagi" harus
+  // memaksa ambil ulang detail dari backend, bukan memakai URL lama.
+    String? streamUrl = overrideUrl ??
+        (forceRefresh ? null : _currentVideo.resolvedStreamUrl);
 
-    // If videoSrc is missing, fetch from detail endpoint
     if (streamUrl == null || streamUrl.isEmpty) {
       setState(() => _loadingDetail = true);
       try {
-        final detail = await _repo.getDetail(_currentVideo.videoId);
-        if (detail != null) {
-          _currentVideo = detail;
-          streamUrl = detail.videoSrc;
-          if ((streamUrl == null || streamUrl.isEmpty) && detail.videoSources.isNotEmpty) {
-            streamUrl = detail.videoSources.first.url;
-          }
-        }
+        final detail = await _repo.getDetailOrThrow(_currentVideo.videoId);
+        if (isStale()) return;
+        _currentVideo = detail;
+        streamUrl = detail.resolvedStreamUrl;
       } catch (e) {
-        // Continue with fallback
+        if (!isStale()) {
+          setState(() {
+            _playerInitializing = false;
+            _errorMessage =
+                'Gagal memuat video dari backend zPic.\n${_describeError(e)}';
+          });
+        }
+        return;
       } finally {
-        if (mounted) setState(() => _loadingDetail = false);
+        if (!isStale()) setState(() => _loadingDetail = false);
       }
     }
 
     if (streamUrl == null || streamUrl.isEmpty) {
-      if (mounted) {
+      if (!isStale()) {
         setState(() {
           _playerInitializing = false;
-          _errorMessage = 'URL video stream tidak ditemukan.';
+          _errorMessage = 'URL video stream tidak ditemukan dari backend zPic.';
         });
       }
       return;
@@ -187,27 +219,22 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
     try {
       final oldVp = _videoPlayerController;
       _videoPlayerController = null;
-      oldVp?.dispose();
+      await mokoDisposePlayer(oldVp);
+      if (isStale()) return;
 
-      final controller = VideoPlayerController.networkUrl(
-        Uri.parse(streamUrl),
+      final controller = await mokoCreatePlayer(
+        url: Uri.parse(streamUrl),
         httpHeaders: const {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
           'Accept': '*/*',
           'Connection': 'keep-alive',
         },
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false),
+        options: VideoPlayerOptions(mixWithOthers: false),
+        initTimeout: const Duration(seconds: 12),
       );
 
-      await controller.initialize().timeout(
-        const Duration(seconds: 12),
-        onTimeout: () {
-          throw Exception('Koneksi timeout saat memuat video');
-        },
-      );
-
-      if (!mounted) {
-        controller.dispose();
+      if (isStale()) {
+        await mokoDisposePlayer(controller);
         return;
       }
 
@@ -222,21 +249,34 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
           await controller.seekTo(seekToPos);
         } catch (_) {}
       }
+      if (isStale()) {
+        await mokoDisposePlayer(controller);
+        return;
+      }
 
       PipService.instance.registerActivePlayer(onPause: _onPausePlayer);
 
       await controller.play();
 
-      if (!mounted) {
-        controller.dispose();
+      if (isStale()) {
+        await mokoDisposePlayer(controller);
         return;
       }
 
+      _lastPlayerUiSig = null;
       controller.addListener(() {
-        if (mounted) {
-          _syncPipState();
-          setState(() {});
-        }
+        if (!mounted || session != _playerSession) return;
+    // Ringan: jangan rebuild seluruh layar tiap tick posisi.
+    // Kontrol punya listener sendiri yang sudah ter-throttle;
+    // layar hanya perlu rebuild saat status putar/buffering/
+    // inisialisasi berubah.
+        final v = controller.value;
+        final sig = Object.hash(v.isPlaying, v.isBuffering, v.isInitialized,
+            v.hasError, v.size.width, v.size.height,);
+        if (sig == _lastPlayerUiSig) return;
+        _lastPlayerUiSig = sig;
+        _syncPipState();
+        setState(() {});
       });
       _syncPipState();
 
@@ -245,13 +285,36 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
         _playerInitializing = false;
       });
     } catch (e) {
-      if (mounted) {
+      if (!isStale()) {
         setState(() {
           _playerInitializing = false;
-          _errorMessage = 'Terjadi kesalahan saat memuat pemutar: ';
+          _errorMessage =
+              'Gagal memutar video dari CDN zPic.\n${_describeError(e)}';
         });
       }
     }
+  }
+
+ /// Terjemahkan error teknis jadi pesan yang bisa ditindaklanjuti pengguna.
+  String _describeError(Object error) {
+    final raw = error.toString().replaceFirst('Exception: ', '').trim();
+    final lower = raw.toLowerCase();
+    if (lower.contains('403') || lower.contains('forbidden')) {
+      return 'Link video ditolak server sumber (403 Forbidden).';
+    }
+    if (lower.contains('404')) {
+      return 'Video tidak tersedia di server sumber (404).';
+    }
+    if (lower.contains('timeout') || lower.contains('timed out')) {
+      return 'Koneksi ke server video timeout, coba lagi.';
+    }
+    if (lower.contains('socket') || lower.contains('connection')) {
+      return 'Tidak bisa terhubung ke server video.';
+    }
+    if (lower.contains('format') || lower.contains('codec')) {
+      return 'Format video tidak didukung pemutar.';
+    }
+    return raw.isEmpty ? 'Terjadi kesalahan tidak diketahui.' : raw;
   }
 
   Future<void> _playRandomVideo() async {
@@ -337,36 +400,6 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
     _loadRecommendations();
   }
 
-  void _copyTitle() {
-    Clipboard.setData(ClipboardData(text: _currentVideo.title));
-    HapticFeedback.selectionClick();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Judul video disalin!'),
-        behavior: SnackBarBehavior.floating,
-        duration: Duration(seconds: 2),
-      ),
-    );
-  }
-
-  void _shareVideo() {
-    HapticFeedback.selectionClick();
-    final link = DeepLinkService.buildZpicLink(
-      videoId: _currentVideo.videoId,
-      title: _currentVideo.title,
-      url: _currentVideo.url,
-    );
-    final text = 'Tonton ${_currentVideo.title} di MOKO!\n$link';
-    Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Tautan video disalin untuk dibagikan!'),
-        behavior: SnackBarBehavior.floating,
-        duration: Duration(seconds: 2),
-      ),
-    );
-  }
-
   Widget _buildIosActionButton({
     required IconData icon,
     required VoidCallback onTap,
@@ -380,16 +413,14 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
         child: GestureDetector(
           onTap: onTap,
           child: Container(
-            width: 36,
-            height: 36,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
+              color: isDark ? const Color(0xFF1C1628) : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                width: 0.5,
+                width: 1.0,
               ),
             ),
             child: Icon(
@@ -426,7 +457,6 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
 
         final isDark = Theme.of(context).brightness == Brightness.dark;
         final bg = isDark ? AppColors.darkBackground : AppColors.lightBackground;
-        final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
         final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
         final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
@@ -447,33 +477,64 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
               )
             : Scaffold(
                 backgroundColor: bg,
-          appBar: AppBar(
-            title: Text(
-              _currentVideo.title.isNotEmpty ? _currentVideo.title : 'zPic Video Player',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: textPrimary,
-              ),
-            ),
-            backgroundColor: bg,
-            elevation: 0,
-            surfaceTintColor: Colors.transparent,
-            leading: Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: _buildIosActionButton(
-                  icon: CupertinoIcons.back,
-                  onTap: () => Navigator.of(context).pop(),
-                  tooltip: 'Kembali',
-                  isDark: isDark,
+                appBar: AppBar(
+                  toolbarHeight: 62,
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  scrolledUnderElevation: 0,
+                  surfaceTintColor: Colors.transparent,
+                  leadingWidth: 58,
+                  leading: Padding(
+                    padding: const EdgeInsets.only(left: 10),
+                    child: Center(
+                      child: _buildIosActionButton(
+                        icon: CupertinoIcons.back,
+                        onTap: () => Navigator.of(context).pop(),
+                        tooltip: 'Kembali',
+                        isDark: isDark,
+                      ),
+                    ),
+                  ),
+                  titleSpacing: 4,
+                  title: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
+                      ),
+                    ),
+                    child: Text(
+                      _currentVideo.title.isNotEmpty
+                          ? _currentVideo.title
+                          : 'Tonton Video',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: textPrimary,
+                      ),
+                    ),
+                  ),
+                  actions: [
+                    _buildIosActionButton(
+                      icon: CupertinoIcons.shuffle,
+                      onTap: () {
+                        if (!_loadingDetail) _playRandomVideo();
+                      },
+                      tooltip: 'Video Acak',
+                      isDark: isDark,
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                 ),
-              ),
-            ),
-          ),
           body: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -482,20 +543,18 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                 ),
                 child: Column(
                   children: [
-                    // Video Player Container (Dynamic Aspect Ratio for Portrait/Landscape)
+          // Video Player Container (rasio mengikuti video asli)
                     AspectRatio(
-                      aspectRatio: _isPortraitVideo
-                          ? (_videoPlayerController?.value.aspectRatio ?? 9 / 16).clamp(0.5, 0.95)
-                          : 16 / 9,
+                      aspectRatio: _playerAspectRatio,
                       child: _buildPlayerContent(isDark),
                     ),
 
-                    // Video Details & Controls
+          // Video Details & Controls
                     Expanded(
                       child: ListView(
                         padding: const EdgeInsets.all(16),
                         children: [
-                  // Title & Meta
+         // Title & Meta
                   Text(
                     _currentVideo.title.isNotEmpty ? _currentVideo.title : 'Untitled Video',
                     style: TextStyle(
@@ -507,216 +566,151 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                   ),
                   const SizedBox(height: 10),
 
-                  // Tags / Meta chips
+         // Tags / Meta chips (Uniform Pills)
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (_currentVideo.isNsfw)
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: Colors.redAccent.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: Colors.redAccent.withValues(alpha: 0.4)),
-                          ),
-                          child: const Text(
-                            '18+ NSFW',
-                            style: TextStyle(
-                              color: Colors.redAccent,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
                       if (_currentVideo.views.isNotEmpty)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.06),
-                            borderRadius: BorderRadius.circular(6),
+                            color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.12)
+                                  : Colors.black.withValues(alpha: 0.08),
+                              width: 1.0,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(CupertinoIcons.eye, size: 12, color: textMuted),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: 5),
                               Text(
                                 _currentVideo.views,
-                                style: TextStyle(fontSize: 11, color: textMuted, fontWeight: FontWeight.w500),
+                                style: TextStyle(fontSize: 11.5, color: textMuted, fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
                         ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(6),
+                          color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.12)
+                                : Colors.black.withValues(alpha: 0.08),
+                            width: 1.0,
+                          ),
                         ),
                         child: Text(
-                          'Full HD',
-                          style: TextStyle(fontSize: 11, color: textMuted, fontWeight: FontWeight.w500),
+                          'HD',
+                          style: TextStyle(fontSize: 11.5, color: textMuted, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
 
-                  // Action Buttons Card (Glass Container)
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                        width: 0.5,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _buildActionButton(
+         // Action Buttons Bubble Row (Large Pill Buttons)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: BubbleButton(
+                          label: 'Video Acak',
                           icon: CupertinoIcons.shuffle,
-                          label: 'Acak',
-                          isDark: isDark,
-                          onTap: _loadingDetail ? null : _playRandomVideo,
+                          variant: BubbleButtonVariant.secondary,
+                          expanded: true,
+                          onPressed: _loadingDetail ? null : _playRandomVideo,
                         ),
-                        _buildActionButton(
-                          icon: CupertinoIcons.doc_on_clipboard,
-                          label: 'Salin Judul',
-                          isDark: isDark,
-                          onTap: _copyTitle,
-                        ),
-                        _buildActionButton(
-                          icon: CupertinoIcons.share,
-                          label: 'Bagikan',
-                          isDark: isDark,
-                          onTap: _shareVideo,
-                        ),
-                        _buildActionButton(
-                          icon: CupertinoIcons.arrow_clockwise,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: BubbleButton(
                           label: 'Muat Ulang',
-                          isDark: isDark,
-                          onTap: _initVideo,
+                          icon: CupertinoIcons.arrow_clockwise,
+                          variant: BubbleButtonVariant.primary,
+                          expanded: true,
+                          onPressed: () => _initVideo(forceRefresh: true),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
 
                   const SizedBox(height: 24),
 
-                  // Recommendations Section Header
+         // Recommendations Section Header
                   Row(
                     children: [
-                      Container(
-                        width: 3.5,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: Colors.redAccent,
-                          borderRadius: BorderRadius.circular(2),
+                      Expanded(
+                        child: Text(
+                          'Video Rekomendasi',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: textPrimary,
+                            letterSpacing: -0.4,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Video Rekomendasi',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: textPrimary,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      const Spacer(),
                       if (_recommendations.isNotEmpty)
-                        Text(
-                          '${_recommendations.length} video',
-                          style: TextStyle(fontSize: 11, color: textMuted),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.12)
+                                  : Colors.black.withValues(alpha: 0.08),
+                            ),
+                          ),
+                          child: Text(
+                            '${_recommendations.length} video',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: textMuted,
+                            ),
+                          ),
                         ),
                     ],
                   ),
                   const SizedBox(height: 12),
 
-                  // Recommendations List / Grid
+         // Recommendations List
                   if (_recommendations.isNotEmpty)
                     SizedBox(
-                      height: 190,
+                      height: 204,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
                         itemCount: _recommendations.length,
                         itemBuilder: (context, index) {
                           final item = _recommendations[index];
                           return Container(
-                            width: 140,
+                            width: 142,
                             margin: const EdgeInsets.only(right: 12),
                             child: _buildSmallVideoCard(item, isDark),
                           );
                         },
-                      ),
+cacheExtent: 400,
+),
                     )
                   else
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: cardBg.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                    BubbleCard(
                       child: Center(
                         child: Text(
                           'Memuat rekomendasi video...',
-                          style: TextStyle(fontSize: 12, color: textMuted),
+                          style: TextStyle(fontSize: 13, color: textMuted),
                         ),
                       ),
                     ),
-
-                  const SizedBox(height: 24),
-
-                  // Info Card
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: cardBg.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                        width: 0.5,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              CupertinoIcons.info_circle_fill,
-                              size: 16,
-                              color: textMuted,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Informasi Video',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Mode 18+ NSFW aktif otomatis untuk memuat seluruh tayangan video lengkap tanpa sensor.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: textMuted,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -777,22 +771,24 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
       onTap: () => _selectVideo(item),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
+          borderRadius: BorderRadius.circular(22),
+          color: isDark ? const Color(0xFF1C1628) : Colors.white,
           border: Border.all(
-            color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-            width: 0.5,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.12)
+                : Colors.black.withValues(alpha: 0.08),
+            width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
             ),
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(11.5),
+          borderRadius: BorderRadius.circular(21),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -806,7 +802,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                   ),
                 ),
                 errorWidget: (context, url, error) => Container(
-                  color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFE5E5EA),
+                  color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
                   child: const Icon(CupertinoIcons.play_rectangle, color: Colors.grey, size: 24),
                 ),
               ),
@@ -897,12 +893,11 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
                 ),
-                const SizedBox(height: 12),
-                CupertinoButton(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  color: Colors.white24,
-                  onPressed: () => _initVideo(),
-                  child: const Text('Coba Lagi', style: TextStyle(color: Colors.white, fontSize: 13)),
+                const SizedBox(height: 14),
+                BubbleButton(
+                  label: 'Coba Lagi',
+                  icon: CupertinoIcons.arrow_clockwise,
+                  onPressed: () => _initVideo(forceRefresh: true),
                 ),
               ],
             ),
@@ -912,16 +907,15 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
     }
 
     if (_videoPlayerController != null && _videoPlayerController!.value.isInitialized) {
-      List<String> qualities = [];
-      if (_currentVideo.videoSources.isNotEmpty) {
-        for (int i = 0; i < _currentVideo.videoSources.length; i++) {
-          qualities.add('Server ');
-        }
-      }
+   // Pill hanya bila ada sumber nyata; tanpa videoSources pill
+   // disembunyikan (qualities kosong), bukan label palsu.
+      final List<String> qualities = [
+        for (int i = 0; i < _currentVideo.videoSources.length; i++)
+          'Server ${i + 1}',
+      ];
       if (qualities.isEmpty) {
-        qualities.add('Full HD');
-      }
-      if (!qualities.contains(_selectedQuality)) {
+        _selectedQuality = '';
+      } else if (!qualities.contains(_selectedQuality)) {
         _selectedQuality = qualities.first;
       }
 
@@ -931,12 +925,19 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Center(
-              child: AspectRatio(
-                aspectRatio: _videoPlayerController!.value.aspectRatio > 0
-                    ? _videoPlayerController!.value.aspectRatio
-                    : 16 / 9,
-                child: VideoPlayer(_videoPlayerController!),
+      // Video mengisi frame sesuai rasio aslinya (tanpa crop / letterbox).
+            SizedBox.expand(
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: _videoPlayerController!.value.size.width > 0
+                      ? _videoPlayerController!.value.size.width
+                      : 16,
+                  height: _videoPlayerController!.value.size.height > 0
+                      ? _videoPlayerController!.value.size.height
+                      : 9,
+                  child: VideoPlayer(_videoPlayerController!),
+                ),
               ),
             ),
             if (!PipService.instance.isInPip.value)
@@ -982,36 +983,6 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
       color: Colors.black,
       child: const Center(
         child: CircularProgressIndicator(strokeWidth: 3.5, color: Colors.white),
-      ),
-    );
-  }
-
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required bool isDark,
-    VoidCallback? onTap,
-  }) {
-    final color = isDark ? Colors.white : Colors.black;
-    return CupertinoButton(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      onPressed: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: onTap != null ? color : color.withValues(alpha: 0.3), size: 21),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w500,
-              color: onTap != null
-                  ? (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted)
-                  : color.withValues(alpha: 0.3),
-            ),
-          ),
-        ],
       ),
     );
   }

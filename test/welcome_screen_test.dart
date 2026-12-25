@@ -16,7 +16,6 @@ void main() {
     // Verify key UI elements exist
     expect(find.text('Welcome to Moko'), findsOneWidget);
     expect(find.text('Get Started'), findsOneWidget);
-    expect(find.text('Sudah punya akun? Masuk'), findsOneWidget);
-    expect(find.text('Masuk Tamu'), findsOneWidget);
+    expect(find.text('Sudah punya akun? Masuk di sini'), findsOneWidget);
   });
 }

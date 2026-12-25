@@ -3,7 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../core/utils/responsive.dart';
+import '../../../shared/widgets/bouncy_tap.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../../shared/widgets/ios_capsule_search_bar.dart';
 import '../../../shared/widgets/glass_container.dart';
 import '../../../shared/widgets/app_network_image.dart';
@@ -136,10 +139,9 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
               ),
               child: Column(
                 children: [
-                  // Modern Capsule Search Bar Header
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-                    color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
+         // Modern Capsule Search Bar Header
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
                     child: IosCapsuleSearchBar(
                       controller: _searchController,
                       hintText: 'Cari judul web novel...',
@@ -158,21 +160,22 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                     ),
                   ),
 
-                  // ── GENRE FILTER CHIPS ──
+         // ── GENRE FILTER CHIPS ──
                   if (_genres.isNotEmpty) ...[
                     Container(
-                      height: 44,
+                      height: AppMetrics.compactHeight + 8,
                       margin: const EdgeInsets.symmetric(vertical: 6),
                       child: ListView.separated(
                         physics: const BouncingScrollPhysics(),
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
                         itemCount: _genres.length,
                         separatorBuilder: (_, __) => const SizedBox(width: 8),
                         itemBuilder: (ctx, idx) {
                           final g = _genres[idx];
                           final isSelected = _selectedGenre == g.slug;
-                          return GestureDetector(
+                          return BouncyTap(
+                            scaleDown: 0.94,
                             onTap: () {
                               HapticFeedback.selectionClick();
                               if (isSelected) {
@@ -186,23 +189,25 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                             },
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 180),
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? const Color(0xFF10B981)
-                                    : (isDark ? const Color(0xFF161622) : const Color(0xFFF2F2F7)),
-                                borderRadius: BorderRadius.circular(16),
+                                    ? const Color(0xFFFFB43A)
+                                    : (isDark ? const Color(0xFF181822) : Colors.white),
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 border: Border.all(
                                   color: isSelected
-                                      ? const Color(0xFF10B981)
-                                      : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06)),
-                                  width: 1,
+                                      ? const Color(0xFFFFB43A)
+                                      : (isDark
+                                          ? Colors.white.withValues(alpha: 0.12)
+                                          : Colors.black.withValues(alpha: 0.08)),
+                                  width: AppMetrics.borderWidth,
                                 ),
                                 boxShadow: isSelected
                                     ? [
                                         BoxShadow(
-                                          color: const Color(0xFF10B981).withValues(alpha: 0.35),
+                                          color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
                                           blurRadius: 8,
                                           offset: const Offset(0, 2),
                                         ),
@@ -215,8 +220,8 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                                   color: isSelected
                                       ? Colors.white
                                       : (isDark ? Colors.white70 : Colors.black87),
-                                  fontSize: 12.5,
-                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                  fontSize: AppMetrics.compactFontSize,
+                                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -226,7 +231,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                     ),
                   ],
 
-                  // ── RESULTS LIST ──
+         // ── RESULTS LIST ──
                   Expanded(
                     child: _loading
                         ? Center(
@@ -256,13 +261,13 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                                             width: 58,
                                             height: 58,
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                                              color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
                                               shape: BoxShape.circle,
                                             ),
                                             child: const Icon(
                                               CupertinoIcons.book_fill,
                                               size: 28,
-                                              color: Color(0xFF10B981),
+                                              color: Color(0xFFFFB43A),
                                             ),
                                           ),
                                           const SizedBox(height: 14),
@@ -314,7 +319,9 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
     NovelItemModel item,
     bool isDark,
   ) {
-    return GestureDetector(
+    return BubbleCard(
+      padding: EdgeInsets.zero,
+      radius: AppMetrics.cardRadius,
       onTap: () {
         Navigator.of(context).push(
           CupertinoPageRoute(
@@ -326,117 +333,104 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
           ),
         );
       },
-      child: Container(
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.darkCard : AppColors.lightCard,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-            width: 0.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.horizontal(
+              left: Radius.circular(AppMetrics.cardRadius),
             ),
-          ],
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.horizontal(left: Radius.circular(14)),
-              child: SizedBox(
-                width: 75,
-                height: 105,
-                child: AppNetworkImage(
-                  url: item.effectivePosterUrl,
-                  fit: BoxFit.cover,
-                ),
+            child: SizedBox(
+              width: 82,
+              height: 112,
+              child: AppNetworkImage(
+                url: item.effectivePosterUrl,
+                fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        item.type,
-                        style: TextStyle(
-                          color: isDark ? Colors.white : Colors.black,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                        ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                    ),
+                    child: Text(
+                      item.type,
+                      style: TextStyle(
+                        color: isDark ? Colors.white : Colors.black,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                      color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                      height: 1.25,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  if (item.latestChapter.isNotEmpty)
                     Text(
-                      item.title,
-                      maxLines: 2,
+                      item.latestChapter,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.2,
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                        height: 1.25,
+                        fontSize: 11.5,
+                        color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    if (item.latestChapter.isNotEmpty)
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      const Icon(Icons.star_rounded, size: 15, color: Colors.amber),
+                      const SizedBox(width: 4),
                       Text(
-                        item.latestChapter,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        item.rating.toStringAsFixed(1),
                         style: TextStyle(
-                          fontSize: 11,
-                          color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                         ),
                       ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(Icons.star_rounded, size: 14, color: Colors.amber),
-                        const SizedBox(width: 3),
-                        Text(
-                          item.rating.toStringAsFixed(1),
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                          ),
+                      const SizedBox(width: 10),
+                      Text(
+                        item.status,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: item.status.toLowerCase().contains('ongoing')
+                              ? AppColors.brandGreen
+                              : Colors.orange,
+                          fontWeight: FontWeight.w700,
                         ),
-                        const SizedBox(width: 10),
-                        Text(
-                          item.status,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: item.status.toLowerCase().contains('ongoing') ? AppColors.brandGreen : Colors.orange,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            Icon(
-              CupertinoIcons.chevron_right,
-              size: 16,
-              color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
-            ),
-            const SizedBox(width: 12),
-          ],
-        ),
+          ),
+          Icon(
+            CupertinoIcons.chevron_right,
+            size: 18,
+            color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+          ),
+          const SizedBox(width: 14),
+        ],
       ),
     );
   }

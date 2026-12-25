@@ -149,19 +149,19 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
 
   Color _getGenreColor(String name) {
     final n = name.toLowerCase();
-    if (n.contains('action') || n.contains('martial')) return const Color(0xFFFF2D55);
+    if (n.contains('action') || n.contains('martial')) return const Color(0xFFFFB43A);
     if (n.contains('adventure')) return const Color(0xFFFF9500);
     if (n.contains('comedy')) return const Color(0xFFFFCC00);
-    if (n.contains('romance')) return const Color(0xFFFF375F);
-    if (n.contains('fantasy') || n.contains('magic')) return const Color(0xFFAF52DE);
-    if (n.contains('reincarnation') || n.contains('isekai')) return const Color(0xFF5856D6);
-    if (n.contains('manhwa')) return const Color(0xFF007AFF);
+    if (n.contains('romance')) return const Color(0xFFFFB43A);
+    if (n.contains('fantasy') || n.contains('magic')) return const Color(0xFFFFB43A);
+    if (n.contains('reincarnation') || n.contains('isekai')) return const Color(0xFFFFB43A);
+    if (n.contains('manhwa')) return const Color(0xFFFFB43A);
     if (n.contains('manhua')) return const Color(0xFFFF9500);
     if (n.contains('shounen') || n.contains('super-power')) return const Color(0xFFFF3B30);
     if (n.contains('horror') || n.contains('thriller')) return const Color(0xFFFF453A);
-    if (n.contains('sci-fi') || n.contains('mecha')) return const Color(0xFF0A84FF);
-    if (n.contains('school')) return const Color(0xFF30D158);
-    if (n.contains('sports') || n.contains('sport')) return const Color(0xFF34C759);
+    if (n.contains('sci-fi') || n.contains('mecha')) return const Color(0xFFFFB43A);
+    if (n.contains('school')) return const Color(0xFFFFB43A);
+    if (n.contains('sports') || n.contains('sport')) return const Color(0xFFFFB43A);
     if (n.contains('music')) return const Color(0xFFBF5AF2);
     if (n.contains('slice')) return const Color(0xFF5E5CE6);
     return const Color(0xFF5E5CE6);
@@ -227,28 +227,26 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
     required bool isDark,
   }) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 44,
+      height: 44,
       margin: const EdgeInsets.only(right: 12),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(999),
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
+              color: isDark ? const Color(0xFF1C1628) : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                width: 0.5,
+                width: 1.0,
               ),
             ),
             child: Icon(
               icon,
-              size: 18,
+              size: 20,
               color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
             ),
           ),
@@ -281,21 +279,59 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
               parent: AlwaysScrollableScrollPhysics(),
             ),
             slivers: [
-              // iOS Large Title SliverAppBar matching AnimeHomeScreen
+       // Floating Bubble Top Bar (Matches ComicHomeScreen)
               SliverAppBar(
-                expandedHeight: 112,
+                toolbarHeight: 62,
+                floating: true,
                 pinned: true,
-                stretch: true,
-                backgroundColor: isDark
-                    ? AppColors.iosBackgroundDark.withValues(alpha: 0.85)
-                    : AppColors.iosBackgroundLight.withValues(alpha: 0.85),
+                backgroundColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                automaticallyImplyLeading: false,
+                leadingWidth: Navigator.canPop(context) ? 58 : null,
                 leading: Navigator.canPop(context)
-                    ? CupertinoNavigationBarBackButton(
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                        onPressed: () => Navigator.maybePop(context),
+                    ? Padding(
+                        padding: const EdgeInsets.only(left: 10),
+                        child: Center(
+                          child: _buildIosActionButton(
+                            icon: CupertinoIcons.chevron_back,
+                            onTap: () => Navigator.maybePop(context),
+                            isDark: isDark,
+                          ),
+                        ),
                       )
                     : null,
+                titleSpacing: Navigator.canPop(context) ? 4 : 14,
+                title: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF1C1628).withValues(alpha: 0.92)
+                          : Colors.white.withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
+                      ),
+                    ),
+                    child: Text(
+                      'Jelajah Genre',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                  ),
+                ),
                 actions: [
                   _buildIosActionButton(
                     icon: CupertinoIcons.arrow_clockwise,
@@ -306,55 +342,29 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                     isDark: isDark,
                   ),
                 ],
-                flexibleSpace: LayoutBuilder(
-                  builder: (ctx, constraints) {
-                    final currentHeight = constraints.maxHeight;
-                    const minHeight = kToolbarHeight;
-                    const maxHeight = 112.0;
-                    final shrinkProgress = (1 - ((currentHeight - minHeight) / (maxHeight - minHeight))).clamp(0.0, 1.0);
-                    final isShrunk = shrinkProgress > 0.6;
-
-                    return FlexibleSpaceBar(
-                      centerTitle: isShrunk,
-                      titlePadding: EdgeInsets.only(
-                        left: isShrunk ? 0 : 16,
-                        right: isShrunk ? 0 : 16,
-                        bottom: isShrunk ? 13 : 12,
-                      ),
-                      title: Text(
-                        'Jelajah Genre',
-                        style: TextStyle(
-                          fontSize: isShrunk ? 17 : 32,
-                          fontWeight: isShrunk ? FontWeight.w600 : FontWeight.w700,
-                          color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                          letterSpacing: isShrunk ? -0.4 : -1.0,
-                        ),
-                      ),
-                    );
-                  },
-                ),
               ),
 
-              // Segmented Control (Anime vs Komik)
+       // Segmented Control Pill (Anime vs Komik)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
                   child: Container(
+                    height: 52,
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.black.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(14),
+                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                        width: 0.5,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
                       ),
                     ),
                     padding: const EdgeInsets.all(4),
                     child: CupertinoSlidingSegmentedControl<GenreType>(
                       groupValue: _selectedType,
                       backgroundColor: Colors.transparent,
-                      thumbColor: isDark ? const Color(0xFF2C2C2E) : Colors.white,
+                      thumbColor: isDark ? const Color(0xFF282832) : const Color(0xFFF7F3EC),
                       children: {
                         GenreType.anime: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -420,23 +430,23 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                 ),
               ),
 
-              // Spotlight Search Field
+       // Capsule Search Field (50px Bubble Pill)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 2, 16, 14),
                   child: Container(
-                    height: 44,
+                    height: 50,
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.black.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(12),
+                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                        width: 0.5,
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
                       ),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
                       children: [
                         Icon(
@@ -483,7 +493,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                 ),
               ),
 
-              // Content Area
+       // Content Area
               if (_loading)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -570,15 +580,17 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                                   ),
                                 );
                               },
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(22),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                 decoration: BoxDecoration(
-                                  color: isDark ? AppColors.darkCard : AppColors.lightCard,
-                                  borderRadius: BorderRadius.circular(14),
+                                  color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                                  borderRadius: BorderRadius.circular(22),
                                   border: Border.all(
-                                    color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                                    width: 0.5,
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.12)
+                                        : Colors.black.withValues(alpha: 0.08),
+                                    width: 1.0,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
@@ -590,7 +602,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                                 ),
                                 child: Row(
                                   children: [
-                                    // Tinted Icon Squircle
+                  // Tinted Icon Squircle
                                     Container(
                                       width: 40,
                                       height: 40,
@@ -609,7 +621,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                                       ),
                                     ),
                                     const SizedBox(width: 10),
-                                    // Genre Name & Count
+                  // Genre Name & Count
                                     Expanded(
                                       child: Column(
                                         mainAxisAlignment: MainAxisAlignment.center,
@@ -657,7 +669,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                   ),
                 ),
 
-              // Bottom clearance for floating navbar
+       // Bottom clearance for floating navbar
               SliverToBoxAdapter(
                 child: SizedBox(height: Responsive.bottomNavPadding(context)),
               ),

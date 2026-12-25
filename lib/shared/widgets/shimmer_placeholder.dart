@@ -18,7 +18,7 @@ class ShimmerPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final base = isDark ? AppColors.darkCard : const Color(0xFFE5E5EA);
+    final base = isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt;
     final highlight = isDark ? AppColors.darkCardElevated : Colors.white;
 
     return Shimmer.fromColors(
@@ -43,7 +43,7 @@ class AnimeCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Shimmer.fromColors(
-      baseColor: isDark ? AppColors.darkCard : const Color(0xFFE5E5EA),
+      baseColor: isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt,
       highlightColor: isDark ? AppColors.darkCardElevated : Colors.white,
       child: SizedBox(
         width: width,
@@ -89,7 +89,7 @@ class HeroSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Shimmer.fromColors(
-      baseColor: isDark ? AppColors.darkCard : const Color(0xFFE5E5EA),
+      baseColor: isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt,
       highlightColor: isDark ? AppColors.darkCardElevated : Colors.white,
       child: Container(
         decoration: BoxDecoration(

@@ -79,8 +79,8 @@ class DecoratedAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final avatarDiameter = radius * 2;
-    // Discord avatar decoration canonical geometry: 288x288 canvas with 240px avatar cutout (288 / 240 = 1.20 exactly).
-    // Using 1.20 ensures the decoration frame snaps perfectly flush against the avatar circle edges.
+  // Discord avatar decoration canonical geometry: 288x288 canvas with 240px avatar cutout (288 / 240 = 1.20 exactly).
+  // Using 1.20 ensures the decoration frame snaps perfectly flush against the avatar circle edges.
     final decorationSize = avatarDiameter * 1.20 * decorationScale;
     final effectiveBorderWidth = _hasDecoration ? 0.0 : borderWidth;
 
@@ -91,7 +91,7 @@ class DecoratedAvatar extends StatelessWidget {
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
-          // Base Avatar Circle
+     // Base Avatar Circle
           Container(
             width: avatarDiameter,
             height: avatarDiameter,
@@ -127,7 +127,8 @@ class DecoratedAvatar extends StatelessWidget {
                         width: avatarDiameter,
                         height: avatarDiameter,
                         errorBuilder: (_, __, ___) => _buildFallback(radius, context),
-                      ),
+cacheWidth: 1080,
+),
                     )
                   : Image.network(
                       _normalizedAvatarUrl,
@@ -145,7 +146,7 @@ class DecoratedAvatar extends StatelessWidget {
             ),
           ),
 
-          // Overlay Avatar Decoration Frame (Hardware-accelerated 60fps Native Animation)
+     // Overlay Avatar Decoration Frame (Hardware-accelerated 60fps Native Animation)
           if (_hasDecoration && _normalizedDecorationUrl != null)
             IgnorePointer(
               child: Transform.translate(

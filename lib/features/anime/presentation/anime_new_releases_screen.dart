@@ -107,7 +107,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
         if (res.animeList.isEmpty) {
           _hasNext = false;
         } else {
-          // Deduplicate by id or title
+     // Deduplicate by id or title
           final seen = _items.map((e) => e.id.isNotEmpty ? e.id : e.title).toSet();
           final newItems = res.animeList.where((e) {
             final key = e.id.isNotEmpty ? e.id : e.title;
@@ -139,28 +139,26 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
     required bool isDark,
   }) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 44,
+      height: 44,
       margin: const EdgeInsets.only(right: 8),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(999),
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
+              color: isDark ? const Color(0xFF1C1628) : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
-                width: 0.5,
+                width: 1.0,
               ),
             ),
             child: Icon(
               icon,
-              size: 18,
+              size: 20,
               color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
             ),
           ),
@@ -187,21 +185,63 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
               parent: AlwaysScrollableScrollPhysics(),
             ),
             slivers: [
-              // iOS Large Title SliverAppBar
+       // Floating Bubble Top Bar (Matches ComicHomeScreen)
               SliverAppBar(
-                expandedHeight: 112,
+                toolbarHeight: 62,
+                floating: true,
                 pinned: true,
-                stretch: true,
-                backgroundColor: isDark
-                    ? AppColors.iosBackgroundDark.withValues(alpha: 0.85)
-                    : AppColors.iosBackgroundLight.withValues(alpha: 0.85),
+                backgroundColor: Colors.transparent,
                 surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                automaticallyImplyLeading: false,
+                leadingWidth: Navigator.canPop(context) ? 58 : null,
                 leading: Navigator.canPop(context)
-                    ? CupertinoNavigationBarBackButton(
-                        color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-                        onPressed: () => Navigator.maybePop(context),
+                    ? Padding(
+                        padding: const EdgeInsets.only(left: 10),
+                        child: Center(
+                          child: _buildIosActionButton(
+                            icon: CupertinoIcons.chevron_back,
+                            onTap: () => Navigator.maybePop(context),
+                            isDark: isDark,
+                          ),
+                        ),
                       )
                     : null,
+                titleSpacing: Navigator.canPop(context) ? 4 : 14,
+                title: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.centerLeft,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF1C1628).withValues(alpha: 0.92)
+                          : Colors.white.withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
+                      ),
+                    ),
+                    child: Text(
+                      _title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.lightTextPrimary,
+                      ),
+                    ),
+                  ),
+                ),
                 actions: [
                   _buildIosActionButton(
                     icon: _isGridView
@@ -223,40 +263,9 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                   ),
                   const SizedBox(width: 4),
                 ],
-                flexibleSpace: LayoutBuilder(
-                  builder: (ctx, constraints) {
-                    final currentHeight = constraints.maxHeight;
-                    const minHeight = kToolbarHeight;
-                    const maxHeight = 112.0;
-                    final shrinkProgress = (1 -
-                            ((currentHeight - minHeight) / (maxHeight - minHeight)))
-                        .clamp(0.0, 1.0);
-                    final isShrunk = shrinkProgress > 0.6;
-
-                    return FlexibleSpaceBar(
-                      centerTitle: isShrunk,
-                      titlePadding: EdgeInsets.only(
-                        left: isShrunk ? 56 : 16,
-                        right: 16,
-                        bottom: 14,
-                      ),
-                      title: Text(
-                        _title,
-                        style: TextStyle(
-                          fontSize: isShrunk ? 17 : 26,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: isShrunk ? -0.3 : -0.7,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.lightTextPrimary,
-                        ),
-                      ),
-                    );
-                  },
-                ),
               ),
 
-              // Subtitle & Info Pill Card
+       // Subtitle & Info Pill Card
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -264,8 +273,8 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1C1C1E).withValues(alpha: 0.75)
-                          : const Color(0xFFF2F2F7).withValues(alpha: 0.90),
+                          ? AppColors.darkSurface.withValues(alpha: 0.75)
+                          : AppColors.lightBackground.withValues(alpha: 0.90),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: isDark
@@ -280,7 +289,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF34C759), Color(0xFF30D158)],
+                              colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
                             ),
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -326,22 +335,20 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                 ),
               ),
 
-              // Search Bar Filter
+       // Capsule Search Bar Filter (50px Pill)
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                   child: Container(
-                    height: 40,
+                    height: 50,
                     decoration: BoxDecoration(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.black.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(12),
+                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      borderRadius: BorderRadius.circular(999),
                       border: Border.all(
                         color: isDark
-                            ? AppColors.iosHairlineDark
-                            : AppColors.iosHairlineLight,
-                        width: 0.5,
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.0,
                       ),
                     ),
                     child: TextField(
@@ -381,7 +388,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                 ),
               ),
 
-              // Ad Banner Section
+       // Ad Banner Section
               const SliverToBoxAdapter(
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -389,7 +396,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                 ),
               ),
 
-              // Content List or Grid
+       // Content List or Grid
               if (_loading && _items.isEmpty)
                 SliverPadding(
                   padding: const EdgeInsets.all(16),
@@ -553,7 +560,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                                                 padding: const EdgeInsets.symmetric(
                                                     horizontal: 6, vertical: 2,),
                                                 decoration: BoxDecoration(
-                                                  color: const Color(0xFF34C759)
+                                                  color: const Color(0xFFFFB43A)
                                                       .withValues(alpha: 0.15),
                                                   borderRadius:
                                                       BorderRadius.circular(6),
@@ -563,7 +570,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                                                   style: const TextStyle(
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w700,
-                                                    color: Color(0xFF34C759),
+                                                    color: Color(0xFFFFB43A),
                                                   ),
                                                 ),
                                               ),
@@ -598,7 +605,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                   ),
                 ),
 
-              // Bottom Loading Indicator for Infinite Scroll
+       // Bottom Loading Indicator for Infinite Scroll
               if (_loadingMore)
                 const SliverToBoxAdapter(
                   child: Padding(
@@ -609,7 +616,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                   ),
                 ),
 
-              // Safe bottom padding
+       // Safe bottom padding
               const SliverToBoxAdapter(
                 child: SizedBox(height: 32),
               ),

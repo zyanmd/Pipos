@@ -79,7 +79,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
       if (mounted && catalog.isNotEmpty) {
         setState(() {
           _fonts = catalog;
-          // Re-sync selected font with loaded catalog if needed
+     // Re-sync selected font with loaded catalog if needed
           final cur = _selectedFont;
           if (cur != null) {
             try {
@@ -89,7 +89,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
         });
       }
     } catch (_) {
-      // Graceful fallback to defaultCatalog already loaded
+   // Graceful fallback to defaultCatalog already loaded
     }
   }
 
@@ -110,7 +110,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
     try {
       UserModel updatedUser;
       if (_selectedFont == null) {
-        // Reset to default
+    // Reset to default
         updatedUser = await _repo.resetProfileFont();
       } else {
         updatedUser = await _repo.setProfileFont(
@@ -128,7 +128,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          backgroundColor: isDark ? const Color(0xFF2C2C2E) : Colors.black,
+          backgroundColor: isDark ? AppColors.darkSurfaceAlt : Colors.black,
           content: Row(
             children: [
               const Icon(CupertinoIcons.checkmark_circle_fill, color: Colors.white, size: 18),
@@ -187,7 +187,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 32,
+            blurRadius: 8,
             offset: const Offset(0, -6),
           ),
         ],
@@ -196,7 +196,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         child: Column(
           children: [
-            // Top Grabber Pill
+      // Top Grabber Pill
             Center(
               child: Container(
                 margin: const EdgeInsets.only(top: 10, bottom: 4),
@@ -211,7 +211,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
               ),
             ),
 
-            // Header Bar
+      // Header Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               child: Row(
@@ -264,13 +264,13 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
 
             const Divider(height: 1, thickness: 0.5),
 
-            // Scrollable Content
+      // Scrollable Content
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 physics: const BouncingScrollPhysics(),
                 children: [
-                  // ── 1. LIVE PREVIEW CARD ────────────────────────────────
+         // ── 1. LIVE PREVIEW CARD ────────────────────────────────
                   _buildPreviewCard(
                     isDark: isDark,
                     authUser: authUser,
@@ -280,12 +280,12 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
 
                   const SizedBox(height: 16),
 
-                  // ── 2. FONT SIZE SLIDER ────────────────────────────────
+         // ── 2. FONT SIZE SLIDER ────────────────────────────────
                   _buildSizeSlider(isDark),
 
                   const SizedBox(height: 16),
 
-                  // ── 3. CATEGORY CHIPS ──────────────────────────────────
+         // ── 3. CATEGORY CHIPS ──────────────────────────────────
                   _buildCategoryChips(isDark),
 
                   const SizedBox(height: 14),
@@ -305,13 +305,13 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                       ),
                     ),
 
-                  // ── 4. FONT LIST / GRID ────────────────────────────────
+         // ── 4. FONT LIST / GRID ────────────────────────────────
                   _buildFontGrid(isDark),
                 ],
               ),
             ),
 
-            // Bottom Action Controls
+      // Bottom Action Controls
             _buildBottomBar(isDark),
           ],
         ),
@@ -356,7 +356,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isDark
-              ? [const Color(0xFF1E1E24), const Color(0xFF252530)]
+              ? [const Color(0xFF2E2447), const Color(0xFF252530)]
               : [const Color(0xFFFFF0F5), const Color(0xFFF3F4F8)],
         ),
         borderRadius: BorderRadius.circular(20),
@@ -367,7 +367,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
-            blurRadius: 16,
+            blurRadius: 8,
             offset: const Offset(0, 4),
           ),
         ],
@@ -385,7 +385,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                 decorationScale: authUser?.avatarDecorationScale ?? 1.0,
                 offsetX: authUser?.avatarDecorationOffsetX ?? 0,
                 offsetY: authUser?.avatarDecorationOffsetY ?? 0,
-                borderColor: isDark ? const Color(0xFF1E1E24) : Colors.white,
+                borderColor: isDark ? const Color(0xFF2E2447) : Colors.white,
                 borderWidth: 2.0,
               ),
               const SizedBox(width: 12),
@@ -526,7 +526,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E22) : const Color(0xFFF7F7FA),
+        color: isDark ? AppColors.darkSurface : const Color(0xFFF7F7FA),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
@@ -634,7 +634,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
 
     return Column(
       children: [
-        // Default System Font Card (always available)
+    // Default System Font Card (always available)
         _buildFontCard(
           isDark: isDark,
           font: null,
@@ -649,7 +649,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
         ),
         const SizedBox(height: 8),
 
-        // List of fonts
+    // List of fonts
         ...list.map((font) {
           final isSelected = _selectedFont?.key == font.key;
           return Padding(
@@ -738,7 +738,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
           ),
           child: Row(
             children: [
-              // Icon or Checkmark
+       // Icon or Checkmark
               Container(
                 width: 38,
                 height: 38,
@@ -755,7 +755,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                 ),
               ),
               const SizedBox(width: 14),
-              // Font details
+       // Font details
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -821,7 +821,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
       ),
       child: Row(
         children: [
-          // Reset Button
+     // Reset Button
           OutlinedButton(
             onPressed: _isSaving ? null : _resetFont,
             style: OutlinedButton.styleFrom(
@@ -835,7 +835,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
             child: const Text('Reset'),
           ),
           const SizedBox(width: 12),
-          // Save Button
+     // Save Button
           Expanded(
             child: ElevatedButton(
               onPressed: _isSaving ? null : _saveFont,

@@ -18,7 +18,7 @@ class AppNetworkImage extends StatelessWidget {
     this.placeholder,
     this.memCacheWidth,
     this.memCacheHeight,
-    this.filterQuality = FilterQuality.high,
+    this.filterQuality = FilterQuality.medium,
     this.alignment = Alignment.center,
     this.useDiskCache = false,
   });
@@ -51,20 +51,19 @@ class AppNetworkImage extends StatelessWidget {
     }
 
     var raw = url!.trim();
-    if (raw.contains('thumbnail.komiku.to')) {
-      raw = raw.replaceAll('thumbnail.komiku.to', 'thumbnail.komiku.org');
-    }
-    // Hapus parameter kompresi rendah agar seluruh gambar komik/poster HD
-    if (raw.contains('thumbnail.komiku.org') || raw.contains('komiku')) {
-      raw = raw.replaceAll(RegExp(r'[?&]resize=\d+,\d+'), '');
-    }
+ // Catatan: thumbnail.komiku.to adalah host aktif. Jangan ditukar ke
+ // thumbnail.komiku.org (domain itu sudah mati / tidak bisa di-resolve).
+ // Hapus parameter kompresi rendah agar seluruh gambar komik/poster HD
+ if (raw.contains('komiku')) {
+ raw = raw.replaceAll(RegExp(r'[?&](?:resize|quality|w|h|width|height)=\d+(?:,\d+)?'), '');
+ }
     final String u;
     if (raw.startsWith('http')) {
       u = raw;
     } else if (raw.startsWith('//')) {
       u = 'https:$raw';
-    } else if (raw.startsWith('/img/upload/')) {
-      u = 'https://thumbnail.komiku.org$raw';
+ } else if (raw.startsWith('/img/upload/') || raw.startsWith('/uploads/')) {
+ u = 'https://thumbnail.komiku.to$raw';
     } else {
       u = '${ApiConfig.baseUrl}$raw';
     }
@@ -157,7 +156,7 @@ class AppNetworkImage extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard : const Color(0xFFE5E5EA),
+        color: isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Icon(

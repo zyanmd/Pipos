@@ -81,6 +81,16 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun getInitialRoute(): String? {
+        // Deep link (mis. moko://mal-callback?code=...) tidak boleh menjadi
+        // route navigasi awal: Flutter akan menganggapnya route tak dikenal
+        // dan MaterialApp menampilkan App404Screen. Deep link tetap diteruskan
+        // ke Dart lewat MethodChannel (initialDeepLink/getInitialLink +
+        // onNewIntent) dan routing-nya ditangani DeepLinkService.
+        if (extractDeepLinkUri(intent) != null) return "/"
+        return super.getInitialRoute()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -108,6 +118,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        PlayerCapabilityChannel.register(flutterEngine.dartExecutor.binaryMessenger)
         pipChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.moko.app/pip")
         val handler = MethodChannel.MethodCallHandler { call, result ->
             when (call.method) {

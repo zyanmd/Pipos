@@ -52,3 +52,28 @@ app.*.map.json
 *.jks
 *.keystore
 **/client_secret*.json
+
+# Backup/release/audit artifacts lokal
+/backup*/
+/.bak-*/
+/release*/
+audit*.log
+
+# Local junk / outputs
+.tmp*
+analyze*.txt
+test10*.txt
+build*_out.txt
+build10*-run.txt
+enter.txt
+release_notes_*
+*.bak
+*.bak-*
+test/failures/
+/android/build/
+/android/.gradle/
+av_*.png
+moko_*.png
+build1014[0-3].bat
+check*.bat
+run_build*_hidden.vbs

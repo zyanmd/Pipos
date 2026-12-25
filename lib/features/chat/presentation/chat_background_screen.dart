@@ -46,7 +46,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
   Future<void> _pickAndUploadMedia() async {
     HapticFeedback.lightImpact();
     final picker = ImagePicker();
-    // Do not pass imageQuality to preserve animated GIF frames
+  // Do not pass imageQuality to preserve animated GIF frames
     final x = await picker.pickImage(
       source: ImageSource.gallery,
     );
@@ -95,7 +95,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
           SnackBar(
             backgroundColor: AppColors.iosGreen,
             behavior: SnackBarBehavior.floating,
-            content: const Text('Background forum berhasil diunggah dan disimpan ke server!'),
+            content: const Text('Background chat berhasil diunggah dan disimpan ke server!'),
           ),
         );
       } else {
@@ -145,7 +145,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
           backgroundColor: AppColors.iosGreen,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          content: const Text('Background forum berhasil disimpan ke database server!'),
+          content: const Text('Background chat berhasil disimpan ke database server!'),
         ),
       );
     } else {
@@ -199,7 +199,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
               onPressed: () => Navigator.pop(context),
             ),
             title: Text(
-              'Background Forum Khusus',
+              'Background Chat Khusus',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
@@ -233,9 +233,9 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
           body: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             children: [
-              // 1. Live Preview Forum Card
+       // 1. Live Preview Chat Bubble
               Text(
-                'PRATINJAU KARTU FORUM & KOMENTAR',
+                'PRATINJAU BUBBLE CHAT',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -248,7 +248,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF141416) : const Color(0xFFE5E5EA),
+                  color: isDark ? const Color(0xFF1A1426) : AppColors.lightSurfaceAlt,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: isDark ? AppColors.darkBorder : Colors.black12,
@@ -290,7 +290,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                               ),
                               child: Stack(
                                 children: [
-                                  // Background layer
+                 // Background layer
                                   if (hasActiveBg)
                                     Positioned.fill(
                                       child: Stack(
@@ -308,7 +308,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                       ),
                                     ),
 
-                                  // Content
+                 // Content
                                   Padding(
                                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
                                     child: Column(
@@ -324,7 +324,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                         ),
                                         const SizedBox(height: 3),
                                         Text(
-                                          'Halo semuanya! Ini pratinjau thread dan komentar forum dengan latar belakang pilihan saya.',
+                                          'Halo semuanya! Ini pratinjau bubble chat umum dengan latar belakang pilihan saya.',
                                           style: TextStyle(
                                             fontSize: 13,
                                             height: 1.35,
@@ -360,7 +360,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        // Avatar with decoration frame
+            // Avatar with decoration frame
                         DecoratedAvatar(
                           radius: 14,
                           avatarUrl: avatarUrl,
@@ -375,7 +375,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
               ),
               const SizedBox(height: 24),
 
-              // 2. Upload Custom Image/GIF
+       // 2. Upload Custom Image/GIF
               Text(
                 'UNGGAH BACKGROUND SENDIRI',
                 style: TextStyle(
@@ -459,7 +459,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
               ),
               const SizedBox(height: 24),
 
-              // 3. Preset Designs
+       // 3. Preset Designs
               Text(
                 'TEMA PRESET BERGERAK (GIF)',
                 style: TextStyle(
@@ -575,9 +575,9 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
               ),
               const SizedBox(height: 24),
 
-              // 4. Custom Text Color
+       // 4. Custom Text Color
               Text(
-                'WARNA TEKS FORUM',
+                'WARNA TEKS CHAT',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -615,7 +615,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+                          color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: isSel ? (isDark ? Colors.white : Colors.black) : Colors.transparent,
@@ -652,7 +652,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
               ),
               const SizedBox(height: 24),
 
-              // 5. Animation Speed
+       // 5. Animation Speed
               Text(
                 'KECEPATAN GERAKAN GIF',
                 style: TextStyle(
@@ -717,7 +717,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 ),
               ),
 
-              // AdMob Banner
+       // AdMob Banner
               const SizedBox(height: 24),
               const AdBannerWidget(
                 adUnitId: AdMobService.chatBannerUnitId,
@@ -731,7 +731,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF141416) : Colors.white,
+                color: isDark ? const Color(0xFF1A1426) : Colors.white,
                 border: Border(
                   top: BorderSide(
                     color: isDark ? AppColors.darkBorder : Colors.black12,

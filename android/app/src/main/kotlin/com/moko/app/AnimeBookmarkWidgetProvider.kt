@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
@@ -49,8 +50,13 @@ class AnimeBookmarkWidgetProvider : HomeWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.header_layout, appIntent)
 
-            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list)
+            // Urutan penting: terapkan RemoteViews dulu, baru beri tahu
+            // AppWidgetManager bahwa data koleksi berubah. Urutan terbalik
+            // (notify dulu, update belakangan) membuat ListView di sebagian
+            // launcher tidak pernah me-refresh dan widget tampak kosong.
             appWidgetManager.updateAppWidget(appWidgetId, views)
+            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list)
+            Log.d("MokoWidget", "onUpdate Bookmark widgetId=$appWidgetId")
         }
     }
 }

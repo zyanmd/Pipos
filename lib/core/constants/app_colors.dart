@@ -1,81 +1,84 @@
 import 'package:flutter/material.dart';
 
-/// Brand palette for Moko matching Slider / Streaming Theme
+/// Brand palette Moko AnimeVerse: sinema anime malam, arang keunguan #14101D/#1C1628 + amber #FFB43A + coral #FF6B6B. Beda dari Moko sosial, bubble tetap.
 class AppColors {
   AppColors._();
 
-  // ───── Brand (Pure Apple Monochrome) ──────────────────────
-  static const Color primary = Color(0xFF000000);
-  static const Color primaryDark = Color(0xFF000000);
-  static const Color primaryLight = Color(0xFF1C1C1E);
-  static const Color accent = Color(0xFF000000);
-  static const Color brandGreen = Color(0xFF34C759);
+ // ───── Brand (Amber sinema malam) ──────────────────────
+  static const Color primary = Color(0xFFFFB43A);
+  static const Color primaryDark = Color(0xFFE08A1E);
+  static const Color primaryLight = Color(0xFF2A2140);
+  static const Color accent = Color(0xFFFFB43A);
+  static const Color brandGreen = Color(0xFFFFB43A);
+  static const Color amber = Color(0xFFFFB43A);
+  static const Color coral = Color(0xFFFF6B6B);
+  static const Color onPrimary = Color(0xFF1D1405);
 
-  // ── iOS 26 Liquid Glass tokens ────────────────────────────
+ // ── Bubble surface tokens (solid, tanpa blur) ────────────────────────────
   static const Color glassLight = Color(0xB3FFFFFF);
   static const Color glassLightStrong = Color(0xE6FFFFFF);
   static const Color glassLightBorder = Color(0x66FFFFFF);
-  static const Color glassLightTint = Color(0x12007AFF);
+  static const Color glassLightTint = Color(0x12FFB43A);
 
-  static const Color glassDark = Color(0x241C1C1E);
-  static const Color glassDarkStrong = Color(0x401C1C1E);
-  static const Color glassDarkBorder = Color(0x33FFFFFF);
-  static const Color glassDarkTint = Color(0x140A84FF);
+  static const Color glassDark = Color(0xE61C1628);
+  static const Color glassDarkStrong = Color(0xF21C1628);
+  static const Color glassDarkBorder = Color(0x33FFB43A);
+  static const Color glassDarkTint = Color(0x14FFB43A);
 
   static const Color glassHighlight = Color(0x4DFFFFFF);
-  static const Color glassShadow = Color(0x44000000);
+  static const Color glassShadow = Color(0x33000000);
 
-  /// Monochrome gradient (pure black → dark charcoal)
+ /// Amber ke coral gradient.
   static const List<Color> sakuraGradient = [
-    Color(0xFF000000),
-    Color(0xFF2C2C2E),
+    Color(0xFFFFB43A),
+    Color(0xFFFF6B6B),
   ];
 
-  /// Sunset gradient for cover/hero overlays.
+ /// Sunset gradient for cover/hero overlays.
   static const List<Color> sunsetGradient = [
-    Color(0xFF000000),
-    Color(0xFF141416),
-    Color(0xFF202022),
+    Color(0xFF14101D),
+    Color(0xFF1C1628),
+    Color(0xFF2E2447),
   ];
 
-  /// Dark hero gradient (for dark-mode hero overlays).
+ /// Dark hero gradient (for dark-mode hero overlays).
   static const List<Color> darkHeroGradient = [
-    Color(0xFF000000),
-    Color(0xFF0D0D0E),
-    Color(0xFF1A1A1C),
+    Color(0xFF14101D),
+    Color(0xFF1A1426),
+    Color(0xFF2A2140),
   ];
 
-  // ───── Light Theme (Apple iOS System Grouped) ─────────────
-  static const Color lightBackground = Color(0xFFF2F2F7);
+ // ───── Light Theme (kertas hangat) ─────────────
+  static const Color lightBackground = Color(0xFFF7F3EC);
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceAlt = Color(0xFFE5E5EA);
+  static const Color lightSurfaceAlt = Color(0xFFF5EAD6);
   static const Color lightCard = Color(0xFFFFFFFF);
-  static const Color lightTextPrimary = Color(0xFF000000);
-  static const Color lightTextSecondary = Color(0xFF3C3C43);
-  static const Color lightTextMuted = Color(0xFF8E8E93);
-  static const Color lightDivider = Color(0xFFC6C6C8);
-  static const Color lightBorder = Color(0x0F000000);
+  static const Color lightTextPrimary = Color(0xFF1C1628);
+  static const Color lightTextSecondary = Color(0xFF4A415E);
+  static const Color lightTextMuted = Color(0xFF8A7F9E);
+  static const Color lightDivider = Color(0xFFE3D5BE);
+  static const Color lightBorder = Color(0x1A2A2140);
 
-  // ───── Dark Theme (Apple iOS OLED True Black & System Grays)
-  static const Color darkBackground = Color(0xFF000000);
-  static const Color darkSurface = Color(0xFF121214);
-  static const Color darkSurfaceAlt = Color(0xFF1C1C1E);
-  static const Color darkCard = Color(0xFF1C1C1E);
-  static const Color darkCardElevated = Color(0xFF2C2C2E);
+ // ───── Dark Theme (arang keunguan)
+  static const Color darkBackground = Color(0xFF14101D);
+  static const Color darkSurface = Color(0xFF1A1426);
+  static const Color darkSurfaceAlt = Color(0xFF2A2140);
+  static const Color darkCard = Color(0xFF221A33);
+  static const Color darkCardElevated = Color(0xFF2A2140);
   static const Color darkTextPrimary = Color(0xFFFFFFFF);
-  static const Color darkTextSecondary = Color(0xFFB0B0B8);
-  static const Color darkTextMuted = Color(0xFF8E8E93);
-  static const Color darkDivider = Color(0xFF38383A);
-  static const Color darkBorder = Color(0x1FFFFFFF);
+  static const Color darkTextSecondary = Color(0xFFCFC4DE);
+  static const Color darkTextMuted = Color(0xFF9A8FB0);
+  static const Color darkDivider = Color(0xFF352A52);
+  static const Color darkBorder = Color(0x26FFB43A);
 
-  // ───── Semantic (Native iOS System Colors) ─────────────────
+ // ───── Semantic (Native iOS System Colors) ─────────────────
   static const Color success = Color(0xFF34C759);
   static const Color warning = Color(0xFFFF9F0A);
   static const Color error = Color(0xFFFF3B30);
-  static const Color info = Color(0xFF007AFF);
+  static const Color info = Color(0xFFFF6B6B);
 
-  // ───── Apple iOS Semantic Aliases ──────────────────────────
-  static const Color iosBlue = Color(0xFF000000);
+ // ───── Apple iOS Semantic Aliases ──────────────────────────
+  static const Color iosBlue = Color(0xFFFFB43A);
   static const Color iosRed = error;
   static const Color iosGreen = success;
   static const Color iosOrange = warning;
@@ -92,15 +95,31 @@ class AppColors {
   static const Color iosTextTertiaryDark = darkTextMuted;
   static const Color iosTextTertiaryLight = lightTextMuted;
 
-  // ───── Helpers ────────────────────────────────────────────
+ // ───── Chat (Telegram-native bubbles) ──────────────────────
+  static const Color chatBgLight = Color(0xFFF7F3EC);
+  static const Color chatBgDark = Color(0xFF14101D);
+  static const Color chatChromeLight = Color(0xFFFFFFFF);
+  static const Color chatChromeDark = Color(0xFF1C1628);
+  static const Color bubbleInLight = Color(0xFFFFFFFF);
+  static const Color bubbleInDark = Color(0xFF2A2140);
+  static const Color bubbleOutLight = Color(0xFFFFB43A);
+  static const Color bubbleOutDark = Color(0xFF6B4210);
+  static const Color bubbleTextLight = Color(0xFF1C1628);
+  static const Color bubbleTextDark = Color(0xFFFFFFFF);
+  static const Color bubbleOutTextLight = Color(0xFF1D1405);
+  static const Color bubbleOutTextDark = Color(0xFFFFFFFF);
+  static const Color bubbleMetaLight = Color(0x99000000);
+  static const Color bubbleMetaDark = Color(0x8AFFFFFF);
+
+ // ───── Helpers ────────────────────────────────────────────
   static Color withAlpha(Color c, double a) =>
       c.withValues(alpha: a.clamp(0.0, 1.0));
 
-  /// Returns crisp high-contrast color for the active theme (White in Dark, Black in Light)
+ /// Returns crisp high-contrast color for the active theme (White in Dark, Black in Light)
   static Color adaptive(bool isDark) =>
       isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
 
-  /// Returns high-contrast text color for the active theme
+ /// Returns high-contrast text color for the active theme
   static Color adaptiveText(bool isDark) =>
       isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
 }

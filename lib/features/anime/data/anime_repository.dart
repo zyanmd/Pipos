@@ -40,14 +40,56 @@ class AnimeRepository {
   Map<String, dynamic>? get cachedHome => _cachedHome;
   TodayScheduleModel? get cachedScheduleToday => _cachedScheduleToday;
 
-  /// Prefetch home and today's schedule during startup
+ // ── Cache persisten katalog home (selamat dari restart aplikasi) ──────────
+  static const String _homeCacheKey = 'anime_home_cache_v1';
+  static const String _homeCacheTimeKey = 'anime_home_cache_time_v1';
+  bool _homeRestoreTried = false;
+
+  Future<void> _restorePersistedHome() async {
+    if (_homeRestoreTried) return;
+    _homeRestoreTried = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_homeCacheKey);
+      if (raw == null || raw.isEmpty) return;
+      final decoded = jsonDecode(raw);
+      if (decoded is Map && decoded.isNotEmpty) {
+        _cachedHome = Map<String, dynamic>.from(decoded);
+        final t = prefs.getInt(_homeCacheTimeKey);
+        _cachedHomeTime = t != null
+            ? DateTime.fromMillisecondsSinceEpoch(t)
+            : DateTime.fromMillisecondsSinceEpoch(0);
+      }
+    } catch (_) {}
+  }
+
+  void _persistHome(Map<String, dynamic> map) {
+  // Fire-and-forget: kegagalan simpan cache tidak boleh mengganggu UI.
+    () async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_homeCacheKey, jsonEncode(map));
+        await prefs.setInt(
+          _homeCacheTimeKey,
+          (_cachedHomeTime ?? DateTime.now()).millisecondsSinceEpoch,
+        );
+      } catch (_) {}
+    }();
+  }
+
+ /// Prefetch home and today's schedule during startup
   void prefetchHome() {
     home().catchError((_) => <String, dynamic>{});
     scheduleToday().catchError((_) => const TodayScheduleModel());
   }
 
-  /// Home page: featured + ongoing + completed with memory caching & in-flight deduplication.
+ /// Home page: featured + ongoing + completed with memory caching & in-flight deduplication.
   Future<Map<String, dynamic>> home({bool forceRefresh = false}) async {
+  // Pulihkan cache persisten dulu (sekali) agar katalog terakhir tetap
+  // bisa ditampilkan walau aplikasi baru dibuka / fetch sedang gagal.
+    if (_cachedHome == null) {
+      await _restorePersistedHome();
+    }
     if (!forceRefresh && _cachedHome != null && _cachedHomeTime != null) {
       if (DateTime.now().difference(_cachedHomeTime!) < const Duration(minutes: 5)) {
         return _cachedHome!;
@@ -60,37 +102,61 @@ class AnimeRepository {
 
     final future = () async {
       try {
-        final resp = await ApiClient.instance.get(ApiEndpoints.animeHome);
-        final raw = resp.data;
-        if (raw is Map) {
-          final rawData = raw['data'];
-          if (rawData is Map) {
-            final rawMap = Map<String, dynamic>.from(rawData);
-            _cachedHome = rawMap;
-            _cachedHomeTime = DateTime.now();
-            return rawMap;
-          } else if (rawData is List) {
-            final list = rawData.map((e) => Map<String, dynamic>.from(e as Map)).toList();
-            final mapped = <String, dynamic>{
-              'carousel': list.take(8).toList(),
-              'ongoing': list,
-              'ongoing_anime': list,
-              'latest': list,
-              'new_releases': list,
-              'data': list,
-            };
-            _cachedHome = mapped;
-            _cachedHomeTime = DateTime.now();
-            return mapped;
+    // Retry otomatis dengan backoff (maks 3 percobaan): satu kegagalan
+    // sesaat (timeout / rate-limit / jaringan) tidak boleh lagi membuat
+    // katalog kosong dan memaksa user refresh manual.
+        Object? lastError;
+        for (var attempt = 0; attempt < 3; attempt++) {
+          try {
+            final resp = await ApiClient.instance.get(ApiEndpoints.animeHome);
+            final raw = resp.data;
+            Map<String, dynamic> map = <String, dynamic>{};
+            if (raw is Map) {
+              final rawData = raw['data'];
+              if (rawData is Map) {
+                map = Map<String, dynamic>.from(rawData);
+              } else if (rawData is List) {
+                final list = rawData.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+                map = <String, dynamic>{
+                  'carousel': list.take(8).toList(),
+                  'ongoing': list,
+                  'ongoing_anime': list,
+                  'latest': list,
+                  'new_releases': list,
+                  'data': list,
+                };
+              }
+            }
+            if (map.isEmpty) {
+              final data = _unwrap(resp.data);
+              map = _asMap(data);
+            }
+            if (map.isNotEmpty) {
+              _cachedHome = map;
+              _cachedHomeTime = DateTime.now();
+              _persistHome(map);
+              return map;
+            }
+      // Respons sukses tapi kosong = tidak wajar untuk katalog utama,
+      // perlakukan sebagai kegagalan yang layak di-retry.
+            lastError = StateError('Respons katalog home kosong');
+          } catch (e) {
+            lastError = e;
+          }
+          if (attempt < 2) {
+            await Future.delayed(
+              Duration(milliseconds: attempt == 0 ? 900 : 2200),
+            );
           }
         }
-        final data = _unwrap(resp.data);
-        final map = _asMap(data);
-        if (map.isNotEmpty) {
-          _cachedHome = map;
-          _cachedHomeTime = DateTime.now();
+    // Tetap gagal: tampilkan data sukses terakhir (stale), jangan kosong.
+        if (_cachedHome != null && _cachedHome!.isNotEmpty) {
+          return _cachedHome!;
         }
-        return map;
+        if (lastError != null) {
+          throw lastError;
+        }
+        return <String, dynamic>{};
       } finally {
         _inFlightHome = null;
       }
@@ -140,7 +206,7 @@ class AnimeRepository {
     return future;
   }
 
-  /// Today's airing anime schedule (/ylnime/schedule/today) with memory caching & in-flight deduplication.
+ /// Today's airing anime schedule (/ylnime/schedule/today) with memory caching & in-flight deduplication.
   Future<TodayScheduleModel> scheduleToday({bool forceRefresh = false}) async {
     if (!forceRefresh && _cachedScheduleToday != null && _cachedScheduleTodayTime != null) {
       if (DateTime.now().difference(_cachedScheduleTodayTime!) < const Duration(minutes: 5)) {
@@ -178,7 +244,7 @@ class AnimeRepository {
     final unwrapped = _unwrap(resp.data);
     final list = _asList(unwrapped);
     if (list.isEmpty) {
-      // Maybe it's { data: { schedule: { ... } } } or { day: [...] } shape
+   // Maybe it's { data: { schedule: { ... } } } or { day: [...] } shape
       final m = _asMap(unwrapped);
       final schedMap = m['schedule'] is Map ? Map<String, dynamic>.from(m['schedule'] as Map) : m;
       return schedMap.entries
@@ -210,7 +276,7 @@ class AnimeRepository {
       if (list.isNotEmpty) return list;
     } catch (_) {}
 
-    // Fallback: Jika endpoint genre scraper mengembalikan list kosong (seperti slice-of-life)
+  // Fallback: Jika endpoint genre scraper mengembalikan list kosong (seperti slice-of-life)
     if (page == 1) {
       try {
         final cleanQuery = slug.replaceAll('-', ' ').replaceAll('_', ' ').trim();
@@ -275,36 +341,78 @@ class AnimeRepository {
     return EpisodeStreamModel.fromJson(Map<String, dynamic>.from(data));
   }
 
+ // ── Cache + dedupe stream episode ─────────────────────────────────────────
+ // Scrape episode di server mahal (terukur 4-7 detik saat cold, ±1 detik saat
+ // hangat), jadi hasil sukses di-cache 10 menit dan request yang sama yang
+ // sedang berjalan dipakai bersama (player biasa + nobar + sheet kualitas
+ // sering meminta stream yang sama berbarengan).
+  final Map<String, ({YlnimeEpisodeStreams data, DateTime time})> _cachedEpisodeStreams = {};
+  final Map<String, Future<YlnimeEpisodeStreams?>> _inFlightEpisodeStreams = {};
+  static const Duration _episodeStreamsTtl = Duration(minutes: 10);
+
   Future<YlnimeEpisodeStreams?> ylnimeEpisode(
     String episodeUrl, {
     String? seriesSlug,
     String? quality,
     bool forceFull = false,
+  }) {
+    final cacheKey = '$episodeUrl|${seriesSlug ?? ''}|${quality ?? ''}|$forceFull';
+    final hit = _cachedEpisodeStreams[cacheKey];
+    if (hit != null && DateTime.now().difference(hit.time) < _episodeStreamsTtl) {
+      return Future.value(hit.data);
+    }
+    final inFlight = _inFlightEpisodeStreams[cacheKey];
+    if (inFlight != null) return inFlight;
+    final future = _fetchYlnimeEpisode(
+      episodeUrl,
+      seriesSlug: seriesSlug,
+      quality: quality,
+      forceFull: forceFull,
+      cacheKey: cacheKey,
+    );
+    _inFlightEpisodeStreams[cacheKey] = future;
+    return future;
+  }
+
+  Future<YlnimeEpisodeStreams?> _fetchYlnimeEpisode(
+    String episodeUrl, {
+    String? seriesSlug,
+    String? quality,
+    bool forceFull = false,
+    required String cacheKey,
   }) async {
-    // ⚡ Langsung panggil GET /api/ylnime/episode?url=... (&quality=...)
+  // Langsung panggil GET /api/ylnime/episode?url=... (&quality=...)
     try {
       final endpoint = ApiEndpoints.animeEpisode(
         episodeUrl,
         seriesSlug: seriesSlug,
         quality: quality,
       );
-      final resp = await ApiClient.instance.get(endpoint);
+   // receiveTimeout khusus endpoint ini: 30 detik (default global 60 detik
+   // terlalu lama untuk jalur putar; scrape cold terukur maksimal ±7 detik).
+      final resp = await ApiClient.instance.get(
+        endpoint,
+        options: Options(receiveTimeout: const Duration(seconds: 30)),
+      );
       final data = _unwrap(resp.data);
       if (data is Map && data.isNotEmpty) {
         final stream = YlnimeEpisodeStreams.fromJson(Map<String, dynamic>.from(data));
         if (stream.qualities.isNotEmpty || stream.bestPlayable != null) {
           debugPrint('[AnimeRepository] ylnimeEpisode success (endpoint: $endpoint, qualities: ${stream.qualities.length})');
+          _cachedEpisodeStreams[cacheKey] = (data: stream, time: DateTime.now());
           return stream;
         }
       }
     } catch (e) {
       debugPrint('[AnimeRepository] ylnimeEpisode error: $e');
+    } finally {
+      _inFlightEpisodeStreams.remove(cacheKey);
     }
 
     return null;
   }
 
-  /// Alias for backward compatibility: routes directly to ylnimeEpisode
+ /// Alias for backward compatibility: routes directly to ylnimeEpisode
   Future<YlnimeEpisodeStreams?> ylnimeStreams({
     required String url,
     String quality = '720p',
@@ -313,7 +421,7 @@ class AnimeRepository {
     return ylnimeEpisode(url, seriesSlug: seriesSlug, quality: quality);
   }
 
-  /// ⚡ Ganti resolusi video langsung lewat GET /api/ylnime/episode?url=...&quality=...
+ /// Ganti resolusi video langsung lewat GET /api/ylnime/episode?url=...&quality=...
   Future<YlnimeEpisodeStreams?> changeEpisodeResolution({
     required String episodeUrl,
     required String reso,
@@ -322,7 +430,7 @@ class AnimeRepository {
     return ylnimeEpisode(episodeUrl, seriesSlug: seriesSlug, quality: reso, forceFull: true);
   }
 
-  /// Resolve YLnime episode URL by anime title or slug and episode number.
+ /// Resolve YLnime episode URL by anime title or slug and episode number.
   Future<String?> resolveYlnimeEpisodeUrl({
     required String title,
     int? episodeNumber,
@@ -351,7 +459,7 @@ class AnimeRepository {
     }
 
     try {
-      // 1. Try seriesSlug directly if available
+   // 1. Try seriesSlug directly if available
       if (seriesSlug != null && seriesSlug.isNotEmpty) {
         final seriesUrl = 'https://ylnime.com/index.php?series=$seriesSlug';
         final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeSeries(seriesUrl));
@@ -373,7 +481,7 @@ class AnimeRepository {
         }
       }
 
-      // 2. Search title on YLnime
+   // 2. Search title on YLnime
       final cleanTitle = title.replaceAll(RegExp(r'Subtitle\s+Indonesia|Sub\s+Indo', caseSensitive: false), '').trim();
       final searchResp = await ApiClient.instance.get(ApiEndpoints.ylnimeSearch(cleanTitle));
       final searchData = _unwrap(searchResp.data);
@@ -405,13 +513,14 @@ class AnimeRepository {
     return null;
   }
 
-  Future<List<AnimeModel>> search(String q, {int page = 1}) async {
+  Future<List<AnimeModel>> search(String q, {int page = 1, CancelToken? cancelToken}) async {
     final cleanQ = q.trim();
     if (cleanQ.isEmpty) return [];
 
     try {
       final resp = await ApiClient.instance.get(
         ApiEndpoints.animeSearch(cleanQ, page: page),
+        cancelToken: cancelToken,
       );
       final raw = resp.data is Map && resp.data['data'] != null ? resp.data['data'] : resp.data;
       final list = _asList(raw);
@@ -430,11 +539,12 @@ class AnimeRepository {
       debugPrint('[AnimeRepository] search primary failed: $e');
     }
 
-    // Fallback: If cleanQ matches or contains genre query (e.g. action, romance)
+  // Fallback: If cleanQ matches or contains genre query (e.g. action, romance)
     try {
       final genreSlug = cleanQ.toLowerCase().replaceAll(RegExp(r'\s+'), '-');
       final resp = await ApiClient.instance.get(
         ApiEndpoints.animeByGenre(genreSlug, page: page),
+        cancelToken: cancelToken,
       );
       final raw = resp.data is Map && resp.data['data'] != null ? resp.data['data'] : resp.data;
       final list = _asList(raw);
@@ -462,7 +572,7 @@ class AnimeRepository {
     return _asList(resp.data).map((e) => AnimeModel.fromJson(e)).toList();
   }
 
-  // â”€â”€ Bookmarks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ // â”€â”€ Bookmarks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<List<AnimeModel>> bookmarks() async {
     try {
       final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeBookmarks);
@@ -543,7 +653,7 @@ class AnimeRepository {
     }
   }
 
-  // â”€â”€ Watch history â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ // â”€â”€ Watch history â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<void> addToHistory({
     required String animeId,
     required String episodeId,
@@ -645,12 +755,12 @@ class AnimeRepository {
     try {
       await ApiClient.instance.post(ApiEndpoints.ylnimeWatchHistory, data: data);
     } catch (_) {
-      // Coba fallback endpoint, jika gagal lempar error agar caller tahu tidak tersimpan ke database
+   // Coba fallback endpoint, jika gagal lempar error agar caller tahu tidak tersimpan ke database
       await ApiClient.instance.post(ApiEndpoints.animeWatchHistory, data: data);
     }
   }
 
-  /// Partial auto-save progress during playback (called periodically)
+ /// Partial auto-save progress during playback (called periodically)
   Future<void> updateWatchProgress({
     required String animeId,
     required String episodeId,
@@ -743,6 +853,7 @@ class AnimeRepository {
     int limit = 50,
     String status = 'all',
     String? animeId,
+    String? search,
     String sort = 'recent',
   }) async {
     try {
@@ -751,6 +862,7 @@ class AnimeRepository {
         'limit': limit,
         'status': status,
         if (animeId != null && animeId.isNotEmpty) 'anime_id': animeId,
+        if (search != null && search.isNotEmpty) 'q': search,
         'sort': sort,
       };
       final resp = await ApiClient.instance.get(
@@ -774,9 +886,10 @@ class AnimeRepository {
     }
   }
 
-  /// ðŸ”¥ Get watch history RAW dari backend (include stats, pagination, dll)
+ /// ðŸ”¥ Get watch history RAW dari backend (include stats, pagination, dll)
   Future<Map<String, dynamic>?> getWatchHistoryRaw({
     String? animeId,
+    String? search,
     int limit = 200,
     int page = 1,
     String status = 'all',
@@ -791,6 +904,9 @@ class AnimeRepository {
       };
       if (animeId != null && animeId.isNotEmpty) {
         params['anime_id'] = animeId;
+      }
+      if (search != null && search.isNotEmpty) {
+        params['q'] = search;
       }
 
       final resp = await ApiClient.instance.get(
@@ -808,9 +924,9 @@ class AnimeRepository {
     }
   }
 
-  /// ðŸ”¥ Get saved position untuk 1 episode dari BACKEND (cross-device sync).
-  /// Return posisi dalam detik (int) atau null kalau tidak ada.
-  /// ðŸ”¥ Get saved position untuk 1 episode dari BACKEND (Disabled per user request)
+ /// ðŸ”¥ Get saved position untuk 1 episode dari BACKEND (cross-device sync).
+ /// Return posisi dalam detik (int) atau null kalau tidak ada.
+ /// ðŸ”¥ Get saved position untuk 1 episode dari BACKEND (Disabled per user request)
   Future<int?> getSavedPositionFromBackend({
     required String animeId,
     required String episodeId,
@@ -824,7 +940,7 @@ class AnimeRepository {
 
       final list = history['data'] as List? ?? [];
 
-      // Normalisasi untuk matching
+   // Normalisasi untuk matching
       final targetEpisodeId = episodeId.trim();
       final targetClean = targetEpisodeId.replaceAll(RegExp(r'^al-'), '');
 
@@ -846,7 +962,7 @@ class AnimeRepository {
         final dbEpisodeUrl = item['episode_url']?.toString() ?? '';
         final dbClean = dbEpisodeId.replaceAll(RegExp(r'^al-'), '');
 
-        // Match: by full id, key, clean, endsWith, url, or episode number
+    // Match: by full id, key, clean, endsWith, url, or episode number
         bool isMatch = targetEpisodeId.isNotEmpty &&
             (dbEpisodeId == targetEpisodeId ||
                 dbEpisodeKey.contains(targetEpisodeId) ||
@@ -894,7 +1010,7 @@ class AnimeRepository {
     }
   }
 
-  /// Incomplete continue watching list
+ /// Incomplete continue watching list
   Future<List<Map<String, dynamic>>> continueWatching({int limit = 20}) async {
     try {
       final resp = await ApiClient.instance.get(
@@ -908,7 +1024,7 @@ class AnimeRepository {
     }
   }
 
-  /// Aggregate watch stats
+ /// Aggregate watch stats
   Future<Map<String, dynamic>> watchHistoryStats() async {
     try {
       final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeWatchHistoryStats);
@@ -943,7 +1059,7 @@ class AnimeRepository {
     } catch (_) {}
   }
 
-  // â”€â”€ YLnime Comments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ // â”€â”€ YLnime Comments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   Future<List<EpisodeCommentModel>> getEpisodeComments(
     String episodeKey, {
     int page = 1,
@@ -994,8 +1110,11 @@ class AnimeRepository {
     return null;
   }
 
-  /// Upload media (image / GIF max 5MB) for comment
-  Future<Map<String, dynamic>?> uploadCommentMedia(File file) async {
+ /// Upload media (image / GIF max 5MB) for comment
+  Future<Map<String, dynamic>?> uploadCommentMedia(
+    File file, {
+    void Function(int sent, int total)? onProgress,
+  }) async {
     try {
       String filename = file.path.split(Platform.pathSeparator).last;
       final ext = filename.contains('.') ? filename.split('.').last.toLowerCase() : '';
@@ -1011,6 +1130,12 @@ class AnimeRepository {
       final resp = await ApiClient.instance.post(
         ApiEndpoints.ylnimeUploadCommentMedia,
         data: form,
+        options: Options(
+          contentType: 'multipart/form-data',
+          sendTimeout: const Duration(minutes: 3),
+          receiveTimeout: const Duration(minutes: 3),
+        ),
+        onSendProgress: onProgress,
       );
       final d = _asMap(resp.data);
       if (d['data'] is Map) {
@@ -1026,7 +1151,7 @@ class AnimeRepository {
     }
   }
 
-  /// Delete media from comment
+ /// Delete media from comment
   Future<bool> deleteCommentMedia(int commentId) async {
     try {
       final resp = await ApiClient.instance.delete(
@@ -1039,7 +1164,7 @@ class AnimeRepository {
     }
   }
 
-  /// Get current user's YLnime comment background settings
+ /// Get current user's YLnime comment background settings
   Future<Map<String, dynamic>?> getUserCommentBackground() async {
     try {
       final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeUserCommentBackground);
@@ -1051,7 +1176,7 @@ class AnimeRepository {
     return null;
   }
 
-  /// Set user's YLnime comment background settings
+ /// Set user's YLnime comment background settings
   Future<Map<String, dynamic>?> setUserCommentBackground({
     required String background,
     String bgType = 'image',
@@ -1078,7 +1203,7 @@ class AnimeRepository {
     return null;
   }
 
-  /// Delete/reset user's YLnime comment background settings
+ /// Delete/reset user's YLnime comment background settings
   Future<bool> deleteUserCommentBackground() async {
     try {
       final resp = await ApiClient.instance.delete(ApiEndpoints.ylnimeUserCommentBackground);
@@ -1089,7 +1214,7 @@ class AnimeRepository {
     }
   }
 
-  /// Upload file and set user's YLnime comment background directly
+ /// Upload file and set user's YLnime comment background directly
   Future<Map<String, dynamic>?> uploadUserCommentBackground(
     File file, {
     double opacity = 1.0,
@@ -1175,7 +1300,7 @@ class AnimeRepository {
     return raw.map((e) => EpisodeCommentModel.fromJson(e)).toList();
   }
 
-  // ── YLnime Anime List (A-Z) ──────────────────────────────
+ // ── YLnime Anime List (A-Z) ──────────────────────────────
   Future<YlnimeAnimeListResponse> ylnimeAnimeList({String letter = 'A'}) async {
     final resp = await ApiClient.instance.get(
       ApiEndpoints.ylnimeAnimeList(letter: letter),
@@ -1195,7 +1320,7 @@ class AnimeRepository {
     return res.animeList;
   }
 
-  // â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ // â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   List<Map<String, dynamic>> _asList(dynamic data) {
     if (data is List) return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     if (data is Map) {
@@ -1205,7 +1330,7 @@ class AnimeRepository {
       if (data['data'] is List) {
         return (data['data'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
       }
-      // Look for common collection keys
+   // Look for common collection keys
       for (final k in [
         'history',
         'watch_history',
@@ -1253,7 +1378,7 @@ class AnimeRepository {
     return [];
   }
 
-  /// Public: Get YLnime stats by username (total bookmarks, watch history, duration, etc.)
+ /// Public: Get YLnime stats by username (total bookmarks, watch history, duration, etc.)
   Future<Map<String, dynamic>> ylnimeUserStats(String username) async {
     try {
       final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeUserStats(username));
@@ -1267,7 +1392,7 @@ class AnimeRepository {
     }
   }
 
-  /// Public: Get YLnime bookmarks list by username
+ /// Public: Get YLnime bookmarks list by username
   Future<Map<String, dynamic>> ylnimeUserBookmarks(
     String username, {
     int page = 1,
@@ -1287,7 +1412,7 @@ class AnimeRepository {
     }
   }
 
-  /// Public: Get YLnime watch history list by username
+ /// Public: Get YLnime watch history list by username
   Future<Map<String, dynamic>> ylnimeUserHistory(
     String username, {
     int page = 1,
@@ -1368,7 +1493,7 @@ class AnimeRepository {
     return summary;
   }
 
-  /// Get current user's genre roles and progression summary
+ /// Get current user's genre roles and progression summary
   Future<UserGenreSummary> getGenreRoles() async {
     UserGenreSummary summary = const UserGenreSummary();
     try {
@@ -1390,15 +1515,15 @@ class AnimeRepository {
     return await _applyLocalEquippedRole(summary);
   }
 
-  /// Alias for getGenreRoles
+ /// Alias for getGenreRoles
   Future<UserGenreSummary> getMyGenreRoles() => getGenreRoles();
 
-  /// Public: Get user's genre roles and progression by username
+ /// Public: Get user's genre roles and progression by username
   Future<UserGenreSummary> getUserGenreRoles(String username) async {
     final cleanUsername = username.trim();
     if (cleanUsername.isEmpty) return const UserGenreSummary();
 
-    // 1. Try /ylnime/genre-roles/user/<username>
+  // 1. Try /ylnime/genre-roles/user/<username>
     try {
       final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeGenreRolesUser(cleanUsername));
       final raw = resp.data;
@@ -1411,7 +1536,7 @@ class AnimeRepository {
       }
     } catch (_) {}
 
-    // 2. Try /users/public/<username>/genre-roles
+  // 2. Try /users/public/<username>/genre-roles
     try {
       final resp = await ApiClient.instance.get(ApiEndpoints.userPublicGenreRoles(cleanUsername));
       final raw = resp.data;
@@ -1424,7 +1549,7 @@ class AnimeRepository {
       }
     } catch (_) {}
 
-    // 3. Try /ylnime/genre-roles/pinned/<username>
+  // 3. Try /ylnime/genre-roles/pinned/<username>
     try {
       final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeGenreRolePinnedUser(cleanUsername));
       final raw = resp.data;
@@ -1448,10 +1573,10 @@ class AnimeRepository {
     return const UserGenreSummary();
   }
 
-  /// Alias for getUserGenreRoles
+ /// Alias for getUserGenreRoles
   Future<UserGenreSummary> getGenreRolesByUsername(String username) => getUserGenreRoles(username);
 
-  /// Get catalog of all available genre roles, tiers, and thresholds
+ /// Get catalog of all available genre roles, tiers, and thresholds
   Future<List<GenreRoleCatalogItem>> getGenreRolesCatalog() async {
     try {
       dynamic raw;
@@ -1490,7 +1615,7 @@ class AnimeRepository {
   }
 
 
-  /// Resync genre stats from watch history
+ /// Resync genre stats from watch history
   Future<Map<String, dynamic>?> resyncGenreStats({
     bool resetStats = false,
     bool forceRefreshGenres = false,
@@ -1516,7 +1641,7 @@ class AnimeRepository {
     }
   }
 
-  /// Get definitions of all genre roles
+ /// Get definitions of all genre roles
   Future<Map<String, dynamic>?> getGenreDefinitions() async {
     try {
       final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeGenreRolesDefinitions);
@@ -1530,11 +1655,11 @@ class AnimeRepository {
     }
   }
 
-  /// Reset / hapus semua role genre akun user (mengosongkan role genre & statistik tontonan genre)
+ /// Reset / hapus semua role genre akun user (mengosongkan role genre & statistik tontonan genre)
   Future<bool> resetGenreRoles() async {
     bool success = false;
 
-    // 1. Coba endpoint resync dengan reset_stats: true
+  // 1. Coba endpoint resync dengan reset_stats: true
     try {
       final resp = await ApiClient.instance.post(
         ApiEndpoints.ylnimeGenreRolesResync,
@@ -1549,7 +1674,7 @@ class AnimeRepository {
       }
     } catch (_) {}
 
-    // 2. Coba endpoint DELETE /ylnime/genre-roles/reset
+  // 2. Coba endpoint DELETE /ylnime/genre-roles/reset
     try {
       final resp = await ApiClient.instance.delete(ApiEndpoints.ylnimeGenreRolesReset);
       if (resp.data is Map && (resp.data['success'] == true || resp.data['status'] == 'success')) {
@@ -1557,7 +1682,7 @@ class AnimeRepository {
       }
     } catch (_) {}
 
-    // 3. Coba endpoint POST /ylnime/genre-roles/reset
+  // 3. Coba endpoint POST /ylnime/genre-roles/reset
     try {
       final resp = await ApiClient.instance.post(ApiEndpoints.ylnimeGenreRolesReset);
       if (resp.data is Map && (resp.data['success'] == true || resp.data['status'] == 'success')) {
@@ -1565,7 +1690,7 @@ class AnimeRepository {
       }
     } catch (_) {}
 
-    // 4. Coba DELETE /ylnime/genre-roles
+  // 4. Coba DELETE /ylnime/genre-roles
     try {
       final resp = await ApiClient.instance.delete(ApiEndpoints.ylnimeGenreRoles);
       if (resp.data is Map && (resp.data['success'] == true || resp.data['status'] == 'success')) {
@@ -1576,7 +1701,7 @@ class AnimeRepository {
     return success;
   }
 
-  /// Force recalculate genre roles and stats from watch history
+ /// Force recalculate genre roles and stats from watch history
   Future<bool> recalculateGenreRoles() async {
     try {
       final resp = await ApiClient.instance.post(ApiEndpoints.ylnimeRecalculateGenreRoles);
@@ -1587,11 +1712,11 @@ class AnimeRepository {
     }
   }
 
-  /// Pasang / Equip genre role agar ditampilkan di profil dan komentar
+ /// Pasang / Equip genre role agar ditampilkan di profil dan komentar
   Future<bool> equipGenreRole(int roleId, {String? genre, GenreRoleItem? roleItem}) async {
     final cleanGenre = GenreUtils.sanitizeGenre(genre) ?? (genre?.trim().toLowerCase() ?? '');
 
-    // 1. Kirim ke backend: POST /api/ylnime/genre-roles/pin dengan body {"genre": cleanGenre}
+  // 1. Kirim ke backend: POST /api/ylnime/genre-roles/pin dengan body {"genre": cleanGenre}
     if (cleanGenre.isNotEmpty) {
       try {
         final resp = await ApiClient.instance.post(
@@ -1606,7 +1731,7 @@ class AnimeRepository {
       }
     }
 
-    // 2. Selalu simpan di SharedPreferences agar profil dan komentar langsung terupdate konsisten
+  // 2. Selalu simpan di SharedPreferences agar profil dan komentar langsung terupdate konsisten
     try {
       final prefs = await SharedPreferences.getInstance();
       if (cleanGenre.isNotEmpty) {
@@ -1621,7 +1746,7 @@ class AnimeRepository {
     return true;
   }
 
-  /// Lepas / Unequip role genre (kembali ke penentuan tier otomatis)
+ /// Lepas / Unequip role genre (kembali ke penentuan tier otomatis)
   Future<bool> unequipGenreRole() async {
     try {
       await ApiClient.instance.post(ApiEndpoints.ylnimeGenreRoleUnpin);
@@ -1638,7 +1763,7 @@ class AnimeRepository {
     return true;
   }
 
-  /// Ambil role genre yang saat ini dipasang / pinned
+ /// Ambil role genre yang saat ini dipasang / pinned
   Future<GenreRoleItem?> getPinnedGenreRole() async {
     try {
       final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeGenreRolePinned);
@@ -1652,7 +1777,7 @@ class AnimeRepository {
     }
   }
 
-  /// Top 20 Anime TerHype (/ylnime/hyper) with caching
+ /// Top 20 Anime TerHype (/ylnime/hyper) with caching
   Future<HyperPageData?> getHyper({bool forceRefresh = false}) async {
     if (!forceRefresh && _cachedHyper != null && _cachedHyperTime != null) {
       if (DateTime.now().difference(_cachedHyperTime!) < const Duration(minutes: 10)) {
@@ -1682,7 +1807,7 @@ class AnimeRepository {
     return future;
   }
 
-  /// Anime Baru Diupload (/ylnime/new-releases)
+ /// Anime Baru Diupload (/ylnime/new-releases)
   Future<YlnimeNewReleasesResponse> newReleases({int page = 1}) async {
     try {
       final resp = await ApiClient.instance.get(
@@ -1694,7 +1819,7 @@ class AnimeRepository {
         return YlnimeNewReleasesResponse.fromJson(Map<String, dynamic>.from(raw));
       }
     } catch (_) {
-      // Fallback ke endpoint legacy /ylnime/baru jika diperlukan
+   // Fallback ke endpoint legacy /ylnime/baru jika diperlukan
       try {
         final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeBaru(page: page));
         final raw = _unwrap(resp.data);
@@ -1706,13 +1831,13 @@ class AnimeRepository {
     return const YlnimeNewReleasesResponse();
   }
 
-  /// Baru Diupload legacy list helper (/ylnime/new-releases)
+ /// Baru Diupload legacy list helper (/ylnime/new-releases)
   Future<List<AnimeModel>> getBaru({int page = 1}) async {
     final res = await newReleases(page: page);
     return res.animeList;
   }
 
-  /// Anime Movies (/ylnime/genre/movie or /ylnime/search?q=movie) with caching
+ /// Anime Movies (/ylnime/genre/movie or /ylnime/search?q=movie) with caching
   Future<List<AnimeModel>> getMovies({int page = 1, bool forceRefresh = false}) async {
     if (page == 1 && !forceRefresh && _cachedMovies != null && _cachedMoviesTime != null) {
       if (DateTime.now().difference(_cachedMoviesTime!) < const Duration(minutes: 10)) {
@@ -1760,7 +1885,7 @@ class AnimeRepository {
     return future;
   }
 
-  /// Polling Karakter / Anime (/ylnime/polling) with caching
+ /// Polling Karakter / Anime (/ylnime/polling) with caching
   Future<PollingPageData?> getPolling({String kategori = 'cantik', bool forceRefresh = false}) async {
     final clean = (kategori.toLowerCase() == 'ganteng') ? 'tampan' : kategori.toLowerCase();
     if (!forceRefresh && _cachedPolling.containsKey(clean)) {
@@ -1791,7 +1916,7 @@ class AnimeRepository {
     return future;
   }
 
-  /// Continue Watching list (/ylnime/watch-history/continue-watching)
+ /// Continue Watching list (/ylnime/watch-history/continue-watching)
   Future<List<ContinueWatchingItem>> getContinueWatching() async {
     try {
       final resp = await ApiClient.instance.get(ApiEndpoints.ylnimeContinueWatching);

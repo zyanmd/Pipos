@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../update/services/app_update_service.dart';
 import 'login_screen.dart';
 
 /// Halaman Welcome / Onboarding dengan latar belakang poster anime bergerak (infinite kinetic scroll)
@@ -23,7 +24,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   late final PageController _pageController;
   int _currentPage = 0;
 
-  // Daftar poster anime terverifikasi dengan metadata title & accentColor untuk fallback error yang jelas
+ // Daftar poster anime terverifikasi dengan metadata title & accentColor untuk fallback error yang jelas
   static const List<_PosterItem> _column1Posters = [
     _PosterItem(
       title: 'Attack on Titan',
@@ -114,7 +115,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     _PosterItem(
       title: 'Hunter x Hunter',
       imageUrl: 'https://cdn.myanimelist.net/images/anime/1337/99013.jpg',
-      accentColor: Color(0xFF1E3A2E),
+      accentColor: Color(0xFF352A52),
     ),
     _PosterItem(
       title: 'Sword Art Online',
@@ -144,13 +145,21 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   @override
   void initState() {
     super.initState();
-    // Durasi pergerakan poster (loop halus berkelanjutan)
+  // Durasi pergerakan poster (loop halus berkelanjutan)
     _scrollController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 36),
     )..repeat();
 
     _pageController = PageController();
+
+  // Update tanpa login: cek versi otomatis di layar Welcome,
+  // sebelum pengguna masuk akun. Tidak menghalangi masuk aplikasi.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        AppUpdateService.instance.checkAndShowUpdate(context, isManual: false);
+      }
+    });
   }
 
   @override
@@ -182,18 +191,18 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: Colors.black,
+        systemNavigationBarColor: const Color(0xFF14101D),
       ),
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: const Color(0xFF14101D),
         body: Stack(
           children: [
-            // 1. LATAR BELAKANG POSTER ANIME BERGERAK (KINETIC SLANTED MULTI-COLUMN)
+      // 1. LATAR BELAKANG POSTER ANIME BERGERAK (KINETIC SLANTED MULTI-COLUMN)
             Positioned.fill(
               child: _buildAnimatedPostersBackground(screenSize),
             ),
 
-            // 2. GRADIENT OVERLAY (VIGNETTE ATAS & GELAP PEKAT BAWAH)
+      // 2. GRADIENT OVERLAY (VIGNETTE ATAS & GELAP PEKAT BAWAH)
             Positioned.fill(
               child: IgnorePointer(
                 child: Container(
@@ -206,8 +215,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         Colors.black.withValues(alpha: 0.55),
                         Colors.transparent,
                         Colors.black.withValues(alpha: 0.45),
-                        Colors.black.withValues(alpha: 0.90),
-                        Colors.black,
+                        const Color(0xFF14101D).withValues(alpha: 0.92),
+                        const Color(0xFF14101D),
                       ],
                     ),
                   ),
@@ -215,7 +224,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
             ),
 
-            // 3. KONTEN DEPAN: TITLE, SUBTITLE, DOTS, & TOMBOL GET STARTED
+      // 3. KONTEN DEPAN: TITLE, SUBTITLE, DOTS, & TOMBOL GET STARTED
             Positioned(
               left: 0,
               right: 0,
@@ -226,7 +235,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Carousel Teks (Slide Title & Subtitle)
+           // Carousel Teks (Slide Title & Subtitle)
                       SizedBox(
                         height: 155,
                         child: PageView.builder(
@@ -252,7 +261,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                     shadows: [
                                       Shadow(
                                         color: Colors.black54,
-                                        blurRadius: 16,
+                                        blurRadius: 8,
                                         offset: Offset(0, 4),
                                       ),
                                     ],
@@ -288,7 +297,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                       const SizedBox(height: 16),
 
-                      // Indikator Titik (Dots Indicator)
+           // Indikator Titik (Dots Indicator)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(_slides.length, (idx) {
@@ -301,7 +310,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             height: 6,
                             decoration: BoxDecoration(
                               color: isActive
-                                  ? Colors.white
+                                  ? const Color(0xFFFFB43A)
                                   : Colors.white.withValues(alpha: 0.35),
                               borderRadius: BorderRadius.circular(3),
                               boxShadow: isActive
@@ -320,17 +329,16 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                       const SizedBox(height: 24),
 
-                      // Tombol Utama "Get Started" (Pill Putih Terang - Moko Theme)
+           // Tombol Utama "Get Started" (Pill Putih Terang - Moko Theme)
                       SizedBox(
                         width: double.infinity,
                         height: 56,
                         child: ElevatedButton(
                           onPressed: _onGetStarted,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: Colors.black,
-                            elevation: 4,
-                            shadowColor: Colors.white.withValues(alpha: 0.35),
+                            backgroundColor: const Color(0xFFFFB43A),
+                            foregroundColor: const Color(0xFF1D1405),
+                            elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(28),
                             ),
@@ -341,7 +349,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
-                              color: Colors.black,
+                              color: Color(0xFF1D1405),
                             ),
                           ),
                         ),
@@ -349,7 +357,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                       const SizedBox(height: 14),
 
-                      // Tombol Sekunder: Sudah Punya Akun Masuk
+           // Tombol Sekunder: Sudah Punya Akun Masuk
                       Center(
                         child: GestureDetector(
                           onTap: () {
@@ -373,6 +381,28 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           ),
                         ),
                       ),
+                      // Cek pembaruan manual tanpa login
+                      Center(
+                        child: GestureDetector(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            AppUpdateService.instance
+                                .checkAndShowUpdate(context, isManual: true);
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                            child: Text(
+                              'Cek Pembaruan',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFFFFB43A).withValues(alpha: 0.95),
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 6),
                     ],
                   ),
@@ -385,9 +415,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     );
   }
 
-  /// Membangun grid 3 kolom yang bergerak otomatis ke atas & ke bawah secara infinite
+ /// Membangun grid 3 kolom yang bergerak otomatis ke atas & ke bawah secara infinite
   Widget _buildAnimatedPostersBackground(Size screenSize) {
-    // Ukuran kartu poster anime
+  // Ukuran kartu poster anime
     const double cardWidth = 145.0;
     const double cardHeight = 215.0;
     const double spacing = 14.0;
@@ -408,11 +438,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             builder: (context, _) {
             final progress = _scrollController.value;
 
-            // Kolom 1 bergerak ke atas
+      // Kolom 1 bergerak ke atas
             final offset1 = (progress * loopHeight) % loopHeight;
-            // Kolom 2 bergerak ke bawah (arah berlawanan untuk kedalaman visual!)
+      // Kolom 2 bergerak ke bawah (arah berlawanan untuk kedalaman visual!)
             final offset2 = ((1.0 - progress) * loopHeight) % loopHeight;
-            // Kolom 3 bergerak ke atas dengan jeda fase
+      // Kolom 3 bergerak ke atas dengan jeda fase
             final offset3 = ((progress + 0.45) * loopHeight) % loopHeight;
 
             return Row(
@@ -456,7 +486,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   );
 }
 
-  /// Satu kolom poster vertikal yang berulang secara infinite tanpa batasan RenderFlex
+ /// Satu kolom poster vertikal yang berulang secara infinite tanpa batasan RenderFlex
   Widget _buildScrollingColumn({
     required List<_PosterItem> posters,
     required double offsetY,
@@ -464,7 +494,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     required double cardHeight,
     required double spacing,
   }) {
-    // Kita gandakan poster 3x agar animasi wrap-around berjalan mulus tanpa celah kosong
+  // Kita gandakan poster 3x agar animasi wrap-around berjalan mulus tanpa celah kosong
     final repeated = [...posters, ...posters, ...posters];
 
     return SizedBox(
@@ -528,7 +558,7 @@ class _AnimePosterCard extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E24),
+        color: const Color(0xFF2E2447),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.12),
@@ -561,7 +591,7 @@ class _AnimePosterCard extends StatelessWidget {
               ),
             );
           },
-          // Fallback UI yang jelas & estetik jika poster gagal dimuat / offline
+     // Fallback UI yang jelas & estetik jika poster gagal dimuat / offline
           errorBuilder: (ctx, _, __) => _buildFallbackErrorCard(),
         ),
       ),
@@ -576,7 +606,7 @@ class _AnimePosterCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             poster.accentColor,
-            const Color(0xFF16161C),
+            const Color(0xFF1C1628),
             Colors.black,
           ],
         ),

@@ -6,8 +6,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../shared/widgets/smooth_entrance_transition.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../features/auth/data/models/user_model.dart';
 import '../../../shared/providers/auth_provider.dart';
+import '../../../shared/widgets/glass_container.dart';
+import '../../../shared/widgets/app_bars.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
 import '../../../shared/widgets/calm_gif.dart';
 import '../data/profile_repository.dart';
 import 'profile_font_picker_modal.dart';
@@ -344,31 +348,49 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
+ /// Teks bantuan cooldown ganti username (server membatasi 1x sebulan).
+ /// Tombol simpan TIDAK diblokir: field lain tetap bisa disimpan, server
+ /// hanya menolak bila username ikut diganti saat masa tunggu.
+  String _usernameHelperText() {
+    const base = 'Username hanya bisa diganti sekali sebulan.';
+    final next = widget.user.nextUsernameChangeAt;
+    if (next != null && next.isAfter(DateTime.now())) {
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+      ];
+      final local = next.toLocal();
+      final tanggal = '${local.day} ${months[local.month - 1]} ${local.year}';
+      return '$base Bisa diganti lagi mulai $tanggal.';
+    }
+    return base;
+  }
+
   Future<void> _save() async {
     HapticFeedback.lightImpact();
     setState(() => _saving = true);
     try {
       UserModel updated = widget.user;
 
-      // Handle avatar changes
+   // Handle avatar changes
       if (_removeAvatar) {
         updated = await _repo.deleteAvatar(widget.user.username);
       } else if (_avatarFile != null) {
         updated = await _repo.uploadAvatar(widget.user.username, _avatarFile!);
       }
 
-      // Handle cover changes
+   // Handle cover changes
       if (_removeCover) {
         updated = await _repo.deleteCover(widget.user.username);
       } else if (_coverFile != null) {
         updated = await _repo.uploadCover(widget.user.username, _coverFile!);
       }
 
-      // Remember fresh avatar and cover before updating text fields
+   // Remember fresh avatar and cover before updating text fields
       final latestAvatar = updated.avatarUrl;
       final latestCover = updated.coverUrl;
 
-      // Update text profile
+   // Update text profile
       final rawUsername = _userCtrl.text.trim().replaceAll('@', '');
       final cleanUsername = rawUsername.toLowerCase().replaceAll(' ', '_');
       final usernameChanged = cleanUsername.isNotEmpty && cleanUsername != widget.user.username.toLowerCase();
@@ -390,8 +412,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final originalVis = widget.user.birthdayVisibility ?? 'public';
       final visChanged = _birthdayVisibility != originalVis;
 
+      final initialName = widget.user.displayName ?? widget.user.username;
+      final nameChanged = name != initialName;
       final textChanged = usernameChanged ||
-          name != (widget.user.displayName ?? '') ||
+          nameChanged ||
           bio != (widget.user.bio ?? '') ||
           email != widget.user.email ||
           location != (widget.user.location ?? '') ||
@@ -421,7 +445,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         );
       }
 
-      // Preserve newly uploaded avatar or cover if uploaded in this session
+   // Preserve newly uploaded avatar or cover if uploaded in this session
       if (latestAvatar != null) {
         updated = updated.copyWith(avatarUrl: latestAvatar);
       }
@@ -429,7 +453,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         updated = updated.copyWith(coverUrl: latestCover);
       }
 
-      // Evict stale cached images so Flutter immediately paints the new avatar
+   // Evict stale cached images so Flutter immediately paints the new avatar
       PaintingBinding.instance.imageCache.clear();
       PaintingBinding.instance.imageCache.clearLiveImages();
 
@@ -457,7 +481,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          content: Text(e.toString().replaceAll('Exception: ', '')),
+          content: Text(_repo.errorMessage(e)),
         ),
       );
     } finally {
@@ -469,35 +493,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-      appBar: AppBar(
-        title: const Text(
-          'Edit Profil',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-        ),
+    return AmbientBackground(
+      child: Scaffold(
         backgroundColor: Colors.transparent,
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.chevron_back),
-          color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: SmoothEntranceTransition(
+        appBar: const FloatingBubbleAppBar(title: 'Edit Profil'),
+        body: SmoothEntranceTransition(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Cover + Avatar Section
+      // Cover + Avatar Section
             Center(
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  // Cover Image Container (Proportioned Height 180px)
+         // Cover Image Container (Proportioned Height 180px)
                   GestureDetector(
                     onTap: _onTapCover,
                     child: Container(
@@ -505,21 +517,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       height: 180,
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(
                           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                          width: 0.5,
+                          width: AppMetrics.borderWidth,
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
-                            blurRadius: 12,
+                            blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
                         ],
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(15.5),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -578,13 +590,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                         widget.user.coverUrl!,
                                         fit: BoxFit.cover,
                                         alignment: Alignment.center,
-                                      ),
+cacheWidth: 1080,
+),
                                     )
                                   : Image.network(
                                       widget.user.coverUrl!,
                                       fit: BoxFit.cover,
                                       alignment: Alignment.center,
-                                    ))
+cacheWidth: 1080,
+))
                             else
                               Center(
                                 child: Column(
@@ -607,7 +621,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 ),
                               ),
 
-                            // Subtle gradient vignette
+              // Subtle gradient vignette
                             Container(
                               decoration: const BoxDecoration(
                                 gradient: LinearGradient(
@@ -622,7 +636,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                             ),
 
-                            // Camera indicator button on top right of cover
+              // Camera indicator button on top right of cover
                             Positioned(
                               top: 10,
                               right: 10,
@@ -663,7 +677,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                   ),
 
-                  // Avatar Container
+         // Avatar Container
                   Positioned(
                     bottom: -36,
                     left: 0,
@@ -688,7 +702,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
-                                    blurRadius: 12,
+                                    blurRadius: 8,
                                     offset: const Offset(0, 3),
                                   ),
                                 ],
@@ -698,8 +712,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                             ),
 
-                            // Decoration Frame Overlay
-                            // Decoration Frame Overlay (Hardware-accelerated 60fps Native Animation)
+              // Decoration Frame Overlay
+              // Decoration Frame Overlay (Hardware-accelerated 60fps Native Animation)
                             if (widget.user.fullAvatarDecorationUrl != null)
                               IgnorePointer(
                                 child: SizedBox(
@@ -765,17 +779,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
                 filled: true,
-                fillColor: isDark ? AppColors.darkCard : const Color(0xFFF2F2F7),
+                fillColor: isDark ? AppColors.darkCard : AppColors.lightBackground,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
                     width: 0.8,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? Colors.white : Colors.black,
                     width: 1.5,
@@ -809,17 +823,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ),
                 filled: true,
-                fillColor: isDark ? AppColors.darkCard : const Color(0xFFF2F2F7),
+                fillColor: isDark ? AppColors.darkCard : AppColors.lightBackground,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
                     width: 0.8,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? Colors.white : Colors.black,
                     width: 1.5,
@@ -850,17 +864,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
                 filled: true,
-                fillColor: isDark ? AppColors.darkCard : const Color(0xFFF2F2F7),
+                fillColor: isDark ? AppColors.darkCard : AppColors.lightBackground,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
                     width: 0.8,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? Colors.white : Colors.black,
                     width: 1.5,
@@ -890,17 +904,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
                 filled: true,
-                fillColor: isDark ? AppColors.darkCard : const Color(0xFFF2F2F7),
+                fillColor: isDark ? AppColors.darkCard : AppColors.lightBackground,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
                     width: 0.8,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? Colors.white : Colors.black,
                     width: 1.5,
@@ -931,17 +945,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
                 filled: true,
-                fillColor: isDark ? AppColors.darkCard : const Color(0xFFF2F2F7),
+                fillColor: isDark ? AppColors.darkCard : AppColors.lightBackground,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
                     width: 0.8,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? Colors.white : Colors.black,
                     width: 1.5,
@@ -967,7 +981,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               colorScheme: const ColorScheme.dark(
                                 primary: Colors.white,
                                 onPrimary: Colors.black,
-                                surface: Color(0xFF1C1C1E),
+                                surface: AppColors.darkSurface,
                                 onSurface: Colors.white,
                               ),
                             )
@@ -989,12 +1003,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   });
                 }
               },
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkCard : const Color(0xFFF2F2F7),
-                  borderRadius: BorderRadius.circular(18),
+                  color: isDark ? AppColors.darkCard : AppColors.lightBackground,
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
                     color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
                     width: 0.8,
@@ -1010,6 +1024,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         _birthday != null
                             ? "${_birthday!.year}-${_birthday!.month.toString().padLeft(2, '0')}-${_birthday!.day.toString().padLeft(2, '0')}"
                             : 'Pilih tanggal lahir (YYYY-MM-DD)',
@@ -1072,17 +1088,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
                 filled: true,
-                fillColor: isDark ? AppColors.darkCard : const Color(0xFFF2F2F7),
+                fillColor: isDark ? AppColors.darkCard : AppColors.lightBackground,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
                     width: 0.8,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
                     color: isDark ? Colors.white : Colors.black,
                     width: 1.5,
@@ -1090,32 +1106,39 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                _usernameHelperText(),
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.35,
+                  color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+                ),
+              ),
+            ),
 
             const SizedBox(height: 20),
 
             _buildSectionLabel('Tampilan Kartu', isDark),
-            Container(
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkCard : const Color(0xFFF2F2F7),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
-                  width: 0.8,
-                ),
-              ),
+            BubbleCard(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              radius: AppMetrics.cardRadius,
               child: ListTile(
                 leading: Container(
-                  padding: const EdgeInsets.all(8),
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
                     color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
                   child: Icon(CupertinoIcons.textformat, color: isDark ? Colors.white : Colors.black, size: 20),
                 ),
-                title: const Text('Font Profil Card', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                title: const Text('Font Profil Card', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                 subtitle: Text(
                   widget.user.profileFontData != null ? widget.user.profileFontData!.name : 'System Default',
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: 12.5),
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () {
@@ -1129,38 +1152,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
             const SizedBox(height: 28),
 
-            // Save Button (Welcome Screen Pill Style)
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: _saving ? null : _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark ? Colors.white : Colors.black,
-                  foregroundColor: isDark ? Colors.black : Colors.white,
-                  disabledBackgroundColor: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.6),
-                  elevation: 4,
-                  shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                ),
-                child: _saving
-                    ? CupertinoActivityIndicator(color: isDark ? Colors.black : Colors.white)
-                    : Text(
-                        'Simpan Perubahan',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-              ),
+      // Save Button (Bubble Pill Style)
+            BubbleButton(
+              label: 'Simpan Perubahan',
+              height: AppMetrics.controlHeight,
+              expanded: true,
+              loading: _saving,
+              onPressed: _saving ? null : _save,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 28),
           ],
         ),
       ),
+    ),
     ),
   );
   }
@@ -1168,7 +1172,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildAvatarContent() {
     if (_removeAvatar) {
       return Container(
-        color: const Color(0xFF2C2C2E),
+        color: AppColors.darkSurfaceAlt,
         child: Center(
           child: Text(
             (widget.user.displayName ?? widget.user.username).isNotEmpty
@@ -1207,7 +1211,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           errorWidget: Image.network(
             widget.user.avatarUrl!,
             fit: BoxFit.cover,
-          ),
+cacheWidth: 1080,
+),
         );
       }
       return Image.network(
@@ -1218,10 +1223,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           color: Colors.white,
           size: 40,
         ),
-      );
+cacheWidth: 1080,
+);
     }
     return Container(
-      color: const Color(0xFF2C2C2E),
+      color: AppColors.darkSurfaceAlt,
       child: const Icon(
         CupertinoIcons.person_fill,
         color: Colors.white,
@@ -1275,8 +1281,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard : const Color(0xFFF2F2F7),
-        borderRadius: BorderRadius.circular(18),
+        color: isDark ? AppColors.darkCard : AppColors.lightBackground,
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
           width: 0.8,
@@ -1324,7 +1330,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       decoration: BoxDecoration(
                         color: isSelected
                             ? (isDark ? Colors.white : Colors.black)
-                            : (isDark ? const Color(0xFF2C2C2E) : Colors.white),
+                            : (isDark ? AppColors.darkSurfaceAlt : Colors.white),
                         borderRadius: BorderRadius.circular(10),
                         boxShadow: isSelected
                             ? [

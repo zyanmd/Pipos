@@ -9,7 +9,8 @@ import '../../features/anime/presentation/anime_schedule_screen.dart';
 import '../../features/anime/presentation/anime_search_screen.dart';
 import '../../features/genre/presentation/unified_genre_screen.dart';
 import '../../features/jav/presentation/jav_home_screen.dart';
-import '../../features/novel/presentation/novel_home_screen.dart';
+import '../../features/yurinime/presentation/yurinime_home_screen.dart';
+import '../../features/pojokmanga/presentation/pojokmanga_home_screen.dart';
 import '../../features/profile/presentation/history_screen.dart';
 import '../../features/profile/presentation/settings_screen.dart';
 import '../providers/auth_provider.dart';
@@ -19,7 +20,8 @@ import 'decorated_avatar.dart';
 /// Desktop Navigation Sidebar styled for Windows & Desktop screens:
 /// - Modern aesthetic (OLED Dark / Crisp Light with subtle borders)
 /// - Integrated Quick Search bar with Ctrl+K shortcut cue
-/// - Comprehensive navigation (Beranda, Komik, Novel, Ulas, Jadwal, Genre, Riwayat, 18+)
+/// - Comprehensive navigation (Beranda, Komik, Drama, Nobar, Jadwal, Genre, Riwayat, 18+)
+/// - Novel dibuka dari dalam halaman Komik, bukan menu sidebar sendiri
 /// - Collapsible to compact icon-only rail (74px) or full width (236px)
 /// - Modern typography, hover highlights, user avatar ring, and XP level badge
 class DesktopSidebar extends StatefulWidget {
@@ -55,7 +57,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
 
     final width = _isCollapsed ? 74.0 : 236.0;
     final bgColor = isDark ? const Color(0xFF0D0D11) : const Color(0xFFF9F9FB);
-    final borderColor = isDark ? const Color(0xFF1E1E24) : const Color(0xFFE4E4E7);
+    final borderColor =
+        isDark ? const Color(0xFF2E2447) : const Color(0xFFE4E4E7);
 
     return ValueListenableBuilder<bool>(
       valueListenable: PipService.instance.isFullscreen,
@@ -85,15 +88,15 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1. BRAND LOGO & BADGE
+         // 1. BRAND LOGO & BADGE
                   _buildBrandHeader(isDark),
 
-                  // 2. QUICK SEARCH BAR
+         // 2. QUICK SEARCH BAR
                   _buildSearchBar(isDark),
 
                   const SizedBox(height: 10),
 
-                  // 3. MAIN NAVIGATION SCROLL AREA
+         // 3. MAIN NAVIGATION SCROLL AREA
                   Expanded(
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
@@ -101,7 +104,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // SECTION: MENU UTAMA
+             // SECTION: MENU UTAMA
                           _buildSectionHeader('MENU', isDark),
                           _buildNavItem(
                             icon: CupertinoIcons.play_circle,
@@ -120,25 +123,25 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                             onTap: () => widget.onTap(1),
                           ),
                           _buildNavItem(
-                            icon: CupertinoIcons.text_quote,
-                            activeIcon: CupertinoIcons.text_quote,
-                            label: 'Novel',
-                            active: false,
+                            icon: CupertinoIcons.film,
+                            activeIcon: CupertinoIcons.film_fill,
+                            label: 'Drama',
+                            active: widget.currentIndex == 2,
                             isDark: isDark,
-                            onTap: () => _pushScreen(const NovelHomeScreen()),
+                            onTap: () => widget.onTap(2),
                           ),
                           _buildNavItem(
                             icon: CupertinoIcons.play_rectangle,
                             activeIcon: CupertinoIcons.play_rectangle_fill,
                             label: 'Nobar',
-                            active: widget.currentIndex == 2,
+                            active: widget.currentIndex == 3,
                             isDark: isDark,
-                            onTap: () => widget.onTap(2),
+                            onTap: () => widget.onTap(3),
                           ),
 
                           const SizedBox(height: 14),
 
-                          // SECTION: JELAJAH
+             // SECTION: JELAJAH
                           _buildSectionHeader('JELAJAH', isDark),
                           _buildNavItem(
                             icon: CupertinoIcons.calendar,
@@ -146,7 +149,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                             label: 'Jadwal Rilis',
                             active: false,
                             isDark: isDark,
-                            onTap: () => _pushScreen(const AnimeScheduleScreen()),
+                            onTap: () =>
+                                _pushScreen(const AnimeScheduleScreen()),
                           ),
                           _buildNavItem(
                             icon: CupertinoIcons.square_grid_2x2,
@@ -154,12 +158,13 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                             label: 'Kategori Genre',
                             active: false,
                             isDark: isDark,
-                            onTap: () => _pushScreen(const UnifiedGenreScreen()),
+                            onTap: () =>
+                                _pushScreen(const UnifiedGenreScreen()),
                           ),
 
                           const SizedBox(height: 14),
 
-                          // SECTION: KOLEKSI
+             // SECTION: KOLEKSI
                           _buildSectionHeader('KOLEKSI', isDark),
                           _buildNavItem(
                             icon: CupertinoIcons.time,
@@ -170,7 +175,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                             onTap: () => _pushScreen(const HistoryScreen()),
                           ),
 
-                          // SECTION: 18+ (KONTEN DEWASA - OTOMATIS TAMPIL JIKA TERBUKA)
+             // SECTION: 18+ (KONTEN DEWASA - OTOMATIS TAMPIL JIKA TERBUKA)
                           ListenableBuilder(
                             listenable: AdultContentService.instance,
                             builder: (context, _) {
@@ -188,8 +193,29 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                                     label: 'JAV (18+)',
                                     active: false,
                                     isDark: isDark,
-                                    customColor: const Color(0xFFFF2D55),
-                                    onTap: () => _pushScreen(const JavHomeScreen()),
+                                    customColor: const Color(0xFFFFB43A),
+                                    onTap: () =>
+                                        _pushScreen(const JavHomeScreen()),
+                                  ),
+                                  _buildNavItem(
+                                    icon: CupertinoIcons.heart_fill,
+                                    activeIcon: CupertinoIcons.heart_fill,
+                                    label: 'Hentai',
+                                    active: false,
+                                    isDark: isDark,
+                                    customColor: const Color(0xFFFFB43A),
+                                    onTap: () =>
+                                        _pushScreen(const YurinimeHomeScreen()),
+                                  ),
+                                  _buildNavItem(
+                                    icon: CupertinoIcons.book_fill,
+                                    activeIcon: CupertinoIcons.book_fill,
+                                    label: 'Komik',
+                                    active: false,
+                                    isDark: isDark,
+                                    customColor: const Color(0xFFFFB43A),
+                                    onTap: () => _pushScreen(
+                                        const PojokmangaHomeScreen()),
                                   ),
                                 ],
                               );
@@ -201,7 +227,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                     ),
                   ),
 
-                  // 4. FOOTER: USER PROFILE & UTILITY CONTROLS
+         // 4. FOOTER: USER PROFILE & UTILITY CONTROLS
                   Container(
                     decoration: BoxDecoration(
                       border: Border(
@@ -215,23 +241,26 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // User Profile Item (Tab 3)
+            // User Profile Item (Tab 4)
                         _buildProfileNavItem(
                           user: user,
-                          active: widget.currentIndex == 3,
+                          active: widget.currentIndex == 4,
                           isDark: isDark,
-                          onTap: () => widget.onTap(3),
+                          onTap: () => widget.onTap(4),
                         ),
 
                         const SizedBox(height: 8),
 
-                        // Utility Buttons Row: Theme, Settings, Collapse
+            // Utility Buttons Row: Theme, Settings, Collapse
                         _isCollapsed
                             ? Column(
                                 children: [
                                   _buildIconOnlyUtility(
-                                    icon: isDark ? CupertinoIcons.moon_fill : CupertinoIcons.sun_max_fill,
-                                    tooltip: isDark ? 'Mode Terang' : 'Mode Gelap',
+                                    icon: isDark
+                                        ? CupertinoIcons.moon_fill
+                                        : CupertinoIcons.sun_max_fill,
+                                    tooltip:
+                                        isDark ? 'Mode Terang' : 'Mode Gelap',
                                     isDark: isDark,
                                     onTap: () {
                                       HapticFeedback.lightImpact();
@@ -243,7 +272,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                                     icon: CupertinoIcons.gear_alt,
                                     tooltip: 'Pengaturan',
                                     isDark: isDark,
-                                    onTap: () => _pushScreen(const SettingsScreen()),
+                                    onTap: () =>
+                                        _pushScreen(const SettingsScreen()),
                                   ),
                                   const SizedBox(height: 4),
                                   _buildIconOnlyUtility(
@@ -259,12 +289,16 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                               )
                             : Row(
                                 children: [
-                                  // Theme Switcher Button
+                 // Theme Switcher Button
                                   Expanded(
                                     child: _buildFooterAction(
-                                      icon: isDark ? CupertinoIcons.moon_fill : CupertinoIcons.sun_max_fill,
+                                      icon: isDark
+                                          ? CupertinoIcons.moon_fill
+                                          : CupertinoIcons.sun_max_fill,
                                       label: isDark ? 'Gelap' : 'Terang',
-                                      tooltip: isDark ? 'Beralih ke Mode Terang (Ctrl+D)' : 'Beralih ke Mode Gelap (Ctrl+D)',
+                                      tooltip: isDark
+                                          ? 'Beralih ke Mode Terang (Ctrl+D)'
+                                          : 'Beralih ke Mode Gelap (Ctrl+D)',
                                       isDark: isDark,
                                       onTap: () {
                                         HapticFeedback.lightImpact();
@@ -273,15 +307,16 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  // Settings Button
+                 // Settings Button
                                   _buildFooterIconButton(
                                     icon: CupertinoIcons.gear_alt,
                                     tooltip: 'Pengaturan',
                                     isDark: isDark,
-                                    onTap: () => _pushScreen(const SettingsScreen()),
+                                    onTap: () =>
+                                        _pushScreen(const SettingsScreen()),
                                   ),
                                   const SizedBox(width: 6),
-                                  // Collapse Toggle
+                 // Collapse Toggle
                                   _buildFooterIconButton(
                                     icon: CupertinoIcons.sidebar_left,
                                     tooltip: 'Kecilkan Menu',
@@ -357,12 +392,15 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1).withValues(alpha: 0.15),
+                          color:
+                              const Color(0xFFFFB43A).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(5),
                           border: Border.all(
-                            color: const Color(0xFF6366F1).withValues(alpha: 0.40),
+                            color:
+                                const Color(0xFFFFB43A).withValues(alpha: 0.40),
                             width: 0.6,
                           ),
                         ),
@@ -372,7 +410,9 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
-                            color: isDark ? const Color(0xFF818CF8) : const Color(0xFF4F46E5),
+                            color: isDark
+                                ? const Color(0xFF818CF8)
+                                : const Color(0xFF4F46E5),
                           ),
                         ),
                       ),
@@ -400,10 +440,14 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF16161B) : const Color(0xFFEBEBF0),
+                    color: isDark
+                        ? const Color(0xFF16161B)
+                        : const Color(0xFFF1E9DB),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isDark ? const Color(0xFF262630) : const Color(0xFFDFDFE6),
+                      color: isDark
+                          ? const Color(0xFF262630)
+                          : const Color(0xFFDFDFE6),
                       width: 0.8,
                     ),
                   ),
@@ -430,10 +474,11 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF16161B) : const Color(0xFFEBEBF0),
+              color: isDark ? const Color(0xFF16161B) : const Color(0xFFF1E9DB),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: isDark ? const Color(0xFF262630) : const Color(0xFFDFDFE6),
+                color:
+                    isDark ? const Color(0xFF262630) : const Color(0xFFDFDFE6),
                 width: 0.8,
               ),
             ),
@@ -457,9 +502,12 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF262630) : const Color(0xFFDCDCE2),
+                    color: isDark
+                        ? const Color(0xFF262630)
+                        : const Color(0xFFDCDCE2),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -538,9 +586,9 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
         waitDuration: const Duration(milliseconds: 300),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(999),
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(999),
             onTap: () {
               HapticFeedback.selectionClick();
               onTap();
@@ -551,16 +599,25 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 140),
               padding: EdgeInsets.symmetric(
-                horizontal: _isCollapsed ? 0 : 10,
+                horizontal: _isCollapsed ? 0 : 12,
                 vertical: 9,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(999),
                 color: activeBgColor,
+                border: active
+                    ? Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.14)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 0.7,
+                      )
+                    : null,
               ),
               child: Row(
-                mainAxisAlignment:
-                    _isCollapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+                mainAxisAlignment: _isCollapsed
+                    ? MainAxisAlignment.center
+                    : MainAxisAlignment.start,
                 children: [
                   Icon(
                     active ? activeIcon : icon,
@@ -574,7 +631,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                         label,
                         style: GoogleFonts.inter(
                           fontSize: 13.5,
-                          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight:
+                              active ? FontWeight.w700 : FontWeight.w500,
                           color: effectiveColor,
                           letterSpacing: -0.2,
                         ),
@@ -652,8 +710,9 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
               color: activeBgColor,
             ),
             child: Row(
-              mainAxisAlignment:
-                  _isCollapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+              mainAxisAlignment: _isCollapsed
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.start,
               children: [
                 Container(
                   padding: const EdgeInsets.all(2),
@@ -668,7 +727,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                   ),
                   child: DecoratedAvatar(
                     avatarUrl: user?.avatarUrl,
-                    decorationUrl: user?.fullAvatarDecorationUrl ?? user?.avatarDecorationUrl,
+                    decorationUrl: user?.fullAvatarDecorationUrl ??
+                        user?.avatarDecorationUrl,
                     decorationCode: user?.avatarDecorationCode,
                     radius: 13,
                     fallbackName: displayName,
@@ -686,7 +746,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.inter(
                             fontSize: 13,
-                            fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                            fontWeight:
+                                active ? FontWeight.w700 : FontWeight.w600,
                             color: textColor,
                             letterSpacing: -0.2,
                           ),
@@ -695,9 +756,11 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 1),
                               decoration: BoxDecoration(
-                                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                                color: (isDark ? Colors.white : Colors.black)
+                                    .withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
@@ -705,7 +768,9 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                                 style: GoogleFonts.inter(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706),
+                                  color: isDark
+                                      ? const Color(0xFFFBBF24)
+                                      : const Color(0xFFD97706),
                                 ),
                               ),
                             ),
@@ -738,7 +803,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: onTap,
-          hoverColor: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+          hoverColor:
+              isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 8),
             decoration: BoxDecoration(
@@ -784,7 +850,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: onTap,
-          hoverColor: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+          hoverColor:
+              isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
           child: Container(
             padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
@@ -816,7 +883,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: onTap,
-          hoverColor: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+          hoverColor:
+              isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
           child: Container(
             width: 38,
             height: 38,

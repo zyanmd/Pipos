@@ -41,7 +41,7 @@ class ChatThemeService extends ChangeNotifier {
   static const String _keyRoomWallpaper = 'chat_theme_room_wallpaper';
   static const String _keyAnimSpeed = 'chat_theme_anim_speed';
 
-  // Active User Scoping
+ // Active User Scoping
   String? _activeUserId;
 
   String _scopedKey(String key) {
@@ -58,7 +58,7 @@ class ChatThemeService extends ChangeNotifier {
     await init();
   }
 
-  /// Helper to safely parse hex string like #RRGGBB or #AARRGGBB to Color
+ /// Helper to safely parse hex string like #RRGGBB or #AARRGGBB to Color
   static Color parseHexColor(String hex, {Color fallback = Colors.white}) {
     var c = hex.replaceAll('#', '').trim();
     if (c.length == 6) {
@@ -86,7 +86,7 @@ class ChatThemeService extends ChangeNotifier {
   bool get isLoaded => _isLoaded;
   bool get isCustom => _selectedPresetId == 'custom' && _customMediaUrl != null && _customMediaUrl!.isNotEmpty;
 
-  /// Absolute helper for custom media url
+ /// Absolute helper for custom media url
   String? get fullCustomMediaUrl {
     if (_customMediaUrl == null || _customMediaUrl!.isEmpty) return null;
     if (_customMediaUrl!.startsWith('http://') || _customMediaUrl!.startsWith('https://')) {
@@ -102,7 +102,7 @@ class ChatThemeService extends ChangeNotifier {
     return '${ApiConfig.baseUrl}/$clean';
   }
 
-  /// Active background URL to send with chat message
+ /// Active background URL to send with chat message
   String? get activeBackgroundUrl {
     if (isCustom) return fullCustomMediaUrl;
     if (_selectedPresetId != 'default') {
@@ -111,7 +111,7 @@ class ChatThemeService extends ChangeNotifier {
     return null;
   }
 
-  /// Active background type ('gif', 'image', 'none')
+ /// Active background type ('gif', 'image', 'none')
   String get activeBackgroundType {
     if (isCustom) return _customMediaType;
     if (_selectedPresetId != 'default' && currentPreset.gifUrl != null) {
@@ -120,7 +120,7 @@ class ChatThemeService extends ChangeNotifier {
     return 'none';
   }
 
-  /// Active text color to send with chat message
+ /// Active text color to send with chat message
   String? get activeTextColor {
     if (_customTextColor != null && _customTextColor!.isNotEmpty) {
       return _customTextColor;
@@ -133,9 +133,9 @@ class ChatThemeService extends ChangeNotifier {
       id: 'default',
       name: 'Bawaan Klasik',
       description: 'Gelembung chat bersih minimalis',
-      gradientColors: [Color(0xFF007AFF), Color(0xFF0062CC)],
-      borderColor: Color(0xFF007AFF),
-      accentColor: Color(0xFF007AFF),
+      gradientColors: [Color(0xFFFFB43A), Color(0xFF0062CC)],
+      borderColor: Color(0xFFFFB43A),
+      accentColor: Color(0xFFFFB43A),
       icon: Icons.chat_bubble_rounded,
       isAnimated: false,
       defaultTextColor: '#FFFFFF',
@@ -145,8 +145,8 @@ class ChatThemeService extends ChangeNotifier {
       name: 'Sakura Glow',
       description: 'Animasi kelopak bunga sakura berguguran',
       gradientColors: [Color(0xFF281017), Color(0xFF3B1422)],
-      borderColor: Color(0xFFFF2D55),
-      accentColor: Color(0xFFFF2D55),
+      borderColor: Color(0xFFFFB43A),
+      accentColor: Color(0xFFFFB43A),
       icon: Icons.local_florist_rounded,
       gifUrl: 'https://media4.giphy.com/media/PoHVT5kEyNWcN0CWNj/giphy.gif',
       isAnimated: true,
@@ -157,8 +157,8 @@ class ChatThemeService extends ChangeNotifier {
       name: 'Midnight Rain',
       description: 'Animasi jendela hujan malam lo-fi syahdu',
       gradientColors: [Color(0xFF0D1424), Color(0xFF14213D)],
-      borderColor: Color(0xFF007AFF),
-      accentColor: Color(0xFF007AFF),
+      borderColor: Color(0xFFFFB43A),
+      accentColor: Color(0xFFFFB43A),
       icon: Icons.water_drop_rounded,
       gifUrl: 'https://media1.giphy.com/media/ZyFCksxxD9tmLYfGJo/giphy.gif',
       isAnimated: true,
@@ -169,7 +169,7 @@ class ChatThemeService extends ChangeNotifier {
       name: 'Cyberpunk Neon',
       description: 'Animasi 80s retro synthwave grid neon',
       gradientColors: [Color(0xFF1A0F2B), Color(0xFF26123D)],
-      borderColor: Color(0xFFAF52DE),
+      borderColor: Color(0xFFFFB43A),
       accentColor: Color(0xFF00F5D4),
       icon: Icons.electric_bolt_rounded,
       gifUrl: 'https://media0.giphy.com/media/v2WuhMBzb3h5e/giphy.gif',
@@ -192,9 +192,9 @@ class ChatThemeService extends ChangeNotifier {
       id: 'emerald',
       name: 'Emerald Garden',
       description: 'Animasi taman anime hijau rindang tenang',
-      gradientColors: [Color(0xFF0A1F13), Color(0xFF112E1C)],
-      borderColor: Color(0xFF34C759),
-      accentColor: Color(0xFF34C759),
+      gradientColors: [Color(0xFF1E1830), Color(0xFF2E2447)],
+      borderColor: Color(0xFFFFB43A),
+      accentColor: Color(0xFFFFB43A),
       icon: Icons.eco_rounded,
       gifUrl: 'https://media2.giphy.com/media/8gOtTSdJk6Y6jw3nNV/giphy.gif',
       isAnimated: true,
@@ -223,12 +223,12 @@ class ChatThemeService extends ChangeNotifier {
       _isLoaded = true;
       notifyListeners();
 
-      // Sinkronisasi data asli dari server database User
+   // Sinkronisasi data asli dari server database User
       _syncWithServer();
     } catch (_) {}
   }
 
-  /// Sinkronkan background langsung dari database server user
+ /// Sinkronkan background langsung dari database server user
   Future<void> _syncWithServer() async {
     try {
       final res = await ChatRepository.instance.getUserChatBackground();
@@ -238,7 +238,7 @@ class ChatThemeService extends ChangeNotifier {
         final txtCol = res['text_color']?.toString();
 
         if (bg != null && bg.isNotEmpty && bgType != 'none') {
-          // Cocokkan apakah ini preset
+     // Cocokkan apakah ini preset
           ChatBubblePreset? match;
           for (final p in presets) {
             if (p.gifUrl != null && p.gifUrl == bg) {
@@ -266,7 +266,7 @@ class ChatThemeService extends ChangeNotifier {
 
         notifyListeners();
 
-        // Update cache lokal agar selaras dengan server
+    // Update cache lokal agar selaras dengan server
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(_scopedKey(_keyPreset), _selectedPresetId);
         if (_customMediaUrl != null) {
@@ -292,7 +292,7 @@ class ChatThemeService extends ChangeNotifier {
     await prefs.setString(_scopedKey(_keyPreset), presetId);
     await prefs.remove(_scopedKey(_keyCustomMedia));
 
-    // Simpan permanen ke database server user
+  // Simpan permanen ke database server user
     try {
       final p = presets.firstWhere((x) => x.id == presetId, orElse: () => presets.first);
       if (p.id == 'default') {
@@ -324,7 +324,7 @@ class ChatThemeService extends ChangeNotifier {
     await prefs.setString(_scopedKey(_keyCustomType), mediaType);
     if (textColor != null) await prefs.setString(_scopedKey(_keyTextColor), textColor);
 
-    // Simpan permanen ke database server jika bukan path file lokal mentah
+  // Simpan permanen ke database server jika bukan path file lokal mentah
     if (mediaUrl.startsWith('http://') || mediaUrl.startsWith('https://') || mediaUrl.startsWith('uploads/')) {
       try {
         await ChatRepository.instance.setUserChatBackground(
@@ -347,7 +347,7 @@ class ChatThemeService extends ChangeNotifier {
       await prefs.remove(_scopedKey(_keyTextColor));
     }
 
-    // Sync warna teks ke database server
+  // Sync warna teks ke database server
     try {
       final bg = activeBackgroundUrl;
       final type = activeBackgroundType;
@@ -388,7 +388,7 @@ class ChatThemeService extends ChangeNotifier {
     _animSpeed = 0.70;
     notifyListeners();
 
-    // Hapus dari database server user
+  // Hapus dari database server user
     try {
       await ChatRepository.instance.deleteUserChatBackground();
     } catch (_) {}
@@ -402,7 +402,7 @@ class ChatThemeService extends ChangeNotifier {
     await prefs.remove(_scopedKey(_keyAnimSpeed));
   }
 
-  /// Simpan status background & warna teks saat ini langsung ke server database
+ /// Simpan status background & warna teks saat ini langsung ke server database
   Future<bool> saveToServer() async {
     try {
       final bg = activeBackgroundUrl;
@@ -424,7 +424,7 @@ class ChatThemeService extends ChangeNotifier {
     }
   }
 
-  /// Upload custom background media LANGSUNG ke server dan simpan ke User di database
+ /// Upload custom background media LANGSUNG ke server dan simpan ke User di database
   Future<String?> uploadCustomBackground(File file, {String? textColor}) async {
     try {
       final res = await ChatRepository.instance.uploadUserChatBackground(

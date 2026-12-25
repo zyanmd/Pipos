@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../../../core/theme/app_metrics.dart';
 
 const String _kGoogleSvg = '''
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
@@ -29,24 +30,24 @@ class GoogleSignInButton extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return SizedBox(
-      height: 56,
+      height: AppMetrics.controlHeight,
       width: double.infinity,
       child: OutlinedButton(
         onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+          backgroundColor: isDark ? const Color(0xFF1C1628) : Colors.white,
           foregroundColor: isDark ? Colors.white : const Color(0xFF1D1D1F),
-          disabledBackgroundColor: (isDark ? const Color(0xFF1C1C1E) : Colors.white).withValues(alpha: 0.6),
+          disabledBackgroundColor: (isDark ? const Color(0xFF1C1628) : Colors.white).withValues(alpha: 0.6),
           side: BorderSide(
-            color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
-            width: 1.2,
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.14)
+                : Colors.black.withValues(alpha: 0.08),
+            width: AppMetrics.borderWidth,
           ),
           elevation: isDark ? 0 : 1,
           shadowColor: Colors.black.withValues(alpha: 0.08),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          shape: const StadiumBorder(),
+          padding: AppMetrics.pillPadding,
         ),
         child: isLoading
             ? CupertinoActivityIndicator(color: isDark ? Colors.white : Colors.black)

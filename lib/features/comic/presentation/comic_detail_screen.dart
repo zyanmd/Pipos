@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,9 +17,10 @@ import 'comic_reader_screen.dart';
 import '../../../shared/widgets/ad_banner_widget.dart';
 import '../../../core/services/onesignal_service.dart';
 import '../../profile/data/profile_repository.dart';
-import '../../review/presentation/widgets/review_input_dialog.dart';
 import '../../mal/presentation/widgets/mal_manga_detail_card.dart';
 import '../../../shared/widgets/count_up_text.dart';
+import '../../../shared/widgets/bubble_decorations.dart';
+
 
 /// Pure Apple iOS HIG Styled Comic Detail Screen.
 /// Features:
@@ -33,7 +33,7 @@ import '../../../shared/widgets/count_up_text.dart';
 /// - Apple Books expandable synopsis card
 /// - Apple Settings inset grouped detail information
 /// - Apple Podcasts / Apple Books unified inset grouped chapter list with
-///   reading progress bars, read checkmarks, and Cupertino interactions
+///  reading progress bars, read checkmarks, and Cupertino interactions
 class ComicDetailScreen extends StatefulWidget {
   const ComicDetailScreen({
     super.key,
@@ -239,7 +239,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
       if (_isBookmarked == true) {
         await _repo.removeBookmark(_cleanSlug);
         OneSignalService.syncComicBookmarkCache(_cleanSlug, false);
-        setState(() => _isBookmarked = false);
+        if (mounted) setState(() => _isBookmarked = false);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -256,7 +256,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
           type: d.type,
         );
         OneSignalService.syncComicBookmarkCache(_cleanSlug, true);
-        setState(() => _isBookmarked = true);
+        if (mounted) setState(() => _isBookmarked = true);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -320,7 +320,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                     (isLiked ? 'Disukai dan dipajang di profil!' : 'Dihapus dari favorit profil'),
               ),
               behavior: SnackBarBehavior.floating,
-              backgroundColor: isLiked ? const Color(0xFFFF2E93) : null,
+              backgroundColor: isLiked ? const Color(0xFFFFB43A) : null,
             ),
           );
         }
@@ -440,7 +440,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
     final visibleChapters = chapters.take(_displayCount).toList();
     final thumb = d.thumb ?? widget.comic?.thumb;
 
-    // Find resume or first chapter
+  // Find resume or first chapter
     ChapterModel? targetChapter;
     int? resumePage;
 
@@ -462,7 +462,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
     }
 
     if (targetChapter == null && chapters.isNotEmpty) {
-      // Find first unread chapter in story order
+   // Find first unread chapter in story order
       final storyOrder = List<ChapterModel>.from(d.chapters);
       storyOrder.sort((a, b) {
         final na = parseChapterNumber(a, -1);
@@ -491,7 +491,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
       controller: _scrollController,
       physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
       slivers: [
-        // ── 1. APPLE TV+ PARALLAX BLUR BACKDROP APP BAR ────────────────
+    // ── 1. APPLE TV+ PARALLAX BLUR BACKDROP APP BAR ────────────────
         SliverAppBar(
           expandedHeight: 240,
           pinned: true,
@@ -516,7 +516,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                 icon: _isProfileLiked == true
                     ? CupertinoIcons.heart_fill
                     : CupertinoIcons.heart,
-                iconColor: _isProfileLiked == true ? const Color(0xFFFF2E93) : Colors.white70,
+                iconColor: _isProfileLiked == true ? const Color(0xFFFFB43A) : Colors.white70,
                 loading: _profileLikedLoading,
                 onTap: () => _toggleProfileLiked(d),
               ),
@@ -530,37 +530,6 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                 iconColor: _isBookmarked == true ? Colors.white : Colors.white70,
                 loading: _bookmarkLoading,
                 onTap: () => _toggleBookmark(d),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 6.0),
-              child: _circleGlassIcon(
-                icon: CupertinoIcons.square_pencil,
-                iconColor: Colors.white,
-                onTap: () async {
-                  final auth = context.read<AuthProvider>();
-                  if (!auth.isAuthenticated) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Login untuk menulis ulasan')),
-                    );
-                    return;
-                  }
-                  final res = await ReviewInputDialog.show(
-                    context,
-                    itemType: 'comic',
-                    targetId: _cleanSlug,
-                    targetTitle: d.title,
-                    targetCover: d.thumb,
-                  );
-                  if (res != null && mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Ulasan berhasil disimpan!'),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  }
-                },
               ),
             ),
             Padding(
@@ -604,7 +573,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                 background: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Ambient backdrop image
+          // Ambient backdrop image
                     if (cleanThumb != null)
                       Image.network(
                         cleanThumb,
@@ -628,12 +597,10 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                         ),
                       ),
 
-                    // Multi-layer frosted glass blur
+          // Multi-layer frosted glass blur
                     RepaintBoundary(
                       child: ClipRect(
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                          child: Container(
+                        child: Container(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 begin: Alignment.topCenter,
@@ -649,7 +616,6 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                               ),
                             ),
                           ),
-                        ),
                       ),
                     ),
                   ],
@@ -659,7 +625,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
           ),
         ),
 
-        // ── 2. HERO POSTER & IDENTITY CARD (Apple Books Layout) ────────
+    // ── 2. HERO POSTER & IDENTITY CARD (Apple Books Layout) ────────
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
@@ -669,7 +635,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Floating Squircle Poster
+          // Floating Squircle Poster
                     Hero(
                       tag: 'comic_${widget.slug}',
                       child: Container(
@@ -686,13 +652,13 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
-                              blurRadius: 20,
+                              blurRadius: 8,
                               offset: const Offset(0, 8),
                             ),
                           ],
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(17),
+                          borderRadius: BorderRadius.circular(21),
                           child: cleanThumb != null
                               ? Image.network(
                                   cleanThumb,
@@ -717,14 +683,14 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                     ),
                     const SizedBox(width: 16),
 
-                    // Title & Essential Metadata Column
+          // Title & Essential Metadata Column
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const SizedBox(height: 2),
 
-                          // Genre Capsules
+             // Genre Capsules
                           if (d.genres.isNotEmpty)
                             Wrap(
                               spacing: 6,
@@ -745,13 +711,15 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                                     );
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                                     decoration: BoxDecoration(
-                                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                                      borderRadius: BorderRadius.circular(8),
+                                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                                      borderRadius: BorderRadius.circular(999),
                                       border: Border.all(
-                                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.35),
-                                        width: 0.7,
+                                        color: isDark
+                                            ? Colors.white.withValues(alpha: 0.14)
+                                            : Colors.black.withValues(alpha: 0.08),
+                                        width: 1.0,
                                       ),
                                     ),
                                     child: Text(
@@ -769,7 +737,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
 
                           const SizedBox(height: 8),
 
-                          // Large iOS Title - generous lines, no arbitrary cut-off
+             // Large iOS Title - generous lines, no arbitrary cut-off
                           Text(
                             d.title,
                             maxLines: 4,
@@ -785,7 +753,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
 
                           const SizedBox(height: 8),
 
-                          // Metadata Subtitle Dot-Separated
+             // Metadata Subtitle Dot-Separated
                           Text(
                             [
                               if (d.type != null && d.type!.isNotEmpty) d.type!,
@@ -803,7 +771,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
 
                           const SizedBox(height: 8),
 
-                          // Rating Pill with Star
+             // Rating Pill with Star
                           if (d.rating != null && d.rating!.isNotEmpty)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -839,93 +807,43 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
 
                   const SizedBox(height: 18),
 
-                  // ── 3. PRIMARY READ CTA BUTTON (Apple Books Style) ───────
+         // ── 3. PRIMARY READ CTA BUTTON (Apple Books Style) ───────
                   if (targetChapter != null)
-                    Container(
-                      width: double.infinity,
-                      height: 50,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: isDark
-                              ? const [Colors.white, Color(0xFFE5E5EA)]
-                              : const [Color(0xFF000000), Color(0xFF2C2C2E)],
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: (isDark ? Colors.white : Colors.black).withValues(alpha: isDark ? 0.15 : 0.38),
-                            blurRadius: 18,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(16),
-                          onTap: () => _readChapter(
-                            chapter: targetChapter!,
-                            chapters: chapters,
-                            detail: d,
-                            initialPage: resumePage,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.book_fill,
-                                  color: isDark ? Colors.black : Colors.white,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    isResuming
-                                        ? 'Lanjutkan: ${targetChapter.label}${resumePage != null ? ' (Hal ${resumePage + 1})' : ''}'
-                                        : 'Mulai Membaca (${targetChapter.label})',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: isDark ? Colors.black : Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -0.2,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                    BubbleCta(
+                      icon: CupertinoIcons.book_fill,
+                      label: isResuming
+                          ? 'Lanjutkan: ${targetChapter.label}${resumePage != null ? ' (Hal ${resumePage + 1})' : ''}'
+                          : 'Mulai Membaca (${targetChapter.label})',
+                      onTap: () => _readChapter(
+                        chapter: targetChapter!,
+                        chapters: chapters,
+                        detail: d,
+                        initialPage: resumePage,
                       ),
                     ),
 
                   const SizedBox(height: 12),
 
-                  // Secondary Quick Action Pills Row (Icon-only clean Apple style)
+         // Secondary Quick Action Pills Row (Icon-only clean Apple style)
                   Row(
                     children: [
-                      // Profile Liked Action Pill
+           // Profile Liked Action Pill
                       Expanded(
                         child: _buildSecondaryActionPill(
                           icon: _isProfileLiked == true
                               ? CupertinoIcons.heart_fill
                               : CupertinoIcons.heart,
                           isActive: _isProfileLiked == true,
-                          activeColor: const Color(0xFFFF2E93),
+                          activeColor: const Color(0xFFFFB43A),
                           activeTextColor: Colors.white,
-                          iconColor: _isProfileLiked == true ? Colors.white : const Color(0xFFFF2E93),
+                          iconColor: _isProfileLiked == true ? Colors.white : const Color(0xFFFFB43A),
                           isDark: isDark,
                           onTap: () => _toggleProfileLiked(d),
                         ),
                       ),
                       const SizedBox(width: 8),
 
-                      // Bookmark Action Pill
+           // Bookmark Action Pill
                       Expanded(
                         child: _buildSecondaryActionPill(
                           icon: _isBookmarked == true
@@ -938,7 +856,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                       ),
                       const SizedBox(width: 8),
 
-                      // Sort Chapter Pill
+           // Sort Chapter Pill
                       Expanded(
                         child: _buildSecondaryActionPill(
                           icon: CupertinoIcons.arrow_up_arrow_down,
@@ -949,7 +867,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                       ),
                       const SizedBox(width: 8),
 
-                      // Share Pill
+           // Share Pill
                       Expanded(
                         child: _buildSecondaryActionPill(
                           icon: CupertinoIcons.share,
@@ -963,7 +881,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
 
                   const SizedBox(height: 14),
 
-                  // ── MYANIMELIST MANGA SYNC CARD ────────────────────────
+         // ── MYANIMELIST MANGA SYNC CARD ────────────────────────
                   MalMangaDetailCard(
                     comicTitle: d.title,
                     comicSlug: _cleanSlug,
@@ -971,7 +889,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
 
                   const SizedBox(height: 14),
 
-                  // ── 4. APPLE APP STORE INSET GROUPED STATS CARD ──────────
+         // ── 4. APPLE APP STORE INSET GROUPED STATS CARD ──────────
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                     decoration: BoxDecoration(
@@ -1009,7 +927,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                           label: 'STATUS',
                           topColor: (d.status?.toLowerCase().contains('selesai') == true ||
                                   d.status?.toLowerCase().contains('completed') == true)
-                              ? const Color(0xFF34C759)
+                              ? const Color(0xFFFFB43A)
                               : (isDark ? Colors.white : Colors.black),
                           isDark: isDark,
                         ),
@@ -1023,7 +941,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                     ),
                   ),
 
-                  // ── 5. SYNOPSIS SECTION (Apple Books Inset Grouped) ───────
+         // ── 5. SYNOPSIS SECTION (Apple Books Inset Grouped) ───────
                   if (d.synopsis != null && d.synopsis!.trim().isNotEmpty) ...[
                     const SizedBox(height: 22),
                     _buildSectionHeader('Sinopsis', isDark),
@@ -1051,7 +969,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                   ],
 
 
-                  // ── 6. METADATA DETAILS (Apple Settings Inset Grouped) ───
+         // ── 6. METADATA DETAILS (Apple Settings Inset Grouped) ───
                   if (d.author != null || d.releaseYear != null || d.artist != null || d.readingDirection != null) ...[
                     const SizedBox(height: 22),
                     _buildSectionHeader('Informasi Detail', isDark),
@@ -1112,7 +1030,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                   ],
 
 
-                  // ── 7. CHAPTERS LIST (Apple Podcasts Inset Grouped) ──────
+         // ── 7. CHAPTERS LIST (Apple Podcasts Inset Grouped) ──────
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1146,7 +1064,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                   ),
                   const SizedBox(height: 10),
 
-                  // Unified Inset Grouped Card for all chapters
+         // Unified Inset Grouped Card for all chapters
                   Container(
                     decoration: BoxDecoration(
                       color: isDark ? AppColors.darkCard : Colors.white,
@@ -1158,7 +1076,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
-                          blurRadius: 12,
+                          blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
                       ],
@@ -1198,7 +1116,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                                     final isRead = _isChapterRead(ch);
                                     final realIndex = chapters.indexOf(ch) + 1;
 
-                                    // Check if this chapter has saved progress
+                  // Check if this chapter has saved progress
                                     int? savedPage;
                                     int? totalPgs;
                                     if (_lastReadProgress != null) {
@@ -1252,7 +1170,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                     ),
                   ),
 
-                  // ── BOTTOM BANNER AD ──
+         // ── BOTTOM BANNER AD ──
                   const Padding(
                     padding: EdgeInsets.only(top: 16),
                     child: AdBannerWidget(),
@@ -1528,49 +1446,19 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
   Widget _buildSecondaryActionPill({
     required IconData icon,
     required bool isActive,
-    required bool isDark,
+    required bool isDark, // dipertahankan agar call site lama tidak berubah
     required VoidCallback onTap,
     Color? activeColor,
     Color? activeTextColor,
     Color? iconColor,
   }) {
-    final effectiveActiveBg = activeColor ?? (isDark ? Colors.white : Colors.black);
-    final effectiveActiveFg = activeTextColor ?? (isDark ? Colors.black : Colors.white);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Container(
-          height: 44,
-          decoration: BoxDecoration(
-            color: isActive
-                ? effectiveActiveBg
-                : (isDark
-                    ? Colors.white.withValues(alpha: 0.07)
-                    : Colors.black.withValues(alpha: 0.04)),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isActive
-                  ? effectiveActiveBg
-                  : (isDark
-                      ? Colors.white.withValues(alpha: 0.10)
-                      : Colors.black.withValues(alpha: 0.06)),
-              width: 0.7,
-            ),
-          ),
-          child: Center(
-            child: Icon(
-              icon,
-              size: 19,
-              color: isActive
-                  ? effectiveActiveFg
-                  : (iconColor ?? (isDark ? Colors.white70 : const Color(0xFF1C1C1E))),
-            ),
-          ),
-        ),
-      ),
+    return BubbleActionPill(
+      icon: icon,
+      isActive: isActive,
+      onTap: onTap,
+      activeColor: activeColor,
+      activeForeground: activeTextColor,
+      iconColor: iconColor,
     );
   }
 
@@ -1591,7 +1479,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
             style: TextStyle(
               fontSize: 14.5,
               fontWeight: FontWeight.w800,
-              color: topColor ?? (isDark ? Colors.white : const Color(0xFF1C1C1E)),
+              color: topColor ?? (isDark ? Colors.white : AppColors.darkSurface),
               letterSpacing: -0.3,
             ),
           ),
@@ -1681,45 +1569,42 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
   }) {
     return RepaintBoundary(
       child: ClipOval(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.40),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.25),
-              width: 0.7,
+        child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: const Color(0xCC1C1628),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.20),
+                width: 1.0,
+              ),
             ),
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onTap();
-              },
-              child: Center(
-                child: loading
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Icon(icon, color: iconColor ?? Colors.white, size: 18),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onTap();
+                },
+                child: Center(
+                  child: loading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Icon(icon, color: iconColor ?? Colors.white, size: 20),
+                ),
               ),
             ),
           ),
-        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _loadingView() {
     return const Center(
@@ -1801,7 +1686,7 @@ class _AppleChapterTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const greenAccent = Color(0xFF34C759);
+    const amberAccent = Color(0xFFFFB43A);
     final chNum = _chapterNumber;
     final hasProgress = savedPageIndex != null && savedPageIndex! > 0;
     final double progressRatio = (hasProgress && totalPages != null && totalPages! > 0)
@@ -1816,20 +1701,20 @@ class _AppleChapterTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              // Chapter Squircle Badge - Clean & Minimalist
+       // Chapter Squircle Badge - Clean & Minimalist
               Container(
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
                   color: isRead
-                      ? greenAccent.withValues(alpha: isDark ? 0.12 : 0.08)
+                      ? amberAccent.withValues(alpha: isDark ? 0.12 : 0.08)
                       : (isDark
                           ? Colors.white.withValues(alpha: 0.08)
                           : Colors.black.withValues(alpha: 0.05)),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: isRead
-                        ? greenAccent.withValues(alpha: isDark ? 0.40 : 0.30)
+                        ? amberAccent.withValues(alpha: isDark ? 0.40 : 0.30)
                         : (isDark
                             ? Colors.white.withValues(alpha: 0.14)
                             : Colors.black.withValues(alpha: 0.10)),
@@ -1842,7 +1727,7 @@ class _AppleChapterTile extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(
                       color: isRead
-                          ? (isDark ? const Color(0xFF4CD964) : const Color(0xFF28A745))
+                          ? (isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030))
                           : (isDark ? Colors.white : Colors.black),
                       fontSize: chNum.length >= 4 ? 11 : (chNum.length >= 3 ? 13 : 16),
                       fontWeight: isRead ? FontWeight.w800 : FontWeight.w700,
@@ -1852,7 +1737,7 @@ class _AppleChapterTile extends StatelessWidget {
               ),
               const SizedBox(width: 12),
 
-              // Title, Subtitle, & Reading Progress
+       // Title, Subtitle, & Reading Progress
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1879,10 +1764,10 @@ class _AppleChapterTile extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
                             decoration: BoxDecoration(
-                              color: greenAccent.withValues(alpha: isDark ? 0.12 : 0.09),
+                              color: amberAccent.withValues(alpha: isDark ? 0.12 : 0.09),
                               borderRadius: BorderRadius.circular(5),
                               border: Border.all(
-                                color: greenAccent.withValues(alpha: isDark ? 0.35 : 0.25),
+                                color: amberAccent.withValues(alpha: isDark ? 0.35 : 0.25),
                                 width: 0.6,
                               ),
                             ),
@@ -1892,7 +1777,7 @@ class _AppleChapterTile extends StatelessWidget {
                                 Icon(
                                   CupertinoIcons.checkmark_alt,
                                   size: 9.5,
-                                  color: isDark ? const Color(0xFF4CD964) : const Color(0xFF28A745),
+                                  color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030),
                                 ),
                                 const SizedBox(width: 2.5),
                                 Text(
@@ -1900,7 +1785,7 @@ class _AppleChapterTile extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 9.5,
                                     fontWeight: FontWeight.w600,
-                                    color: isDark ? const Color(0xFF4CD964) : const Color(0xFF28A745),
+                                    color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030),
                                     letterSpacing: -0.1,
                                     height: 1.1,
                                   ),
@@ -1914,7 +1799,7 @@ class _AppleChapterTile extends StatelessWidget {
 
                     const SizedBox(height: 3),
 
-                    // Subtitle / Page or Date
+          // Subtitle / Page or Date
                     Row(
                       children: [
                         if (hasProgress) ...[
@@ -1970,7 +1855,7 @@ class _AppleChapterTile extends StatelessWidget {
                       ],
                     ),
 
-                    // Reading progress bar
+          // Reading progress bar
                     if (hasProgress && progressRatio > 0) ...[
                       const SizedBox(height: 6),
                       ClipRRect(
@@ -1992,7 +1877,7 @@ class _AppleChapterTile extends StatelessWidget {
               ),
               const SizedBox(width: 8),
 
-              // Trailing Read Icon in Circular Glass
+       // Trailing Read Icon in Circular Glass
               Container(
                 width: 32,
                 height: 32,
