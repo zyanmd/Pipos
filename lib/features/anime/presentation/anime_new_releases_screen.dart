@@ -177,7 +177,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: RefreshIndicator(
-          color: isDark ? Colors.white : Colors.black,
+          color: isDark ? AppColors.primary : AppColors.amberDeep,
           edgeOffset: 112,
           onRefresh: () => _loadPage(1),
           child: CustomScrollView(
@@ -224,7 +224,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),
@@ -280,7 +280,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.05),
+                            : AppColors.ink.withValues(alpha: 0.05),
                       ),
                     ),
                     child: Row(
@@ -313,7 +313,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                                   height: 1.35,
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.85)
-                                      : Colors.black87,
+                                      : AppColors.ink87,
                                 ),
                               ),
                               if (_items.isNotEmpty) ...[
@@ -323,7 +323,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: isDark ? Colors.white54 : Colors.black45,
+                                    color: isDark ? Colors.white54 : AppColors.ink45,
                                   ),
                                 ),
                               ],
@@ -348,7 +348,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),
@@ -365,16 +365,16 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                         hintText: 'Cari di anime baru diupload...',
                         hintStyle: TextStyle(
                           fontSize: 13,
-                          color: isDark ? Colors.white38 : Colors.black38,
+                          color: isDark ? Colors.white38 : AppColors.ink38,
                         ),
                         prefixIcon: Icon(
                           CupertinoIcons.search,
                           size: 18,
-                          color: isDark ? Colors.white54 : Colors.black45,
+                          color: isDark ? Colors.white54 : AppColors.ink45,
                         ),
                         suffixIcon: _searchCtrl.text.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.clear, size: 16),
+                                icon: const Icon(CupertinoIcons.xmark, size: 16),
                                 onPressed: () {
                                   _searchCtrl.clear();
                                   setState(() => _searchQuery = '');
@@ -436,7 +436,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                           Icon(
                             CupertinoIcons.film,
                             size: 48,
-                            color: isDark ? Colors.white24 : Colors.black26,
+                            color: isDark ? Colors.white24 : AppColors.ink26,
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -446,7 +446,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 14,
-                              color: isDark ? Colors.white54 : Colors.black45,
+                              color: isDark ? Colors.white54 : AppColors.ink45,
                             ),
                           ),
                         ],
@@ -507,7 +507,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                             border: Border.all(
                               color: isDark
                                   ? AppColors.darkBorder
-                                  : Colors.black.withValues(alpha: 0.06),
+                                  : AppColors.ink.withValues(alpha: 0.06),
                             ),
                           ),
                           child: InkWell(
@@ -593,7 +593,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                                   Icon(
                                     CupertinoIcons.chevron_right,
                                     size: 16,
-                                    color: isDark ? Colors.white38 : Colors.black38,
+                                    color: isDark ? Colors.white38 : AppColors.ink38,
                                   ),
                                 ],
                               ),

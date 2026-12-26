@@ -123,7 +123,7 @@ class _DracinPlayerScreenState extends State<DracinPlayerScreen> {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -153,7 +153,7 @@ class _DracinPlayerScreenState extends State<DracinPlayerScreen> {
                                 ? AppColors.primary
                                 : (isDark
                                     ? Colors.white.withValues(alpha: 0.08)
-                                    : Colors.black.withValues(alpha: 0.05)),
+                                    : AppColors.ink.withValues(alpha: 0.05)),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Center(
@@ -166,7 +166,7 @@ class _DracinPlayerScreenState extends State<DracinPlayerScreen> {
                                     ? Colors.white
                                     : (isDark
                                         ? Colors.white70
-                                        : Colors.black87),
+                                        : AppColors.ink87),
                               ),
                             ),
                           ),
@@ -187,7 +187,7 @@ cacheExtent: 400,
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.darkBackground,
       body: PageView.builder(
         controller: _pageController,
         scrollDirection: Axis.vertical,
@@ -627,7 +627,7 @@ class _EpisodePageState extends State<_EpisodePage> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          const ColoredBox(color: Colors.black),
+          const ColoredBox(color: AppColors.darkBackground),
           if (c != null && value != null && value.isInitialized)
             Center(
               child: AspectRatio(
@@ -674,7 +674,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                       child: const Text(
                         'Coba Lagi',
                         style: TextStyle(
-                          color: Colors.black,
+                          color: AppColors.ink,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -751,7 +751,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.3,
                                 shadows: [
-                                  Shadow(color: Colors.black54, blurRadius: 8),
+                                  Shadow(color: AppColors.ink54, blurRadius: 8),
                                 ],
                               ),
                             ),
@@ -777,7 +777,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.45),
+                          color: AppColors.ink.withValues(alpha: 0.45),
                           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(
                             color: Colors.white.withValues(alpha: 0.22),
@@ -812,7 +812,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.65),
+                      color: AppColors.ink.withValues(alpha: 0.65),
                       borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     ),
                     child: Text(
@@ -948,7 +948,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                                         ),
                                         boxShadow: const [
                                           BoxShadow(
-                                            color: Colors.black45,
+                                            color: AppColors.ink45,
                                             blurRadius: 6,
                                             offset: Offset(0, 2),
                                           ),

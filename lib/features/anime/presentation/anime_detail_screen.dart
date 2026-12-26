@@ -21,6 +21,7 @@ import '../../mal/presentation/widgets/mal_detail_card.dart';
 import '../../../shared/widgets/count_up_text.dart';
 import '../../nobar/presentation/widgets/watch_mode_sheet.dart';
 import '../../../shared/widgets/bubble_decorations.dart';
+import '../../../shared/widgets/moko_dialogs.dart';
 
 
 /// Pure Apple iOS HIG Styled Anime Detail Screen.
@@ -877,8 +878,8 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  Colors.black.withValues(alpha: 0.35),
-                                  Colors.black.withValues(alpha: 0.60),
+                                  AppColors.ink.withValues(alpha: 0.35),
+                                  AppColors.ink.withValues(alpha: 0.60),
                                   (isDark ? AppColors.darkBackground : AppColors.lightBackground)
                                       .withValues(alpha: 0.95),
                                   isDark ? AppColors.darkBackground : AppColors.lightBackground,
@@ -917,12 +918,12 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.20)
-                                : Colors.black.withValues(alpha: 0.10),
+                                : AppColors.ink.withValues(alpha: 0.10),
                             width: 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
+                              color: AppColors.ink.withValues(alpha: isDark ? 0.45 : 0.16),
                               blurRadius: 8,
                               offset: const Offset(0, 8),
                             ),
@@ -938,12 +939,12 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                                   gaplessPlayback: true,
                                   errorBuilder: (_, __, ___) => Container(
                                     color: isDark ? AppColors.darkCard : Colors.white12,
-                                    child: const Icon(Icons.broken_image_rounded, color: Colors.white38),
+                                    child: const Icon(CupertinoIcons.photo, color: Colors.white38),
                                   ),
                                 )
                               : Container(
                                   color: isDark ? AppColors.darkCard : Colors.white12,
-                                  child: const Icon(Icons.movie_rounded, color: Colors.white38),
+                                  child: const Icon(CupertinoIcons.film_fill, color: Colors.white38),
                                 ),
                         ),
                       ),
@@ -985,14 +986,14 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                                       border: Border.all(
                                         color: isDark
                                             ? Colors.white.withValues(alpha: 0.14)
-                                            : Colors.black.withValues(alpha: 0.08),
+                                            : AppColors.ink.withValues(alpha: 0.08),
                                         width: 1.0,
                                       ),
                                     ),
                                     child: Text(
                                       g,
                                       style: TextStyle(
-                                        color: isDark ? Colors.white : Colors.black,
+                                        color: isDark ? Colors.white : AppColors.ink,
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -1103,7 +1104,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                           Icon(
                             CupertinoIcons.clock,
                             size: 12,
-                            color: isDark ? Colors.white54 : Colors.black45,
+                            color: isDark ? Colors.white54 : AppColors.ink45,
                           ),
                           const SizedBox(width: 5),
                           Text(
@@ -1111,7 +1112,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white54 : Colors.black45,
+                              color: isDark ? Colors.white54 : AppColors.ink45,
                             ),
                           ),
                         ],
@@ -1197,7 +1198,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                          color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -1224,7 +1225,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                           topColor: (d.status?.toLowerCase().contains('selesai') == true ||
                                   d.status?.toLowerCase().contains('completed') == true)
                               ? AppColors.primary
-                              : (isDark ? Colors.white : Colors.black),
+                              : (isDark ? Colors.white : AppColors.ink),
                           isDark: isDark,
                         ),
                         _buildVerticalHairline(isDark),
@@ -1254,7 +1255,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                            color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -1280,7 +1281,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                            color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -1333,7 +1334,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                             decoration: BoxDecoration(
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.08)
-                                  : Colors.black.withValues(alpha: 0.05),
+                                  : AppColors.ink.withValues(alpha: 0.05),
                               borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             ),
                             child: Text(
@@ -1363,7 +1364,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                          color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                           blurRadius: 8,
                           offset: const Offset(0, 4),
                         ),
@@ -1399,7 +1400,7 @@ class _AnimeDetailScreenState extends State<AnimeDetailScreen> {
                                     indent: 68,
                                     color: isDark
                                         ? Colors.white.withValues(alpha: 0.08)
-                                        : Colors.black.withValues(alpha: 0.06),
+                                        : AppColors.ink.withValues(alpha: 0.06),
                                   ),
                                   itemBuilder: (ctx, i) {
                                     final ep = visibleEpisodes[i];
@@ -1542,12 +1543,12 @@ cacheExtent: 400,
           decoration: BoxDecoration(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.05),
+                : AppColors.ink.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.black.withValues(alpha: 0.08),
+                  : AppColors.ink.withValues(alpha: 0.08),
               width: 0.8,
             ),
           ),
@@ -1557,7 +1558,7 @@ cacheExtent: 400,
               Icon(
                 CupertinoIcons.arrow_up_arrow_down,
                 size: 14,
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
               ),
               const SizedBox(width: 5),
               Text(
@@ -1588,14 +1589,14 @@ cacheExtent: 400,
       context: context,
       builder: (BuildContext ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        return CupertinoActionSheet(
+        return MokoActionSheet(
           title: const Text(
             'Urutkan Episode',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
           message: const Text('Pilih urutan daftar episode'),
-          actions: <CupertinoActionSheetAction>[
-            CupertinoActionSheetAction(
+          actions: <MokoActionSheetAction>[
+            MokoActionSheetAction(
               isDefaultAction: _sortNewestFirst,
               onPressed: () {
                 Navigator.pop(ctx);
@@ -1611,20 +1612,20 @@ cacheExtent: 400,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (_sortNewestFirst) ...[
-                    Icon(CupertinoIcons.checkmark_alt, size: 18, color: isDark ? Colors.white : Colors.black),
+                    Icon(CupertinoIcons.checkmark_alt, size: 18, color: isDark ? Colors.white : AppColors.ink),
                     const SizedBox(width: 8),
                   ],
                   Text(
                     'Terbaru ke Terlama',
                     style: TextStyle(
                       fontWeight: _sortNewestFirst ? FontWeight.w700 : FontWeight.w500,
-                      color: _sortNewestFirst ? (isDark ? Colors.white : Colors.black) : null,
+                      color: _sortNewestFirst ? (isDark ? Colors.white : AppColors.ink) : null,
                     ),
                   ),
                 ],
               ),
             ),
-            CupertinoActionSheetAction(
+            MokoActionSheetAction(
               isDefaultAction: !_sortNewestFirst,
               onPressed: () {
                 Navigator.pop(ctx);
@@ -1640,21 +1641,21 @@ cacheExtent: 400,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (!_sortNewestFirst) ...[
-                    Icon(CupertinoIcons.checkmark_alt, size: 18, color: isDark ? Colors.white : Colors.black),
+                    Icon(CupertinoIcons.checkmark_alt, size: 18, color: isDark ? Colors.white : AppColors.ink),
                     const SizedBox(width: 8),
                   ],
                   Text(
                     'Terlama ke Terbaru',
                     style: TextStyle(
                       fontWeight: !_sortNewestFirst ? FontWeight.w700 : FontWeight.w500,
-                      color: !_sortNewestFirst ? (isDark ? Colors.white : Colors.black) : null,
+                      color: !_sortNewestFirst ? (isDark ? Colors.white : AppColors.ink) : null,
                     ),
                   ),
                 ],
               ),
             ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: MokoActionSheetAction(
             isDestructiveAction: false,
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Batal'),
@@ -1681,12 +1682,12 @@ cacheExtent: 400,
       decoration: BoxDecoration(
         color: isDark
             ? Colors.white.withValues(alpha: 0.02)
-            : Colors.black.withValues(alpha: 0.015),
+            : AppColors.ink.withValues(alpha: 0.015),
         border: Border(
           top: BorderSide(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.05),
+                : AppColors.ink.withValues(alpha: 0.05),
             width: 0.8,
           ),
         ),
@@ -1713,24 +1714,24 @@ cacheExtent: 400,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
-                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                      color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
-                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.3),
+                        color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.3),
                         width: 0.8,
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(CupertinoIcons.arrow_down_circle_fill, size: 14, color: isDark ? Colors.white : Colors.black),
+                        Icon(CupertinoIcons.arrow_down_circle_fill, size: 14, color: isDark ? Colors.white : AppColors.ink),
                         const SizedBox(width: 6),
                         Text(
                           'Muat $nextBatch Lagi',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       ],
@@ -1749,12 +1750,12 @@ cacheExtent: 400,
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.black.withValues(alpha: 0.04),
+                          : AppColors.ink.withValues(alpha: 0.04),
                       borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 0.8,
                       ),
                     ),
@@ -1835,7 +1836,7 @@ cacheExtent: 400,
     return Container(
       width: 0.5,
       height: 30,
-      color: isDark ? Colors.white12 : Colors.black12,
+      color: isDark ? Colors.white12 : AppColors.ink12,
     );
   }
 
@@ -1888,7 +1889,7 @@ cacheExtent: 400,
             height: 1,
             thickness: 0.5,
             indent: 44,
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+            color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
           ),
       ],
     );
@@ -2060,14 +2061,14 @@ class _AppleEpisodeTile extends StatelessWidget {
                       ? amberAccent.withValues(alpha: isDark ? 0.12 : 0.08)
                       : (isDark
                           ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.black.withValues(alpha: 0.05)),
+                          : AppColors.ink.withValues(alpha: 0.05)),
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
                     color: isWatched
                         ? amberAccent.withValues(alpha: isDark ? 0.40 : 0.30)
                         : (isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.black.withValues(alpha: 0.10)),
+                            : AppColors.ink.withValues(alpha: 0.10)),
                     width: 0.8,
                   ),
                 ),
@@ -2078,7 +2079,7 @@ class _AppleEpisodeTile extends StatelessWidget {
                     style: TextStyle(
                       color: isWatched
                           ? (isDark ? AppColors.primary : AppColors.primary)
-                          : (isDark ? Colors.white : Colors.black),
+                          : (isDark ? Colors.white : AppColors.ink),
                       fontSize: epNum.length >= 4 ? 11 : (epNum.length >= 3 ? 13 : 16),
                       fontWeight: isWatched ? FontWeight.w800 : FontWeight.w700,
                     ),
@@ -2103,7 +2104,7 @@ class _AppleEpisodeTile extends StatelessWidget {
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: isWatched
-                                  ? (isDark ? Colors.white70 : Colors.black54)
+                                  ? (isDark ? Colors.white70 : AppColors.ink54)
                                   : (isDark ? Colors.white : AppColors.lightTextPrimary),
                               letterSpacing: -0.2,
                             ),
@@ -2164,7 +2165,7 @@ class _AppleEpisodeTile extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: isDark ? Colors.white : Colors.black,
+                                color: isDark ? Colors.white : AppColors.ink,
                               ),
                             ),
                           ),
@@ -2216,11 +2217,11 @@ class _AppleEpisodeTile extends StatelessWidget {
                         child: Container(
                           height: 3,
                           width: double.infinity,
-                          color: isDark ? Colors.white12 : Colors.black12,
+                          color: isDark ? Colors.white12 : AppColors.ink12,
                           child: FractionallySizedBox(
                             alignment: Alignment.centerLeft,
                             widthFactor: progressRatio,
-                            child: Container(color: isDark ? Colors.white : Colors.black),
+                            child: Container(color: isDark ? Colors.white : AppColors.ink),
                           ),
                         ),
                       ),
@@ -2236,16 +2237,16 @@ class _AppleEpisodeTile extends StatelessWidget {
                 height: 32,
                 decoration: BoxDecoration(
                   color: isWatched
-                      ? (isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03))
-                      : (isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.06)),
+                      ? (isDark ? Colors.white.withValues(alpha: 0.05) : AppColors.ink.withValues(alpha: 0.03))
+                      : (isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.06)),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   CupertinoIcons.play_fill,
                   size: 12.5,
                   color: isWatched
-                      ? (isDark ? Colors.white38 : Colors.black26)
-                      : (isDark ? Colors.white : Colors.black),
+                      ? (isDark ? Colors.white38 : AppColors.ink26)
+                      : (isDark ? Colors.white : AppColors.ink),
                 ),
               ),
             ],
@@ -2310,7 +2311,7 @@ class _ExpandableTextState extends State<_ExpandableText> {
               Text(
                 _expanded ? 'Sembunyikan' : 'Selengkapnya',
                 style: TextStyle(
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
@@ -2319,7 +2320,7 @@ class _ExpandableTextState extends State<_ExpandableText> {
               Icon(
                 _expanded ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down,
                 size: 12,
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
               ),
             ],
           ),

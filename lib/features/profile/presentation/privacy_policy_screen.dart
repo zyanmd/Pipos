@@ -46,12 +46,12 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.1)
-                          : Colors.black.withValues(alpha: 0.06),
+                          : AppColors.ink.withValues(alpha: 0.06),
                       width: AppMetrics.borderWidth,
                     ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
+                      color: AppColors.ink.withValues(alpha: isDark ? 0.3 : 0.05),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -91,7 +91,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.4,
-                        color: isDark ? Colors.white : Colors.black87,
+                        color: isDark ? Colors.white : AppColors.ink87,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -101,14 +101,14 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.white60 : Colors.black54,
+                        color: isDark ? Colors.white60 : AppColors.ink54,
                       ),
                     ),
                     const SizedBox(height: 12),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                        color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       ),
                       child: Text(
@@ -116,7 +116,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                         ),
                       ),
                     ),
@@ -316,12 +316,12 @@ class PrivacyPolicyScreen extends StatelessWidget {
         border: Border.all(
           color: isDark
               ? AppColors.darkBorder
-              : Colors.black.withValues(alpha: 0.06),
+              : AppColors.ink.withValues(alpha: 0.06),
           width: AppMetrics.borderWidth,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
+            color: AppColors.ink.withValues(alpha: isDark ? 0.2 : 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -347,7 +347,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: isDark ? Colors.white : AppColors.ink87,
                     letterSpacing: -0.3,
                   ),
                 ),

@@ -278,14 +278,14 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                                   ? AppColors.primary
                                   : (isDark
                                       ? Colors.white.withValues(alpha: 0.12)
-                                      : Colors.black.withValues(alpha: 0.08)),
+                                      : AppColors.ink.withValues(alpha: 0.08)),
                               width: AppMetrics.borderWidth,
                             ),
                           ),
                           child: Text(
                             e.value,
                             style: TextStyle(
-                              color: isSelected ? Colors.white : textMuted,
+                              color: isSelected ? AppColors.onPrimary : textMuted,
                               fontSize: AppMetrics.compactFontSize,
                               fontWeight: isSelected
                                   ? FontWeight.w800
@@ -319,7 +319,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
     if (_isLoading) {
       return Center(
         child: CupertinoActivityIndicator(
-          color: isDark ? Colors.white : Colors.black,
+          color: isDark ? Colors.white : AppColors.ink,
           radius: 14,
         ),
       );
@@ -392,7 +392,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.2,
-                  color: isDark ? Colors.white : Colors.black87,
+                  color: isDark ? Colors.white : AppColors.ink87,
                 ),
               ),
             ],
@@ -427,7 +427,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                       Text(
                         s['title']!,
                         style: TextStyle(
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: isDark ? Colors.white : AppColors.ink87,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
@@ -473,7 +473,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: isDark ? Colors.white : AppColors.ink87,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -482,7 +482,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.4,
-                          color: isDark ? Colors.white60 : Colors.black54,
+                          color: isDark ? Colors.white60 : AppColors.ink54,
                         ),
                       ),
                     ],
@@ -646,7 +646,7 @@ cacheExtent: 400,
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.78),
+                          color: AppColors.ink.withValues(alpha: 0.78),
                           borderRadius: BorderRadius.circular(
                             AppMetrics.pillRadius,
                           ),

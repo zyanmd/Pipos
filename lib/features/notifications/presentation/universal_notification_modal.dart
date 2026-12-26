@@ -356,7 +356,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
             Text('Semua notifikasi ditandai sudah dibaca', style: TextStyle(fontSize: 13)),
           ],
         ),
-        backgroundColor: Colors.black.withValues(alpha: 0.92),
+        backgroundColor: AppColors.darkBackground.withValues(alpha: 0.92),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         shape: RoundedRectangleBorder(
@@ -544,7 +544,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
             side: BorderSide(
-              color: dialogDark ? Colors.white12 : Colors.black12,
+              color: dialogDark ? Colors.white12 : AppColors.ink12,
               width: AppMetrics.borderWidth,
             ),
           ),
@@ -606,13 +606,13 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
         ),
         border: Border(
           top: BorderSide(
-            color: isDark ? Colors.white12 : Colors.black12,
+            color: isDark ? Colors.white12 : AppColors.ink12,
             width: AppMetrics.borderWidth,
           ),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.72 : 0.2),
+            color: AppColors.ink.withValues(alpha: isDark ? 0.72 : 0.2),
             blurRadius: 8,
             offset: const Offset(0, -8),
           ),
@@ -627,7 +627,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
               width: 44,
               height: 5,
               decoration: BoxDecoration(
-                color: isDark ? Colors.white24 : Colors.black26,
+                color: isDark ? Colors.white24 : AppColors.ink26,
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
             ),
@@ -653,12 +653,12 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.14)
-                                : Colors.black.withValues(alpha: 0.08),
+                                : AppColors.ink.withValues(alpha: 0.08),
                             width: AppMetrics.borderWidth,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(
+                              color: AppColors.ink.withValues(
                                 alpha: isDark ? 0.28 : 0.06,
                               ),
                               blurRadius: 10,
@@ -670,7 +670,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                           child: Icon(
                             CupertinoIcons.bell_fill,
                             size: AppMetrics.iconSize,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       ),
@@ -684,7 +684,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                             fontSize: 19,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.4,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       ),
@@ -696,7 +696,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                             borderRadius: BorderRadius.circular(
                               AppMetrics.pillRadius,
                             ),
@@ -704,7 +704,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                           child: Text(
                             totalUnread > 99 ? '99+ baru' : '$totalUnread baru',
                             style: TextStyle(
-                              color: isDark ? Colors.black : Colors.white,
+                              color: isDark ? AppColors.ink : Colors.white,
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.2,
@@ -776,7 +776,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              color: isDark ? Colors.white : Colors.black87,
+                              color: isDark ? Colors.white : AppColors.ink87,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -785,7 +785,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                             style: TextStyle(
                               fontSize: 12,
                               height: 1.3,
-                              color: isDark ? Colors.white60 : Colors.black54,
+                              color: isDark ? Colors.white60 : AppColors.ink54,
                             ),
                           ),
                         ],
@@ -875,7 +875,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                     ? _buildEmptyState(isDark)
                     : RefreshIndicator(
                         onRefresh: _loadAll,
-                        color: isDark ? Colors.white : Colors.black,
+                        color: isDark ? Colors.white : AppColors.ink,
                         backgroundColor:
                             isDark ? AppColors.darkSurface : Colors.white,
                         child: ListView.separated(
@@ -912,15 +912,15 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
           color: isSelected
-              ? (isDark ? Colors.white : Colors.black)
+              ? AppColors.primary
               : (isDark ? AppColors.primary : Colors.white),
           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           border: Border.all(
             color: isSelected
-                ? (isDark ? Colors.white : Colors.black)
+                ? (isDark ? Colors.white : AppColors.ink)
                 : (isDark
                     ? Colors.white.withValues(alpha: 0.14)
-                    : Colors.black.withValues(alpha: 0.08)),
+                    : AppColors.ink.withValues(alpha: 0.08)),
             width: AppMetrics.borderWidth,
           ),
           boxShadow: isSelected
@@ -937,8 +937,8 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 letterSpacing: -0.2,
                 color: isSelected
-                    ? (isDark ? Colors.black : Colors.white)
-                    : (isDark ? Colors.white70 : Colors.black87),
+                    ? AppColors.onPrimary
+                    : (isDark ? Colors.white70 : AppColors.ink87),
               ),
             ),
             if (count > 0) ...[
@@ -950,8 +950,8 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                 ),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? (isDark ? Colors.black : Colors.white)
-                      : (isDark ? Colors.white : Colors.black),
+                      ? AppColors.onPrimary
+                      : (isDark ? Colors.white : AppColors.ink),
                   borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
                 child: Text(
@@ -959,8 +959,8 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                   style: TextStyle(
                     fontSize: 11,
                     color: isSelected
-                        ? (isDark ? Colors.white : Colors.black)
-                        : (isDark ? Colors.black : Colors.white),
+                        ? (isDark ? Colors.white : AppColors.ink)
+                        : (isDark ? AppColors.ink : Colors.white),
                     fontWeight: FontWeight.w800,
                     height: 1.0,
                   ),
@@ -976,7 +976,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
   Widget _buildEmptyState(bool isDark) {
     return RefreshIndicator(
       onRefresh: _loadAll,
-      color: isDark ? Colors.white : Colors.black,
+      color: isDark ? Colors.white : AppColors.ink,
       backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(
@@ -997,7 +997,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                         ? AppColors.primary
                         : Colors.white,
                     border: Border.all(
-                      color: isDark ? Colors.white12 : Colors.black12,
+                      color: isDark ? Colors.white12 : AppColors.ink12,
                       width: AppMetrics.borderWidth,
                     ),
                     boxShadow: isDark
@@ -1008,7 +1008,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                     child: Icon(
                       CupertinoIcons.bell_slash,
                       size: 36,
-                      color: isDark ? Colors.white54 : Colors.black45,
+                      color: isDark ? Colors.white54 : AppColors.ink45,
                     ),
                   ),
                 ),
@@ -1019,7 +1019,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: isDark ? Colors.white : AppColors.ink87,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1031,7 +1031,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.45,
-                      color: isDark ? Colors.white54 : Colors.black54,
+                      color: isDark ? Colors.white54 : AppColors.ink54,
                     ),
                   ),
                 ),
@@ -1077,7 +1077,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
         categoryLabel = 'Chat Umum';
         break;
       case UnifiedNotifType.birthday:
-        badgeIcon = Icons.cake_rounded;
+        badgeIcon = CupertinoIcons.gift_fill;
         categoryLabel = 'Ulang Tahun';
         break;
     }
@@ -1088,7 +1088,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
 
     final cardBorder = isDark
         ? Colors.white.withValues(alpha: item.isRead ? 0.08 : 0.18)
-        : Colors.black.withValues(alpha: item.isRead ? 0.06 : 0.14);
+        : AppColors.ink.withValues(alpha: item.isRead ? 0.06 : 0.14);
 
     final contentWidget = BouncyTap(
       scaleDown: 0.985,
@@ -1105,7 +1105,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
           boxShadow: isDark
               ? [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.25),
+                    color: AppColors.ink.withValues(alpha: 0.25),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
@@ -1126,7 +1126,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                       ? AppColors.darkSurfaceAlt
                       : AppColors.lightSurfaceAlt,
                   border: Border.all(
-                    color: isDark ? Colors.white24 : Colors.black12,
+                    color: isDark ? Colors.white24 : AppColors.ink12,
                     width: AppMetrics.borderWidth,
                   ),
                 ),
@@ -1134,7 +1134,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                   child: Icon(
                     CupertinoIcons.speaker_2_fill,
                     size: AppMetrics.iconSize,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: isDark ? Colors.white : AppColors.ink87,
                   ),
                 ),
               )
@@ -1194,7 +1194,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                             height: 20,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isDark ? Colors.white : Colors.black,
+                              color: isDark ? Colors.white : AppColors.ink,
                               border: Border.all(
                                 color: isDark
                                     ? AppColors.primary
@@ -1206,7 +1206,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                               child: Icon(
                                 badgeIcon,
                                 size: 10,
-                                color: isDark ? Colors.black : Colors.white,
+                                color: isDark ? AppColors.ink : Colors.white,
                               ),
                             ),
                           ),
@@ -1234,7 +1234,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                         decoration: BoxDecoration(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.12)
-                              : Colors.black.withValues(alpha: 0.07),
+                              : AppColors.ink.withValues(alpha: 0.07),
                           borderRadius: BorderRadius.circular(
                             AppMetrics.pillRadius,
                           ),
@@ -1245,7 +1245,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.1,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       ),
@@ -1260,7 +1260,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: isDark ? Colors.white54 : Colors.black54,
+                              color: isDark ? Colors.white54 : AppColors.ink54,
                             ),
                           ),
                         ),
@@ -1272,7 +1272,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
-                          color: isDark ? Colors.white38 : Colors.black45,
+                          color: isDark ? Colors.white38 : AppColors.ink45,
                         ),
                       ),
                     ],
@@ -1286,7 +1286,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                     text: TextSpan(
                       style: TextStyle(
                         fontSize: 14,
-                        color: isDark ? Colors.white : Colors.black87,
+                        color: isDark ? Colors.white : AppColors.ink87,
                         height: 1.32,
                       ),
                       children: [
@@ -1302,7 +1302,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                               child: Icon(
                                 CupertinoIcons.checkmark_seal_fill,
                                 size: 14,
-                                color: isDark ? Colors.white : Colors.black,
+                                color: isDark ? Colors.white : AppColors.ink,
                               ),
                             ),
                           ),
@@ -1310,7 +1310,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                           text: ' ${item.title}',
                           style: TextStyle(
                             fontWeight: FontWeight.w400,
-                            color: isDark ? Colors.white70 : Colors.black54,
+                            color: isDark ? Colors.white70 : AppColors.ink54,
                           ),
                         ),
                       ],
@@ -1330,14 +1330,14 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                       decoration: BoxDecoration(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.06)
-                            : Colors.black.withValues(alpha: 0.04),
+                            : AppColors.ink.withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(
                           AppMetrics.tileRadius,
                         ),
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.08)
-                              : Colors.black.withValues(alpha: 0.05),
+                              : AppColors.ink.withValues(alpha: 0.05),
                           width: AppMetrics.borderWidth,
                         ),
                       ),
@@ -1348,7 +1348,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                         style: TextStyle(
                           fontSize: 12,
                           height: 1.35,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                         ),
                       ),
                     ),
@@ -1366,10 +1366,10 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                 height: 9,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                   boxShadow: [
                     BoxShadow(
-                      color: (isDark ? Colors.white : Colors.black)
+                      color: (isDark ? Colors.white : AppColors.ink)
                           .withValues(alpha: 0.45),
                       blurRadius: 6,
                     ),
@@ -1392,12 +1392,12 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
           alignment: Alignment.centerRight,
           padding: const EdgeInsets.only(right: 22),
           decoration: BoxDecoration(
-            color: isDark ? Colors.white12 : Colors.black12,
+            color: isDark ? Colors.white12 : AppColors.ink12,
             borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           ),
           child: Icon(
             CupertinoIcons.trash_fill,
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? Colors.white : AppColors.ink,
             size: 20,
           ),
         ),

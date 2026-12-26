@@ -389,7 +389,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                           fontSize: 21,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.5,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -456,7 +456,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                   child: Icon(
                     CupertinoIcons.search,
                     size: 18,
-                    color: isDark ? Colors.white70 : Colors.black87,
+                    color: isDark ? Colors.white70 : AppColors.ink87,
                   ),
                 ),
               ),
@@ -489,7 +489,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                 Icon(
                   CupertinoIcons.search,
                   size: 16,
-                  color: isDark ? Colors.white54 : Colors.black45,
+                  color: isDark ? Colors.white54 : AppColors.ink45,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -499,7 +499,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
                       fontSize: 13,
-                      color: isDark ? Colors.white38 : Colors.black45,
+                      color: isDark ? Colors.white38 : AppColors.ink45,
                     ),
                   ),
                 ),
@@ -517,7 +517,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                     style: GoogleFonts.inter(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white54 : Colors.black54,
+                      color: isDark ? Colors.white54 : AppColors.ink54,
                     ),
                   ),
                 ),
@@ -538,7 +538,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
           thickness: 0.5,
           indent: 14,
           endIndent: 14,
-          color: isDark ? Colors.white12 : Colors.black12,
+          color: isDark ? Colors.white12 : AppColors.ink12,
         ),
       );
     }
@@ -551,7 +551,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
           fontSize: 10,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.8,
-          color: isDark ? Colors.white38 : Colors.black38,
+          color: isDark ? Colors.white38 : AppColors.ink38,
         ),
       ),
     );
@@ -568,18 +568,18 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
   }) {
     final effectiveColor = customColor ??
         (active
-            ? (isDark ? Colors.white : Colors.black)
-            : (isDark ? Colors.white70 : Colors.black87));
+            ? (isDark ? Colors.white : AppColors.ink)
+            : (isDark ? Colors.white70 : AppColors.ink87));
 
     final activeBgColor = active
         ? (isDark
             ? Colors.white.withValues(alpha: 0.12)
-            : Colors.black.withValues(alpha: 0.08))
+            : AppColors.ink.withValues(alpha: 0.08))
         : Colors.transparent;
 
     final hoverColor = isDark
         ? Colors.white.withValues(alpha: 0.06)
-        : Colors.black.withValues(alpha: 0.04);
+        : AppColors.ink.withValues(alpha: 0.04);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -611,7 +611,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                     ? Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 0.7,
                       )
                     : null,
@@ -645,7 +645,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                         width: 4,
                         height: 16,
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
                       ),
@@ -673,18 +673,18 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
     final xp = user?.xp ?? 0;
 
     final textColor = active
-        ? (isDark ? Colors.white : Colors.black)
-        : (isDark ? Colors.white70 : Colors.black87);
+        ? (isDark ? Colors.white : AppColors.ink)
+        : (isDark ? Colors.white70 : AppColors.ink87);
 
     final activeBgColor = active
         ? (isDark
             ? Colors.white.withValues(alpha: 0.12)
-            : Colors.black.withValues(alpha: 0.08))
+            : AppColors.ink.withValues(alpha: 0.08))
         : Colors.transparent;
 
     final hoverColor = isDark
         ? Colors.white.withValues(alpha: 0.06)
-        : Colors.black.withValues(alpha: 0.04);
+        : AppColors.ink.withValues(alpha: 0.04);
 
     return Tooltip(
       message: _isCollapsed ? '$displayName (Lv. $level • $xp XP)' : '',
@@ -722,8 +722,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: active
-                          ? (isDark ? Colors.white : Colors.black)
-                          : (isDark ? Colors.white24 : Colors.black12),
+                          ? (isDark ? Colors.white : AppColors.ink)
+                          : (isDark ? Colors.white24 : AppColors.ink12),
                       width: 1.5,
                     ),
                   ),
@@ -761,7 +761,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 5, vertical: 1),
                               decoration: BoxDecoration(
-                                color: (isDark ? Colors.white : Colors.black)
+                                color: (isDark ? Colors.white : AppColors.ink)
                                     .withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                               ),
@@ -806,7 +806,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           onTap: onTap,
           hoverColor:
-              isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+              isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05),
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 8),
             decoration: BoxDecoration(
@@ -819,7 +819,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                 Icon(
                   icon,
                   size: 14,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  color: isDark ? Colors.white70 : AppColors.ink87,
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -827,7 +827,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white70 : Colors.black87,
+                    color: isDark ? Colors.white70 : AppColors.ink87,
                   ),
                 ),
               ],
@@ -853,7 +853,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           onTap: onTap,
           hoverColor:
-              isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+              isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05),
           child: Container(
             padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
@@ -863,7 +863,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
             child: Icon(
               icon,
               size: 16,
-              color: isDark ? Colors.white70 : Colors.black87,
+              color: isDark ? Colors.white70 : AppColors.ink87,
             ),
           ),
         ),
@@ -886,7 +886,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           onTap: onTap,
           hoverColor:
-              isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+              isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05),
           child: Container(
             width: 38,
             height: 38,
@@ -898,7 +898,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
             child: Icon(
               icon,
               size: 16,
-              color: isDark ? Colors.white70 : Colors.black87,
+              color: isDark ? Colors.white70 : AppColors.ink87,
             ),
           ),
         ),

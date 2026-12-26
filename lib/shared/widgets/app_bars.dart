@@ -152,12 +152,12 @@ class BubbleTitlePill extends StatelessWidget {
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.14)
-                : Colors.black.withValues(alpha: 0.08),
+                : AppColors.ink.withValues(alpha: 0.08),
             width: AppMetrics.borderWidth,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.28 : 0.06),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -175,7 +175,7 @@ class BubbleTitlePill extends StatelessWidget {
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.3,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
             ),

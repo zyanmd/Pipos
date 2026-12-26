@@ -160,7 +160,7 @@ class _BubbleFieldState extends State<BubbleField>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tint = widget.color ?? (isDark ? Colors.white : Colors.black);
+    final tint = widget.color ?? (isDark ? Colors.white : AppColors.ink);
 
     if (_seed != widget.seed) _buildSpecs();
 
@@ -330,7 +330,7 @@ class BubbleTile extends StatelessWidget {
     final rim = borderColor ??
         (isDark
             ? Colors.white.withValues(alpha: 0.10)
-            : Colors.black.withValues(alpha: 0.07));
+            : AppColors.ink.withValues(alpha: 0.07));
     final radius = BorderRadius.circular(AppMetrics.tileRadius);
 
     return Container(
@@ -435,7 +435,7 @@ class _BubbleScatterState extends State<BubbleScatter>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final defaultIcon = isDark ? Colors.white : Colors.black;
+    final defaultIcon = isDark ? Colors.white : AppColors.ink;
 
     return RepaintBoundary(
       child: IgnorePointer(
@@ -511,11 +511,11 @@ class BubblePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fg = foreground ?? (isDark ? Colors.white : Colors.black);
+    final fg = foreground ?? (isDark ? Colors.white : AppColors.ink);
     final bg = color ??
         (isDark
             ? Colors.white.withValues(alpha: 0.10)
-            : Colors.black.withValues(alpha: 0.05));
+            : AppColors.ink.withValues(alpha: 0.05));
 
     return Container(
       padding: padding,
@@ -526,7 +526,7 @@ class BubblePill extends StatelessWidget {
           color: borderColor ??
               (isDark
                   ? Colors.white.withValues(alpha: 0.16)
-                  : Colors.black.withValues(alpha: 0.07)),
+                  : AppColors.ink.withValues(alpha: 0.07)),
           width: AppMetrics.borderWidth,
         ),
       ),
@@ -594,15 +594,15 @@ class BubbleButton extends StatelessWidget {
     final isGhost = variant == BubbleButtonVariant.ghost;
 
     final Color bg = isPrimary
-        ? (isDark ? Colors.white : Colors.black)
+        ? (isDark ? Colors.white : AppColors.ink)
         : isGhost
             ? Colors.transparent
             : (isDark
                 ? Colors.white.withValues(alpha: 0.12)
-                : Colors.black.withValues(alpha: 0.06));
+                : AppColors.ink.withValues(alpha: 0.06));
     final Color fg = isPrimary
-        ? (isDark ? Colors.black : Colors.white)
-        : (isDark ? Colors.white : Colors.black);
+        ? (isDark ? AppColors.ink : Colors.white)
+        : (isDark ? Colors.white : AppColors.ink);
 
     final Border? border = isPrimary
         ? null
@@ -611,7 +611,7 @@ class BubbleButton extends StatelessWidget {
             : Border.all(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.18)
-                    : Colors.black.withValues(alpha: 0.10),
+                    : AppColors.ink.withValues(alpha: 0.10),
                 width: AppMetrics.borderWidth,
               );
 
@@ -708,15 +708,15 @@ class BubbleIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fg = isDark ? Colors.white : Colors.black;
+    final fg = isDark ? Colors.white : AppColors.ink;
     final bg = filled
-        ? (isDark ? Colors.white : Colors.black)
+        ? (isDark ? Colors.white : AppColors.ink)
         : (isDark
             ? AppColors.darkSurfaceRaised80
             : Colors.white.withValues(alpha: 0.92));
     final rim = isDark
         ? Colors.white.withValues(alpha: 0.14)
-        : Colors.black.withValues(alpha: 0.08);
+        : AppColors.ink.withValues(alpha: 0.08);
 
     final circle = Container(
       width: size,
@@ -727,7 +727,7 @@ class BubbleIconButton extends StatelessWidget {
         border: Border.all(color: rim, width: AppMetrics.borderWidth),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+            color: AppColors.ink.withValues(alpha: isDark ? 0.28 : 0.06),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -737,7 +737,7 @@ class BubbleIconButton extends StatelessWidget {
         child: Icon(
           icon,
           size: iconSize ?? AppMetrics.iconSize,
-          color: filled ? (isDark ? Colors.black : Colors.white) : fg,
+          color: filled ? (isDark ? AppColors.ink : Colors.white) : fg,
         ),
       ),
     );
@@ -796,7 +796,7 @@ class BubbleCard extends StatelessWidget {
           color: borderColor ??
               (isDark
                   ? Colors.white.withValues(alpha: 0.11)
-                  : Colors.black.withValues(alpha: 0.08)),
+                  : AppColors.ink.withValues(alpha: 0.08)),
           width: borderWidth,
         ),
         boxShadow: isDark ? AppMetrics.softShadow : AppMetrics.lightSoftShadow,
@@ -837,7 +837,7 @@ class BubbleCta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fg = foreground ?? (isDark ? Colors.black : Colors.white);
+    final fg = foreground ?? (isDark ? AppColors.ink : Colors.white);
     final colors = gradient ??
         (isDark
             ? const [AppColors.lightBackground, AppColors.lightSurfaceAlt]
@@ -958,9 +958,9 @@ class BubbleActionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeBg = activeColor ?? (isDark ? Colors.white : Colors.black);
-    final activeFg = activeForeground ?? (isDark ? Colors.black : Colors.white);
-    final baseFg = foreground ?? (isDark ? Colors.white : Colors.black);
+    final activeBg = activeColor ?? (isDark ? Colors.white : AppColors.ink);
+    final activeFg = activeForeground ?? (isDark ? AppColors.ink : Colors.white);
+    final baseFg = foreground ?? (isDark ? Colors.white : AppColors.ink);
     final fg = isActive ? activeFg : (iconColor ?? baseFg);
 
     final isCircle = label == null;
@@ -969,12 +969,12 @@ class BubbleActionPill extends StatelessWidget {
             ? activeBg
             : (isDark
                 ? Colors.white.withValues(alpha: 0.07)
-                : Colors.black.withValues(alpha: 0.04)));
+                : AppColors.ink.withValues(alpha: 0.04)));
     final rim = background != null || isActive
         ? bg
         : (isDark
             ? Colors.white.withValues(alpha: 0.12)
-            : Colors.black.withValues(alpha: 0.07));
+            : AppColors.ink.withValues(alpha: 0.07));
 
     final labelText = Text(
       label ?? '',
@@ -1003,7 +1003,7 @@ class BubbleActionPill extends StatelessWidget {
                 ? null
                 : [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
+                      color: AppColors.ink.withValues(alpha: 0.04),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),

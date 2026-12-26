@@ -237,7 +237,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                   : double.infinity,
             ),
             child: RefreshIndicator(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.primary : AppColors.amberDeep,
               onRefresh: () => _loadInitialData(forceRefresh: true),
               child: CustomScrollView(
                 controller: _scrollController,
@@ -267,7 +267,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.14)
-                              : Colors.black.withValues(alpha: 0.08),
+                              : AppColors.ink.withValues(alpha: 0.08),
                           width: 1.0,
                         ),
                         child: Row(
@@ -335,20 +335,20 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                                 _error!,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                   fontSize: 14,
                                 ),
                               ),
                               const SizedBox(height: 18),
                               CupertinoButton(
-                                color: isDark ? Colors.white : Colors.black,
+                                color: isDark ? Colors.white : AppColors.ink,
                                 borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                                 onPressed: () =>
                                     _loadInitialData(forceRefresh: true),
                                 child: Text(
                                   'Coba Lagi',
                                   style: TextStyle(
-                                    color: isDark ? Colors.black : Colors.white,
+                                    color: isDark ? AppColors.ink : Colors.white,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -413,13 +413,13 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                                   _providerError!,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: isDark ? Colors.white : Colors.black,
+                                    color: isDark ? Colors.white : AppColors.ink,
                                     fontSize: 14,
                                   ),
                                 ),
                                 const SizedBox(height: 18),
                                 CupertinoButton(
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                   borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                                   onPressed: () {
                                     final key = _selectedProvider;
@@ -431,7 +431,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                                     'Coba Lagi',
                                     style: TextStyle(
                                       color:
-                                          isDark ? Colors.black : Colors.white,
+                                          isDark ? AppColors.ink : Colors.white,
                                       fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -482,10 +482,10 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 color: active
-                    ? (isDark ? Colors.white : Colors.black)
+                    ? AppColors.primary
                     : (isDark
                         ? Colors.white.withValues(alpha: 0.08)
-                        : Colors.black.withValues(alpha: 0.05)),
+                        : AppColors.ink.withValues(alpha: 0.05)),
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isDark
@@ -501,7 +501,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                     if (active && _providerLoading) ...[
                       CupertinoActivityIndicator(
                         radius: 7,
-                        color: isDark ? Colors.black : Colors.white,
+                        color: isDark ? AppColors.ink : Colors.white,
                       ),
                       const SizedBox(width: 6),
                     ],
@@ -511,7 +511,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                         fontSize: 13,
                         fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                         color: active
-                            ? (isDark ? Colors.black : Colors.white)
+                            ? AppColors.onPrimary
                             : (isDark
                                 ? AppColors.iosTextSecondaryDark
                                 : AppColors.iosTextSecondaryLight),
@@ -658,7 +658,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
               decoration: BoxDecoration(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.05),
+                    : AppColors.ink.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isDark
@@ -791,7 +791,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                               height: 24,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Colors.black.withValues(alpha: 0.55),
+                                color: AppColors.ink.withValues(alpha: 0.55),
                               ),
                               child: const Icon(
                                 CupertinoIcons.xmark,

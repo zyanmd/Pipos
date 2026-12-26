@@ -117,7 +117,7 @@ class _PojokmangaHomeScreenState extends State<PojokmangaHomeScreen> {
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.15)
-                  : Colors.black.withValues(alpha: 0.08),
+                  : AppColors.ink.withValues(alpha: 0.08),
               width: 1.0,
             ),
             child: Center(
@@ -165,7 +165,7 @@ class _PojokmangaHomeScreenState extends State<PojokmangaHomeScreen> {
                   : double.infinity,
             ),
             child: RefreshIndicator(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.primary : AppColors.amberDeep,
               onRefresh: _load,
               child: CustomScrollView(
                 scrollCacheExtent: const ScrollCacheExtent.pixels(350.0),
@@ -204,7 +204,7 @@ class _PojokmangaHomeScreenState extends State<PojokmangaHomeScreen> {
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.14)
-                                : Colors.black.withValues(alpha: 0.08),
+                                : AppColors.ink.withValues(alpha: 0.08),
                             width: 1.0,
                           ),
                           child: Row(
@@ -342,7 +342,7 @@ cacheExtent: 400,
                                         color: isDark
                                             ? Colors.white
                                                 .withValues(alpha: 0.08)
-                                            : Colors.black
+                                            : AppColors.ink
                                                 .withValues(alpha: 0.05),
                                         borderRadius:
                                             BorderRadius.circular(AppMetrics.pillRadius),
@@ -350,7 +350,7 @@ cacheExtent: 400,
                                           color: isDark
                                               ? Colors.white
                                                   .withValues(alpha: 0.10)
-                                              : Colors.black
+                                              : AppColors.ink
                                                   .withValues(alpha: 0.06),
                                           width: 0.7,
                                         ),
@@ -365,7 +365,7 @@ cacheExtent: 400,
                                               fontWeight: FontWeight.w600,
                                               color: isDark
                                                   ? Colors.white
-                                                  : Colors.black87,
+                                                  : AppColors.ink87,
                                               letterSpacing: -0.2,
                                             ),
                                           ),
@@ -375,7 +375,7 @@ cacheExtent: 400,
                                             size: 14,
                                             color: isDark
                                                 ? Colors.white70
-                                                : Colors.black87,
+                                                : AppColors.ink87,
                                           ),
                                         ],
                                       ),
@@ -421,14 +421,14 @@ cacheExtent: 400,
                                                     ? Colors.white.withValues(
                                                         alpha: 0.15,
                                                       )
-                                                    : Colors.black.withValues(
+                                                    : AppColors.ink.withValues(
                                                         alpha: 0.08,
                                                       ),
                                                 width: 0.8,
                                               ),
                                               boxShadow: [
                                                 BoxShadow(
-                                                  color: Colors.black
+                                                  color: AppColors.ink
                                                       .withValues(
                                                     alpha: isDark
                                                         ? 0.20

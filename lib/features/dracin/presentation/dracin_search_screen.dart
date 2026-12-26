@@ -108,6 +108,23 @@ class _DracinSearchScreenState extends State<DracinSearchScreen> {
                       controller: _searchCtrl,
                       autofocus: true,
                       placeholder: 'Cari judul drama...',
+                      borderRadius:
+                          BorderRadius.circular(AppMetrics.pillRadius),
+                      backgroundColor: isDark
+                          ? AppColors.darkSurfaceRaised
+                          : AppColors.lightSurfaceAlt,
+                      placeholderStyle: TextStyle(
+                        fontSize: 15,
+                        color: isDark
+                            ? AppColors.darkTextMuted
+                            : AppColors.lightTextMuted,
+                      ),
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.lightTextPrimary,
+                      ),
                       onSubmitted: _runSearch,
                       onChanged: (v) {
                         if (v.isEmpty) _runSearch('');
@@ -158,10 +175,10 @@ class _DracinSearchScreenState extends State<DracinSearchScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: active
-              ? (isDark ? Colors.white : Colors.black)
+              ? AppColors.primary
               : (isDark
                   ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05)),
+                  : AppColors.ink.withValues(alpha: 0.05)),
           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         ),
         child: Text(
@@ -170,7 +187,7 @@ class _DracinSearchScreenState extends State<DracinSearchScreen> {
             fontSize: 13,
             fontWeight: active ? FontWeight.w700 : FontWeight.w500,
             color: active
-                ? (isDark ? Colors.black : Colors.white)
+                ? AppColors.onPrimary
                 : (isDark
                     ? AppColors.iosTextSecondaryDark
                     : AppColors.iosTextSecondaryLight),
@@ -205,13 +222,13 @@ class _DracinSearchScreenState extends State<DracinSearchScreen> {
               ),
               const SizedBox(height: 16),
               CupertinoButton(
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
                 borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 onPressed: () => _runSearch(_searchCtrl.text),
                 child: Text(
                   'Coba Lagi',
                   style: TextStyle(
-                    color: isDark ? Colors.black : Colors.white,
+                    color: isDark ? AppColors.ink : Colors.white,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -231,13 +248,13 @@ class _DracinSearchScreenState extends State<DracinSearchScreen> {
             Icon(
               CupertinoIcons.search,
               size: 40,
-              color: isDark ? Colors.white24 : Colors.black26,
+              color: isDark ? Colors.white24 : AppColors.ink26,
             ),
             Text(
               'Cari judul drama pendek',
               style: TextStyle(
                 fontSize: 15,
-                color: isDark ? Colors.white54 : Colors.black45,
+                color: isDark ? Colors.white54 : AppColors.ink45,
               ),
             ),
           ],
@@ -253,14 +270,14 @@ class _DracinSearchScreenState extends State<DracinSearchScreen> {
             Icon(
               CupertinoIcons.doc_text_search,
               size: 40,
-              color: isDark ? Colors.white24 : Colors.black26,
+              color: isDark ? Colors.white24 : AppColors.ink26,
             ),
             const SizedBox(height: 12),
             Text(
               'Tidak ada hasil',
               style: TextStyle(
                 fontSize: 15,
-                color: isDark ? Colors.white54 : Colors.black45,
+                color: isDark ? Colors.white54 : AppColors.ink45,
               ),
             ),
           ],

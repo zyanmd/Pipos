@@ -248,12 +248,12 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                   border: Border.all(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.14)
-                        : Colors.black.withValues(alpha: 0.08),
+                        : AppColors.ink.withValues(alpha: 0.08),
                     width: 1.0,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                      color: AppColors.ink.withValues(alpha: isDark ? 0.28 : 0.06),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),
@@ -321,7 +321,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
           ),
         ],
         body: RefreshIndicator(
-          color: AppColors.coral,
+          color: AppColors.primary,
           onRefresh: _loadVideos,
           child: _buildContent(sliderItems, isDark, textPrimary, textMuted),
         ),
@@ -428,7 +428,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                               ? AppColors.coral
                               : (isDark
                                   ? Colors.white.withValues(alpha: 0.12)
-                                  : Colors.black.withValues(alpha: 0.08)),
+                                  : AppColors.ink.withValues(alpha: 0.08)),
                           width: 1.0,
                         ),
                       ),
@@ -528,12 +528,12 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.12)
-                : Colors.black.withValues(alpha: 0.08),
+                : AppColors.ink.withValues(alpha: 0.08),
             width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.08),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -549,7 +549,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                 imageUrl: item.thumbnail,
                 fit: BoxFit.cover,
                 placeholder: (context, url) => Container(
-                  color: isDark ? Colors.white10 : Colors.black12,
+                  color: isDark ? Colors.white10 : AppColors.ink12,
                   child: const Center(
                     child: CupertinoActivityIndicator(radius: 10),
                   ),
@@ -587,7 +587,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.65),
+                      color: AppColors.ink.withValues(alpha: 0.65),
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: 0.18),
@@ -624,7 +624,7 @@ class _ZpicHomeScreenState extends State<ZpicHomeScreen> {
                     color: AppColors.coral.withValues(alpha: 0.85),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.4),
+                        color: AppColors.ink.withValues(alpha: 0.4),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),

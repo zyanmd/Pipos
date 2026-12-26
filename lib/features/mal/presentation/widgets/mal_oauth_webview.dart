@@ -136,7 +136,7 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
             width: 40,
             height: 4.5,
             decoration: BoxDecoration(
-              color: isDark ? Colors.white24 : Colors.black12,
+              color: isDark ? Colors.white24 : AppColors.ink12,
               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
           ),
@@ -149,7 +149,7 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
                 IconButton(
                   icon: Icon(
                     CupertinoIcons.xmark_circle_fill,
-                    color: isDark ? Colors.white38 : Colors.black38,
+                    color: isDark ? Colors.white38 : AppColors.ink38,
                     size: 26,
                   ),
                   onPressed: () => Navigator.of(context).pop(false),
@@ -164,14 +164,14 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                       Text(
                         'Otorisasi resmi untuk sinkronisasi otomatis',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark ? Colors.white54 : Colors.black54,
+                          color: isDark ? Colors.white54 : AppColors.ink54,
                         ),
                       ),
                     ],
@@ -202,7 +202,7 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
                             _errorMessage!,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: isDark ? Colors.white : Colors.black,
+                              color: isDark ? Colors.white : AppColors.ink,
                               fontSize: 14,
                             ),
                           ),
@@ -330,7 +330,7 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
             width: 40,
             height: 4.5,
             decoration: BoxDecoration(
-              color: isDark ? Colors.white24 : Colors.black12,
+              color: isDark ? Colors.white24 : AppColors.ink12,
               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
           ),
@@ -341,7 +341,7 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
                 IconButton(
                   icon: Icon(
                     CupertinoIcons.xmark_circle_fill,
-                    color: isDark ? Colors.white38 : Colors.black38,
+                    color: isDark ? Colors.white38 : AppColors.ink38,
                     size: 26,
                   ),
                   onPressed: () => Navigator.of(context).pop(false),
@@ -356,14 +356,14 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                       Text(
                         'Login dibuka di Chrome, lalu kembali ke aplikasi',
                         style: TextStyle(
                           fontSize: 11,
-                          color: isDark ? Colors.white54 : Colors.black54,
+                          color: isDark ? Colors.white54 : AppColors.ink54,
                         ),
                       ),
                     ],
@@ -404,7 +404,7 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : Colors.black,
+                      color: isDark ? Colors.white : AppColors.ink,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -415,7 +415,7 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.5,
-                      color: isDark ? Colors.white60 : Colors.black54,
+                      color: isDark ? Colors.white60 : AppColors.ink54,
                     ),
                   ),
                   if (_showHint) ...[
@@ -643,12 +643,12 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
           color: isDark ? AppColors.darkCard : AppColors.lightCard,
           borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
-            color: isDark ? Colors.white12 : Colors.black12,
+            color: isDark ? Colors.white12 : AppColors.ink12,
             width: 0.8,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
+              color: AppColors.ink.withValues(alpha: 0.35),
               blurRadius: 8,
               offset: const Offset(0, 10),
             ),
@@ -681,21 +681,21 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                         Text(
                           'Login via browser default Anda',
                           style: TextStyle(
                             fontSize: 12,
-                            color: isDark ? Colors.white54 : Colors.black54,
+                            color: isDark ? Colors.white54 : AppColors.ink54,
                           ),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    icon: Icon(CupertinoIcons.xmark, size: 18, color: isDark ? Colors.white60 : Colors.black54),
+                    icon: Icon(CupertinoIcons.xmark, size: 18, color: isDark ? Colors.white60 : AppColors.ink54),
                     onPressed: () => Navigator.of(context).pop(false),
                   ),
                 ],
@@ -731,7 +731,7 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : Colors.black,
+                      color: isDark ? Colors.white : AppColors.ink,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -742,7 +742,7 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.5,
-                      color: isDark ? Colors.white60 : Colors.black54,
+                      color: isDark ? Colors.white60 : AppColors.ink54,
                     ),
                   ),
                   const SizedBox(height: 22),

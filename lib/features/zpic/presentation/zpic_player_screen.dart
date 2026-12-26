@@ -442,7 +442,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
       builder: (context, inPip, child) {
         if (inPip) {
           return Scaffold(
-            backgroundColor: Colors.black,
+            backgroundColor: AppColors.darkBackground,
             body: Center(
               child: _videoPlayerController != null && _videoPlayerController!.value.isInitialized
                   ? AspectRatio(
@@ -466,7 +466,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
 
         final Widget bodyWidget = isFullscreenActive
             ? Scaffold(
-                backgroundColor: Colors.black,
+                backgroundColor: AppColors.darkBackground,
                 body: PopScope(
                   canPop: false,
                   onPopInvokedWithResult: (didPop, result) async {
@@ -507,7 +507,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),
@@ -582,7 +582,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                             border: Border.all(
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.12)
-                                  : Colors.black.withValues(alpha: 0.08),
+                                  : AppColors.ink.withValues(alpha: 0.08),
                               width: 1.0,
                             ),
                           ),
@@ -606,7 +606,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.12)
-                                : Colors.black.withValues(alpha: 0.08),
+                                : AppColors.ink.withValues(alpha: 0.08),
                             width: 1.0,
                           ),
                         ),
@@ -669,7 +669,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                             border: Border.all(
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.12)
-                                  : Colors.black.withValues(alpha: 0.08),
+                                  : AppColors.ink.withValues(alpha: 0.08),
                             ),
                           ),
                           child: Text(
@@ -777,12 +777,12 @@ cacheExtent: 400,
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.12)
-                : Colors.black.withValues(alpha: 0.08),
+                : AppColors.ink.withValues(alpha: 0.08),
             width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.3 : 0.08),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -797,7 +797,7 @@ cacheExtent: 400,
                 imageUrl: item.thumbnail,
                 fit: BoxFit.cover,
                 placeholder: (context, url) => Container(
-                  color: isDark ? Colors.white10 : Colors.black12,
+                  color: isDark ? Colors.white10 : AppColors.ink12,
                   child: const Center(
                     child: CupertinoActivityIndicator(radius: 8),
                   ),
@@ -828,7 +828,7 @@ cacheExtent: 400,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.65),
+                      color: AppColors.ink.withValues(alpha: 0.65),
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                     child: Text(
@@ -871,7 +871,7 @@ cacheExtent: 400,
   Widget _buildPlayerContentInner(bool isDark) {
     if (_playerInitializing || _loadingDetail) {
       return Container(
-        color: Colors.black,
+        color: AppColors.ink,
         child: const Center(
           child: CircularProgressIndicator(strokeWidth: 3.5, color: Colors.white),
         ),
@@ -880,7 +880,7 @@ cacheExtent: 400,
 
     if (_errorMessage != null) {
       return Container(
-        color: Colors.black,
+        color: AppColors.ink,
         child: Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -922,7 +922,7 @@ cacheExtent: 400,
 
       return Container(
         key: ValueKey('zpic_player_'),
-        color: Colors.black,
+        color: AppColors.ink,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -981,7 +981,7 @@ cacheExtent: 400,
     }
 
     return Container(
-      color: Colors.black,
+      color: AppColors.ink,
       child: const Center(
         child: CircularProgressIndicator(strokeWidth: 3.5, color: Colors.white),
       ),

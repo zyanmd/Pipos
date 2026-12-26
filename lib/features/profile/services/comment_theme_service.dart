@@ -1,9 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/network/api_client.dart';
 import '../../anime/data/anime_repository.dart';
+import '../../../core/theme/app_metrics.dart';
 
 /// Preset definition for comment cards
 class CommentThemePreset {
@@ -130,7 +132,7 @@ class CommentThemeService extends ChangeNotifier {
       gradientColors: [AppColors.darkSurface, AppColors.darkSurface],
       borderColor: AppColors.darkSurfaceAlt,
       accentColor: Color(0xFF8E8E93),
-      icon: Icons.chat_bubble_outline_rounded,
+      icon: CupertinoIcons.chat_bubble,
       isAnimated: false,
     ),
     CommentThemePreset(
@@ -138,9 +140,9 @@ class CommentThemeService extends ChangeNotifier {
       name: 'Sakura Glow',
       description: 'Animasi kelopak bunga sakura berguguran',
       gradientColors: [Color(0xFF281017), Color(0xFF3B1422)],
-      borderColor: Color(0xFFFFB43A),
-      accentColor: Color(0xFFFFB43A),
-      icon: Icons.local_florist_rounded,
+      borderColor: AppColors.primary,
+      accentColor: AppColors.primary,
+      icon: CupertinoIcons.leaf_arrow_circlepath,
       gifUrl: 'https://media4.giphy.com/media/PoHVT5kEyNWcN0CWNj/giphy.gif',
       isAnimated: true,
     ),
@@ -149,9 +151,9 @@ class CommentThemeService extends ChangeNotifier {
       name: 'Midnight Rain',
       description: 'Animasi jendela hujan malam lo-fi syahdu',
       gradientColors: [Color(0xFF0D1424), Color(0xFF14213D)],
-      borderColor: Color(0xFFFFB43A),
-      accentColor: Color(0xFFFFB43A),
-      icon: Icons.water_drop_rounded,
+      borderColor: AppColors.primary,
+      accentColor: AppColors.primary,
+      icon: CupertinoIcons.drop_fill,
       gifUrl: 'https://media1.giphy.com/media/ZyFCksxxD9tmLYfGJo/giphy.gif',
       isAnimated: true,
     ),
@@ -160,9 +162,9 @@ class CommentThemeService extends ChangeNotifier {
       name: 'Cyberpunk Neon',
       description: 'Animasi 80s retro synthwave neon grid',
       gradientColors: [Color(0xFF1A0F2B), Color(0xFF26123D)],
-      borderColor: Color(0xFFFFB43A),
+      borderColor: AppColors.primary,
       accentColor: Color(0xFF00F5D4),
-      icon: Icons.electric_bolt_rounded,
+      icon: CupertinoIcons.bolt_fill,
       gifUrl: 'https://media0.giphy.com/media/v2WuhMBzb3h5e/200.gif',
       isAnimated: true,
     ),
@@ -173,7 +175,7 @@ class CommentThemeService extends ChangeNotifier {
       gradientColors: [Color(0xFF2B1809), Color(0xFF3D210B)],
       borderColor: Color(0xFFFF9500),
       accentColor: Color(0xFFFF9500),
-      icon: Icons.wb_sunny_rounded,
+      icon: CupertinoIcons.sun_max_fill,
       gifUrl: 'https://media0.giphy.com/media/gFPxNhzEWdFCCRAqf0/200.gif',
       isAnimated: true,
     ),
@@ -182,9 +184,9 @@ class CommentThemeService extends ChangeNotifier {
       name: 'Emerald Garden',
       description: 'Animasi taman anime hijau rindang tenang',
       gradientColors: [Color(0xFF1E1830), Color(0xFF2E2447)],
-      borderColor: Color(0xFFFFB43A),
-      accentColor: Color(0xFFFFB43A),
-      icon: Icons.eco_rounded,
+      borderColor: AppColors.primary,
+      accentColor: AppColors.primary,
+      icon: CupertinoIcons.leaf_arrow_circlepath,
       gifUrl: 'https://media2.giphy.com/media/8gOtTSdJk6Y6jw3nNV/giphy.gif',
       isAnimated: true,
     ),
@@ -441,14 +443,14 @@ class CommentThemeService extends ChangeNotifier {
     if (isPinned) {
       return BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
-          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.6),
+          color: AppColors.primary.withValues(alpha: 0.6),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+            color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -459,16 +461,16 @@ class CommentThemeService extends ChangeNotifier {
   // 2. Active Image / GIF Card Background (Animated preset or custom upload)
     final activeMedia = currentCardMediaUrl;
     if (activeMedia != null) {
-      final borderColor = currentPreset.gifUrl != null ? currentPreset.borderColor : (isDark ? Colors.white : Colors.black);
-      final accentColor = currentPreset.gifUrl != null ? currentPreset.accentColor : (isDark ? Colors.white : Colors.black);
+      final borderColor = currentPreset.gifUrl != null ? currentPreset.borderColor : (isDark ? Colors.white : AppColors.ink);
+      final accentColor = currentPreset.gifUrl != null ? currentPreset.accentColor : (isDark ? Colors.white : AppColors.ink);
 
       return BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: _borderGlow
               ? borderColor.withValues(alpha: isDark ? 0.65 : 0.45)
-              : (isDark ? AppColors.darkBorder : Colors.black.withValues(alpha: 0.08)),
+              : (isDark ? AppColors.darkBorder : AppColors.ink.withValues(alpha: 0.08)),
           width: _borderGlow ? 1.2 : 0.6,
         ),
         boxShadow: _borderGlow
@@ -494,11 +496,11 @@ class CommentThemeService extends ChangeNotifier {
               ? preset.gradientColors
               : preset.gradientColors.map((c) => c.withValues(alpha: 0.15)).toList(),
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: _borderGlow
               ? preset.borderColor.withValues(alpha: 0.55)
-              : (isDark ? AppColors.darkBorder : Colors.black.withValues(alpha: 0.08)),
+              : (isDark ? AppColors.darkBorder : AppColors.ink.withValues(alpha: 0.08)),
           width: _borderGlow ? 1.0 : 0.6,
         ),
         boxShadow: _borderGlow
@@ -516,7 +518,7 @@ class CommentThemeService extends ChangeNotifier {
   // 4. Default Telegram-style bubble card
     return BoxDecoration(
       color: isDark ? AppColors.darkCard : Colors.white,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
     );
   }
 }

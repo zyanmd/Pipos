@@ -418,7 +418,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                     width: 36,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white24 : Colors.black26,
+                      color: isDark ? Colors.white24 : AppColors.ink26,
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
@@ -429,10 +429,10 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                            color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
-                          child: Icon(CupertinoIcons.slider_horizontal_3, color: isDark ? Colors.white : Colors.black, size: 18),
+                          child: Icon(CupertinoIcons.slider_horizontal_3, color: isDark ? Colors.white : AppColors.ink, size: 18),
                         ),
                         const SizedBox(width: 10),
                         Text(
@@ -475,12 +475,12 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                 style: GoogleFonts.inter(
                                   fontSize: 15,
                                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                                  color: active ? (isDark ? Colors.white : Colors.black) : (isDark ? Colors.white : AppColors.darkSurface),
+                                  color: active ? (isDark ? Colors.white : AppColors.ink) : (isDark ? Colors.white : AppColors.darkSurface),
                                 ),
                               ),
                             ),
                             if (active)
-                              Icon(CupertinoIcons.checkmark_alt, color: isDark ? Colors.white : Colors.black, size: 20),
+                              Icon(CupertinoIcons.checkmark_alt, color: isDark ? Colors.white : AppColors.ink, size: 20),
                           ],
                         ),
                       ),
@@ -532,7 +532,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                     width: 36,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white24 : Colors.black26,
+                      color: isDark ? Colors.white24 : AppColors.ink26,
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
@@ -543,10 +543,10 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                         Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                            color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
-                          child: Icon(CupertinoIcons.speedometer, color: isDark ? Colors.white : Colors.black, size: 18),
+                          child: Icon(CupertinoIcons.speedometer, color: isDark ? Colors.white : AppColors.ink, size: 18),
                         ),
                         const SizedBox(width: 10),
                         Text(
@@ -591,12 +591,12 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                 style: GoogleFonts.inter(
                                   fontSize: 15,
                                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                                  color: active ? (isDark ? Colors.white : Colors.black) : (isDark ? Colors.white : AppColors.darkSurface),
+                                  color: active ? (isDark ? Colors.white : AppColors.ink) : (isDark ? Colors.white : AppColors.darkSurface),
                                 ),
                               ),
                             ),
                             if (active)
-                              Icon(CupertinoIcons.checkmark_alt, color: isDark ? Colors.white : Colors.black, size: 20),
+                              Icon(CupertinoIcons.checkmark_alt, color: isDark ? Colors.white : AppColors.ink, size: 20),
                           ],
                         ),
                       ),
@@ -691,7 +691,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.72),
+                        color: AppColors.ink.withValues(alpha: 0.72),
                         borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       ),
                       child: const Column(
@@ -732,11 +732,11 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                       height: 80,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.black.withValues(alpha: 0.70),
+                        color: AppColors.ink.withValues(alpha: 0.70),
                         border: Border.all(color: Colors.white24, width: 1),
                         boxShadow: const [
                           BoxShadow(
-                            color: Colors.black45,
+                            color: AppColors.ink45,
                             blurRadius: 10,
                           ),
                         ],
@@ -771,11 +771,11 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                       height: 80,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.black.withValues(alpha: 0.70),
+                        color: AppColors.ink.withValues(alpha: 0.70),
                         border: Border.all(color: Colors.white24, width: 1),
                         boxShadow: const [
                           BoxShadow(
-                            color: Colors.black45,
+                            color: AppColors.ink45,
                             blurRadius: 10,
                           ),
                         ],
@@ -854,7 +854,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                           letterSpacing: -0.3,
                                           shadows: const [
                                             Shadow(
-                                              color: Colors.black54,
+                                              color: AppColors.ink54,
                                               blurRadius: 8,
                                             ),
                                           ],

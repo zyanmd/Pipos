@@ -48,14 +48,14 @@ class AnnouncementBanner extends StatefulWidget {
   static void showNewAnnouncementPopup(BuildContext context, AnnouncementModel item) {
     AnnouncementRepository.instance.markPopupAsSeen(item.id);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = isDark ? Colors.white : Colors.black;
+    final primaryColor = isDark ? Colors.white : AppColors.ink;
     final cardBg = isDark ? AppColors.darkSurfaceAlt : Colors.white;
 
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Dismiss',
-      barrierColor: Colors.black.withValues(alpha: 0.65),
+      barrierColor: AppColors.ink.withValues(alpha: 0.65),
       transitionDuration: const Duration(milliseconds: 320),
       transitionBuilder: (context, anim, secondaryAnim, child) {
         final curve = CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
@@ -76,12 +76,12 @@ class AnnouncementBanner extends StatefulWidget {
                 color: cardBg,
                 borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                 border: Border.all(
-                  color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08),
+                  color: isDark ? Colors.white12 : AppColors.ink.withValues(alpha: 0.08),
                   width: AppMetrics.borderWidth,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.15),
+                    color: AppColors.ink.withValues(alpha: isDark ? 0.5 : 0.15),
                     blurRadius: 8,
                     offset: const Offset(0, 10),
                   ),
@@ -95,7 +95,7 @@ class AnnouncementBanner extends StatefulWidget {
                     width: 62,
                     height: 62,
                     decoration: BoxDecoration(
-                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                      color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
                       shape: BoxShape.circle,
                     ),
                     child: Center(
@@ -112,7 +112,7 @@ class AnnouncementBanner extends StatefulWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4.5),
                     decoration: BoxDecoration(
-                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                      color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                     child: Text(
@@ -121,7 +121,7 @@ class AnnouncementBanner extends StatefulWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        color: isDark ? Colors.white70 : AppColors.ink87,
                       ),
                     ),
                   ),
@@ -150,7 +150,7 @@ class AnnouncementBanner extends StatefulWidget {
                         style: GoogleFonts.inter(
                           fontSize: 14,
                           height: 1.5,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                         ),
                       ),
                     ),
@@ -232,7 +232,7 @@ class AnnouncementBanner extends StatefulWidget {
             ),
             border: Border(
               top: BorderSide(
-                color: isDark ? Colors.white12 : Colors.black12,
+                color: isDark ? Colors.white12 : AppColors.ink12,
                 width: AppMetrics.borderWidth,
               ),
             ),
@@ -253,7 +253,7 @@ class AnnouncementBanner extends StatefulWidget {
                   width: 44,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white24 : Colors.black12,
+                    color: isDark ? Colors.white24 : AppColors.ink12,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                 ),
@@ -269,7 +269,7 @@ class AnnouncementBanner extends StatefulWidget {
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white12
-                          : Colors.black.withValues(alpha: 0.06),
+                          : AppColors.ink.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                     child: Text(
@@ -278,7 +278,7 @@ class AnnouncementBanner extends StatefulWidget {
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        color: isDark ? Colors.white70 : AppColors.ink87,
                       ),
                     ),
                   ),
@@ -298,7 +298,7 @@ class AnnouncementBanner extends StatefulWidget {
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.3,
-                  color: isDark ? Colors.white : Colors.black87,
+                  color: isDark ? Colors.white : AppColors.ink87,
                 ),
               ),
               const SizedBox(height: 10),
@@ -309,7 +309,7 @@ class AnnouncementBanner extends StatefulWidget {
                 style: TextStyle(
                   fontSize: 15,
                   height: 1.5,
-                  color: isDark ? Colors.white70 : Colors.black54,
+                  color: isDark ? Colors.white70 : AppColors.ink54,
                 ),
               ),
 
@@ -389,7 +389,7 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
               border: Border.all(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.15)
-                    : Colors.black.withValues(alpha: 0.08),
+                    : AppColors.ink.withValues(alpha: 0.08),
                 width: AppMetrics.borderWidth,
               ),
               child: Padding(
@@ -404,14 +404,14 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
                       decoration: BoxDecoration(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.10)
-                            : Colors.black.withValues(alpha: 0.06),
+                            : AppColors.ink.withValues(alpha: 0.06),
                         shape: BoxShape.circle,
                       ),
                       child: Center(
                         child: Icon(
                           CupertinoIcons.speaker_2_fill,
                           size: 18,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: isDark ? Colors.white : AppColors.ink87,
                         ),
                       ),
                     ),
@@ -434,7 +434,7 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
                                   decoration: BoxDecoration(
                                     color: isDark
                                         ? Colors.white.withValues(alpha: 0.12)
-                                        : Colors.black.withValues(alpha: 0.08),
+                                        : AppColors.ink.withValues(alpha: 0.08),
                                     borderRadius: BorderRadius.circular(
                                       AppMetrics.pillRadius,
                                     ),
@@ -456,7 +456,7 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
                                       letterSpacing: 0.3,
                                       color: isDark
                                           ? Colors.white70
-                                          : Colors.black87,
+                                          : AppColors.ink87,
                                     ),
                                   ),
                                 ),
@@ -480,7 +480,7 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.2,
                                     color:
-                                        isDark ? Colors.white : Colors.black87,
+                                        isDark ? Colors.white : AppColors.ink87,
                                   ),
                                 ),
                               ),
@@ -496,7 +496,7 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
                               height: 1.3,
                               color: isDark
                                   ? Colors.white60
-                                  : Colors.black.withValues(alpha: 0.55),
+                                  : AppColors.ink.withValues(alpha: 0.55),
                             ),
                           ),
                         ],
@@ -518,13 +518,13 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
                           shape: BoxShape.circle,
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.08)
-                              : Colors.black.withValues(alpha: 0.05),
+                              : AppColors.ink.withValues(alpha: 0.05),
                         ),
                         child: Center(
                           child: Icon(
                             CupertinoIcons.xmark,
                             size: 14,
-                            color: isDark ? Colors.white60 : Colors.black45,
+                            color: isDark ? Colors.white60 : AppColors.ink45,
                           ),
                         ),
                       ),

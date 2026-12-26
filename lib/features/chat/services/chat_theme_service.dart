@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/network/api_client.dart';
 import '../data/chat_repository.dart';
+import '../../../core/constants/app_colors.dart';
 
 class ChatBubblePreset {
   final String id;
@@ -133,10 +135,10 @@ class ChatThemeService extends ChangeNotifier {
       id: 'default',
       name: 'Bawaan Klasik',
       description: 'Gelembung chat bersih minimalis',
-      gradientColors: [Color(0xFFFFB43A), Color(0xFF0062CC)],
-      borderColor: Color(0xFFFFB43A),
-      accentColor: Color(0xFFFFB43A),
-      icon: Icons.chat_bubble_rounded,
+      gradientColors: [AppColors.primary, Color(0xFF0062CC)],
+      borderColor: AppColors.primary,
+      accentColor: AppColors.primary,
+      icon: CupertinoIcons.chat_bubble_fill,
       isAnimated: false,
       defaultTextColor: '#FFFFFF',
     ),
@@ -145,9 +147,9 @@ class ChatThemeService extends ChangeNotifier {
       name: 'Sakura Glow',
       description: 'Animasi kelopak bunga sakura berguguran',
       gradientColors: [Color(0xFF281017), Color(0xFF3B1422)],
-      borderColor: Color(0xFFFFB43A),
-      accentColor: Color(0xFFFFB43A),
-      icon: Icons.local_florist_rounded,
+      borderColor: AppColors.primary,
+      accentColor: AppColors.primary,
+      icon: CupertinoIcons.leaf_arrow_circlepath,
       gifUrl: 'https://media4.giphy.com/media/PoHVT5kEyNWcN0CWNj/giphy.gif',
       isAnimated: true,
       defaultTextColor: '#FFE4E6',
@@ -157,9 +159,9 @@ class ChatThemeService extends ChangeNotifier {
       name: 'Midnight Rain',
       description: 'Animasi jendela hujan malam lo-fi syahdu',
       gradientColors: [Color(0xFF0D1424), Color(0xFF14213D)],
-      borderColor: Color(0xFFFFB43A),
-      accentColor: Color(0xFFFFB43A),
-      icon: Icons.water_drop_rounded,
+      borderColor: AppColors.primary,
+      accentColor: AppColors.primary,
+      icon: CupertinoIcons.drop_fill,
       gifUrl: 'https://media1.giphy.com/media/ZyFCksxxD9tmLYfGJo/giphy.gif',
       isAnimated: true,
       defaultTextColor: '#E0F2FE',
@@ -169,9 +171,9 @@ class ChatThemeService extends ChangeNotifier {
       name: 'Cyberpunk Neon',
       description: 'Animasi 80s retro synthwave grid neon',
       gradientColors: [Color(0xFF1A0F2B), Color(0xFF26123D)],
-      borderColor: Color(0xFFFFB43A),
+      borderColor: AppColors.primary,
       accentColor: Color(0xFF00F5D4),
-      icon: Icons.electric_bolt_rounded,
+      icon: CupertinoIcons.bolt_fill,
       gifUrl: 'https://media0.giphy.com/media/v2WuhMBzb3h5e/giphy.gif',
       isAnimated: true,
       defaultTextColor: '#00F5D4',
@@ -183,7 +185,7 @@ class ChatThemeService extends ChangeNotifier {
       gradientColors: [Color(0xFF2B1809), Color(0xFF3D210B)],
       borderColor: Color(0xFFFF9500),
       accentColor: Color(0xFFFF9500),
-      icon: Icons.wb_sunny_rounded,
+      icon: CupertinoIcons.sun_max_fill,
       gifUrl: 'https://media0.giphy.com/media/gFPxNhzEWdFCCRAqf0/giphy.gif',
       isAnimated: true,
       defaultTextColor: '#FFEDD5',
@@ -193,9 +195,9 @@ class ChatThemeService extends ChangeNotifier {
       name: 'Emerald Garden',
       description: 'Animasi taman anime hijau rindang tenang',
       gradientColors: [Color(0xFF1E1830), Color(0xFF2E2447)],
-      borderColor: Color(0xFFFFB43A),
-      accentColor: Color(0xFFFFB43A),
-      icon: Icons.eco_rounded,
+      borderColor: AppColors.primary,
+      accentColor: AppColors.primary,
+      icon: CupertinoIcons.leaf_arrow_circlepath,
       gifUrl: 'https://media2.giphy.com/media/8gOtTSdJk6Y6jw3nNV/giphy.gif',
       isAnimated: true,
       defaultTextColor: '#DCFCE7',

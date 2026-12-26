@@ -147,7 +147,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w500,
-                                              color: isDark ? Colors.white38 : Colors.black38,
+                                              color: isDark ? Colors.white38 : AppColors.ink38,
                                             ),
                                           ),
                                         ],
@@ -212,7 +212,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.12)
-              : Colors.black.withValues(alpha: 0.08),
+              : AppColors.ink.withValues(alpha: 0.08),
           width: AppMetrics.borderWidth,
         ),
         boxShadow: isDark ? null : AppMetrics.lightSoftShadow,
@@ -229,13 +229,13 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 curve: Curves.easeOutCubic,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? (isDark ? Colors.white : Colors.black)
+                      ? AppColors.primary
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
+                            color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.10),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -253,8 +253,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           p.icon,
                           size: 14,
                           color: isSelected
-                              ? (isDark ? Colors.black : Colors.white)
-                              : (isDark ? Colors.white54 : Colors.black45),
+                              ? AppColors.onPrimary
+                              : (isDark ? Colors.white54 : AppColors.ink45),
                         ),
                         const SizedBox(width: 5),
                         Flexible(
@@ -267,8 +267,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                               fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                               letterSpacing: -0.2,
                               color: isSelected
-                                  ? (isDark ? Colors.black : Colors.white)
-                                  : (isDark ? Colors.white60 : Colors.black54),
+                                  ? AppColors.onPrimary
+                                  : (isDark ? Colors.white60 : AppColors.ink54),
                             ),
                           ),
                         ),
@@ -365,12 +365,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           if (isCenter)
             Container(
               margin: const EdgeInsets.only(bottom: 4),
-              child: const Text('👑', style: TextStyle(fontSize: 24)),
+              child: const Icon(CupertinoIcons.rosette, size: 24, color: AppColors.primary),
             )
           else
             Container(
               margin: const EdgeInsets.only(bottom: 4),
-              child: Text(rank == 2 ? '🥈' : '🥉', style: const TextStyle(fontSize: 18)),
+              child: Icon(CupertinoIcons.rosette, size: 18, color: badgeColor),
             ),
 
      // Avatar
@@ -394,7 +394,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             style: TextStyle(
               fontSize: isCenter ? 14 : 12.5,
               fontWeight: FontWeight.w800,
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? Colors.white : AppColors.ink,
             ),
           ),
           const SizedBox(height: 4),
@@ -403,7 +403,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
             decoration: BoxDecoration(
-              color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+              color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
             child: Text(
@@ -411,7 +411,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white70 : Colors.black87,
+                color: isDark ? Colors.white70 : AppColors.ink87,
               ),
             ),
           ),
@@ -476,7 +476,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   style: TextStyle(
                     fontSize: isCenter ? 12.5 : 11.5,
                     fontWeight: FontWeight.w800,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: isDark ? Colors.white : AppColors.ink87,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -534,7 +534,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
-                  color: isDark ? Colors.white70 : Colors.black54,
+                  color: isDark ? Colors.white70 : AppColors.ink54,
                 ),
               ),
             ),
@@ -569,7 +569,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.2,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       ),
@@ -599,7 +599,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                         decoration: BoxDecoration(
-                          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                          color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
                         child: Text(
@@ -607,7 +607,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white70 : Colors.black87,
+                            color: isDark ? Colors.white70 : AppColors.ink87,
                           ),
                         ),
                       ),
@@ -635,7 +635,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
               decoration: BoxDecoration(
-                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
+                color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
               child: Row(
@@ -648,7 +648,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: isDark ? Colors.white : Colors.black87,
+                      color: isDark ? Colors.white : AppColors.ink87,
                     ),
                   ),
                 ],
@@ -667,12 +667,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         color: (isDark ? AppColors.darkSurface : Colors.white).withValues(alpha: 0.96),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
         border: Border.all(
-          color: isDark ? Colors.white12 : Colors.black12,
+          color: isDark ? Colors.white12 : AppColors.ink12,
           width: AppMetrics.borderWidth,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.22),
+            color: AppColors.ink.withValues(alpha: 0.22),
             blurRadius: 8,
             offset: const Offset(0, -4),
           ),
@@ -761,7 +761,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.06),
+              color: isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
             child: Text(
@@ -769,7 +769,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
-                color: isDark ? Colors.white : Colors.black87,
+                color: isDark ? Colors.white : AppColors.ink87,
               ),
             ),
           ),
@@ -788,9 +788,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             height: 80,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05),
+              color: isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.ink.withValues(alpha: 0.05),
             ),
-            child: Icon(CupertinoIcons.rosette, size: 38, color: isDark ? Colors.white38 : Colors.black38),
+            child: Icon(CupertinoIcons.rosette, size: 38, color: isDark ? Colors.white38 : AppColors.ink38),
           ),
           const SizedBox(height: 14),
           Text(
@@ -798,7 +798,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: isDark ? Colors.white70 : Colors.black87,
+              color: isDark ? Colors.white70 : AppColors.ink87,
             ),
           ),
           const SizedBox(height: 4),
@@ -834,7 +834,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: isDark ? Colors.white70 : Colors.black87,
+              color: isDark ? Colors.white70 : AppColors.ink87,
             ),
           ),
           const SizedBox(height: 14),

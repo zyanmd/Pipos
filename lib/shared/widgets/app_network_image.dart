@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter/material.dart';
@@ -160,7 +161,7 @@ class AppNetworkImage extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Icon(
-        Icons.broken_image_outlined,
+        CupertinoIcons.photo,
         color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
         size: 32,
       ),

@@ -229,7 +229,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
          // Content Body
                   Expanded(
                     child: RefreshIndicator(
-                      color: isDark ? Colors.white : Colors.black,
+                      color: isDark ? AppColors.primary : AppColors.amberDeep,
                       onRefresh: () => _loadData(),
                       child: _buildContent(isDark, displayItems),
                     ),
@@ -272,7 +272,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   width: 1.0,
                 ),
               ),
@@ -294,7 +294,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   width: 1.0,
                 ),
               ),
@@ -342,14 +342,14 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   width: 1.0,
                 ),
               ),
               child: Icon(
                 _isGridView ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2,
                 size: 20,
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
               ),
             ),
           ),
@@ -381,15 +381,15 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? (isDark ? Colors.white : Colors.black)
+                    ? AppColors.primary
                     : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isSelected
-                      ? (isDark ? Colors.white : Colors.black)
+                      ? (isDark ? Colors.white : AppColors.ink)
                       : (isDark
                           ? Colors.white.withValues(alpha: 0.12)
-                          : Colors.black.withValues(alpha: 0.08)),
+                          : AppColors.ink.withValues(alpha: 0.08)),
                   width: 1.0,
                 ),
               ),
@@ -399,7 +399,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
                   fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   color: isSelected
-                      ? (isDark ? Colors.black : Colors.white)
+                      ? AppColors.onPrimary
                       : (isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight),
                   letterSpacing: -0.2,
                 ),
@@ -438,15 +438,15 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
               ),
               decoration: BoxDecoration(
                 color: isSelected
-                    ? (isDark ? Colors.white : Colors.black)
+                    ? AppColors.primary
                     : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isSelected
-                      ? (isDark ? Colors.white : Colors.black)
+                      ? (isDark ? Colors.white : AppColors.ink)
                       : (isDark
                           ? Colors.white.withValues(alpha: 0.12)
-                          : Colors.black.withValues(alpha: 0.08)),
+                          : AppColors.ink.withValues(alpha: 0.08)),
                   width: 1.0,
                 ),
               ),
@@ -457,7 +457,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
                     fontSize: 13,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                     color: isSelected
-                        ? (isDark ? Colors.black : Colors.white)
+                        ? AppColors.onPrimary
                         : (isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight),
                   ),
                 ),
@@ -483,7 +483,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
           decoration: BoxDecoration(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.04),
+                : AppColors.ink.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           ),
           child: Text(
@@ -539,11 +539,11 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
               const SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: () => _loadData(),
-                icon: Icon(CupertinoIcons.refresh, size: 16, color: isDark ? Colors.black : Colors.white),
-                label: Text('Coba Lagi', style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.w700)),
+                icon: Icon(CupertinoIcons.refresh, size: 16, color: isDark ? AppColors.ink : Colors.white),
+                label: Text('Coba Lagi', style: TextStyle(color: isDark ? AppColors.ink : Colors.white, fontWeight: FontWeight.w700)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark ? Colors.white : Colors.black,
-                  foregroundColor: isDark ? Colors.black : Colors.white,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
                   elevation: 4,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -563,7 +563,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
             Icon(
               CupertinoIcons.book,
               size: 54,
-              color: isDark ? Colors.white24 : Colors.black26,
+              color: isDark ? Colors.white24 : AppColors.ink26,
             ),
             const SizedBox(height: 12),
             Text(
@@ -658,7 +658,7 @@ cacheExtent: 400,
                             fit: BoxFit.cover,
                           )
                         : Container(
-                            color: isDark ? Colors.white10 : Colors.black12,
+                            color: isDark ? Colors.white10 : AppColors.ink12,
                             child: const Center(
                               child: Icon(CupertinoIcons.book, size: 24),
                             ),
@@ -766,7 +766,7 @@ cacheExtent: 400,
                           Icon(
                             CupertinoIcons.chevron_left,
                             size: 14,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -774,7 +774,7 @@ cacheExtent: 400,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white : Colors.black,
+                              color: isDark ? Colors.white : AppColors.ink,
                             ),
                           ),
                         ],
@@ -789,7 +789,7 @@ cacheExtent: 400,
                   decoration: BoxDecoration(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.08)
-                        : Colors.black.withValues(alpha: 0.05),
+                        : AppColors.ink.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   ),
                   child: Text(
@@ -827,14 +827,14 @@ cacheExtent: 400,
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white : Colors.black,
+                              color: isDark ? Colors.white : AppColors.ink,
                             ),
                           ),
                           const SizedBox(width: 4),
                           Icon(
                             CupertinoIcons.chevron_right,
                             size: 14,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ],
                       ),

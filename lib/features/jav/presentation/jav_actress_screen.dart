@@ -46,9 +46,9 @@ class _JavActressScreenState extends State<JavActressScreen> {
 
   final List<Map<String, String?>> _typeFilters = const [
     {'label': 'Semua', 'type': null},
-    {'label': '🎬 Censored', 'type': 'censored'},
-    {'label': '✨ Uncensored', 'type': 'uncensored'},
-    {'label': '💎 Reducing Mosaic', 'type': 'reducing_mosaic'},
+    {'label': 'Censored', 'type': 'censored'},
+    {'label': 'Uncensored', 'type': 'uncensored'},
+    {'label': 'Reducing Mosaic', 'type': 'reducing_mosaic'},
   ];
 
   @override
@@ -254,7 +254,7 @@ class _JavActressScreenState extends State<JavActressScreen> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          (isDark ? Colors.black : Colors.white).withValues(alpha: 0.6),
+                          (isDark ? AppColors.ink : Colors.white).withValues(alpha: 0.6),
                           bg,
                         ],
                       ),
@@ -382,7 +382,7 @@ class _JavActressScreenState extends State<JavActressScreen> {
                         child: Text(
                           f['label']!,
                           style: TextStyle(
-                            color: isSelected ? Colors.white : textPrimary,
+                            color: isSelected ? AppColors.onPrimary : textPrimary,
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                           ),
@@ -485,7 +485,7 @@ class _JavActressScreenState extends State<JavActressScreen> {
           borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.08),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -518,7 +518,7 @@ class _JavActressScreenState extends State<JavActressScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.72),
+                            color: AppColors.ink.withValues(alpha: 0.72),
                             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
                           child: Text(

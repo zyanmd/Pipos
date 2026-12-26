@@ -27,7 +27,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
   final ScrollController _scrollController = ScrollController();
 
   static const List<String> _categories = [
-    '🔥 Trending',
+    'Trending',
     'Anime',
     'Reaksi',
     'Waku Waku',
@@ -42,7 +42,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
     'Meme',
   ];
 
-  String _selectedCategory = '🔥 Trending';
+  String _selectedCategory = 'Trending';
   List<GiphyItem> _items = [];
   bool _isLoading = true;
   String? _errorMessage;
@@ -73,7 +73,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
       final List<GiphyItem> results;
       final q = (query ?? _searchController.text).trim();
 
-      if (q.isEmpty || _selectedCategory == '🔥 Trending' && q.isEmpty) {
+      if (q.isEmpty || _selectedCategory == 'Trending' && q.isEmpty) {
         results = await GiphyService.instance.getTrending(limit: 30);
       } else {
         results = await GiphyService.instance.search(query: q, limit: 30);
@@ -101,7 +101,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
       final query = val.trim();
       setState(() {
         if (query.isEmpty) {
-          _selectedCategory = '🔥 Trending';
+          _selectedCategory = 'Trending';
         } else {
           _selectedCategory = '';
         }
@@ -114,7 +114,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
     HapticFeedback.selectionClick();
     setState(() {
       _selectedCategory = category;
-      if (category == '🔥 Trending') {
+      if (category == 'Trending') {
         _searchController.clear();
         _loadGifs(query: '');
       } else {
@@ -129,12 +129,12 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
     final isDark = widget.isDark ?? (Theme.of(context).brightness == Brightness.dark);
 
     final bgColor = isDark ? AppColors.chatChromeDark : Colors.white;
-    final topBorderColor = isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08);
+    final topBorderColor = isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.08);
     final searchBg = isDark ? AppColors.darkCard : AppColors.lightBackground;
-    final searchBorder = isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06);
+    final searchBorder = isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06);
     final textColor = isDark ? Colors.white : AppColors.darkSurface;
     final hintColor = isDark ? Colors.white38 : AppColors.lightTextMuted;
-    final iconColor = isDark ? Colors.white60 : Colors.black54;
+    final iconColor = isDark ? Colors.white60 : AppColors.ink54;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -151,7 +151,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
+                color: AppColors.ink.withValues(alpha: isDark ? 0.45 : 0.12),
                 blurRadius: 8,
                 offset: const Offset(0, -4),
               ),
@@ -165,7 +165,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                 width: 40,
                 height: 4.5,
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.black26,
+                  color: isDark ? Colors.white24 : AppColors.ink26,
                   borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
               ),
@@ -186,7 +186,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                       child: const Text(
                         'GIPHY',
                         style: TextStyle(
-                          color: Colors.black,
+                          color: AppColors.ink,
                           fontWeight: FontWeight.w900,
                           fontSize: 12,
                           letterSpacing: 1.2,
@@ -206,7 +206,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                     const Spacer(),
                     IconButton(
                       icon: const Icon(CupertinoIcons.clear_thick_circled, size: 22),
-                      color: isDark ? Colors.white54 : Colors.black45,
+                      color: isDark ? Colors.white54 : AppColors.ink45,
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -225,7 +225,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                   child: TextField(
                     controller: _searchController,
                     focusNode: _focusNode,
-                    cursorColor: isDark ? Colors.white : Colors.black,
+                    cursorColor: isDark ? Colors.white : AppColors.ink,
                     style: TextStyle(color: textColor, fontSize: 14),
                     onChanged: _onSearchChanged,
                     textInputAction: TextInputAction.search,
@@ -271,17 +271,17 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                     final isSelected = _selectedCategory == cat;
 
                     final chipBg = isSelected
-                        ? (isDark ? Colors.white : Colors.black)
-                        : (isDark ? const Color(0xFF25252B) : AppColors.lightSurfaceAlt);
+                        ? AppColors.primary
+                        : (isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt);
                     final chipTextColor = isSelected
-                        ? (isDark ? Colors.black : Colors.white)
+                        ? AppColors.onPrimary
                         : (isDark ? Colors.white.withValues(alpha: 0.85) : AppColors.darkSurface);
                     final chipBorder = isSelected
-                        ? Border.all(color: isDark ? Colors.white : Colors.black, width: 1.0)
+                        ? Border.all(color: isDark ? Colors.white : AppColors.ink, width: 1.0)
                         : Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.08)
-                                : Colors.black.withValues(alpha: 0.05),
+                                : AppColors.ink.withValues(alpha: 0.05),
                             width: 0.8,
                           );
 
@@ -334,7 +334,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
           children: [
             CupertinoActivityIndicator(
               radius: 14,
-              color: isDark ? Colors.white70 : Colors.black87,
+              color: isDark ? Colors.white70 : AppColors.ink87,
             ),
             const SizedBox(height: 12),
             Text(
@@ -360,7 +360,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
             Icon(
               CupertinoIcons.wifi_exclamationmark,
               size: 40,
-              color: isDark ? Colors.white38 : Colors.black38,
+              color: isDark ? Colors.white38 : AppColors.ink38,
             ),
             const SizedBox(height: 10),
             Text(
@@ -378,8 +378,8 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
               icon: const Icon(CupertinoIcons.refresh, size: 16),
               label: const Text('Coba Lagi'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: isDark ? Colors.white : Colors.black,
-                foregroundColor: isDark ? Colors.black : Colors.white,
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onPrimary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.smallRadius)),
               ),
@@ -400,7 +400,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
             Icon(
               CupertinoIcons.search,
               size: 40,
-              color: isDark ? Colors.white38 : Colors.black38,
+              color: isDark ? Colors.white38 : AppColors.ink38,
             ),
             const SizedBox(height: 10),
             Text(
@@ -449,7 +449,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
             border: Border.all(
-              color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+              color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
               width: 0.5,
             ),
           ),
@@ -467,7 +467,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                     child: Center(
                       child: CupertinoActivityIndicator(
                         radius: 10,
-                        color: isDark ? Colors.white54 : Colors.black45,
+                        color: isDark ? Colors.white54 : AppColors.ink45,
                       ),
                     ),
                   ),
@@ -476,7 +476,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                     child: Icon(
                       CupertinoIcons.photo,
                       size: 24,
-                      color: isDark ? Colors.white24 : Colors.black26,
+                      color: isDark ? Colors.white24 : AppColors.ink26,
                     ),
                   ),
                 ),
@@ -492,7 +492,7 @@ class _GiphyPickerModalState extends State<GiphyPickerModal> {
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                           colors: [
-                            Colors.black.withValues(alpha: 0.85),
+                            AppColors.ink.withValues(alpha: 0.85),
                             Colors.transparent,
                           ],
                         ),

@@ -85,7 +85,7 @@ class _NovelGenreListScreenState extends State<NovelGenreListScreen> {
               ? Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                   decoration: BoxDecoration(
-                    color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.14),
+                    color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                   child: Text(
@@ -93,7 +93,7 @@ class _NovelGenreListScreenState extends State<NovelGenreListScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                      color: isDark ? Colors.white : Colors.black,
+                      color: isDark ? Colors.white : AppColors.ink,
                     ),
                   ),
                 )
@@ -120,7 +120,7 @@ class _NovelGenreListScreenState extends State<NovelGenreListScreen> {
               child: _loading
                   ? Center(
                       child: CupertinoActivityIndicator(
-                        color: isDark ? Colors.white70 : Colors.black54,
+                        color: isDark ? Colors.white70 : AppColors.ink54,
                       ),
                     )
                   : filtered.isEmpty
@@ -130,7 +130,7 @@ class _NovelGenreListScreenState extends State<NovelGenreListScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white54 : Colors.black45,
+                              color: isDark ? Colors.white54 : AppColors.ink45,
                             ),
                           ),
                         )
@@ -184,7 +184,7 @@ class _NovelGenreListScreenState extends State<NovelGenreListScreen> {
                                             fontWeight: FontWeight.w500,
                                             color: isDark
                                                 ? Colors.white54
-                                                : Colors.black45,
+                                                : AppColors.ink45,
                                           ),
                                         ),
                                       ],
@@ -195,7 +195,7 @@ class _NovelGenreListScreenState extends State<NovelGenreListScreen> {
                                     size: 16,
                                     color: isDark
                                         ? Colors.white38
-                                        : Colors.black26,
+                                        : AppColors.ink26,
                                   ),
                                 ],
                               ),

@@ -219,7 +219,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
                               child: Container(
                                 width: cropWidth,
                                 height: cropHeight,
-                                color: Colors.black,
+                                color: AppColors.ink,
                                 child: InteractiveViewer(
                                   transformationController: _transCtrl,
                                   minScale: 0.5,
@@ -252,7 +252,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.6),
+                                    color: AppColors.ink.withValues(alpha: 0.6),
                                     blurRadius: 8,
                                     spreadRadius: 4,
                                   ),
@@ -381,7 +381,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        foregroundColor: Colors.black,
+                        foregroundColor: AppColors.ink,
                         elevation: 4,
                         shadowColor: Colors.white.withValues(alpha: 0.35),
                         shape: RoundedRectangleBorder(
@@ -390,15 +390,15 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
                       ),
                       onPressed: _isProcessing ? null : _applyCrop,
                       icon: _isProcessing
-                          ? const CupertinoActivityIndicator(color: Colors.black)
-                          : const Icon(CupertinoIcons.checkmark_circle_fill, size: 20, color: Colors.black),
+                          ? const CupertinoActivityIndicator(color: AppColors.ink)
+                          : const Icon(CupertinoIcons.checkmark_circle_fill, size: 20, color: AppColors.ink),
                       label: Text(
                         _isProcessing ? 'Memotong...' : 'Terapkan Hasil Crop',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.3,
-                          color: Colors.black,
+                          color: AppColors.ink,
                         ),
                       ),
                     ),
@@ -436,12 +436,12 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: isSelected ? Colors.black : Colors.white70),
+            Icon(icon, size: 14, color: isSelected ? AppColors.ink : Colors.white70),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.black : Colors.white70,
+                color: isSelected ? AppColors.ink : Colors.white70,
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),

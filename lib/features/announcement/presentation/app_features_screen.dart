@@ -44,7 +44,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = isDark ? Colors.white : Colors.black;
+    final primaryColor = isDark ? Colors.white : AppColors.ink;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
@@ -85,7 +85,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                                  color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
@@ -113,7 +113,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                                           decoration: BoxDecoration(
-                                            color: isDark ? Colors.white24 : Colors.black.withValues(alpha: 0.08),
+                                            color: isDark ? Colors.white24 : AppColors.ink.withValues(alpha: 0.08),
                                             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                           ),
                                           child: Text(
@@ -121,7 +121,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                                             style: GoogleFonts.inter(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w800,
-                                              color: isDark ? Colors.white70 : Colors.black87,
+                                              color: isDark ? Colors.white70 : AppColors.ink87,
                                             ),
                                           ),
                                         ),
@@ -132,7 +132,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                                       'Platform Streaming Anime & Komik Bebas Iklan',
                                       style: GoogleFonts.inter(
                                         fontSize: 13,
-                                        color: isDark ? Colors.white60 : Colors.black54,
+                                        color: isDark ? Colors.white60 : AppColors.ink54,
                                       ),
                                     ),
                                   ],
@@ -146,7 +146,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 13,
                               height: 1.5,
-                              color: isDark ? Colors.white70 : Colors.black87,
+                              color: isDark ? Colors.white70 : AppColors.ink87,
                             ),
                           ),
                         ],
@@ -196,7 +196,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? (isDark ? Colors.white : Colors.black)
+                                    ? AppColors.primary
                                     : cardBg,
                                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 border: Border.all(
@@ -212,8 +212,8 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                                   fontSize: AppMetrics.compactFontSize,
                                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                                   color: isSelected
-                                      ? (isDark ? Colors.black : Colors.white)
-                                      : (isDark ? Colors.white70 : Colors.black87),
+                                      ? AppColors.onPrimary
+                                      : (isDark ? Colors.white70 : AppColors.ink87),
                                 ),
                               ),
                             ),
@@ -235,13 +235,13 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                           Icon(
                             CupertinoIcons.search,
                             size: 40,
-                            color: isDark ? Colors.white24 : Colors.black26,
+                            color: isDark ? Colors.white24 : AppColors.ink26,
                           ),
                           const SizedBox(height: 12),
                           Text(
                             'Tidak ada fitur yang cocok dengan kata kunci.',
                             style: GoogleFonts.inter(
-                              color: isDark ? Colors.white54 : Colors.black54,
+                              color: isDark ? Colors.white54 : AppColors.ink54,
                               fontSize: 13,
                             ),
                           ),
@@ -316,7 +316,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
-                              color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
+                              color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.06),
                               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             ),
                             child: Text(
@@ -325,7 +325,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.4,
-                                color: isDark ? Colors.white60 : Colors.black54,
+                                color: isDark ? Colors.white60 : AppColors.ink54,
                               ),
                             ),
                           ),
@@ -372,7 +372,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
               style: GoogleFonts.inter(
                 fontSize: 13,
                 height: 1.45,
-                color: isDark ? Colors.white70 : Colors.black87,
+                color: isDark ? Colors.white70 : AppColors.ink87,
               ),
             ),
             const SizedBox(height: 12),
@@ -385,10 +385,10 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05),
+                    color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     border: Border.all(
-                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
+                      color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.04),
                     ),
                   ),
                   child: Row(
@@ -397,7 +397,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                       Icon(
                         CupertinoIcons.checkmark_alt,
                         size: 12,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        color: isDark ? Colors.white70 : AppColors.ink87,
                       ),
                       const SizedBox(width: 5),
                       Text(
@@ -405,7 +405,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                         ),
                       ),
                     ],
@@ -441,7 +441,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         category: 'Anime & Player',
         title: 'Pilihan Server Alternatif Otomatis',
         badge: 'Lancar',
-        icon: Icons.dns_rounded,
+        icon: CupertinoIcons.square_stack_3d_up_fill,
         iconColor: AppColors.primary,
         description:
             'Tersedia beragam server cadangan berkecepatan tinggi. Jika salah satu server sedang bermasalah atau lambat, aplikasi secara otomatis merekomendasikan server alternatif agar tontonan Anda tetap lancar.',
@@ -456,7 +456,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         category: 'Anime & Player',
         title: 'Mode Layar Mengambang (PiP)',
         badge: 'Multitasking',
-        icon: Icons.picture_in_picture_alt_rounded,
+        icon: CupertinoIcons.rectangle_on_rectangle,
         iconColor: AppColors.primary,
         description:
             'Tonton anime di jendela kecil yang mengambang di layar ponsel atau laptop sambil membalas pesan WhatsApp, browsing, atau membuka aplikasi lain tanpa menghentikan pemutaran.',

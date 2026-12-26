@@ -17,6 +17,7 @@ import '../data/profile_repository.dart';
 import 'profile_font_picker_modal.dart';
 import '../../../shared/widgets/app_image_crop_screen.dart';
 import '../../../shared/widgets/smooth_avatar_decoration.dart';
+import '../../../shared/widgets/moko_dialogs.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key, required this.user});
@@ -108,20 +109,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (ext == 'gif') {
       final choice = await showCupertinoModalPopup<String>(
         context: context,
-        builder: (ctx) => CupertinoActionSheet(
+        builder: (ctx) => MokoActionSheet(
           title: const Text('Format Animasi GIF'),
           message: const Text('Ingin mempertahankan animasi GIF penuh atau memotong frame gambar?'),
           actions: [
-            CupertinoActionSheetAction(
+            MokoActionSheetAction(
               onPressed: () => Navigator.pop(ctx, 'keep'),
               child: const Text('Pertahankan Animasi Penuh (GIF)'),
             ),
-            CupertinoActionSheetAction(
+            MokoActionSheetAction(
               onPressed: () => Navigator.pop(ctx, 'crop'),
               child: const Text('Potong (Crop) Foto'),
             ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: MokoActionSheetAction(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Batal'),
           ),
@@ -185,20 +186,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (ext == 'gif') {
       final choice = await showCupertinoModalPopup<String>(
         context: context,
-        builder: (ctx) => CupertinoActionSheet(
+        builder: (ctx) => MokoActionSheet(
           title: const Text('Format Animasi GIF'),
           message: const Text('Ingin mempertahankan animasi GIF penuh atau memotong frame gambar?'),
           actions: [
-            CupertinoActionSheetAction(
+            MokoActionSheetAction(
               onPressed: () => Navigator.pop(ctx, 'keep'),
               child: const Text('Pertahankan Animasi Penuh (GIF)'),
             ),
-            CupertinoActionSheetAction(
+            MokoActionSheetAction(
               onPressed: () => Navigator.pop(ctx, 'crop'),
               child: const Text('Potong (Crop) Sampul'),
             ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: MokoActionSheetAction(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Batal'),
           ),
@@ -240,11 +241,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     showCupertinoModalPopup(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
+      builder: (ctx) => MokoActionSheet(
         title: const Text('Foto Profil'),
         actions: [
           if (_avatarFile != null)
-            CupertinoActionSheetAction(
+            MokoActionSheetAction(
               onPressed: () async {
                 Navigator.pop(ctx);
                 final cropped = await AppImageCropScreen.open(
@@ -261,14 +262,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               },
               child: const Text('Potong / Atur Ulang Foto Ini'),
             ),
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             onPressed: () {
               Navigator.pop(ctx);
               _pickAvatar();
             },
             child: const Text('Pilih Foto Baru dari Galeri'),
           ),
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             isDestructiveAction: true,
             onPressed: () {
               Navigator.pop(ctx);
@@ -280,7 +281,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             child: const Text('Hapus Foto (Gunakan Bawaan)'),
           ),
         ],
-        cancelButton: CupertinoActionSheetAction(
+        cancelButton: MokoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
           child: const Text('Batal'),
         ),
@@ -300,11 +301,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     showCupertinoModalPopup(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
+      builder: (ctx) => MokoActionSheet(
         title: const Text('Foto Sampul'),
         actions: [
           if (_coverFile != null)
-            CupertinoActionSheetAction(
+            MokoActionSheetAction(
               onPressed: () async {
                 Navigator.pop(ctx);
                 final cropped = await AppImageCropScreen.open(
@@ -321,14 +322,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               },
               child: const Text('Potong / Atur Ulang Sampul Ini'),
             ),
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             onPressed: () {
               Navigator.pop(ctx);
               _pickCover();
             },
             child: const Text('Pilih Sampul Baru dari Galeri'),
           ),
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             isDestructiveAction: true,
             onPressed: () {
               Navigator.pop(ctx);
@@ -340,7 +341,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             child: const Text('Hapus Sampul (Gunakan Bawaan)'),
           ),
         ],
-        cancelButton: CupertinoActionSheetAction(
+        cancelButton: MokoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
           child: const Text('Batal'),
         ),
@@ -524,7 +525,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
+                            color: AppColors.ink.withValues(alpha: isDark ? 0.25 : 0.06),
                             blurRadius: 8,
                             offset: const Offset(0, 3),
                           ),
@@ -542,14 +543,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   children: [
                                     Icon(
                                       CupertinoIcons.photo,
-                                      color: isDark ? Colors.white54 : Colors.black45,
+                                      color: isDark ? Colors.white54 : AppColors.ink45,
                                       size: 36,
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
                                       'Sampul akan dihapus (kembali ke bawaan)',
                                       style: TextStyle(
-                                        color: isDark ? Colors.white54 : Colors.black45,
+                                        color: isDark ? Colors.white54 : AppColors.ink45,
                                         fontSize: 12,
                                       ),
                                     ),
@@ -606,14 +607,14 @@ cacheWidth: 1080,
                                   children: [
                                     Icon(
                                       CupertinoIcons.photo,
-                                      color: isDark ? Colors.white54 : Colors.black45,
+                                      color: isDark ? Colors.white54 : AppColors.ink45,
                                       size: 36,
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
                                       'Ketuk untuk memilih foto sampul',
                                       style: TextStyle(
-                                        color: isDark ? Colors.white54 : Colors.black45,
+                                        color: isDark ? Colors.white54 : AppColors.ink45,
                                         fontSize: 12,
                                       ),
                                     ),
@@ -643,7 +644,7 @@ cacheWidth: 1080,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.65),
+                                  color: AppColors.ink.withValues(alpha: 0.65),
                                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   border: Border.all(
                                     color: Colors.white.withValues(alpha: 0.2),
@@ -701,7 +702,7 @@ cacheWidth: 1080,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+                                    color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.12),
                                     blurRadius: 8,
                                     offset: const Offset(0, 3),
                                   ),
@@ -735,7 +736,7 @@ cacheWidth: 1080,
                                 width: 28,
                                 height: 28,
                                 decoration: BoxDecoration(
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: isDark ? AppColors.darkBackground : Colors.white,
@@ -744,7 +745,7 @@ cacheWidth: 1080,
                                 ),
                                 child: Icon(
                                   CupertinoIcons.camera_fill,
-                                  color: isDark ? Colors.black : Colors.white,
+                                  color: isDark ? AppColors.ink : Colors.white,
                                   size: 14,
                                 ),
                               ),
@@ -791,7 +792,7 @@ cacheWidth: 1080,
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     width: 1.5,
                   ),
                 ),
@@ -835,7 +836,7 @@ cacheWidth: 1080,
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     width: 1.5,
                   ),
                 ),
@@ -876,7 +877,7 @@ cacheWidth: 1080,
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     width: 1.5,
                   ),
                 ),
@@ -916,7 +917,7 @@ cacheWidth: 1080,
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     width: 1.5,
                   ),
                 ),
@@ -957,7 +958,7 @@ cacheWidth: 1080,
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     width: 1.5,
                   ),
                 ),
@@ -974,28 +975,6 @@ cacheWidth: 1080,
                   initialDate: _birthday ?? DateTime(2000, 1, 1),
                   firstDate: DateTime(1900),
                   lastDate: DateTime.now(),
-                  builder: (context, child) {
-                    return Theme(
-                      data: isDark
-                          ? ThemeData.dark().copyWith(
-                              colorScheme: const ColorScheme.dark(
-                                primary: Colors.white,
-                                onPrimary: Colors.black,
-                                surface: AppColors.darkSurface,
-                                onSurface: Colors.white,
-                              ),
-                            )
-                          : ThemeData.light().copyWith(
-                              colorScheme: const ColorScheme.light(
-                                primary: Colors.black,
-                                onPrimary: Colors.white,
-                                surface: Colors.white,
-                                onSurface: Colors.black,
-                              ),
-                            ),
-                      child: child!,
-                    );
-                  },
                 );
                 if (picked != null) {
                   setState(() {
@@ -1100,7 +1079,7 @@ cacheWidth: 1080,
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     width: 1.5,
                   ),
                 ),
@@ -1130,17 +1109,17 @@ cacheWidth: 1080,
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                    color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
-                  child: Icon(CupertinoIcons.textformat, color: isDark ? Colors.white : Colors.black, size: 20),
+                  child: Icon(CupertinoIcons.textformat, color: isDark ? Colors.white : AppColors.ink, size: 20),
                 ),
                 title: const Text('Font Profil Card', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                 subtitle: Text(
                   widget.user.profileFontData != null ? widget.user.profileFontData!.name : 'System Default',
                   style: const TextStyle(fontSize: 13),
                 ),
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: const Icon(CupertinoIcons.chevron_forward),
                 onTap: () {
                   showProfileFontPicker(
                     context,
@@ -1329,13 +1308,13 @@ cacheWidth: 1080,
                       padding: const EdgeInsets.symmetric(vertical: 9),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? (isDark ? Colors.white : Colors.black)
+                            ? AppColors.primary
                             : (isDark ? AppColors.darkSurfaceAlt : Colors.white),
                         borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.12),
+                                  color: AppColors.ink.withValues(alpha: 0.12),
                                   blurRadius: 4,
                                   offset: const Offset(0, 2),
                                 ),
@@ -1349,7 +1328,7 @@ cacheWidth: 1080,
                             opt['icon'] as IconData,
                             size: 16,
                             color: isSelected
-                                ? (isDark ? Colors.black : Colors.white)
+                                ? AppColors.onPrimary
                                 : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                           ),
                           const SizedBox(height: 4),
@@ -1360,7 +1339,7 @@ cacheWidth: 1080,
                               fontSize: 11,
                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                               color: isSelected
-                                  ? (isDark ? Colors.black : Colors.white)
+                                  ? AppColors.onPrimary
                                   : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                             ),
                           ),

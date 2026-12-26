@@ -152,7 +152,7 @@ class _AnimeCompletedScreenState extends State<AnimeCompletedScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: RefreshIndicator(
-          color: isDark ? Colors.white : Colors.black,
+          color: isDark ? AppColors.primary : AppColors.amberDeep,
           edgeOffset: 112,
           onRefresh: () => _loadPage(1),
           child: CustomScrollView(
@@ -198,7 +198,7 @@ class _AnimeCompletedScreenState extends State<AnimeCompletedScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),
@@ -221,7 +221,7 @@ class _AnimeCompletedScreenState extends State<AnimeCompletedScreen> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: isDark ? Colors.white60 : Colors.black54,
+                              color: isDark ? Colors.white60 : AppColors.ink54,
                             ),
                           ),
                         ],
@@ -253,7 +253,7 @@ class _AnimeCompletedScreenState extends State<AnimeCompletedScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),

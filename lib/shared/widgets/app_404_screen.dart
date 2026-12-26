@@ -53,7 +53,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.primary : AppColors.lightBackground,
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
       body: Stack(
         children: [
      // Background ambient gradient orbs
@@ -108,7 +108,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                              color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
                               border: Border.all(
                                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                                 width: 0.5,
@@ -117,7 +117,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                             child: Icon(
                               CupertinoIcons.arrow_left,
                               size: 18,
-                              color: isDark ? Colors.white : Colors.black,
+                              color: isDark ? Colors.white : AppColors.ink,
                             ),
                           ),
                         ),
@@ -174,7 +174,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                             height: 80,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isDark ? AppColors.primary : Colors.white,
+                              color: isDark ? AppColors.darkCard : Colors.white,
                               boxShadow: [
                                 BoxShadow(
                                   color: (isDark ? AppColors.primary : AppColors.primary).withValues(alpha: 0.35),
@@ -183,7 +183,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                                 ),
                               ],
                               border: Border.all(
-                                color: isDark ? Colors.white.withValues(alpha: 0.15) : Colors.black.withValues(alpha: 0.08),
+                                color: isDark ? Colors.white.withValues(alpha: 0.15) : AppColors.ink.withValues(alpha: 0.08),
                                 width: 1,
                               ),
                             ),
@@ -283,10 +283,10 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                                     ),
                                   ),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: isDark ? Colors.white : Colors.black,
-                                    foregroundColor: isDark ? Colors.black : Colors.white,
-                                    elevation: 4,
-                                    shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                                    backgroundColor: AppColors.primary,
+                                    foregroundColor: AppColors.onPrimary,
+                                    elevation: 0,
+                                    shadowColor: Colors.transparent,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                                     ),
@@ -318,10 +318,10 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                                     ),
                                   ),
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: isDark ? Colors.white : Colors.black,
-                                    backgroundColor: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.05),
+                                    foregroundColor: isDark ? Colors.white : AppColors.ink,
+                                    backgroundColor: isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.05),
                                     side: BorderSide(
-                                      color: isDark ? Colors.white.withValues(alpha: 0.85) : Colors.black87,
+                                      color: isDark ? Colors.white.withValues(alpha: 0.85) : AppColors.ink87,
                                       width: 1.4,
                                     ),
                                     shape: RoundedRectangleBorder(
@@ -411,10 +411,10 @@ class AppNotFoundWidget extends StatelessWidget {
               ElevatedButton(
                 onPressed: onAction,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark ? Colors.white : Colors.black,
-                  foregroundColor: isDark ? Colors.black : Colors.white,
-                  elevation: 4,
-                  shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                  elevation: 0,
+                  shadowColor: Colors.transparent,
                   padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),

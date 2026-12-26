@@ -55,13 +55,13 @@ class IosCapsuleTextField extends StatelessWidget {
 
     final borderColor = isDark
         ? Colors.white.withValues(alpha: 0.12)
-        : Colors.black.withValues(alpha: 0.08);
+        : AppColors.ink.withValues(alpha: 0.08);
 
     final iconColor = isDark
         ? Colors.white.withValues(alpha: 0.60)
         : AppColors.lightTextMuted;
 
-    final textColor = isDark ? Colors.white : Colors.black;
+    final textColor = isDark ? Colors.white : AppColors.ink;
     final hintColor = isDark
         ? Colors.white.withValues(alpha: 0.38)
         : AppColors.lightTextMuted;

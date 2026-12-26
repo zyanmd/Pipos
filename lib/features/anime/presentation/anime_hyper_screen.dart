@@ -175,7 +175,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: RefreshIndicator(
-          color: isDark ? Colors.white : Colors.black,
+          color: isDark ? AppColors.primary : AppColors.amberDeep,
           edgeOffset: 112,
           onRefresh: _load,
           child: CustomScrollView(
@@ -222,7 +222,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),
@@ -282,7 +282,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                           decoration: BoxDecoration(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.08)
-                                : Colors.black.withValues(alpha: 0.05),
+                                : AppColors.ink.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             border: Border.all(
                               color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
@@ -332,14 +332,14 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                           const SizedBox(height: 16),
                           CupertinoButton(
                             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 9),
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                             borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                             onPressed: _load,
                             child: Text(
                               'Coba Lagi',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: isDark ? Colors.black : Colors.white,
+                                color: isDark ? AppColors.ink : Colors.white,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -429,7 +429,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+            color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -468,7 +468,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                             color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                             child: Icon(
                               CupertinoIcons.film,
-                              color: isDark ? Colors.white24 : Colors.black26,
+                              color: isDark ? Colors.white24 : AppColors.ink26,
                               size: 22,
                             ),
                           ),
@@ -544,7 +544,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                 Icon(
                   CupertinoIcons.chevron_forward,
                   size: 16,
-                  color: isDark ? Colors.white30 : Colors.black26,
+                  color: isDark ? Colors.white30 : AppColors.ink26,
                 ),
               ],
             ),
@@ -578,7 +578,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
               : null,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.12),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -599,7 +599,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                       color: isDark ? AppColors.darkSurface : AppColors.lightDivider,
                       child: Icon(
                         CupertinoIcons.film,
-                        color: isDark ? Colors.white30 : Colors.black26,
+                        color: isDark ? Colors.white30 : AppColors.ink26,
                       ),
                     ),
 
@@ -612,8 +612,8 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        Colors.black.withValues(alpha: 0.15),
-                        Colors.black.withValues(alpha: 0.85),
+                        AppColors.ink.withValues(alpha: 0.15),
+                        AppColors.ink.withValues(alpha: 0.85),
                       ],
                       stops: const [0.45, 0.65, 1.0],
                     ),
@@ -630,11 +630,11 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                   decoration: BoxDecoration(
                     color: isTop3
                         ? rankAccent
-                        : Colors.black.withValues(alpha: 0.70),
+                        : AppColors.ink.withValues(alpha: 0.70),
                     borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     boxShadow: const [
                       BoxShadow(
-                        color: Colors.black38,
+                        color: AppColors.ink38,
                         blurRadius: 4,
                         offset: Offset(0, 1),
                       ),
@@ -645,7 +645,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                      color: isTop3 ? Colors.black : Colors.white,
+                      color: isTop3 ? AppColors.ink : Colors.white,
                     ),
                   ),
                 ),

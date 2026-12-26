@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moko/core/constants/app_colors.dart';
 import 'package:moko/core/theme/app_metrics.dart';
 import 'package:moko/shared/widgets/bubble_decorations.dart';
 
@@ -216,7 +217,7 @@ void main() {
             )
             .first,
       );
-      expect(icon.color, dark ? Colors.black : Colors.white);
+      expect(icon.color, dark ? AppColors.ink : Colors.white);
       expect(tester.takeException(), isNull);
     }
   });

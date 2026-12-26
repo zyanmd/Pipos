@@ -214,9 +214,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       end: Alignment.bottomCenter,
                       stops: const [0.0, 0.20, 0.45, 0.72, 1.0],
                       colors: [
-                        Colors.black.withValues(alpha: 0.55),
+                        AppColors.ink.withValues(alpha: 0.55),
                         Colors.transparent,
-                        Colors.black.withValues(alpha: 0.45),
+                        AppColors.ink.withValues(alpha: 0.45),
                         AppColors.darkBackground.withValues(alpha: 0.92),
                         AppColors.darkBackground,
                       ],
@@ -239,7 +239,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     children: [
            // Carousel Teks (Slide Title & Subtitle)
                       SizedBox(
-                        height: 155,
+                        height: 176,
                         child: PageView.builder(
                           controller: _pageController,
                           itemCount: _slides.length,
@@ -262,7 +262,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                     height: 1.15,
                                     shadows: [
                                       Shadow(
-                                        color: Colors.black54,
+                                        color: AppColors.ink54,
                                         blurRadius: 8,
                                         offset: Offset(0, 4),
                                       ),
@@ -283,7 +283,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                       height: 1.35,
                                       shadows: const [
                                         Shadow(
-                                          color: Colors.black87,
+                                          color: AppColors.ink87,
                                           blurRadius: 10,
                                           offset: Offset(0, 2),
                                         ),
@@ -318,7 +318,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               boxShadow: isActive
                                   ? [
                                       BoxShadow(
-                                        color: Colors.white.withValues(alpha: 0.65),
+                                        color: AppColors.primary.withValues(alpha: 0.65),
                                         blurRadius: 8,
                                         spreadRadius: 1,
                                       ),
@@ -568,7 +568,7 @@ class _AnimePosterCard extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.50),
+            color: AppColors.ink.withValues(alpha: 0.50),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -584,7 +584,7 @@ class _AnimePosterCard extends StatelessWidget {
           frameBuilder: (ctx, child, frame, wasSync) {
             if (wasSync || frame != null) return child;
             return Container(
-              color: const Color(0xFF23232A),
+              color: AppColors.darkCard,
               alignment: Alignment.center,
               child: const Icon(
                 CupertinoIcons.play_rectangle,
@@ -609,7 +609,7 @@ class _AnimePosterCard extends StatelessWidget {
           colors: [
             poster.accentColor,
             AppColors.darkSurfaceRaised,
-            Colors.black,
+            AppColors.ink,
           ],
         ),
       ),

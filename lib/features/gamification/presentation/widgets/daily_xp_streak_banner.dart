@@ -12,6 +12,7 @@ import '../../../auth/presentation/login_screen.dart';
 import '../../data/gamification_repository.dart';
 import '../../data/models/leaderboard_user_model.dart';
 import '../leaderboard_screen.dart';
+import '../../../../shared/widgets/moko_dialogs.dart';
 
 /// Aksen XP (identik dengan LevelXpCard) untuk tema Moko Bubble.
 const Color _accent = AppColors.primary;
@@ -173,7 +174,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     showCupertinoDialog<void>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -220,7 +221,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.4,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  color: isDark ? Colors.white70 : AppColors.ink87,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -228,7 +229,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
           ),
         ),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Mantap!'),
@@ -359,7 +360,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.3,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
               const SizedBox(height: 3),
@@ -429,7 +430,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
         decoration: BoxDecoration(
           color: isDark
               ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.05),
+              : AppColors.ink.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           border: Border.all(
             color: _hairline(isDark),
@@ -450,7 +451,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
               ),
             ),
           ],
@@ -550,10 +551,10 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
     bool loading = false,
   }) {
     final enabled = onPressed != null && !loading;
-    final fill = isDark ? Colors.white : Colors.black;
-    final fg = accent ? Colors.white : (isDark ? Colors.black : Colors.white);
-    final sheen = accent || !isDark ? Colors.white : Colors.black;
-    final glow = accent ? _accent : Colors.black;
+    final fill = isDark ? Colors.white : AppColors.ink;
+    final fg = accent ? Colors.white : (isDark ? AppColors.ink : Colors.white);
+    final sheen = accent || !isDark ? Colors.white : AppColors.ink;
+    final glow = accent ? _accent : AppColors.ink;
 
     final content = Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -648,7 +649,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
       decoration: BoxDecoration(
         color: isDark
             ? Colors.white.withValues(alpha: 0.07)
-            : Colors.black.withValues(alpha: 0.045),
+            : AppColors.ink.withValues(alpha: 0.045),
         borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         border: Border.all(
           color: _hairline(isDark),
@@ -672,7 +673,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white70 : Colors.black87,
+                color: isDark ? Colors.white70 : AppColors.ink87,
               ),
             ),
           ),
@@ -689,10 +690,10 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
 
   static Color _hairline(bool isDark) => isDark
       ? Colors.white.withValues(alpha: 0.10)
-      : Colors.black.withValues(alpha: 0.07);
+      : AppColors.ink.withValues(alpha: 0.07);
 
   static Color _muted(bool isDark) =>
-      isDark ? Colors.white60 : Colors.black54;
+      isDark ? Colors.white60 : AppColors.ink54;
 }
 
 /// Circular day bubble yang rapi dan lega (tidak padat).
@@ -746,19 +747,19 @@ class _DayBubble extends StatelessWidget {
       border = _accent.withValues(alpha: 0.35);
       center = const Icon(CupertinoIcons.gift, size: 16, color: _accent);
     } else {
-      captionColor = isDark ? Colors.white54 : Colors.black45;
+      captionColor = isDark ? Colors.white54 : AppColors.ink45;
       bg = isDark
           ? Colors.white.withValues(alpha: 0.06)
-          : Colors.black.withValues(alpha: 0.04);
+          : AppColors.ink.withValues(alpha: 0.04);
       border = isDark
           ? Colors.white.withValues(alpha: 0.10)
-          : Colors.black.withValues(alpha: 0.08);
+          : AppColors.ink.withValues(alpha: 0.08);
       center = Text(
         '+$reward',
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: isDark ? Colors.white60 : Colors.black54,
+          color: isDark ? Colors.white60 : AppColors.ink54,
         ),
       );
     }
@@ -841,10 +842,10 @@ class _HeaderBubble extends StatelessWidget {
               : [
                   isDark
                       ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   isDark
                       ? Colors.white.withValues(alpha: 0.06)
-                      : Colors.black.withValues(alpha: 0.04),
+                      : AppColors.ink.withValues(alpha: 0.04),
                 ],
         ),
         boxShadow: highlighted
@@ -862,7 +863,7 @@ class _HeaderBubble extends StatelessWidget {
         size: 20,
         color: highlighted
             ? Colors.white
-            : (isDark ? Colors.white70 : Colors.black54),
+            : (isDark ? Colors.white70 : AppColors.ink54),
       ),
     );
   }

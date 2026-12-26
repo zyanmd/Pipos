@@ -196,7 +196,7 @@ class _GenreDetailScreenState extends State<GenreDetailScreen> {
                   : double.infinity,
             ),
             child: RefreshIndicator(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.primary : AppColors.amberDeep,
               edgeOffset: 112,
               onRefresh: _loadInitial,
               child: CustomScrollView(
@@ -242,7 +242,7 @@ class _GenreDetailScreenState extends State<GenreDetailScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),
@@ -267,7 +267,7 @@ class _GenreDetailScreenState extends State<GenreDetailScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: widget.isAnime
-                                ? (isDark ? Colors.white : Colors.black).withValues(alpha: 0.14)
+                                ? AppColors.primary.withValues(alpha: 0.14)
                                 : AppColors.primary.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
@@ -275,7 +275,7 @@ class _GenreDetailScreenState extends State<GenreDetailScreen> {
                             widget.isAnime ? 'Anime' : 'Komik',
                             style: TextStyle(
                               color: widget.isAnime
-                                  ? (isDark ? Colors.white : Colors.black)
+                                  ? (isDark ? Colors.white : AppColors.ink)
                                   : AppColors.primary,
                               fontSize: 11,
                               fontWeight: FontWeight.w700,

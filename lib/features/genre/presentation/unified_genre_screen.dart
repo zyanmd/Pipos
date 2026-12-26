@@ -272,7 +272,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                   : double.infinity,
             ),
             child: RefreshIndicator(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.primary : AppColors.amberDeep,
               edgeOffset: 112,
               onRefresh: _loadGenres,
               child: CustomScrollView(
@@ -318,7 +318,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),
@@ -357,7 +357,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),
@@ -376,7 +376,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                                 CupertinoIcons.play_circle_fill,
                                 size: 16,
                                 color: _selectedType == GenreType.anime
-                                    ? (isDark ? Colors.white : Colors.black)
+                                    ? (isDark ? Colors.white : AppColors.ink)
                                     : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                               ),
                               const SizedBox(width: 6),
@@ -386,7 +386,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: _selectedType == GenreType.anime
-                                      ? (isDark ? Colors.white : Colors.black87)
+                                      ? (isDark ? Colors.white : AppColors.ink87)
                                       : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                                 ),
                               ),
@@ -402,7 +402,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                                 CupertinoIcons.book_fill,
                                 size: 16,
                                 color: _selectedType == GenreType.comic
-                                    ? (isDark ? Colors.white : Colors.black)
+                                    ? (isDark ? Colors.white : AppColors.ink)
                                     : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                               ),
                               const SizedBox(width: 6),
@@ -412,7 +412,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: _selectedType == GenreType.comic
-                                      ? (isDark ? Colors.white : Colors.black87)
+                                      ? (isDark ? Colors.white : AppColors.ink87)
                                       : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                                 ),
                               ),
@@ -443,7 +443,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),
@@ -590,12 +590,12 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                                   border: Border.all(
                                     color: isDark
                                         ? Colors.white.withValues(alpha: 0.12)
-                                        : Colors.black.withValues(alpha: 0.08),
+                                        : AppColors.ink.withValues(alpha: 0.08),
                                     width: 1.0,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+                                      color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.04),
                                       blurRadius: 6,
                                       offset: const Offset(0, 2),
                                     ),

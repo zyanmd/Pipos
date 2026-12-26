@@ -127,7 +127,7 @@ class _ChatPreview extends StatelessWidget {
   }
 
   Widget _header() {
-    final fg = isDark ? Colors.white : Colors.black;
+    final fg = isDark ? Colors.white : AppColors.ink;
     return Container(
       color: isDark ? AppColors.chatChromeDark : AppColors.chatChromeLight,
       padding: EdgeInsets.only(
@@ -143,7 +143,7 @@ class _ChatPreview extends StatelessWidget {
           const CircleAvatar(
             radius: 17,
             backgroundColor: Color(0xFFE9E9EB),
-            child: Icon(CupertinoIcons.group, size: 18, color: Colors.black54),
+            child: Icon(CupertinoIcons.group, size: 18, color: AppColors.ink54),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -157,14 +157,14 @@ class _ChatPreview extends StatelessWidget {
                 ),
                 Text(
                   '1.284 anggota · 32 online',
-                  style: TextStyle(fontSize: 12, color: isDark ? Colors.white54 : Colors.black45),
+                  style: TextStyle(fontSize: 12, color: isDark ? Colors.white54 : AppColors.ink45),
                 ),
               ],
             ),
           ),
-          Icon(CupertinoIcons.search, size: 20, color: isDark ? Colors.white70 : Colors.black54),
+          Icon(CupertinoIcons.search, size: 20, color: isDark ? Colors.white70 : AppColors.ink54),
           const SizedBox(width: 16),
-          Icon(CupertinoIcons.ellipsis, size: 20, color: isDark ? Colors.white70 : Colors.black54),
+          Icon(CupertinoIcons.ellipsis, size: 20, color: isDark ? Colors.white70 : AppColors.ink54),
         ],
       ),
     );
@@ -184,7 +184,7 @@ class _ChatPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppColors.chatChromeDark : AppColors.chatChromeLight,
         border: Border(
-          bottom: BorderSide(color: isDark ? Colors.white10 : Colors.black12, width: 0.5),
+          bottom: BorderSide(color: isDark ? Colors.white10 : AppColors.ink12, width: 0.5),
         ),
       ),
       child: ListView.separated(
@@ -195,14 +195,14 @@ class _ChatPreview extends StatelessWidget {
         itemBuilder: (_, i) {
           final selected = i == 0;
           final fg = selected
-              ? (isDark ? Colors.black : Colors.white)
-              : (isDark ? Colors.white70 : Colors.black87);
+              ? (isDark ? AppColors.ink : Colors.white)
+              : (isDark ? Colors.white70 : AppColors.ink87);
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
             decoration: BoxDecoration(
               color: selected
-                  ? (isDark ? Colors.white : Colors.black)
-                  : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05)),
+                  ? (isDark ? Colors.white : AppColors.ink)
+                  : (isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05)),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Row(
@@ -227,7 +227,7 @@ class _ChatPreview extends StatelessWidget {
         margin: const EdgeInsets.only(top: 12, bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.07) : Colors.black.withValues(alpha: 0.055),
+          color: isDark ? Colors.white.withValues(alpha: 0.07) : AppColors.ink.withValues(alpha: 0.055),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
@@ -235,7 +235,7 @@ class _ChatPreview extends StatelessWidget {
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white70 : Colors.black54,
+            color: isDark ? Colors.white70 : AppColors.ink54,
           ),
         ),
       ),
@@ -276,7 +276,7 @@ class _ChatPreview extends StatelessWidget {
                 style: TextStyle(
                   fontSize: ChatBubbleStyle.authorSize,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
               const SizedBox(height: 3),
@@ -346,7 +346,7 @@ class _ChatPreview extends StatelessWidget {
               const CircleAvatar(
                 radius: 16,
                 backgroundColor: Color(0xFFE9E9EB),
-                child: Icon(CupertinoIcons.person_fill, size: 16, color: Colors.black45),
+                child: Icon(CupertinoIcons.person_fill, size: 16, color: AppColors.ink45),
               )
             else
               const SizedBox(width: 32),
@@ -375,7 +375,7 @@ class _ChatPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppColors.chatChromeDark : AppColors.chatChromeLight,
         border: Border(
-          top: BorderSide(color: isDark ? Colors.white10 : Colors.black12, width: 0.5),
+          top: BorderSide(color: isDark ? Colors.white10 : AppColors.ink12, width: 0.5),
         ),
       ),
       child: Row(
@@ -383,7 +383,7 @@ class _ChatPreview extends StatelessWidget {
           SizedBox(
             width: 40,
             height: 40,
-            child: Icon(CupertinoIcons.paperclip, size: 22, color: isDark ? Colors.white70 : Colors.black54),
+            child: Icon(CupertinoIcons.paperclip, size: 22, color: isDark ? Colors.white70 : AppColors.ink54),
           ),
           Expanded(
             child: Container(
@@ -396,7 +396,7 @@ class _ChatPreview extends StatelessWidget {
               ),
               child: Text(
                 'Pesan',
-                style: TextStyle(fontSize: 15, color: isDark ? Colors.white30 : Colors.black38),
+                style: TextStyle(fontSize: 15, color: isDark ? Colors.white30 : AppColors.ink38),
               ),
             ),
           ),
@@ -405,10 +405,10 @@ class _ChatPreview extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? Colors.white : AppColors.ink,
               shape: BoxShape.circle,
             ),
-            child: Icon(CupertinoIcons.arrow_up, size: 20, color: isDark ? Colors.black : Colors.white),
+            child: Icon(CupertinoIcons.arrow_up, size: 20, color: isDark ? AppColors.ink : Colors.white),
           ),
         ],
       ),

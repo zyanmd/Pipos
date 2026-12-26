@@ -65,12 +65,12 @@ class UniversalNotificationButton extends StatelessWidget {
                         color: borderColor ??
                             (isDark
                                 ? Colors.white.withValues(alpha: 0.14)
-                                : Colors.black.withValues(alpha: 0.08)),
+                                : AppColors.ink.withValues(alpha: 0.08)),
                         width: AppMetrics.borderWidth,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(
+                          color: AppColors.ink.withValues(
                             alpha: isDark ? 0.28 : 0.06,
                           ),
                           blurRadius: 10,
@@ -84,7 +84,7 @@ class UniversalNotificationButton extends StatelessWidget {
                             ? CupertinoIcons.bell_fill
                             : CupertinoIcons.bell,
                         size: AppMetrics.iconSize,
-                        color: iconColor ?? (isDark ? Colors.white : Colors.black),
+                        color: iconColor ?? (isDark ? Colors.white : AppColors.ink),
                       ),
                     ),
                   ),
@@ -102,7 +102,7 @@ class UniversalNotificationButton extends StatelessWidget {
                           minHeight: 20,
                         ),
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                           borderRadius: BorderRadius.circular(
                             AppMetrics.pillRadius,
                           ),
@@ -114,7 +114,7 @@ class UniversalNotificationButton extends StatelessWidget {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.28),
+                              color: AppColors.ink.withValues(alpha: 0.28),
                               blurRadius: 6,
                               offset: const Offset(0, 2),
                             ),
@@ -124,7 +124,7 @@ class UniversalNotificationButton extends StatelessWidget {
                           child: Text(
                             totalUnread > 99 ? '99+' : '$totalUnread',
                             style: TextStyle(
-                              color: isDark ? Colors.black : Colors.white,
+                              color: isDark ? AppColors.ink : Colors.white,
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
                               height: 1.0,

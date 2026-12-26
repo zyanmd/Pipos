@@ -190,7 +190,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
     final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
     final borderSide = BorderSide(
-      color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
+      color: isDark ? Colors.white.withValues(alpha: 0.12) : AppColors.ink.withValues(alpha: 0.08),
       width: AppMetrics.borderWidth,
     );
 
@@ -224,12 +224,12 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                 child: TabBar(
                   controller: _tabController,
                   indicator: BoxDecoration(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                   indicatorSize: TabBarIndicatorSize.tab,
                   dividerColor: Colors.transparent,
-                  labelColor: isDark ? Colors.black : Colors.white,
+                  labelColor: isDark ? AppColors.ink : Colors.white,
                   unselectedLabelColor: textMuted,
                   labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                   unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
@@ -656,7 +656,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
               decoration: BoxDecoration(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.05)
-                    : Colors.black.withValues(alpha: 0.04),
+                    : AppColors.ink.withValues(alpha: 0.04),
                 shape: BoxShape.circle,
               ),
               child: Icon(

@@ -94,7 +94,7 @@ class AdMobService {
         mainBackgroundColor: bgColor,
         cornerRadius: 14.0,
         callToActionTextStyle: NativeTemplateTextStyle(
-          textColor: Colors.white,
+          textColor: AppColors.onPrimary,
           backgroundColor: AppColors.primary,
           style: NativeTemplateFontStyle.bold,
           size: 14.0,

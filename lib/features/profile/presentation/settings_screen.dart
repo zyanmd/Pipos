@@ -26,6 +26,7 @@ import 'privacy_policy_screen.dart';
 import '../../../core/services/onesignal_service.dart';
 import '../../../core/services/auto_rotate_service.dart';
 import '../../announcement/presentation/app_features_screen.dart';
+import '../../../shared/widgets/moko_dialogs.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -65,7 +66,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             fontSize: 18,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.3,
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? Colors.white : AppColors.ink,
           ),
         ),
       ),
@@ -99,12 +100,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: isDark ? AppColors.darkCard : Colors.white,
                       borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
-                        color: isDark ? AppColors.darkBorder : Colors.black.withValues(alpha: 0.06),
+                        color: isDark ? AppColors.darkBorder : AppColors.ink.withValues(alpha: 0.06),
                         width: 0.6,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+                          color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.04),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -131,7 +132,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: -0.3,
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -142,7 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 style: GoogleFonts.inter(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
-                                  color: isDark ? Colors.white60 : Colors.black54,
+                                  color: isDark ? Colors.white60 : AppColors.ink54,
                                 ),
                               ),
                             ],
@@ -151,7 +152,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Icon(
                           CupertinoIcons.chevron_right,
                           size: 16,
-                          color: isDark ? Colors.white38 : Colors.black38,
+                          color: isDark ? Colors.white38 : AppColors.ink38,
                         ),
                       ],
                     ),
@@ -303,13 +304,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         return Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                            color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                           ),
                           child: Text(
                             AppUpdateService.currentVersion,
                             style: TextStyle(
-                              color: isDark ? Colors.white70 : Colors.black87,
+                              color: isDark ? Colors.white70 : AppColors.ink87,
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -326,7 +327,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'Beri Dukungan (Donasi)',
                     subtitle: 'Dukung server MOKO via Sociabuzz @zanegg',
                     isDark: isDark,
-                    trailing: const Icon(Icons.open_in_new_rounded, size: 16),
+                    trailing: const Icon(CupertinoIcons.arrow_up_right_square, size: 16),
                     onTap: () => DonationService.openDonation(context),
                   ),
                   _buildDivider(isDark),
@@ -402,7 +403,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                    color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05),
+                    color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   ),
                   child: Text(
@@ -410,7 +411,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white38 : Colors.black38,
+                      color: isDark ? Colors.white38 : AppColors.ink38,
                       letterSpacing: 0.2,
                     ),
                   ),
@@ -439,12 +440,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         color: isDark ? AppColors.darkCard : Colors.white,
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder : Colors.black.withValues(alpha: 0.06),
+          color: isDark ? AppColors.darkBorder : AppColors.ink.withValues(alpha: 0.06),
           width: 0.6,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+            color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -495,7 +496,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: titleColor ?? (isDark ? Colors.white : Colors.black),
+            color: titleColor ?? (isDark ? Colors.white : AppColors.ink),
             letterSpacing: -0.2,
           ),
         ),
@@ -512,7 +513,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Icon(
               CupertinoIcons.chevron_right,
               size: 16,
-              color: isDark ? Colors.white30 : Colors.black26,
+              color: isDark ? Colors.white30 : AppColors.ink26,
             ),
       ),
     );
@@ -523,7 +524,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       height: 1,
       thickness: 0.5,
       indent: 62,
-      color: isDark ? AppColors.darkBorder : Colors.black.withValues(alpha: 0.06),
+      color: isDark ? AppColors.darkBorder : AppColors.ink.withValues(alpha: 0.06),
     );
   }
 
@@ -545,16 +546,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _confirmLogout(BuildContext context, bool isDark) {
     showCupertinoDialog(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: const Text('Keluar Akun'),
         content: const Text('Apakah Anda yakin ingin keluar dari akun Anda?'),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDefaultAction: true,
             child: const Text('Batal'),
             onPressed: () => Navigator.pop(ctx),
           ),
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDestructiveAction: true,
             child: const Text('Keluar'),
             onPressed: () {
@@ -571,7 +572,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _confirmUninstallWindows(BuildContext context) {
     showCupertinoDialog(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: const Text('Uninstall Moko'),
         content: const Padding(
           padding: EdgeInsets.only(top: 8),
@@ -580,12 +581,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDefaultAction: true,
             child: const Text('Batal'),
             onPressed: () => Navigator.pop(ctx),
           ),
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDestructiveAction: true,
             child: const Text('Uninstall'),
             onPressed: () async {
@@ -648,7 +649,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.14)
-                  : Colors.black.withValues(alpha: 0.08),
+                  : AppColors.ink.withValues(alpha: 0.08),
               width: AppMetrics.borderWidth,
             ),
           ),
@@ -683,14 +684,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.15)
-                            : Colors.black.withValues(alpha: 0.1),
+                            : AppColors.ink.withValues(alpha: 0.1),
                       ),
                     ),
                     child: Icon(
                       m.icon,
                       color: m == ThemeModeOption.dark
                           ? Colors.white
-                          : (isDark ? Colors.white : Colors.black),
+                          : (isDark ? Colors.white : AppColors.ink),
                       size: 18,
                     ),
                   ),
@@ -702,8 +703,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   trailing: t.mode == m
-                      ? Icon(Icons.check_circle_rounded,
-                          color: isDark ? Colors.white : Colors.black,)
+                      ? Icon(CupertinoIcons.checkmark_circle_fill,
+                          color: isDark ? Colors.white : AppColors.ink,)
                       : null,
                   onTap: () {
                     t.setMode(m);

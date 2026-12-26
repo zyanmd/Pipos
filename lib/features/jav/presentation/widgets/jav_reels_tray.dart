@@ -153,7 +153,7 @@ cacheExtent: 400,
                               borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+                                  color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.12),
                                   blurRadius: 8,
                                   offset: const Offset(0, 3),
                                 ),
@@ -186,8 +186,8 @@ cacheExtent: 400,
                                           end: Alignment.bottomCenter,
                                           colors: [
                                             Colors.transparent,
-                                            Colors.black.withValues(alpha: 0.15),
-                                            Colors.black.withValues(alpha: 0.85),
+                                            AppColors.ink.withValues(alpha: 0.15),
+                                            AppColors.ink.withValues(alpha: 0.85),
                                           ],
                                           stops: const [0.35, 0.6, 1.0],
                                         ),
@@ -226,7 +226,7 @@ cacheExtent: 400,
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: Colors.black.withValues(alpha: 0.65),
+                                          color: AppColors.ink.withValues(alpha: 0.65),
                                           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                         ),
                                         child: Text(
@@ -255,7 +255,7 @@ cacheExtent: 400,
                                         fontWeight: FontWeight.bold,
                                         height: 1.2,
                                         shadows: [
-                                          Shadow(color: Colors.black, blurRadius: 4),
+                                          Shadow(color: AppColors.ink, blurRadius: 4),
                                         ],
                                       ),
                                     ),

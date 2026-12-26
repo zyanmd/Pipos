@@ -180,7 +180,7 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
                       border: Border.all(
                         color: isDark
                             ? AppColors.primary.withValues(alpha: 0.18)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: AppMetrics.borderWidth,
                       ),
                       boxShadow: isDark
@@ -306,7 +306,7 @@ class _ThemeToggleBubble extends StatelessWidget {
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.14)
-                : Colors.black.withValues(alpha: 0.08),
+                : AppColors.ink.withValues(alpha: 0.08),
             width: AppMetrics.borderWidth,
           ),
           boxShadow:
@@ -387,7 +387,7 @@ class _BottomNavItem extends StatelessWidget {
                   size: 26,
                   color: active
                       ? (isDark ? AppColors.primary : AppColors.amberDeep)
-                      : (isDark ? Colors.white54 : Colors.black45),
+                      : (isDark ? Colors.white54 : AppColors.ink45),
                 ),
               ),
             ),

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_metrics.dart';
 import '../../../core/services/adult_content_service.dart';
 import '../data/models/yurinime_model.dart';
 import '../data/yurinime_repository.dart';
@@ -192,6 +193,11 @@ class _YurinimeSearchScreenState extends State<YurinimeSearchScreen> {
                   child: CupertinoSearchTextField(
                     controller: _controller,
                     placeholder: 'Cari judul hentai... (min. 2 huruf)',
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+                    backgroundColor:
+                        isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt,
+                    placeholderStyle: TextStyle(fontSize: 15, color: textMuted),
+                    style: TextStyle(fontSize: 15, color: textPrimary),
                     onChanged: _onQueryChanged,
                     onSubmitted: (q) {
                       if (q.trim().length >= 2) {

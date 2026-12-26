@@ -15,6 +15,7 @@ import '../data/pojokmanga_repository.dart';
 import 'pojokmanga_browse_screen.dart';
 import 'pojokmanga_reader_screen.dart';
 import 'widgets/pojokmanga_card.dart';
+import '../../../shared/widgets/moko_dialogs.dart';
 
 /// Detail komik — selaras dengan detail komik biasa: backdrop blur
 /// parallax, poster squircle + kapsul genre, CTA baca, kartu statistik,
@@ -195,8 +196,8 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  Colors.black.withValues(alpha: 0.35),
-                                  Colors.black.withValues(alpha: 0.60),
+                                  AppColors.ink.withValues(alpha: 0.35),
+                                  AppColors.ink.withValues(alpha: 0.60),
                                   (isDark ? AppColors.darkBackground : AppColors.lightBackground)
                                       .withValues(alpha: 0.95),
                                   isDark ? AppColors.darkBackground : AppColors.lightBackground,
@@ -235,12 +236,12 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.20)
-                                : Colors.black.withValues(alpha: 0.10),
+                                : AppColors.ink.withValues(alpha: 0.10),
                             width: 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
+                              color: AppColors.ink.withValues(alpha: isDark ? 0.45 : 0.16),
                               blurRadius: 8,
                               offset: const Offset(0, 8),
                             ),
@@ -255,7 +256,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                                 )
                               : Container(
                                   color: isDark ? AppColors.darkCard : Colors.white12,
-                                  child: const Icon(Icons.book_rounded, color: Colors.white38),
+                                  child: const Icon(CupertinoIcons.book_fill, color: Colors.white38),
                                 ),
                         ),
                       ),
@@ -295,14 +296,14 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                                       border: Border.all(
                                         color: isDark
                                             ? Colors.white.withValues(alpha: 0.14)
-                                            : Colors.black.withValues(alpha: 0.08),
+                                            : AppColors.ink.withValues(alpha: 0.08),
                                         width: 1.0,
                                       ),
                                     ),
                                     child: Text(
                                       g.name,
                                       style: TextStyle(
-                                        color: isDark ? Colors.white : Colors.black,
+                                        color: isDark ? Colors.white : AppColors.ink,
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -416,7 +417,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         side: BorderSide(
-                          color: isDark ? Colors.white70 : Colors.black54,
+                          color: isDark ? Colors.white70 : AppColors.ink54,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
@@ -430,7 +431,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: isDark ? Colors.white : AppColors.ink87,
                         ),
                       ),
                     ),
@@ -451,7 +452,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                        color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                         blurRadius: 10,
                         offset: const Offset(0, 3),
                       ),
@@ -479,7 +480,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                                 d.status.toLowerCase().contains('completed') ||
                                 d.status.toLowerCase().contains('finished'))
                             ? AppColors.primary
-                            : (isDark ? Colors.white : Colors.black),
+                            : (isDark ? Colors.white : AppColors.ink),
                         isDark: isDark,
                       ),
                       _buildVerticalHairline(isDark),
@@ -509,7 +510,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                          color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -533,7 +534,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                        color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                         blurRadius: 10,
                         offset: const Offset(0, 3),
                       ),
@@ -623,7 +624,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                           decoration: BoxDecoration(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.08)
-                                : Colors.black.withValues(alpha: 0.05),
+                                : AppColors.ink.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Text(
@@ -653,7 +654,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                        color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
@@ -687,7 +688,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                                   indent: 68,
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.08)
-                                      : Colors.black.withValues(alpha: 0.06),
+                                      : AppColors.ink.withValues(alpha: 0.06),
                                 ),
                                 itemBuilder: (ctx, i) {
                                   final ch = visibleChapters[i];
@@ -796,12 +797,12 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
           decoration: BoxDecoration(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.05),
+                : AppColors.ink.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.black.withValues(alpha: 0.08),
+                  : AppColors.ink.withValues(alpha: 0.08),
               width: 0.8,
             ),
           ),
@@ -811,7 +812,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
               Icon(
                 CupertinoIcons.arrow_up_arrow_down,
                 size: 14,
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
               ),
               const SizedBox(width: 5),
               Text(
@@ -842,14 +843,14 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
       context: context,
       builder: (BuildContext ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
-        return CupertinoActionSheet(
+        return MokoActionSheet(
           title: const Text(
             'Urutkan Chapter',
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
           message: const Text('Pilih urutan daftar chapter'),
-          actions: <CupertinoActionSheetAction>[
-            CupertinoActionSheetAction(
+          actions: <MokoActionSheetAction>[
+            MokoActionSheetAction(
               isDefaultAction: _newestFirst,
               onPressed: () {
                 Navigator.pop(ctx);
@@ -865,20 +866,20 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (_newestFirst) ...[
-                    Icon(CupertinoIcons.checkmark_alt, size: 18, color: isDark ? Colors.white : Colors.black),
+                    Icon(CupertinoIcons.checkmark_alt, size: 18, color: isDark ? Colors.white : AppColors.ink),
                     const SizedBox(width: 8),
                   ],
                   Text(
                     'Terbaru ke Terlama',
                     style: TextStyle(
                       fontWeight: _newestFirst ? FontWeight.w700 : FontWeight.w500,
-                      color: _newestFirst ? (isDark ? Colors.white : Colors.black) : null,
+                      color: _newestFirst ? (isDark ? Colors.white : AppColors.ink) : null,
                     ),
                   ),
                 ],
               ),
             ),
-            CupertinoActionSheetAction(
+            MokoActionSheetAction(
               isDefaultAction: !_newestFirst,
               onPressed: () {
                 Navigator.pop(ctx);
@@ -894,21 +895,21 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (!_newestFirst) ...[
-                    Icon(CupertinoIcons.checkmark_alt, size: 18, color: isDark ? Colors.white : Colors.black),
+                    Icon(CupertinoIcons.checkmark_alt, size: 18, color: isDark ? Colors.white : AppColors.ink),
                     const SizedBox(width: 8),
                   ],
                   Text(
                     'Terlama ke Terbaru',
                     style: TextStyle(
                       fontWeight: !_newestFirst ? FontWeight.w700 : FontWeight.w500,
-                      color: !_newestFirst ? (isDark ? Colors.white : Colors.black) : null,
+                      color: !_newestFirst ? (isDark ? Colors.white : AppColors.ink) : null,
                     ),
                   ),
                 ],
               ),
             ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: MokoActionSheetAction(
             isDestructiveAction: false,
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Batal'),
@@ -935,12 +936,12 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
       decoration: BoxDecoration(
         color: isDark
             ? Colors.white.withValues(alpha: 0.02)
-            : Colors.black.withValues(alpha: 0.015),
+            : AppColors.ink.withValues(alpha: 0.015),
         border: Border(
           top: BorderSide(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.05),
+                : AppColors.ink.withValues(alpha: 0.05),
             width: 0.8,
           ),
         ),
@@ -967,24 +968,24 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
-                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                      color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
-                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.3),
+                        color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.3),
                         width: 0.8,
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(CupertinoIcons.arrow_down_circle_fill, size: 14, color: isDark ? Colors.white : Colors.black),
+                        Icon(CupertinoIcons.arrow_down_circle_fill, size: 14, color: isDark ? Colors.white : AppColors.ink),
                         const SizedBox(width: 6),
                         Text(
                           'Muat $nextBatch Lagi',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       ],
@@ -1003,12 +1004,12 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.06)
-                          : Colors.black.withValues(alpha: 0.04),
+                          : AppColors.ink.withValues(alpha: 0.04),
                       borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 0.8,
                       ),
                     ),
@@ -1070,7 +1071,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
     return Container(
       width: 0.5,
       height: 30,
-      color: isDark ? Colors.white12 : Colors.black12,
+      color: isDark ? Colors.white12 : AppColors.ink12,
     );
   }
 
@@ -1123,7 +1124,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
             height: 1,
             thickness: 0.5,
             indent: 44,
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+            color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
           ),
       ],
     );
@@ -1234,12 +1235,12 @@ class _PojokChapterTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.05),
+                      : AppColors.ink.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   border: Border.all(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.14)
-                        : Colors.black.withValues(alpha: 0.10),
+                        : AppColors.ink.withValues(alpha: 0.10),
                     width: 0.8,
                   ),
                 ),
@@ -1248,7 +1249,7 @@ class _PojokChapterTile extends StatelessWidget {
                     chNum,
                     maxLines: 1,
                     style: TextStyle(
-                      color: isDark ? Colors.white : Colors.black,
+                      color: isDark ? Colors.white : AppColors.ink,
                       fontSize: chNum.length >= 4 ? 11 : (chNum.length >= 3 ? 13 : 16),
                       fontWeight: FontWeight.w700,
                     ),
@@ -1295,13 +1296,13 @@ class _PojokChapterTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.10)
-                      : Colors.black.withValues(alpha: 0.06),
+                      : AppColors.ink.withValues(alpha: 0.06),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   CupertinoIcons.book_fill,
                   size: 12.5,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
             ],
@@ -1366,7 +1367,7 @@ class _ExpandableTextState extends State<_ExpandableText> {
               Text(
                 _expanded ? 'Sembunyikan' : 'Selengkapnya',
                 style: TextStyle(
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1375,7 +1376,7 @@ class _ExpandableTextState extends State<_ExpandableText> {
               Icon(
                 _expanded ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down,
                 size: 12,
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
               ),
             ],
           ),

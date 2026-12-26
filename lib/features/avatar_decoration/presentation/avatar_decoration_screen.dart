@@ -401,7 +401,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
         color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
         borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
+          color: isDark ? Colors.white.withValues(alpha: 0.12) : AppColors.ink.withValues(alpha: 0.08),
           width: AppMetrics.borderWidth,
         ),
         boxShadow: isDark ? AppMetrics.softShadow : AppMetrics.lightSoftShadow,
@@ -564,12 +564,12 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: isSelected
-                ? (isDark ? Colors.white : Colors.black)
+                ? AppColors.primary
                 : (isDark ? AppColors.darkSurface : Colors.white),
             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             border: Border.all(
               color: isSelected
-                  ? (isDark ? Colors.white : Colors.black)
+                  ? (isDark ? Colors.white : AppColors.ink)
                   : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
               width: AppMetrics.borderWidth,
             ),
@@ -581,7 +581,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                 fontSize: AppMetrics.compactFontSize,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 color: isSelected
-                    ? (isDark ? Colors.black : Colors.white)
+                    ? AppColors.onPrimary
                     : (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary),
               ),
             ),
@@ -600,6 +600,12 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
           controller: _searchController,
           placeholder: 'Cari nama bingkai...',
           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+          backgroundColor:
+              isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceAlt,
+          placeholderStyle: TextStyle(
+            fontSize: 15,
+            color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+          ),
           style: TextStyle(
             fontSize: 15,
             color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
@@ -629,7 +635,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(CupertinoIcons.wifi_slash, size: 42, color: isDark ? Colors.white38 : Colors.black38),
+            Icon(CupertinoIcons.wifi_slash, size: 42, color: isDark ? Colors.white38 : AppColors.ink38),
             const SizedBox(height: 10),
             Text(
               _error!,
@@ -653,7 +659,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(CupertinoIcons.sparkles, size: 46, color: isDark ? Colors.white24 : Colors.black26),
+            Icon(CupertinoIcons.sparkles, size: 46, color: isDark ? Colors.white24 : AppColors.ink26),
             const SizedBox(height: 12),
             Text(
               'Tidak ada bingkai ditemukan',
@@ -704,15 +710,15 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                       borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isSelected
-                            ? (isDark ? Colors.white : Colors.black)
+                            ? (isDark ? Colors.white : AppColors.ink)
                             : (isEquipped
                                 ? AppColors.primary
-                                : (isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08))),
+                                : (isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.08))),
                         width: isSelected ? 2.0 : AppMetrics.borderWidth,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: isSelected ? 0.18 : 0.04),
+                          color: AppColors.ink.withValues(alpha: isSelected ? 0.18 : 0.04),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -741,7 +747,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                                     child: Icon(
                                       CupertinoIcons.person_fill,
                                       size: 26,
-                                      color: isDark ? Colors.white24 : Colors.black26,
+                                      color: isDark ? Colors.white24 : AppColors.ink26,
                                     ),
                                   ),
                                   SmoothAvatarDecoration(
@@ -798,7 +804,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                               decoration: BoxDecoration(
-                                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                                color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                               ),
                               child: Text(
@@ -806,7 +812,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                                 style: TextStyle(
                                   fontSize: 9,
                                   fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                 ),
                               ),
                             ),
@@ -862,7 +868,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white70 : Colors.black87,
+                      color: isDark ? Colors.white70 : AppColors.ink87,
                     ),
                   ),
                 ),

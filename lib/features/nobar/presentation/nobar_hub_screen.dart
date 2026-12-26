@@ -19,6 +19,7 @@ import '../../chat/presentation/chat_screen.dart';
 import '../data/models/nobar_model.dart';
 import '../data/nobar_repository.dart';
 import 'nobar_room_screen.dart';
+import '../../../shared/widgets/moko_dialogs.dart';
 
 class NobarHubScreen extends StatefulWidget {
   final bool isEmbedded;
@@ -165,14 +166,14 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
   void _showErrorDialog(String message) {
     showCupertinoDialog(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: const Text('Info Nobar'),
         content: Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(message),
         ),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('Mengerti'),
@@ -208,7 +209,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
       groupValue: _activeTab,
       backgroundColor: isDark
           ? Colors.white.withValues(alpha: 0.10)
-          : Colors.black.withValues(alpha: 0.06),
+          : AppColors.ink.withValues(alpha: 0.06),
       thumbColor: isDark ? AppColors.darkSurfaceAlt : Colors.white,
       padding: const EdgeInsets.all(3),
       children: {
@@ -221,8 +222,8 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                 CupertinoIcons.play_circle_fill,
                 size: 14,
                 color: _activeTab == 0
-                    ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? Colors.white54 : Colors.black45),
+                    ? (isDark ? Colors.white : AppColors.ink)
+                    : (isDark ? Colors.white54 : AppColors.ink45),
               ),
               const SizedBox(width: 6),
               Text(
@@ -231,8 +232,8 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                   fontSize: 13,
                   fontWeight: _activeTab == 0 ? FontWeight.w700 : FontWeight.w500,
                   color: _activeTab == 0
-                      ? (isDark ? Colors.white : Colors.black)
-                      : (isDark ? Colors.white54 : Colors.black45),
+                      ? (isDark ? Colors.white : AppColors.ink)
+                      : (isDark ? Colors.white54 : AppColors.ink45),
                 ),
               ),
             ],
@@ -247,8 +248,8 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                 CupertinoIcons.lock_fill,
                 size: 14,
                 color: _activeTab == 1
-                    ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? Colors.white54 : Colors.black45),
+                    ? (isDark ? Colors.white : AppColors.ink)
+                    : (isDark ? Colors.white54 : AppColors.ink45),
               ),
               const SizedBox(width: 6),
               Text(
@@ -257,8 +258,8 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                   fontSize: 13,
                   fontWeight: _activeTab == 1 ? FontWeight.w700 : FontWeight.w500,
                   color: _activeTab == 1
-                      ? (isDark ? Colors.white : Colors.black)
-                      : (isDark ? Colors.white54 : Colors.black45),
+                      ? (isDark ? Colors.white : AppColors.ink)
+                      : (isDark ? Colors.white54 : AppColors.ink45),
                 ),
               ),
             ],
@@ -273,8 +274,8 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                 CupertinoIcons.chat_bubble_2_fill,
                 size: 14,
                 color: _activeTab == 2
-                    ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? Colors.white54 : Colors.black45),
+                    ? (isDark ? Colors.white : AppColors.ink)
+                    : (isDark ? Colors.white54 : AppColors.ink45),
               ),
               const SizedBox(width: 6),
               Text(
@@ -283,8 +284,8 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                   fontSize: 13,
                   fontWeight: _activeTab == 2 ? FontWeight.w700 : FontWeight.w500,
                   color: _activeTab == 2
-                      ? (isDark ? Colors.white : Colors.black)
-                      : (isDark ? Colors.white54 : Colors.black45),
+                      ? (isDark ? Colors.white : AppColors.ink)
+                      : (isDark ? Colors.white54 : AppColors.ink45),
                 ),
               ),
             ],
@@ -335,12 +336,12 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.14)
-                                : Colors.black.withValues(alpha: 0.08),
+                                : AppColors.ink.withValues(alpha: 0.08),
                             width: 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                              color: AppColors.ink.withValues(alpha: isDark ? 0.28 : 0.06),
                               blurRadius: 10,
                               offset: const Offset(0, 3),
                             ),
@@ -377,7 +378,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                               border: Border.all(
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.14)
-                                    : Colors.black.withValues(alpha: 0.08),
+                                    : AppColors.ink.withValues(alpha: 0.08),
                                 width: 1.0,
                               ),
                             ),
@@ -386,14 +387,14 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                               children: [
                                 Icon(
                                   CupertinoIcons.arrow_up_left_arrow_down_right,
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                   size: 16,
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Layar Penuh',
                                   style: TextStyle(
-                                    color: isDark ? Colors.white : Colors.black,
+                                    color: isDark ? Colors.white : AppColors.ink,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -493,7 +494,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                 color: isDark ? AppColors.darkCard : AppColors.lightCard,
                 borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                 border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+                  color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
                   width: 0.8,
                 ),
               ),
@@ -525,7 +526,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       height: 1.45,
-                      color: isDark ? Colors.white60 : Colors.black54,
+                      color: isDark ? Colors.white60 : AppColors.ink54,
                     ),
                   ),
                   const SizedBox(height: 22),
@@ -581,12 +582,12 @@ cacheExtent: 400,
         color: isDark ? AppColors.darkCard : AppColors.lightCard,
         borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.09) : Colors.black.withValues(alpha: 0.06),
+          color: isDark ? Colors.white.withValues(alpha: 0.09) : AppColors.ink.withValues(alpha: 0.06),
           width: 0.8,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
+            color: AppColors.ink.withValues(alpha: isDark ? 0.25 : 0.05),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -608,7 +609,7 @@ cacheExtent: 400,
                   child: Container(
                     width: 78,
                     height: 110,
-                    color: isDark ? Colors.white10 : Colors.black12,
+                    color: isDark ? Colors.white10 : AppColors.ink12,
                     child: room.animePoster.isNotEmpty
                         ? Image.network(
                             room.animePoster,
@@ -654,7 +655,7 @@ cacheExtent: 400,
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                              color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
                               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             ),
                             child: Row(
@@ -685,7 +686,7 @@ cacheExtent: 400,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 13,
-                          color: isDark ? Colors.white60 : Colors.black54,
+                          color: isDark ? Colors.white60 : AppColors.ink54,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -705,7 +706,7 @@ cacheExtent: 400,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: isDark ? Colors.white70 : Colors.black87,
+                                color: isDark ? Colors.white70 : AppColors.ink87,
                               ),
                             ),
                           ),
@@ -777,7 +778,7 @@ cacheExtent: 400,
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.35,
-                      color: isDark ? Colors.white60 : Colors.black54,
+                      color: isDark ? Colors.white60 : AppColors.ink54,
                     ),
                   ),
                 ],
@@ -794,7 +795,7 @@ cacheExtent: 400,
             fontSize: 11,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.8,
-            color: isDark ? Colors.white54 : Colors.black45,
+            color: isDark ? Colors.white54 : AppColors.ink45,
           ),
         ),
         const SizedBox(height: 8),
@@ -819,7 +820,7 @@ cacheExtent: 400,
             fontSize: 11,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.8,
-            color: isDark ? Colors.white54 : Colors.black45,
+            color: isDark ? Colors.white54 : AppColors.ink45,
           ),
         ),
         const SizedBox(height: 8),
@@ -1163,14 +1164,14 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
   void _showError(String msg) {
     showCupertinoDialog(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: const Text('Perhatian'),
         content: Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(msg),
         ),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('OK'),
@@ -1383,7 +1384,7 @@ cacheExtent: 400,
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.04),
+                        color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       ),
                       child: TextField(

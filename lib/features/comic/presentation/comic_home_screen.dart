@@ -25,6 +25,7 @@ import '../../../shared/widgets/ad_banner_widget.dart';
 import '../../notifications/presentation/widgets/universal_notification_button.dart';
 import '../../announcement/presentation/widgets/announcement_banner.dart';
 import '../../gamification/presentation/widgets/daily_xp_streak_banner.dart';
+import '../../../shared/widgets/moko_dialogs.dart';
 
 class ComicHomeScreen extends StatefulWidget {
   const ComicHomeScreen({super.key});
@@ -269,10 +270,10 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
     HapticFeedback.selectionClick();
     showCupertinoModalPopup(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
+      builder: (ctx) => MokoActionSheet(
         title: const Text('Pilih Status Komik'),
         actions: [
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             isDefaultAction: _selectedStatus == null,
             onPressed: () {
               Navigator.pop(ctx);
@@ -280,7 +281,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
             },
             child: const Text('Semua Status'),
           ),
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             isDefaultAction: _selectedStatus == 'ongoing',
             onPressed: () {
               Navigator.pop(ctx);
@@ -288,7 +289,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
             },
             child: const Text('Ongoing (Berjalan)'),
           ),
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             isDefaultAction: _selectedStatus == 'end',
             onPressed: () {
               Navigator.pop(ctx);
@@ -297,7 +298,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
             child: const Text('Tamat (Completed)'),
           ),
         ],
-        cancelButton: CupertinoActionSheetAction(
+        cancelButton: MokoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
           child: const Text('Batal'),
         ),
@@ -310,10 +311,10 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
     HapticFeedback.selectionClick();
     showCupertinoModalPopup(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
+      builder: (ctx) => MokoActionSheet(
         title: const Text('Urutkan Komik'),
         actions: [
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             isDefaultAction: _selectedOrderby == 'modified',
             onPressed: () {
               Navigator.pop(ctx);
@@ -321,7 +322,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
             },
             child: const Text('Terupdate (Modified)'),
           ),
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             isDefaultAction: _selectedOrderby == 'date',
             onPressed: () {
               Navigator.pop(ctx);
@@ -330,7 +331,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
             child: const Text('Terbaru Rilis (Date)'),
           ),
         ],
-        cancelButton: CupertinoActionSheetAction(
+        cancelButton: MokoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
           child: const Text('Batal'),
         ),
@@ -349,7 +350,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.6),
+      barrierColor: AppColors.ink.withValues(alpha: 0.6),
       builder: (ctx) => _GenrePickerModal(
         isDark: isDark,
         genres: genresToDisplay,
@@ -387,7 +388,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.15)
-                  : Colors.black.withValues(alpha: 0.08),
+                  : AppColors.ink.withValues(alpha: 0.08),
               width: 1.0,
             ),
             child: Center(
@@ -449,7 +450,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                   : double.infinity,
             ),
             child: RefreshIndicator(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.primary : AppColors.amberDeep,
               onRefresh: _load,
               child: CustomScrollView(
             controller: _scrollController,
@@ -482,7 +483,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.14)
-                          : Colors.black.withValues(alpha: 0.08),
+                          : AppColors.ink.withValues(alpha: 0.08),
                       width: 1.0,
                     ),
                     child: Row(
@@ -639,7 +640,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                           Icon(
                             CupertinoIcons.chevron_right,
                             size: 16,
-                            color: isDark ? Colors.white38 : Colors.black38,
+                            color: isDark ? Colors.white38 : AppColors.ink38,
                           ),
                         ],
                       ),
@@ -682,12 +683,12 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                               decoration: BoxDecoration(
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.08)
-                                    : Colors.black.withValues(alpha: 0.05),
+                                    : AppColors.ink.withValues(alpha: 0.05),
                                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 border: Border.all(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.10)
-                                      : Colors.black.withValues(alpha: 0.06),
+                                      : AppColors.ink.withValues(alpha: 0.06),
                                   width: 0.7,
                                 ),
                               ),
@@ -699,7 +700,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
-                                      color: isDark ? Colors.white : Colors.black87,
+                                      color: isDark ? Colors.white : AppColors.ink87,
                                       letterSpacing: -0.2,
                                     ),
                                   ),
@@ -707,7 +708,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                   Icon(
                                     CupertinoIcons.chevron_right,
                                     size: 14,
-                                    color: isDark ? Colors.white70 : Colors.black87,
+                                    color: isDark ? Colors.white70 : AppColors.ink87,
                                   ),
                                 ],
                               ),
@@ -748,12 +749,12 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                       border: Border.all(
                                         color: isDark
                                             ? Colors.white.withValues(alpha: 0.15)
-                                            : Colors.black.withValues(alpha: 0.08),
+                                            : AppColors.ink.withValues(alpha: 0.08),
                                         width: 0.8,
                                       ),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.05),
+                                          color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.05),
                                           blurRadius: 6,
                                           offset: const Offset(0, 2),
                                         ),
@@ -816,7 +817,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                            color: AppColors.ink.withValues(alpha: isDark ? 0.2 : 0.04),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -831,12 +832,12 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                               gradient: LinearGradient(
                                 colors: isDark
                                     ? const [Colors.white, AppColors.lightSurfaceAlt]
-                                    : const [Colors.black, AppColors.darkSurfaceAlt],
+                                    : const [AppColors.ink, AppColors.darkSurfaceAlt],
                               ),
                               borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               boxShadow: [
                                 BoxShadow(
-                                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: isDark ? 0.15 : 0.35),
+                                  color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: isDark ? 0.15 : 0.35),
                                   blurRadius: 8,
                                   offset: const Offset(0, 3),
                                 ),
@@ -844,7 +845,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                             ),
                             child: Icon(
                               CupertinoIcons.textformat_abc,
-                              color: isDark ? Colors.black : Colors.white,
+                              color: isDark ? AppColors.ink : Colors.white,
                               size: 22,
                             ),
                           ),
@@ -880,7 +881,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                           Icon(
                             CupertinoIcons.chevron_right,
                             size: 16,
-                            color: isDark ? Colors.white54 : Colors.black54,
+                            color: isDark ? Colors.white54 : AppColors.ink54,
                           ),
                         ],
                       ),
@@ -1146,7 +1147,7 @@ cacheExtent: 400,
                           const SizedBox(height: 14),
                           CupertinoButton(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                             borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             onPressed: _resetAllFilters,
                             child: Text(
@@ -1154,7 +1155,7 @@ cacheExtent: 400,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: isDark ? Colors.black : Colors.white,
+                                color: isDark ? AppColors.ink : Colors.white,
                               ),
                             ),
                           ),
@@ -1246,7 +1247,7 @@ cacheExtent: 400,
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
+                      color: AppColors.ink.withValues(alpha: isDark ? 0.25 : 0.08),
                       blurRadius: 4,
                       offset: const Offset(0, 1.5),
                     ),
@@ -1260,8 +1261,8 @@ cacheExtent: 400,
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: isSelected
-                    ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? Colors.white54 : Colors.black54),
+                    ? (isDark ? Colors.white : AppColors.ink)
+                    : (isDark ? Colors.white54 : AppColors.ink54),
                 letterSpacing: -0.2,
               ),
             ),
@@ -1287,11 +1288,11 @@ cacheExtent: 400,
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.5),
         color: isActive
-            ? (isDark ? Colors.white : Colors.black)
+            ? (isDark ? Colors.white : AppColors.ink)
             : (isDark ? AppColors.glassShadow : const Color(0xB8FFFFFF)),
         border: Border.all(
           color: isActive
-              ? (isDark ? Colors.white : Colors.black)
+              ? (isDark ? Colors.white : AppColors.ink)
               : (isDark ? const Color(0x33FFFFFF) : const Color(0x66FFFFFF)),
           width: 0.8,
         ),
@@ -1303,7 +1304,7 @@ cacheExtent: 400,
               icon,
               size: 14,
               color: isActive
-                  ? (isDark ? Colors.black : Colors.white)
+                  ? (isDark ? AppColors.ink : Colors.white)
                   : (isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight),
             ),
             const SizedBox(width: 5),
@@ -1313,7 +1314,7 @@ cacheExtent: 400,
                 fontSize: 13,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 color: isActive
-                    ? (isDark ? Colors.black : Colors.white)
+                    ? (isDark ? AppColors.ink : Colors.white)
                     : (isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight),
                 letterSpacing: -0.2,
               ),
@@ -1325,7 +1326,7 @@ cacheExtent: 400,
                 child: Icon(
                   CupertinoIcons.clear_circled_solid,
                   size: 14,
-                  color: isActive ? (isDark ? Colors.black54 : Colors.white70) : (isDark ? Colors.white54 : Colors.black54),
+                  color: isActive ? (isDark ? AppColors.ink54 : Colors.white70) : (isDark ? Colors.white54 : AppColors.ink54),
                 ),
               ),
             ],
@@ -1406,7 +1407,7 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
               decoration: BoxDecoration(
                 color: widget.isDark
                     ? Colors.white.withValues(alpha: 0.25)
-                    : Colors.black.withValues(alpha: 0.20),
+                    : AppColors.ink.withValues(alpha: 0.20),
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
             ),
@@ -1424,7 +1425,7 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.4,
-                    color: widget.isDark ? Colors.white : Colors.black,
+                    color: widget.isDark ? Colors.white : AppColors.ink,
                   ),
                 ),
                 if (widget.currentGenreSlug != null)
@@ -1449,8 +1450,19 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
             child: CupertinoSearchTextField(
               controller: _searchCtrl,
               placeholder: 'Cari genre komik...',
+              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
+              backgroundColor: widget.isDark
+                  ? AppColors.darkSurfaceRaised
+                  : AppColors.lightSurfaceAlt,
+              placeholderStyle: TextStyle(
+                fontSize: 15,
+                color: widget.isDark
+                    ? AppColors.darkTextMuted
+                    : AppColors.lightTextMuted,
+              ),
               style: TextStyle(
-                color: widget.isDark ? Colors.white : Colors.black,
+                fontSize: 15,
+                color: widget.isDark ? Colors.white : AppColors.ink,
               ),
             ),
           ),
@@ -1467,7 +1479,7 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
                 thickness: 0.5,
                 color: widget.isDark
                     ? Colors.white.withValues(alpha: 0.08)
-                    : Colors.black.withValues(alpha: 0.06),
+                    : AppColors.ink.withValues(alpha: 0.06),
               ),
               itemBuilder: (ctx, i) {
                 final g = _filtered[i];
@@ -1480,12 +1492,12 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
                       fontSize: 15,
                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: isSelected
-                          ? (widget.isDark ? Colors.white : Colors.black)
-                          : (widget.isDark ? Colors.white70 : Colors.black87),
+                          ? (widget.isDark ? Colors.white : AppColors.ink)
+                          : (widget.isDark ? Colors.white70 : AppColors.ink87),
                     ),
                   ),
                   trailing: isSelected
-                      ? Icon(CupertinoIcons.checkmark_alt, color: widget.isDark ? Colors.white : Colors.black, size: 18)
+                      ? Icon(CupertinoIcons.checkmark_alt, color: widget.isDark ? Colors.white : AppColors.ink, size: 18)
                       : null,
                   onTap: () => widget.onSelected(g),
                 );

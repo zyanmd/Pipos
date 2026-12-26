@@ -216,7 +216,7 @@ class GenreMasteryCard extends StatelessWidget {
                 CupertinoButton(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
-                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                  color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
                   onPressed: onRecalculate,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -224,7 +224,7 @@ class GenreMasteryCard extends StatelessWidget {
                       Icon(
                         CupertinoIcons.arrow_2_circlepath,
                         size: 14,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        color: isDark ? Colors.white70 : AppColors.ink87,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -232,7 +232,7 @@ class GenreMasteryCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                         ),
                       ),
                     ],
@@ -243,7 +243,7 @@ class GenreMasteryCard extends StatelessWidget {
               CupertinoButton(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
-                color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
                 onPressed: () {
                   HapticFeedback.selectionClick();
                   if (onOpenCatalog != null) {
@@ -257,7 +257,7 @@ class GenreMasteryCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white70 : Colors.black87,
+                    color: isDark ? Colors.white70 : AppColors.ink87,
                   ),
                 ),
               ),
@@ -296,10 +296,10 @@ class GenreMasteryCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withValues(alpha: 0.03) : Colors.black.withValues(alpha: 0.02),
+                color: isDark ? Colors.white.withValues(alpha: 0.03) : AppColors.ink.withValues(alpha: 0.02),
                 borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 border: Border.all(
-                  color: isDark ? Colors.white10 : Colors.black12,
+                  color: isDark ? Colors.white10 : AppColors.ink12,
                   width: 0.5,
                 ),
               ),
@@ -484,7 +484,7 @@ class GenreMasteryCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white70 : Colors.black87,
+                      color: isDark ? Colors.white70 : AppColors.ink87,
                     ),
                   ),
                   Text(
@@ -503,7 +503,7 @@ class GenreMasteryCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: (prog.percent / 100.0).clamp(0.0, 1.0),
                   minHeight: 5,
-                  backgroundColor: isDark ? Colors.white12 : Colors.black12,
+                  backgroundColor: isDark ? Colors.white12 : AppColors.ink12,
                   valueColor: AlwaysStoppedAnimation<Color>(tierColor),
                 ),
               ),
@@ -546,7 +546,7 @@ void showGenreRoleDetailModal(
                   color: isDark ? AppColors.darkSurface.withValues(alpha: 0.95) : Colors.white.withValues(alpha: 0.96),
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
                   border: Border.all(
-                    color: isDark ? Colors.white12 : Colors.black12,
+                    color: isDark ? Colors.white12 : AppColors.ink12,
                     width: 0.5,
                   ),
                 ),
@@ -559,7 +559,7 @@ void showGenreRoleDetailModal(
                     width: 38,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white24 : Colors.black26,
+                      color: isDark ? Colors.white24 : AppColors.ink26,
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
@@ -607,7 +607,7 @@ void showGenreRoleDetailModal(
                               child: const Icon(
                                 CupertinoIcons.pin_fill,
                                 size: 10,
-                                color: Colors.black87,
+                                color: AppColors.ink87,
                               ),
                             ),
                           ),
@@ -699,7 +699,7 @@ void showGenreRoleDetailModal(
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
+                      color: isDark ? Colors.white.withValues(alpha: 0.05) : AppColors.ink.withValues(alpha: 0.03),
                       borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                     ),
                     child: Row(
@@ -728,7 +728,7 @@ void showGenreRoleDetailModal(
                         Container(
                           width: 0.8,
                           height: 26,
-                          color: isDark ? Colors.white12 : Colors.black12,
+                          color: isDark ? Colors.white12 : AppColors.ink12,
                         ),
                         Column(
                           children: [
@@ -739,7 +739,7 @@ void showGenreRoleDetailModal(
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : Colors.black87,
+                                color: isDark ? Colors.white : AppColors.ink87,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -763,10 +763,10 @@ void showGenreRoleDetailModal(
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
+                        color: isDark ? Colors.white.withValues(alpha: 0.04) : AppColors.ink.withValues(alpha: 0.02),
                         borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         border: Border.all(
-                          color: isDark ? Colors.white10 : Colors.black12,
+                          color: isDark ? Colors.white10 : AppColors.ink12,
                           width: 0.5,
                         ),
                       ),
@@ -781,7 +781,7 @@ void showGenreRoleDetailModal(
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                 ),
                               ),
                               Text(
@@ -800,7 +800,7 @@ void showGenreRoleDetailModal(
                             child: LinearProgressIndicator(
                               value: (prog.percent / 100.0).clamp(0.0, 1.0),
                               minHeight: 6,
-                              backgroundColor: isDark ? Colors.white12 : Colors.black12,
+                              backgroundColor: isDark ? Colors.white12 : AppColors.ink12,
                               valueColor: AlwaysStoppedAnimation<Color>(tierColor),
                             ),
                           ),
@@ -1020,7 +1020,7 @@ void showGenreRoleDetailModal(
                       Expanded(
                         child: CupertinoButton(
                           padding: const EdgeInsets.symmetric(vertical: 10),
-                          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.06),
+                          color: isDark ? Colors.white.withValues(alpha: 0.1) : AppColors.ink.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                           onPressed: () => Navigator.pop(ctx),
                           child: Text(
@@ -1028,7 +1028,7 @@ void showGenreRoleDetailModal(
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white : Colors.black87,
+                              color: isDark ? Colors.white : AppColors.ink87,
                             ),
                           ),
                         ),
@@ -1061,7 +1061,7 @@ void showGenreRoleCatalogModal(BuildContext context, {bool isDark = true}) {
             color: isDark ? AppColors.darkSurface : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
             border: Border.all(
-              color: isDark ? Colors.white12 : Colors.black12,
+              color: isDark ? Colors.white12 : AppColors.ink12,
               width: 0.5,
             ),
           ),
@@ -1073,7 +1073,7 @@ void showGenreRoleCatalogModal(BuildContext context, {bool isDark = true}) {
                 width: 38,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.black26,
+                  color: isDark ? Colors.white24 : AppColors.ink26,
                   borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
               ),
@@ -1112,7 +1112,7 @@ void showGenreRoleCatalogModal(BuildContext context, {bool isDark = true}) {
                     ),
                     IconButton(
                       icon: const Icon(CupertinoIcons.xmark_circle_fill, size: 22),
-                      color: isDark ? Colors.white38 : Colors.black38,
+                      color: isDark ? Colors.white38 : AppColors.ink38,
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
@@ -1166,7 +1166,7 @@ void showGenreRoleCatalogModal(BuildContext context, {bool isDark = true}) {
                                     'Katalog Cadangan Aktif: Menampilkan daftar gelar bawaan aplikasi.',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: isDark ? Colors.white70 : Colors.black87,
+                                      color: isDark ? Colors.white70 : AppColors.ink87,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -1194,10 +1194,10 @@ Widget _buildCatalogGenreCard(GenreRoleCatalogItem item, bool isDark) {
   return Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
+      color: isDark ? Colors.white.withValues(alpha: 0.04) : AppColors.ink.withValues(alpha: 0.02),
       borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
       border: Border.all(
-        color: isDark ? Colors.white12 : Colors.black12,
+        color: isDark ? Colors.white12 : AppColors.ink12,
         width: 0.5,
       ),
     ),
@@ -1250,7 +1250,7 @@ Widget _buildCatalogGenreCard(GenreRoleCatalogItem item, bool isDark) {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white : Colors.black87,
+                        color: isDark ? Colors.white : AppColors.ink87,
                       ),
                     ),
                   ),

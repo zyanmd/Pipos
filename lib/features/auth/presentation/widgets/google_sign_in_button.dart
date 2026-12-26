@@ -42,16 +42,16 @@ class GoogleSignInButton extends StatelessWidget {
           side: BorderSide(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.14)
-                : Colors.black.withValues(alpha: 0.08),
+                : AppColors.ink.withValues(alpha: 0.08),
             width: AppMetrics.borderWidth,
           ),
           elevation: isDark ? 0 : 1,
-          shadowColor: Colors.black.withValues(alpha: 0.08),
+          shadowColor: AppColors.ink.withValues(alpha: 0.08),
           shape: const StadiumBorder(),
           padding: AppMetrics.pillPadding,
         ),
         child: isLoading
-            ? CupertinoActivityIndicator(color: isDark ? Colors.white : Colors.black)
+            ? CupertinoActivityIndicator(color: isDark ? Colors.white : AppColors.ink)
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

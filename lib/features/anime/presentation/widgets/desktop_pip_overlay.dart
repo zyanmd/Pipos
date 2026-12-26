@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../core/services/pip_service.dart';
+import '../../../../core/constants/app_colors.dart';
 
 /// Overlay interaktif khusus untuk floating window PiP di Desktop (Windows).
 /// Menyediakan kontrol drag window, play/pause, seek, expand, dan close.
@@ -144,7 +145,7 @@ class _DesktopPipOverlayState extends State<DesktopPipOverlay> {
             // Dark vignette when hovered
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              color: _isHovered ? Colors.black.withValues(alpha: 0.45) : Colors.transparent,
+              color: _isHovered ? AppColors.ink.withValues(alpha: 0.45) : Colors.transparent,
             ),
 
             // Top bar controls (Drag area, Expand, Close)
@@ -162,7 +163,7 @@ class _DesktopPipOverlayState extends State<DesktopPipOverlay> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.65),
+                        color: AppColors.ink.withValues(alpha: 0.65),
                         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(color: Colors.white24, width: 0.8),
                       ),
@@ -224,7 +225,7 @@ class _DesktopPipOverlayState extends State<DesktopPipOverlay> {
                       size: 42,
                       iconSize: 22,
                       backgroundColor: Colors.white,
-                      iconColor: Colors.black,
+                      iconColor: AppColors.ink,
                       onTap: () {
                         final p = widget.player;
                         if (p is VideoPlayerController) {
@@ -289,7 +290,7 @@ class _DesktopPipOverlayState extends State<DesktopPipOverlay> {
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.65),
+            color: AppColors.ink.withValues(alpha: 0.65),
             shape: BoxShape.circle,
             border: Border.all(color: Colors.white24, width: 0.8),
           ),
@@ -313,12 +314,12 @@ class _DesktopPipOverlayState extends State<DesktopPipOverlay> {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: backgroundColor ?? Colors.black.withValues(alpha: 0.65),
+          color: backgroundColor ?? AppColors.ink.withValues(alpha: 0.65),
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white24, width: 0.8),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
+              color: AppColors.ink.withValues(alpha: 0.3),
               blurRadius: 8,
             ),
           ],

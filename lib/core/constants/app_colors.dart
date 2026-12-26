@@ -12,6 +12,16 @@ class AppColors {
   static const Color brandGreen = Color(0xFFFFB43A);
   static const Color amber = Color(0xFFFFB43A);
   static const Color coral = Color(0xFFFF6B6B);
+  /// Tinta arang keunguan pengganti hitam pekat di semua permukaan/teks.
+  static const Color ink = Color(0xFF1C1628);
+  static const Color ink87 = Color(0xDE1C1628);
+  static const Color ink54 = Color(0x8A1C1628);
+  static const Color ink45 = Color(0x731C1628);
+  static const Color ink38 = Color(0x611C1628);
+  static const Color ink26 = Color(0x421C1628);
+  static const Color ink12 = Color(0x1F1C1628);
+  /// Violet arang untuk badge tipe/genre (bukan ungu Material liar).
+  static const Color violet = Color(0xFF8B7CF6);
   static const Color onPrimary = Color(0xFF1D1405);
   /// Amber gelap untuk teks/ikon amber di tema terang (kontras cukup).
   static const Color amberDeep = Color(0xFF9A620F);
@@ -131,9 +141,9 @@ class AppColors {
 
  /// Returns crisp high-contrast color for the active theme (White in Dark, Black in Light)
   static Color adaptive(bool isDark) =>
-      isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+      isDark ? const Color(0xFFFFFFFF) : ink;
 
  /// Returns high-contrast text color for the active theme
   static Color adaptiveText(bool isDark) =>
-      isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+      isDark ? const Color(0xFFFFFFFF) : ink;
 }

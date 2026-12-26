@@ -17,6 +17,7 @@ import '../../nobar/presentation/nobar_hub_screen.dart';
 import '../../profile/presentation/profile_screen.dart';
 import '../../profile/presentation/settings_screen.dart';
 import '../../update/services/app_update_service.dart';
+import '../../../core/constants/app_colors.dart';
 
 /// Main shell with floating floating bubble bottom navigation.
 /// Five tabs: Anime, Komik, Drama, Nobar, Profil, each with its own nested navigator.
@@ -163,7 +164,7 @@ class _RootShellState extends State<RootShell> {
           );
         }
       });
-      return const Scaffold(backgroundColor: Colors.black);
+      return const Scaffold(backgroundColor: AppColors.darkBackground);
     }
 
     return PopScope(

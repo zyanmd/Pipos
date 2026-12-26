@@ -54,7 +54,7 @@ Future<void> showUserProfileCardModal(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.65),
+    barrierColor: AppColors.ink.withValues(alpha: 0.65),
     builder: (ctx) => _UserProfileCardSheet(
       initialUsername: username,
       initialUser: user,
@@ -308,7 +308,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
+            color: AppColors.ink.withValues(alpha: 0.4),
             blurRadius: 8,
             offset: const Offset(0, -6),
           ),
@@ -328,7 +328,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.25)
-                      : Colors.black.withValues(alpha: 0.20),
+                      : AppColors.ink.withValues(alpha: 0.20),
                   borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
               ),
@@ -452,7 +452,7 @@ cacheWidth: 1080,
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.black.withValues(alpha: 0.45),
+                        AppColors.ink.withValues(alpha: 0.45),
                         Colors.transparent,
                         (isDark ? AppColors.darkBackground : Colors.white)
                             .withValues(alpha: 0.8),
@@ -475,7 +475,7 @@ cacheWidth: 1080,
                       child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.38),
+                            color: AppColors.ink.withValues(alpha: 0.38),
                             shape: BoxShape.circle,
                             border: Border.all(
                               color: Colors.white.withValues(alpha: 0.20),
@@ -483,7 +483,7 @@ cacheWidth: 1080,
                             ),
                           ),
                           child: const Icon(
-                            Icons.close_rounded,
+                            CupertinoIcons.xmark,
                             color: Colors.white,
                             size: 18,
                           ),
@@ -504,7 +504,7 @@ cacheWidth: 1080,
                       child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: (isDark ? Colors.black : Colors.black).withValues(alpha: 0.75),
+                            color: (isDark ? AppColors.ink : AppColors.ink).withValues(alpha: 0.75),
                             borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             border: Border.all(
                               color: Colors.white.withValues(alpha: 0.3),
@@ -541,7 +541,7 @@ cacheWidth: 1080,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.35),
+                        color: AppColors.ink.withValues(alpha: 0.35),
                         blurRadius: 8,
                         offset: const Offset(0, 6),
                       ),
@@ -672,12 +672,12 @@ cacheWidth: 1080,
                     decoration: BoxDecoration(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.05)
-                          : Colors.black.withValues(alpha: 0.03),
+                          : AppColors.ink.withValues(alpha: 0.03),
                       borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.05),
+                            : AppColors.ink.withValues(alpha: 0.05),
                         width: 0.5,
                       ),
                     ),
@@ -747,7 +747,7 @@ cacheWidth: 1080,
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.black.withValues(alpha: 0.06),
+                          : AppColors.ink.withValues(alpha: 0.06),
                       width: 0.5,
                     ),
                   ),
@@ -760,7 +760,7 @@ cacheWidth: 1080,
                           Icon(
                             CupertinoIcons.play_circle_fill,
                             size: 14,
-                            color: isDark ? Colors.white70 : Colors.black87,
+                            color: isDark ? Colors.white70 : AppColors.ink87,
                           ),
                           const SizedBox(width: 6),
                           Text(
@@ -782,7 +782,7 @@ cacheWidth: 1080,
                           Expanded(
                             child: _buildStatItem(
                               icon: CupertinoIcons.play_rectangle_fill,
-                              iconColor: isDark ? Colors.white : Colors.black,
+                              iconColor: isDark ? Colors.white : AppColors.ink,
                               value: '$_watchCount',
                               label: 'Tontonan',
                               isDark: isDark,
@@ -792,13 +792,13 @@ cacheWidth: 1080,
                           Container(
                             width: 0.5,
                             height: 38,
-                            color: isDark ? Colors.white12 : Colors.black12,
+                            color: isDark ? Colors.white12 : AppColors.ink12,
                           ),
              // Koleksi Bookmark
                           Expanded(
                             child: _buildStatItem(
                               icon: CupertinoIcons.bookmark_fill,
-                              iconColor: isDark ? Colors.white : Colors.black,
+                              iconColor: isDark ? Colors.white : AppColors.ink,
                               value: '$_bookmarkCount',
                               label: 'Tersimpan',
                               isDark: isDark,
@@ -809,7 +809,7 @@ cacheWidth: 1080,
                             Container(
                               width: 0.5,
                               height: 38,
-                              color: isDark ? Colors.white12 : Colors.black12,
+                              color: isDark ? Colors.white12 : AppColors.ink12,
                             ),
               // Durasi Tonton
                             Expanded(
@@ -834,7 +834,7 @@ cacheWidth: 1080,
                           thickness: 0.5,
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.08)
-                              : Colors.black.withValues(alpha: 0.08),
+                              : AppColors.ink.withValues(alpha: 0.08),
                         ),
                       ),
 
@@ -876,7 +876,7 @@ cacheWidth: 1080,
                           Container(
                             width: 0.5,
                             height: 38,
-                            color: isDark ? Colors.white12 : Colors.black12,
+                            color: isDark ? Colors.white12 : AppColors.ink12,
                           ),
              // Judul Komik Unik
                           Expanded(
@@ -892,7 +892,7 @@ cacheWidth: 1080,
                           Container(
                             width: 0.5,
                             height: 38,
-                            color: isDark ? Colors.white12 : Colors.black12,
+                            color: isDark ? Colors.white12 : AppColors.ink12,
                           ),
              // Bookmark Komik
                           Expanded(
@@ -934,8 +934,8 @@ cacheWidth: 1080,
                             style: _cardTextStyle(fontModel, fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: isDark ? Colors.white : Colors.black,
-                            side: BorderSide(color: isDark ? Colors.white24 : Colors.black26, width: 1.0),
+                            foregroundColor: isDark ? Colors.white : AppColors.ink,
+                            side: BorderSide(color: isDark ? Colors.white24 : AppColors.ink26, width: 1.0),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
@@ -965,8 +965,8 @@ cacheWidth: 1080,
                             style: _cardTextStyle(fontModel, fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: isDark ? Colors.white : Colors.black,
-                            side: BorderSide(color: isDark ? Colors.white24 : Colors.black26, width: 1.0),
+                            foregroundColor: isDark ? Colors.white : AppColors.ink,
+                            side: BorderSide(color: isDark ? Colors.white24 : AppColors.ink26, width: 1.0),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
@@ -992,13 +992,13 @@ cacheWidth: 1080,
                       icon: const Icon(CupertinoIcons.pencil, size: 16),
                       label: Text(
                         'Edit Profil',
-                        style: _cardTextStyle(fontModel, fontSize: 15, fontWeight: FontWeight.w800, color: isDark ? Colors.black : Colors.white),
+                        style: _cardTextStyle(fontModel, fontSize: 15, fontWeight: FontWeight.w800, color: isDark ? AppColors.ink : Colors.white),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: isDark ? Colors.white : Colors.black,
-                        foregroundColor: isDark ? Colors.black : Colors.white,
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.onPrimary,
                         elevation: 4,
-                        shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                        shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : AppColors.ink.withValues(alpha: 0.25),
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
@@ -1024,13 +1024,13 @@ cacheWidth: 1080,
                       icon: const Icon(CupertinoIcons.chat_bubble_2_fill, size: 18),
                       label: Text(
                         'Kirim Pesan ke @${user.username}',
-                        style: _cardTextStyle(fontModel, fontSize: 15, fontWeight: FontWeight.w800, color: isDark ? Colors.black : Colors.white),
+                        style: _cardTextStyle(fontModel, fontSize: 15, fontWeight: FontWeight.w800, color: isDark ? AppColors.ink : Colors.white),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: isDark ? Colors.white : Colors.black,
-                        foregroundColor: isDark ? Colors.black : Colors.white,
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.onPrimary,
                         elevation: 4,
-                        shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                        shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : AppColors.ink.withValues(alpha: 0.25),
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),

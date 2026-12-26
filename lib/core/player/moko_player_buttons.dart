@@ -202,8 +202,8 @@ class MokoPlayerPillButton extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Colors.black.withValues(alpha: 0.58),
-              Colors.black.withValues(alpha: 0.38),
+              AppColors.ink.withValues(alpha: 0.58),
+              AppColors.ink.withValues(alpha: 0.38),
             ],
           ),
           border: Border.all(
@@ -253,8 +253,8 @@ class MokoPlayerSpeedCapsule extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.black.withValues(alpha: 0.82),
-            Colors.black.withValues(alpha: 0.64),
+            AppColors.ink.withValues(alpha: 0.82),
+            AppColors.ink.withValues(alpha: 0.64),
           ],
         ),
         border: Border.all(

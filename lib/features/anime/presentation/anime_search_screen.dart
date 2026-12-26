@@ -57,7 +57,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
     {'name': 'Supernatural', 'icon': CupertinoIcons.bolt_fill, 'color': AppColors.primary},
     {'name': 'Adventure', 'icon': CupertinoIcons.compass_fill, 'color': AppColors.primary},
     {'name': 'Drama', 'icon': CupertinoIcons.film_fill, 'color': AppColors.primary},
-    {'name': 'Sci-Fi', 'icon': CupertinoIcons.rocket_fill, 'color': Color(0xFF3B82F6)},
+    {'name': 'Sci-Fi', 'icon': CupertinoIcons.rocket_fill, 'color': AppColors.violet},
   ];
 
   @override
@@ -319,7 +319,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.2,
-                      color: isDark ? Colors.white : Colors.black87,
+                      color: isDark ? Colors.white : AppColors.ink87,
                     ),
                   ),
                 ],
@@ -329,7 +329,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
+                    color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                   child: Text(
@@ -337,7 +337,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white60 : Colors.black54,
+                      color: isDark ? Colors.white60 : AppColors.ink54,
                     ),
                   ),
                 ),
@@ -363,7 +363,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.12)
-                          : Colors.black.withValues(alpha: 0.08),
+                          : AppColors.ink.withValues(alpha: 0.08),
                       width: AppMetrics.borderWidth,
                     ),
                   ),
@@ -373,7 +373,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                       Icon(
                         CupertinoIcons.search,
                         size: 14,
-                        color: isDark ? Colors.white54 : Colors.black45,
+                        color: isDark ? Colors.white54 : AppColors.ink45,
                       ),
                       const SizedBox(width: 7),
                       Text(
@@ -381,7 +381,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: isDark ? Colors.white : AppColors.ink87,
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -392,7 +392,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                           child: Icon(
                             CupertinoIcons.xmark,
                             size: 14,
-                            color: isDark ? Colors.white38 : Colors.black45,
+                            color: isDark ? Colors.white38 : AppColors.ink45,
                           ),
                         ),
                       ),
@@ -428,7 +428,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.2,
-                color: isDark ? Colors.white : Colors.black87,
+                color: isDark ? Colors.white : AppColors.ink87,
               ),
             ),
           ],
@@ -466,7 +466,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                     Text(
                       name,
                       style: TextStyle(
-                        color: isDark ? Colors.white : Colors.black87,
+                        color: isDark ? Colors.white : AppColors.ink87,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -520,7 +520,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
-                        color: isDark ? Colors.white : Colors.black87,
+                        color: isDark ? Colors.white : AppColors.ink87,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -529,7 +529,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.4,
-                        color: isDark ? Colors.white60 : Colors.black54,
+                        color: isDark ? Colors.white60 : AppColors.ink54,
                       ),
                     ),
                   ],
@@ -590,7 +590,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
-                    color: isDark ? Colors.white60 : Colors.black54,
+                    color: isDark ? Colors.white60 : AppColors.ink54,
                   ),
                 ),
               ),
@@ -626,7 +626,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: isDark ? Colors.white : AppColors.ink87,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -636,7 +636,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.45,
-                          color: isDark ? Colors.white60 : Colors.black54,
+                          color: isDark ? Colors.white60 : AppColors.ink54,
                         ),
                       ),
                     ],

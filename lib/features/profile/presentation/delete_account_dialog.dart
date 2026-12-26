@@ -220,7 +220,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   fontSize: 19,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.4,
-                  color: isDark ? Colors.white : Colors.black87,
+                  color: isDark ? Colors.white : AppColors.ink87,
                 ),
               ),
               const SizedBox(height: 8),
@@ -232,7 +232,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.4,
-                  color: isDark ? Colors.white70 : Colors.black54,
+                  color: isDark ? Colors.white70 : AppColors.ink54,
                 ),
               ),
               const SizedBox(height: 18),
@@ -244,10 +244,10 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   decoration: BoxDecoration(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.05)
-                        : Colors.black.withValues(alpha: 0.03),
+                        : AppColors.ink.withValues(alpha: 0.03),
                     borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
-                      color: isDark ? Colors.white10 : Colors.black12,
+                      color: isDark ? Colors.white10 : AppColors.ink12,
                     ),
                   ),
                   child: Column(
@@ -263,7 +263,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : Colors.black87,
+                                color: isDark ? Colors.white : AppColors.ink87,
                               ),
                             ),
                           ),
@@ -276,7 +276,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                             : 'Tidak perlu kata sandi. Cukup login dan pastikan akun Google yang Anda pilih sesuai untuk konfirmasi penghapusan.',
                         style: TextStyle(
                           fontSize: 13,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                           height: 1.35,
                         ),
                       ),
@@ -335,7 +335,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                       'Gunakan kata sandi saja',
                       style: TextStyle(
                         fontSize: 12,
-                        color: isDark ? Colors.white54 : Colors.black54,
+                        color: isDark ? Colors.white54 : AppColors.ink54,
                         decoration: TextDecoration.underline,
                       ),
                     ),
@@ -348,7 +348,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white70 : Colors.black87,
+                    color: isDark ? Colors.white70 : AppColors.ink87,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -359,37 +359,37 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   enabled: !_isLoading,
                   autofocus: true,
                   style: TextStyle(
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: isDark ? Colors.white : AppColors.ink87,
                     fontSize: 14,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Kata Sandi Akun',
                     hintStyle: TextStyle(
-                      color: isDark ? Colors.white38 : Colors.black38,
+                      color: isDark ? Colors.white38 : AppColors.ink38,
                       fontSize: 13,
                     ),
                     filled: true,
                     fillColor: isDark
                         ? Colors.white.withValues(alpha: 0.07)
-                        : Colors.black.withValues(alpha: 0.04),
+                        : AppColors.ink.withValues(alpha: 0.04),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     prefixIcon: Icon(
                       CupertinoIcons.lock_shield,
                       size: 18,
-                      color: isDark ? Colors.white54 : Colors.black45,
+                      color: isDark ? Colors.white54 : AppColors.ink45,
                     ),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscure ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
                         size: 18,
-                        color: isDark ? Colors.white54 : Colors.black45,
+                        color: isDark ? Colors.white54 : AppColors.ink45,
                       ),
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       borderSide: BorderSide(
-                        color: isDark ? Colors.white12 : Colors.black12,
+                        color: isDark ? Colors.white12 : AppColors.ink12,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
@@ -446,9 +446,9 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                           });
                         },
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: isDark ? Colors.white : Colors.black87,
+                    foregroundColor: isDark ? Colors.white : AppColors.ink87,
                     side: BorderSide(
-                      color: isDark ? Colors.white12 : Colors.black12,
+                      color: isDark ? Colors.white12 : AppColors.ink12,
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
@@ -503,7 +503,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 onPressed: _isLoading ? null : () => Navigator.pop(context),
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  foregroundColor: isDark ? Colors.white60 : Colors.black54,
+                  foregroundColor: isDark ? Colors.white60 : AppColors.ink54,
                 ),
                 child: const Text(
                   'Batal',

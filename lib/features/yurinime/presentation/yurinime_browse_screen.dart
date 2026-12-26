@@ -722,7 +722,7 @@ class _YurinimeBrowseScreenState extends State<YurinimeBrowseScreen> {
           labelStyle: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: isSel ? Colors.white : textPrimary,
+            color: isSel ? AppColors.onPrimary : textPrimary,
           ),
           onSelected: (v) {
             if (v) {
@@ -757,7 +757,7 @@ class _YurinimeBrowseScreenState extends State<YurinimeBrowseScreen> {
           labelStyle: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: isSel ? Colors.white : textPrimary,
+            color: isSel ? AppColors.onPrimary : textPrimary,
           ),
           onSelected: (_) => onSelected(o),
         );

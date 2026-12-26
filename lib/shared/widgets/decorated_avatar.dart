@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../features/auth/data/models/user_model.dart';
 import 'calm_gif.dart';
 import 'smooth_avatar_decoration.dart';
+import '../../core/constants/app_colors.dart';
 
 /// Apple iOS HIG styled Decorated Avatar with overlay PNG frame.
 /// Supports custom radius, custom border, initials fallback, and precision decoration scaling.
@@ -60,7 +61,7 @@ class DecoratedAvatar extends StatelessWidget {
 
   Widget _buildFallback(double radius, [BuildContext? context]) {
     final isDark = context != null ? Theme.of(context).brightness == Brightness.dark : true;
-    final color = isDark ? Colors.white : Colors.black;
+    final color = isDark ? Colors.white : AppColors.ink;
     return Container(
       color: color.withValues(alpha: 0.15),
       child: Center(
@@ -105,7 +106,7 @@ class DecoratedAvatar extends StatelessWidget {
                   : null,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.12),
+                  color: AppColors.ink.withValues(alpha: 0.12),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),

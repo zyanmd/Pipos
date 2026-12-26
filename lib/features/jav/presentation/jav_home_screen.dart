@@ -42,11 +42,11 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
  // Filters
   int _selectedFilterIndex = 0;
   final List<_FilterItem> _filterItems = const [
-    _FilterItem(label: '🔥 Rekomendasi', type: null, isHome: true),
-    _FilterItem(label: '⚡ Terbaru', type: null, isHome: false),
-    _FilterItem(label: '💎 Reducing Mosaic', type: 'reducing-mosaic', isHome: false),
-    _FilterItem(label: '✨ Uncensored', type: 'uncensored', isHome: false),
-    _FilterItem(label: '🎬 Censored', type: 'censored', isHome: false),
+    _FilterItem(label: 'Rekomendasi', type: null, isHome: true),
+    _FilterItem(label: 'Terbaru', type: null, isHome: false),
+    _FilterItem(label: 'Reducing Mosaic', type: 'reducing-mosaic', isHome: false),
+    _FilterItem(label: 'Uncensored', type: 'uncensored', isHome: false),
+    _FilterItem(label: 'Censored', type: 'censored', isHome: false),
   ];
 
   @override
@@ -302,12 +302,12 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                          color: AppColors.ink.withValues(alpha: isDark ? 0.28 : 0.06),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -334,12 +334,12 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                   border: Border.all(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.14)
-                        : Colors.black.withValues(alpha: 0.08),
+                        : AppColors.ink.withValues(alpha: 0.08),
                     width: 1.0,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                      color: AppColors.ink.withValues(alpha: isDark ? 0.28 : 0.06),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),
@@ -401,12 +401,12 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.14)
-                              : Colors.black.withValues(alpha: 0.08),
+                              : AppColors.ink.withValues(alpha: 0.08),
                           width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                            color: AppColors.ink.withValues(alpha: isDark ? 0.28 : 0.06),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -447,12 +447,12 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.14)
-                              : Colors.black.withValues(alpha: 0.08),
+                              : AppColors.ink.withValues(alpha: 0.08),
                           width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+                            color: AppColors.ink.withValues(alpha: isDark ? 0.28 : 0.06),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -515,7 +515,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                                   ? Colors.transparent
                                   : (isDark
                                       ? Colors.white.withValues(alpha: 0.12)
-                                      : Colors.black.withValues(alpha: 0.08)),
+                                      : AppColors.ink.withValues(alpha: 0.08)),
                               width: 1.0,
                             ),
                             boxShadow: isSelected
@@ -531,7 +531,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                           child: Text(
                             item.label,
                             style: TextStyle(
-                              color: isSelected ? Colors.white : textPrimary,
+                              color: isSelected ? AppColors.onPrimary : textPrimary,
                               fontSize: 13,
                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                             ),
@@ -595,7 +595,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                 height: 300,
                 child: Center(
                   child: CupertinoActivityIndicator(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     radius: 14,
                   ),
                 ),
@@ -879,7 +879,7 @@ cacheExtent: 400,
           borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.08),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -912,7 +912,7 @@ cacheExtent: 400,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.72),
+                            color: AppColors.ink.withValues(alpha: 0.72),
                             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
                           child: Text(
@@ -956,7 +956,7 @@ cacheExtent: 400,
                         child: Container(
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.6),
+                            color: AppColors.ink.withValues(alpha: 0.6),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -1055,7 +1055,7 @@ cacheExtent: 400,
               'Fitur JAV hanya aktif saat Mode 18+ dinyalakan. Silakan aktifkan Mode 18+ di menu Profil untuk mengakses konten ini.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: isDark ? Colors.white60 : Colors.black54,
+                color: isDark ? Colors.white60 : AppColors.ink54,
                 fontSize: 14,
                 height: 1.4,
               ),

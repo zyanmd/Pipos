@@ -173,7 +173,7 @@ class _JavReelsScreenState extends State<JavReelsScreen>
   Widget build(BuildContext context) {
     if (!AdultContentService.instance.is18Unlocked) {
       return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.darkBackground,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -207,7 +207,7 @@ class _JavReelsScreenState extends State<JavReelsScreen>
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.darkBackground,
       body: AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Stack(
@@ -566,10 +566,10 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withValues(alpha: 0.45),
+                    AppColors.ink.withValues(alpha: 0.45),
                     Colors.transparent,
-                    Colors.black.withValues(alpha: 0.2),
-                    Colors.black.withValues(alpha: 0.9),
+                    AppColors.ink.withValues(alpha: 0.2),
+                    AppColors.ink.withValues(alpha: 0.9),
                   ],
                   stops: const [0.0, 0.22, 0.65, 1.0],
                 ),
@@ -598,7 +598,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.35),
+                      color: AppColors.ink.withValues(alpha: 0.35),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -607,7 +607,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                 child: const Icon(
                   CupertinoIcons.play_fill,
                   size: 34,
-                  color: Colors.black,
+                  color: AppColors.ink,
                 ),
               ),
             ),
@@ -646,7 +646,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.45),
+                          color: AppColors.ink.withValues(alpha: 0.45),
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white24, width: 0.8),
                         ),
@@ -702,7 +702,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.6),
+                          color: AppColors.ink.withValues(alpha: 0.6),
                           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(color: Colors.white24, width: 0.6),
                         ),
@@ -748,7 +748,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                     fontWeight: FontWeight.w700,
                     height: 1.3,
                     shadows: [
-                      Shadow(color: Colors.black, blurRadius: 4),
+                      Shadow(color: AppColors.ink, blurRadius: 4),
                     ],
                   ),
                 ),

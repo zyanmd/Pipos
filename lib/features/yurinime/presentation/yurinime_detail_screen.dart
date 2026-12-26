@@ -222,9 +222,9 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
                                         colors: [
-                                          Colors.black
+                                          AppColors.ink
                                               .withValues(alpha: 0.35),
-                                          Colors.black
+                                          AppColors.ink
                                               .withValues(alpha: 0.60),
                                           bg.withValues(alpha: 0.95),
                                           bg,
@@ -260,12 +260,12 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                 border: Border.all(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.20)
-                                      : Colors.black.withValues(alpha: 0.10),
+                                      : AppColors.ink.withValues(alpha: 0.10),
                                   width: 1.0,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(
+                                    color: AppColors.ink.withValues(
                                       alpha: isDark ? 0.45 : 0.16,
                                     ),
                                     blurRadius: 8,
@@ -312,7 +312,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                                     ? Colors.white.withValues(
                                                         alpha: 0.14,
                                                       )
-                                                    : Colors.black.withValues(
+                                                    : AppColors.ink.withValues(
                                                         alpha: 0.08,
                                                       ),
                                                 width: 1.0,
@@ -466,7 +466,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(
+                                color: AppColors.ink.withValues(
                                   alpha: isDark ? 0.20 : 0.03,
                                 ),
                                 blurRadius: 10,
@@ -514,7 +514,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(
+                                  color: AppColors.ink.withValues(
                                     alpha: isDark ? 0.20 : 0.03,
                                   ),
                                   blurRadius: 10,
@@ -583,7 +583,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                           decoration: BoxDecoration(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.08)
-                                : Colors.black.withValues(alpha: 0.05),
+                                : AppColors.ink.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Text(
@@ -614,7 +614,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(
+                            color: AppColors.ink.withValues(
                               alpha: isDark ? 0.20 : 0.03,
                             ),
                             blurRadius: 8,
@@ -649,7 +649,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                   indent: 68,
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.08)
-                                      : Colors.black.withValues(alpha: 0.06),
+                                      : AppColors.ink.withValues(alpha: 0.06),
                                 ),
                                 itemBuilder: (_, i) {
                                   final ep = d.episodes[i];
@@ -670,7 +670,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                                   ? Colors.white.withValues(
                                                       alpha: 0.08,
                                                     )
-                                                  : Colors.black.withValues(
+                                                  : AppColors.ink.withValues(
                                                       alpha: 0.05,
                                                     ),
                                               borderRadius:
@@ -788,7 +788,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.35),
+          color: AppColors.ink.withValues(alpha: 0.35),
           shape: BoxShape.circle,
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.25),
@@ -817,7 +817,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
             thickness: 0.5,
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.06),
+                : AppColors.ink.withValues(alpha: 0.06),
           ),
         );
       }

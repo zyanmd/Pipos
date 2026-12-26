@@ -871,7 +871,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
     if (existing != null) return existing;
     final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.black)
+      ..setBackgroundColor(AppColors.ink)
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (_) {
@@ -1091,7 +1091,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                     height: 5,
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white24 : Colors.black26,
+                      color: isDark ? Colors.white24 : AppColors.ink26,
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
@@ -1110,7 +1110,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                     ],
@@ -1127,10 +1127,10 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                       ),
                       decoration: BoxDecoration(
                         color: active
-                            ? (isDark ? Colors.white : Colors.black)
+                            ? AppColors.primary
                             : (isDark
                                   ? Colors.white10
-                                  : Colors.black.withValues(alpha: 0.06)),
+                                  : AppColors.ink.withValues(alpha: 0.06)),
                         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       ),
                       child: Text(
@@ -1139,8 +1139,8 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: active
-                              ? (isDark ? Colors.black : Colors.white)
-                              : (isDark ? Colors.white70 : Colors.black87),
+                              ? AppColors.onPrimary
+                              : (isDark ? Colors.white70 : AppColors.ink87),
                         ),
                       ),
                     ),
@@ -1151,7 +1151,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                         fontWeight: active
                             ? FontWeight.w700
                             : FontWeight.w500,
-                        color: isDark ? Colors.white : Colors.black,
+                        color: isDark ? Colors.white : AppColors.ink,
                       ),
                     ),
                     trailing: active
@@ -1228,7 +1228,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                     height: 5,
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white24 : Colors.black26,
+                      color: isDark ? Colors.white24 : AppColors.ink26,
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
@@ -1247,7 +1247,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                     ],
@@ -1264,10 +1264,10 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                       ),
                       decoration: BoxDecoration(
                         color: active
-                            ? (isDark ? Colors.white : Colors.black)
+                            ? AppColors.primary
                             : (isDark
                                   ? Colors.white10
-                                  : Colors.black.withValues(alpha: 0.06)),
+                                  : AppColors.ink.withValues(alpha: 0.06)),
                         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       ),
                       child: Text(
@@ -1276,8 +1276,8 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: active
-                              ? (isDark ? Colors.black : Colors.white)
-                              : (isDark ? Colors.white70 : Colors.black87),
+                              ? AppColors.onPrimary
+                              : (isDark ? Colors.white70 : AppColors.ink87),
                         ),
                       ),
                     ),
@@ -1288,7 +1288,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                         fontWeight: active
                             ? FontWeight.w700
                             : FontWeight.w500,
-                        color: isDark ? Colors.white : Colors.black,
+                        color: isDark ? Colors.white : AppColors.ink,
                       ),
                     ),
                     trailing: active
@@ -1337,7 +1337,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                   width: 36,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white24 : Colors.black26,
+                    color: isDark ? Colors.white24 : AppColors.ink26,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                 ),
@@ -1351,7 +1351,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                           Icon(
                             CupertinoIcons.square_stack_3d_up_fill,
                             size: 16,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                           const SizedBox(width: 8),
                           Text(
@@ -1359,7 +1359,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: isDark ? Colors.white : Colors.black,
+                              color: isDark ? Colors.white : AppColors.ink,
                             ),
                           ),
                         ],
@@ -1369,7 +1369,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                           CupertinoIcons.xmark_circle_fill,
                           size: 22,
                         ),
-                        color: isDark ? Colors.white38 : Colors.black38,
+                        color: isDark ? Colors.white38 : AppColors.ink38,
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],
@@ -1463,7 +1463,7 @@ cacheExtent: 400,
         if (!didPop && _isFullscreen) _exitFullscreen();
       },
       child: Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.darkBackground,
       body: SafeArea(
         top: !_isFullscreen,
         bottom: !_isFullscreen,
@@ -1509,7 +1509,7 @@ cacheExtent: 400,
         return _buildPlaceholderBox(child: _buildLoadingColumn());
       }
       return Container(
-        color: Colors.black,
+        color: AppColors.ink,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -1533,7 +1533,7 @@ cacheExtent: 400,
     if (initialized && !_isPlayerInitializing && c != null) {
       final qualities = _streams.map((s) => s.displayQuality).toList();
       return Container(
-        color: Colors.black,
+        color: AppColors.ink,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -1717,7 +1717,7 @@ cacheExtent: 400,
   Widget _buildPlaceholderBox({required Widget child}) {
     final poster = _detail?.poster ?? widget.posterUrl;
     return Container(
-      color: Colors.black,
+      color: AppColors.ink,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -1727,7 +1727,7 @@ cacheExtent: 400,
               fit: BoxFit.cover,
               errorWidget: (_, __, ___) => const SizedBox.shrink(),
             ),
-          Container(color: Colors.black.withValues(alpha: 0.55)),
+          Container(color: AppColors.ink.withValues(alpha: 0.55)),
           Center(child: child),
           Positioned(
             top: 12,
@@ -1776,7 +1776,7 @@ cacheExtent: 400,
         border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.6),
+            color: AppColors.ink.withValues(alpha: 0.6),
             blurRadius: 8,
             offset: const Offset(0, 6),
           ),

@@ -346,7 +346,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
   Widget build(BuildContext context) {
     if (!AdultContentService.instance.is18Unlocked) {
       return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.darkBackground,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -384,7 +384,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
       builder: (context, inPip, child) {
         if (inPip) {
           return Scaffold(
-            backgroundColor: Colors.black,
+            backgroundColor: AppColors.darkBackground,
             body: Center(
               child: _videoPlayerController != null && _videoPlayerController!.value.isInitialized
                   ? AspectRatio(
@@ -406,7 +406,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
 
         final Widget bodyWidget = isFullscreenActive
             ? Scaffold(
-                backgroundColor: Colors.black,
+                backgroundColor: AppColors.darkBackground,
                 body: PopScope(
                   canPop: false,
                   onPopInvokedWithResult: (didPop, _) async {
@@ -539,7 +539,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
 
     if (_errorMessage != null) {
       return Container(
-        color: Colors.black,
+        color: AppColors.ink,
         padding: const EdgeInsets.all(24),
         child: Center(
           child: Column(
@@ -590,7 +590,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
 
       return Container(
         key: ValueKey('jav_player_${_currentVideo.id}'),
-        color: Colors.black,
+        color: AppColors.ink,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -633,7 +633,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
 
   // Loading / Initializing State with Thumbnail Poster Background
     return Container(
-      color: Colors.black,
+      color: AppColors.ink,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -646,7 +646,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
               ),
             ),
           Container(
-            color: Colors.black.withValues(alpha: 0.55),
+            color: AppColors.ink.withValues(alpha: 0.55),
             child: const Center(
               child: CupertinoActivityIndicator(radius: 16, color: Colors.white),
             ),
@@ -676,7 +676,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
                   ),
                   boxShadow: const [
                     BoxShadow(
-                      color: Colors.black38,
+                      color: AppColors.ink38,
                       blurRadius: 10,
                       offset: Offset(0, 3),
                     ),
@@ -730,7 +730,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
             if ((_detail?.views ?? _currentVideo.views).isNotEmpty)
               _buildBadge(
                 _detail?.views ?? _currentVideo.views,
-                isDark ? Colors.white24 : Colors.black12,
+                isDark ? Colors.white24 : AppColors.ink12,
                 textColor: textPrimary,
               ),
           ],
@@ -792,7 +792,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
                             errorWidget: (_, __, ___) => Container(
                               width: 44,
                               height: 44,
-                              color: isDark ? Colors.white10 : Colors.black12,
+                              color: isDark ? Colors.white10 : AppColors.ink12,
                               child: const Icon(CupertinoIcons.person_fill, size: 22),
                             ),
                           ),
@@ -979,7 +979,7 @@ cacheExtent: 400,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.75),
+                          color: AppColors.ink.withValues(alpha: 0.75),
                           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: Text(

@@ -157,7 +157,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   width: 1.0,
                 ),
               ),
@@ -179,7 +179,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   width: 1.0,
                 ),
               ),
@@ -202,7 +202,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white : Colors.black,
+                      color: isDark ? Colors.white : AppColors.ink,
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                     child: Text(
@@ -210,7 +210,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
-                        color: isDark ? Colors.black : Colors.white,
+                        color: isDark ? AppColors.ink : Colors.white,
                       ),
                     ),
                   ),
@@ -235,14 +235,14 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   width: 1.0,
                 ),
               ),
               child: Icon(
                 _isGridView ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2,
                 size: 20,
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
               ),
             ),
           ),
@@ -279,15 +279,15 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? (isDark ? Colors.white : Colors.black)
+                    ? AppColors.primary
                     : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isSelected
-                      ? (isDark ? Colors.white : Colors.black)
+                      ? (isDark ? Colors.white : AppColors.ink)
                       : (isDark
                           ? Colors.white.withValues(alpha: 0.12)
-                          : Colors.black.withValues(alpha: 0.08)),
+                          : AppColors.ink.withValues(alpha: 0.08)),
                   width: 1.0,
                 ),
               ),
@@ -297,7 +297,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
                   fontSize: 13,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                   color: isSelected
-                      ? (isDark ? Colors.black : Colors.white)
+                      ? AppColors.onPrimary
                       : (isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight),
                 ),
               ),
@@ -322,7 +322,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.12)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   width: 1.0,
                 ),
               ),
@@ -365,7 +365,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
             decoration: BoxDecoration(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.black.withValues(alpha: 0.05),
+                  : AppColors.ink.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
@@ -400,7 +400,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
 
     if (items.isEmpty) {
       return EmptyState(
-        icon: Icons.movie_outlined,
+        icon: CupertinoIcons.film,
         title: _searchQuery.isNotEmpty
             ? 'Tidak ada hasil pencarian'
             : 'Tidak ada anime dengan awalan "$_selectedLetter"',
@@ -411,7 +411,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
     }
 
     return RefreshIndicator(
-      color: isDark ? Colors.white : Colors.black,
+      color: isDark ? AppColors.primary : AppColors.amberDeep,
       onRefresh: () => _loadLetter(_selectedLetter, forceRefresh: true),
       child: _isGridView ? _buildGrid(items) : _buildList(isDark, items),
     );
@@ -486,7 +486,7 @@ cacheExtent: 400,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
+                    color: AppColors.ink.withValues(alpha: isDark ? 0.25 : 0.04),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -527,7 +527,7 @@ cacheExtent: 400,
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.10),
+                                color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.10),
                                 borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                               ),
                               child: Text(
@@ -535,7 +535,7 @@ cacheExtent: 400,
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                 ),
                               ),
                             ),
@@ -546,7 +546,7 @@ cacheExtent: 400,
                                 decoration: BoxDecoration(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.12)
-                                      : Colors.black.withValues(alpha: 0.08),
+                                      : AppColors.ink.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                 ),
                                 child: Text(
@@ -554,7 +554,7 @@ cacheExtent: 400,
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: isDark ? Colors.white : Colors.black,
+                                    color: isDark ? Colors.white : AppColors.ink,
                                   ),
                                 ),
                               ),

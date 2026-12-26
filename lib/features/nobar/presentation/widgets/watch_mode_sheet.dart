@@ -30,8 +30,8 @@ Future<void> showWatchModeSheet({
 
   final cardBg = isDark ? AppColors.darkSurface : Colors.white;
   final surfaceBg = isDark ? AppColors.darkSurfaceAlt : AppColors.lightBackground;
-  final textColor = isDark ? Colors.white : Colors.black;
-  final subtextColor = isDark ? Colors.white60 : Colors.black54;
+  final textColor = isDark ? Colors.white : AppColors.ink;
+  final subtextColor = isDark ? Colors.white60 : AppColors.ink54;
 
   final choice = await showModalBottomSheet<String>(
     context: context,
@@ -44,7 +44,7 @@ Future<void> showWatchModeSheet({
           borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.cardRadius)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
+              color: AppColors.ink.withValues(alpha: 0.25),
               blurRadius: 8,
               offset: const Offset(0, -4),
             ),
@@ -62,7 +62,7 @@ Future<void> showWatchModeSheet({
                 height: 5,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.black26,
+                  color: isDark ? Colors.white24 : AppColors.ink26,
                   borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
               ),
@@ -128,7 +128,7 @@ Future<void> showWatchModeSheet({
                     color: surfaceBg,
                     borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
-                      color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+                      color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05),
                     ),
                   ),
                   child: Row(

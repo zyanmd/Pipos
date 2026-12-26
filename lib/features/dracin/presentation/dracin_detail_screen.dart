@@ -194,14 +194,14 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         blur: 16,
                         color: isDark
-                            ? Colors.black.withValues(alpha: 0.35)
+                            ? AppColors.ink.withValues(alpha: 0.35)
                             : Colors.white.withValues(alpha: 0.6),
                         child: GestureDetector(
                           onTap: () => Navigator.pop(context),
                           child: Icon(
                             CupertinoIcons.back,
                             size: 16,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       ),
@@ -235,18 +235,18 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                               _error!,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                   fontSize: 14),
                             ),
                             const SizedBox(height: 18),
                             CupertinoButton(
-                              color: isDark ? Colors.white : Colors.black,
+                              color: isDark ? Colors.white : AppColors.ink,
                               borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               onPressed: _loadDetail,
                               child: Text(
                                 'Coba Lagi',
                                 style: TextStyle(
-                                  color: isDark ? Colors.black : Colors.white,
+                                  color: isDark ? AppColors.ink : Colors.white,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -469,7 +469,7 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                           ? AppColors.primary.withValues(alpha: 0.22)
                           : isDark
                               ? Colors.white.withValues(alpha: 0.09)
-                              : Colors.black.withValues(alpha: 0.05),
+                              : AppColors.ink.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: isDark

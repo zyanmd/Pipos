@@ -223,7 +223,7 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
       child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.68),
+            color: AppColors.ink.withValues(alpha: 0.68),
             borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
             border: Border.all(
               color: primaryColor.withValues(alpha: 0.45),
@@ -236,7 +236,7 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
                 spreadRadius: 2,
               ),
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.50),
+                color: AppColors.ink.withValues(alpha: 0.50),
                 blurRadius: 8,
                 offset: const Offset(0, 4),
               ),
@@ -471,7 +471,7 @@ class _AnimatedFullscreenButtonState extends State<AnimatedFullscreenButton> {
           width: widget.size,
           height: widget.size,
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.55),
+            color: AppColors.ink.withValues(alpha: 0.55),
             shape: BoxShape.circle,
             border: Border.all(
               color: Colors.white.withValues(alpha: widget.isFullscreen ? 0.40 : 0.22),
@@ -479,7 +479,7 @@ class _AnimatedFullscreenButtonState extends State<AnimatedFullscreenButton> {
             ),
             boxShadow: [
               BoxShadow(
-                color: (widget.isFullscreen ? AppColors.primary : Colors.black)
+                color: (widget.isFullscreen ? AppColors.primary : AppColors.ink)
                     .withValues(alpha: widget.isFullscreen ? 0.35 : 0.25),
                 blurRadius: 8,
                 spreadRadius: widget.isFullscreen ? 1 : 0,
@@ -493,8 +493,8 @@ class _AnimatedFullscreenButtonState extends State<AnimatedFullscreenButton> {
               curve: Curves.easeOutBack,
               child: Icon(
                 widget.isFullscreen
-                    ? Icons.fullscreen_exit_rounded
-                    : Icons.fullscreen_rounded,
+                    ? CupertinoIcons.arrow_down_right_arrow_up_left
+                    : CupertinoIcons.arrow_up_left_arrow_down_right,
                 color: widget.isFullscreen ? AppColors.primary : Colors.white,
                 size: widget.iconSize,
               ),

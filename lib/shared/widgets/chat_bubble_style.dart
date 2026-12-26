@@ -124,10 +124,10 @@ class ChatBubbleStyle {
                   color: isOwner
                       ? (isDark
                           ? Colors.white.withValues(alpha: 0.12)
-                          : Colors.black.withValues(alpha: 0.08))
+                          : AppColors.ink.withValues(alpha: 0.08))
                       : (isDark
                           ? Colors.white.withValues(alpha: 0.09)
-                          : Colors.black.withValues(alpha: 0.06)),
+                          : AppColors.ink.withValues(alpha: 0.06)),
                   width: 1.0,
                 )),
       boxShadow: highlighted
@@ -139,7 +139,7 @@ class ChatBubbleStyle {
             ]
           : [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.18 : 0.04),
+                color: AppColors.ink.withValues(alpha: isDark ? 0.18 : 0.04),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),

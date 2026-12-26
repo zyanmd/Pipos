@@ -191,7 +191,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                   : double.infinity,
             ),
             child: RefreshIndicator(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.primary : AppColors.amberDeep,
               edgeOffset: 112,
               onRefresh: _load,
               child: CustomScrollView(
@@ -237,7 +237,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 1.0,
                       ),
                     ),
@@ -294,17 +294,17 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? (isDark ? Colors.white : Colors.black)
+                                    ? AppColors.primary
                                     : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
                                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 border: Border.all(
                                   color: isSelected
-                                      ? (isDark ? Colors.white : Colors.black)
+                                      ? (isDark ? Colors.white : AppColors.ink)
                                       : (isToday
                                           ? AppColors.success.withValues(alpha: 0.6)
                                           : (isDark
                                               ? Colors.white.withValues(alpha: 0.12)
-                                              : Colors.black.withValues(alpha: 0.08))),
+                                              : AppColors.ink.withValues(alpha: 0.08))),
                                   width: isToday && !isSelected ? 1.2 : 1.0,
                                 ),
                               ),
@@ -326,7 +326,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                                               fontSize: 13,
                                               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                                               color: isSelected
-                                                  ? (isDark ? Colors.black : Colors.white)
+                                                  ? AppColors.onPrimary
                                                   : (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary),
                                             ),
                                           ),
@@ -338,7 +338,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
                                                 color: isSelected
-                                                    ? (isDark ? Colors.black : Colors.white)
+                                                    ? AppColors.onPrimary
                                                     : AppColors.success,
                                               ),
                                             ),
@@ -353,7 +353,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                                             fontSize: 10,
                                             fontWeight: isToday ? FontWeight.w600 : FontWeight.w500,
                                             color: isSelected
-                                                ? (isDark ? Colors.black.withValues(alpha: 0.7) : Colors.white.withValues(alpha: 0.75))
+                                                ? (isDark ? AppColors.ink.withValues(alpha: 0.7) : Colors.white.withValues(alpha: 0.75))
                                                 : (isToday
                                                     ? AppColors.success
                                                     : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary)),
@@ -368,8 +368,8 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
                                         color: isSelected
-                                            ? (isDark ? Colors.black.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.25))
-                                            : (isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08)),
+                                            ? (isDark ? AppColors.ink.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.25))
+                                            : (isDark ? Colors.white.withValues(alpha: 0.1) : AppColors.ink.withValues(alpha: 0.08)),
                                         borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                       ),
                                       child: Text(
@@ -378,8 +378,8 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                                           fontSize: 10,
                                           fontWeight: FontWeight.w700,
                                           color: isSelected
-                                              ? (isDark ? Colors.black : Colors.white)
-                                              : (isDark ? Colors.white : Colors.black),
+                                              ? AppColors.onPrimary
+                                              : (isDark ? Colors.white : AppColors.ink),
                                         ),
                                       ),
                                     ),
@@ -416,7 +416,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: _isToday(currentDaySchedule.day)
-                                  ? (isDark ? Colors.white : Colors.black)
+                                  ? (isDark ? Colors.white : AppColors.ink)
                                   : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                             ),
                           ),

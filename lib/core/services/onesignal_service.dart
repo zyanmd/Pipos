@@ -404,7 +404,7 @@ class OneSignalService {
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: isDark ? Colors.white : AppColors.ink87,
                   ),
                 ),
                 subtitle: Text(
@@ -424,7 +424,7 @@ class OneSignalService {
                       )
                     : Icon(
                         CupertinoIcons.circle,
-                        color: isDark ? Colors.white24 : Colors.black26,
+                        color: isDark ? Colors.white24 : AppColors.ink26,
                         size: 22,
                       ),
                 onTap: onTap,
@@ -469,7 +469,7 @@ class OneSignalService {
                 ),
                 border: Border(
                   top: BorderSide(
-                    color: isDark ? Colors.white12 : Colors.black12,
+                    color: isDark ? Colors.white12 : AppColors.ink12,
                     width: AppMetrics.borderWidth,
                   ),
                 ),
@@ -549,7 +549,7 @@ class OneSignalService {
                       height: 1,
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.black.withValues(alpha: 0.06),
+                          : AppColors.ink.withValues(alpha: 0.06),
                     ),
                     Flexible(
                       child: ListView(
@@ -585,7 +585,7 @@ class OneSignalService {
                                 Divider(
                                   height: 1,
                                   indent: 68,
-                                  color: (isDark ? Colors.white : Colors.black)
+                                  color: (isDark ? Colors.white : AppColors.ink)
                                       .withValues(alpha: 0.06),
                                 ),
                                 buildOptionTile(
@@ -608,7 +608,7 @@ class OneSignalService {
                                 Divider(
                                   height: 1,
                                   indent: 68,
-                                  color: (isDark ? Colors.white : Colors.black)
+                                  color: (isDark ? Colors.white : AppColors.ink)
                                       .withValues(alpha: 0.06),
                                 ),
                                 buildOptionTile(
@@ -661,7 +661,7 @@ class OneSignalService {
                                 Divider(
                                   height: 1,
                                   indent: 68,
-                                  color: (isDark ? Colors.white : Colors.black)
+                                  color: (isDark ? Colors.white : AppColors.ink)
                                       .withValues(alpha: 0.06),
                                 ),
                                 buildOptionTile(
@@ -684,7 +684,7 @@ class OneSignalService {
                                 Divider(
                                   height: 1,
                                   indent: 68,
-                                  color: (isDark ? Colors.white : Colors.black)
+                                  color: (isDark ? Colors.white : AppColors.ink)
                                       .withValues(alpha: 0.06),
                                 ),
                                 buildOptionTile(
@@ -711,7 +711,7 @@ class OneSignalService {
              // 3. Birthday Section
                           buildSectionHeader(
                             'NOTIFIKASI ULANG TAHUN',
-                            Icons.cake_rounded,
+                            CupertinoIcons.gift_fill,
                             AppColors.primary,
                           ),
                           BubbleCard(
@@ -723,7 +723,7 @@ class OneSignalService {
                                   title: 'Aktifkan Notifikasi Ulang Tahun',
                                   subtitle:
                                       'Terima ucapan ulang tahun & info ulang tahun teman di Moko',
-                                  icon: Icons.cake_rounded,
+                                  icon: CupertinoIcons.gift_fill,
                                   color: AppColors.primary,
                                   isSelected: birthdayEnabled,
                                   onTap: () async {
@@ -739,7 +739,7 @@ class OneSignalService {
                                 Divider(
                                   height: 1,
                                   indent: 68,
-                                  color: (isDark ? Colors.white : Colors.black)
+                                  color: (isDark ? Colors.white : AppColors.ink)
                                       .withValues(alpha: 0.06),
                                 ),
                                 buildOptionTile(

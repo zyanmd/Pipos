@@ -47,7 +47,7 @@ class GlassContainer extends StatelessWidget {
         Border.all(
           color: isDark
               ? AppColors.primary.withValues(alpha: 0.16)
-              : Colors.black.withValues(alpha: 0.08),
+              : AppColors.ink.withValues(alpha: 0.08),
           width: AppMetrics.borderWidth,
         );
 

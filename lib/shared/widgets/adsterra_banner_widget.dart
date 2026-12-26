@@ -32,9 +32,9 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? AppColors.chatChromeDark : Colors.white;
     final borderColor = isDark ? AppColors.hairlineDark : AppColors.hairlineLight;
-    final badgeBg = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.06);
+    final badgeBg = isDark ? Colors.white.withValues(alpha: 0.1) : AppColors.ink.withValues(alpha: 0.06);
     final textColor = isDark ? Colors.white : AppColors.darkSurface;
-    final subtextColor = isDark ? Colors.white60 : Colors.black54;
+    final subtextColor = isDark ? Colors.white60 : AppColors.ink54;
 
     return Container(
       margin: widget.margin,
@@ -44,7 +44,7 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
         border: Border.all(color: borderColor, width: 0.8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.04),
+            color: AppColors.ink.withValues(alpha: isDark ? 0.3 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -92,7 +92,7 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
+                              color: isDark ? Colors.white.withValues(alpha: 0.12) : AppColors.ink.withValues(alpha: 0.08),
                               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             ),
                             child: Text(
@@ -140,7 +140,7 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   ),
                   child: Row(
@@ -151,14 +151,14 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
                         style: GoogleFonts.inter(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.black : Colors.white,
+                          color: isDark ? AppColors.ink : Colors.white,
                         ),
                       ),
                       const SizedBox(width: 3),
                       Icon(
                         CupertinoIcons.arrow_up_right,
                         size: 12,
-                        color: isDark ? Colors.black : Colors.white,
+                        color: isDark ? AppColors.ink : Colors.white,
                       ),
                     ],
                   ),

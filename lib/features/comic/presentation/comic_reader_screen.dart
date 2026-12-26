@@ -624,7 +624,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(CupertinoIcons.xmark),
                           onPressed: () => Navigator.pop(ctx),
                         ),
                       ],
@@ -645,13 +645,13 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
                             ch.label,
                             style: TextStyle(
                               color: isCurrent
-                                  ? (isDark ? Colors.white : Colors.black)
+                                  ? (isDark ? Colors.white : AppColors.ink)
                                   : (isDark ? Colors.white : AppColors.lightTextPrimary),
                               fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
                             ),
                           ),
                           trailing: isCurrent
-                              ? Icon(Icons.check_circle_rounded, color: isDark ? Colors.white : Colors.black, size: 20)
+                              ? Icon(CupertinoIcons.checkmark_circle_fill, color: isDark ? Colors.white : AppColors.ink, size: 20)
                               : null,
                           onTap: () {
                             Navigator.pop(ctx);
@@ -752,7 +752,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
         backgroundColor: AppColors.darkCard,
         content: Row(
           children: [
-            const Icon(Icons.bookmark_added_rounded, color: Colors.white, size: 20),
+            const Icon(CupertinoIcons.bookmark_fill, color: Colors.white, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -905,7 +905,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark ? Colors.black : Colors.white,
+      backgroundColor: isDark ? AppColors.darkBackground : Colors.white,
       body: SafeArea(
         child: Focus(
           focusNode: _focusNode,
@@ -915,7 +915,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
             children: [
        // Reader
               if (_loading)
-                Center(child: CircularProgressIndicator(color: isDark ? Colors.white : Colors.black))
+                Center(child: CircularProgressIndicator(color: isDark ? Colors.white : AppColors.ink))
               else if (_error != null)
                 Center(
                   child: ErrorState(message: _error!, onRetry: _load),
@@ -1025,7 +1025,7 @@ cacheExtent: 400,
               )
             else
               const EmptyState(
-                icon: Icons.image_not_supported_outlined,
+                icon: CupertinoIcons.photo,
                 title: 'Tidak ada gambar',
                 subtitle: 'Chapter ini tidak memiliki halaman.',
               ),
@@ -1045,12 +1045,12 @@ cacheExtent: 400,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.75),
+                        color: AppColors.ink.withValues(alpha: 0.75),
                         borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                         border: Border.all(color: Colors.white24, width: 0.8),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.3),
+                            color: AppColors.ink.withValues(alpha: 0.3),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -1059,7 +1059,7 @@ cacheExtent: 400,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.zoom_out_map_rounded, color: Colors.white, size: 16),
+                          const Icon(CupertinoIcons.arrow_up_left_arrow_down_right, color: Colors.white, size: 16),
                           const SizedBox(width: 6),
                           Text(
                             '${_zoomScale.toStringAsFixed(1)}x • Reset',
@@ -1086,12 +1086,12 @@ cacheExtent: 400,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.82),
+                      color: AppColors.ink.withValues(alpha: 0.82),
                       borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                       border: Border.all(color: Colors.white24, width: 0.8),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.35),
+                          color: AppColors.ink.withValues(alpha: 0.35),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -1105,7 +1105,7 @@ cacheExtent: 400,
                           borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           child: const Padding(
                             padding: EdgeInsets.all(4),
-                            child: Icon(Icons.pause_circle_filled, color: Colors.white, size: 22),
+                            child: Icon(CupertinoIcons.pause_circle_fill, color: Colors.white, size: 22),
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -1189,7 +1189,7 @@ cacheExtent: 400,
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         child: Container(
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.6),
+              color: AppColors.ink.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -1199,7 +1199,7 @@ cacheExtent: 400,
                   onTap: () => Navigator.pop(context),
                   child: const Padding(
                     padding: EdgeInsets.all(8),
-                    child: Icon(Icons.arrow_back_rounded, color: Colors.white),
+                    child: Icon(CupertinoIcons.back, color: Colors.white),
                   ),
                 ),
                 Expanded(
@@ -1228,7 +1228,7 @@ cacheExtent: 400,
                 ),
                 IconButton(
                   onPressed: _load,
-                  icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                  icon: const Icon(CupertinoIcons.arrow_clockwise, color: Colors.white),
                 ),
               ],
             ),
@@ -1245,7 +1245,7 @@ cacheExtent: 400,
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.65),
+            color: AppColors.ink.withValues(alpha: 0.65),
             borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             border: Border.all(color: Colors.white12, width: 0.8),
           ),
@@ -1280,7 +1280,7 @@ cacheExtent: 400,
                 children: [
                   IconButton(
                     onPressed: _prevChapter != null ? _goPrevChapter : null,
-                    icon: const Icon(Icons.skip_previous_rounded),
+                    icon: const Icon(CupertinoIcons.backward_end_fill),
                     color: _prevChapter != null ? Colors.white : Colors.white30,
                     tooltip: 'Chapter Sebelumnya (←)',
                   ),
@@ -1319,7 +1319,7 @@ cacheExtent: 400,
                   ),
                   IconButton(
                     onPressed: _nextChapter != null ? _goNextChapter : null,
-                    icon: const Icon(Icons.skip_next_rounded),
+                    icon: const Icon(CupertinoIcons.forward_end_fill),
                     color: _nextChapter != null ? Colors.white : Colors.white30,
                     tooltip: 'Chapter Selanjutnya (→)',
                   ),
@@ -1343,7 +1343,7 @@ cacheExtent: 400,
       padding: EdgeInsets.fromLTRB(16, 32, 16, 120 + bottomInset),
       child: Column(
         children: [
-          Icon(Icons.check_circle_rounded, color: isDark ? Colors.white : Colors.black, size: 40),
+          Icon(CupertinoIcons.checkmark_circle_fill, color: isDark ? Colors.white : AppColors.ink, size: 40),
           const SizedBox(height: 8),
           Text(
             'Akhir Chapter ${widget.chapterLabel}',
@@ -1366,17 +1366,17 @@ cacheExtent: 400,
               if (hasPrev)
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: isDark ? Colors.white : Colors.black87,
-                    backgroundColor: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.05),
+                    foregroundColor: isDark ? Colors.white : AppColors.ink87,
+                    backgroundColor: isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.05),
                     side: BorderSide(
-                      color: isDark ? Colors.white.withValues(alpha: 0.85) : Colors.black87,
+                      color: isDark ? Colors.white.withValues(alpha: 0.85) : AppColors.ink87,
                       width: 1.4,
                     ),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                   ),
                   onPressed: _goPrevChapter,
-                  icon: const Icon(Icons.skip_previous_rounded, size: 18),
+                  icon: const Icon(CupertinoIcons.backward_end_fill, size: 18),
                   label: Text(
                     prev.label.isNotEmpty
                         ? prev.label
@@ -1394,15 +1394,15 @@ cacheExtent: 400,
               if (hasNext)
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isDark ? Colors.white : Colors.black,
-                    foregroundColor: isDark ? Colors.black : Colors.white,
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.onPrimary,
                     elevation: 4,
-                    shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                    shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : AppColors.ink.withValues(alpha: 0.25),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   ),
                   onPressed: _goNextChapter,
-                  icon: const Icon(Icons.skip_next_rounded, size: 18),
+                  icon: const Icon(CupertinoIcons.forward_end_fill, size: 18),
                   label: Text(
                     next.label.isNotEmpty
                         ? next.label
@@ -1477,7 +1477,7 @@ class _KeepAliveComicPageState extends State<_KeepAliveComicPage>
     return Center(
       child: Container(
         width: Responsive.isDesktop(context) ? 800 : double.infinity,
-        color: isDark ? Colors.black : Colors.white,
+        color: isDark ? AppColors.ink : Colors.white,
         child: CachedNetworkImage(
           imageUrl: widget.imageUrl,
           fit: BoxFit.fitWidth,
@@ -1493,7 +1493,7 @@ class _KeepAliveComicPageState extends State<_KeepAliveComicPage>
                 width: 26,
                 height: 26,
                 child: CircularProgressIndicator(
-                  color: isDark ? Colors.white70 : Colors.black54,
+                  color: isDark ? Colors.white70 : AppColors.ink54,
                   strokeWidth: 2,
                 ),
               ),
@@ -1506,7 +1506,7 @@ class _KeepAliveComicPageState extends State<_KeepAliveComicPage>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.broken_image_rounded, color: AppColors.lightTextMuted, size: 36),
+                  const Icon(CupertinoIcons.photo, color: AppColors.lightTextMuted, size: 36),
                   const SizedBox(height: 6),
                   Text(
                     'Gagal memuat halaman ${widget.pageIndex + 1}',

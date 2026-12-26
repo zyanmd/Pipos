@@ -131,7 +131,7 @@ class _DracinBrowseScreenState extends State<DracinBrowseScreen> {
           child: Icon(
             CupertinoIcons.back,
             size: 22,
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? Colors.white : AppColors.ink,
           ),
         ),
         title: Text(
@@ -172,18 +172,18 @@ class _DracinBrowseScreenState extends State<DracinBrowseScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
               const SizedBox(height: 16),
               CupertinoButton(
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
                 borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 onPressed: _refresh,
                 child: Text(
                   'Coba Lagi',
                   style: TextStyle(
-                    color: isDark ? Colors.black : Colors.white,
+                    color: isDark ? AppColors.ink : Colors.white,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -202,14 +202,14 @@ class _DracinBrowseScreenState extends State<DracinBrowseScreen> {
             Icon(
               CupertinoIcons.film,
               size: 40,
-              color: isDark ? Colors.white24 : Colors.black26,
+              color: isDark ? Colors.white24 : AppColors.ink26,
             ),
             const SizedBox(height: 12),
             Text(
               'Belum ada drama di sini',
               style: TextStyle(
                 fontSize: 15,
-                color: isDark ? Colors.white54 : Colors.black45,
+                color: isDark ? Colors.white54 : AppColors.ink45,
               ),
             ),
           ],
@@ -217,7 +217,7 @@ class _DracinBrowseScreenState extends State<DracinBrowseScreen> {
       );
     }
     return RefreshIndicator(
-      color: isDark ? Colors.white : Colors.black,
+      color: isDark ? AppColors.primary : AppColors.amberDeep,
       onRefresh: _refresh,
       child: GridView.builder(
         controller: _scrollController,
@@ -324,7 +324,7 @@ class _DracinTaxonomyScreenState extends State<DracinTaxonomyScreen> {
           child: Icon(
             CupertinoIcons.back,
             size: 22,
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? Colors.white : AppColors.ink,
           ),
         ),
         title: Text(
@@ -350,18 +350,18 @@ class _DracinTaxonomyScreenState extends State<DracinTaxonomyScreen> {
                         _error!,
                         style: TextStyle(
                           fontSize: 14,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                       const SizedBox(height: 16),
                       CupertinoButton(
-                        color: isDark ? Colors.white : Colors.black,
+                        color: isDark ? Colors.white : AppColors.ink,
                         borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         onPressed: _load,
                         child: Text(
                           'Coba Lagi',
                           style: TextStyle(
-                            color: isDark ? Colors.black : Colors.white,
+                            color: isDark ? AppColors.ink : Colors.white,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),

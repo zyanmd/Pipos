@@ -94,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+                            color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.08),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                           ),
@@ -106,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => Icon(
                           CupertinoIcons.play_rectangle_fill,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                           size: 38,
                         ),
                       ),
@@ -153,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.11)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: AppMetrics.borderWidth,
                       ),
                       boxShadow: isDark
@@ -174,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Divider(
                             height: 1,
                             thickness: 0.5,
-                            color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+                            color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06),
                           ),
                         ),
                         _buildFeatureRow(
@@ -189,7 +189,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Divider(
                             height: 1,
                             thickness: 0.5,
-                            color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+                            color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06),
                           ),
                         ),
                         _buildFeatureRow(
@@ -281,7 +281,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.2,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
               const SizedBox(height: 2),
@@ -290,7 +290,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.25,
-                  color: isDark ? Colors.white60 : Colors.black54,
+                  color: isDark ? Colors.white60 : AppColors.ink54,
                 ),
               ),
             ],

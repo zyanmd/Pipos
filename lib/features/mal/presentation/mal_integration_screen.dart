@@ -21,6 +21,7 @@ import '../../comic/presentation/comic_detail_screen.dart';
 import '../../../../shared/widgets/count_up_text.dart';
 import '../../../../shared/widgets/ios_capsule_text_field.dart';
 import 'widgets/mal_oauth_webview.dart';
+import '../../../shared/widgets/moko_dialogs.dart';
 
 /// Halaman Integrasi dan Sinkronisasi MyAnimeList (Anime & Komik)
 class MalIntegrationScreen extends StatefulWidget {
@@ -141,15 +142,15 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
   Future<void> _disconnect() async {
     final confirm = await showCupertinoDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: const Text('Putuskan MyAnimeList?'),
         content: const Text('Sinkronisasi tontonan dan bacaan otomatis akan dihentikan.'),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Batal'),
           ),
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Putuskan'),
@@ -521,7 +522,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 style: GoogleFonts.inter(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                   letterSpacing: -0.3,
                 ),
               ),
@@ -531,7 +532,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  color: isDark ? Colors.white70 : AppColors.ink87,
                   height: 1.4,
                 ),
               ),
@@ -635,7 +636,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
               const SizedBox(height: 2),
@@ -643,7 +644,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 desc,
                 style: TextStyle(
                   fontSize: 12,
-                  color: isDark ? Colors.white60 : Colors.black54,
+                  color: isDark ? Colors.white60 : AppColors.ink54,
                   height: 1.3,
                 ),
               ),
@@ -672,7 +673,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
             color: isDark ? AppColors.darkCard : Colors.white,
             borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             border: Border.all(
-              color: isDark ? Colors.white12 : Colors.black12,
+              color: isDark ? Colors.white12 : AppColors.ink12,
               width: 0.8,
             ),
           ),
@@ -700,7 +701,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                           style: GoogleFonts.inter(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -765,7 +766,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 color: isDark ? AppColors.darkCard : Colors.white,
                 borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                 border: Border.all(
-                  color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+                  color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06),
                 ),
               ),
               child: Row(
@@ -781,14 +782,14 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                         Text(
                           'Otomatis catat episode anime & chapter komik di MAL',
                           style: TextStyle(
                             fontSize: 11,
-                            color: isDark ? Colors.white54 : Colors.black54,
+                            color: isDark ? Colors.white54 : AppColors.ink54,
                           ),
                         ),
                       ],
@@ -898,7 +899,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : Colors.black,
+                                color: isDark ? Colors.white : AppColors.ink,
                               ),
                             ),
                             if (isSyncing) ...[
@@ -926,7 +927,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                           syncSubtitle,
                           style: TextStyle(
                             fontSize: 11,
-                            color: isDark ? Colors.white54 : Colors.black54,
+                            color: isDark ? Colors.white54 : AppColors.ink54,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -952,7 +953,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: isSyncing
-                              ? (isDark ? Colors.white38 : Colors.black38)
+                              ? (isDark ? Colors.white38 : AppColors.ink38)
                               : Colors.white,
                         ),
                       ),
@@ -969,7 +970,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
     // ── MEDIA SEGMENTED CONTROL: ANIME vs KOMIK ─────────────────
         CupertinoSlidingSegmentedControl<String>(
           groupValue: _selectedMedia,
-          backgroundColor: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+          backgroundColor: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06),
           thumbColor: AppColors.malBlue,
           children: {
             'anime': _mediaSegment('Anime', CupertinoIcons.film, _selectedMedia == 'anime'),
@@ -992,7 +993,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
     // ── STATUS FILTER SEGMENTED CONTROL ────────────────────────
         CupertinoSlidingSegmentedControl<String>(
           groupValue: _selectedFilter,
-          backgroundColor: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+          backgroundColor: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06),
           thumbColor: isDark ? AppColors.darkSurfaceAlt : Colors.white,
           children: _selectedMedia == 'anime'
               ? {
@@ -1030,11 +1031,11 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
               padding: const EdgeInsets.all(40),
               child: Column(
                 children: [
-                  Icon(CupertinoIcons.film, size: 48, color: isDark ? Colors.white24 : Colors.black26),
+                  Icon(CupertinoIcons.film, size: 48, color: isDark ? Colors.white24 : AppColors.ink26),
                   const SizedBox(height: 12),
                   Text(
                     'Tidak ada anime di kategori ini.',
-                    style: TextStyle(color: isDark ? Colors.white54 : Colors.black54),
+                    style: TextStyle(color: isDark ? Colors.white54 : AppColors.ink54),
                   ),
                 ],
               ),
@@ -1047,11 +1048,11 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
               padding: const EdgeInsets.all(40),
               child: Column(
                 children: [
-                  Icon(CupertinoIcons.book, size: 48, color: isDark ? Colors.white24 : Colors.black26),
+                  Icon(CupertinoIcons.book, size: 48, color: isDark ? Colors.white24 : AppColors.ink26),
                   const SizedBox(height: 12),
                   Text(
                     'Tidak ada komik di kategori ini.',
-                    style: TextStyle(color: isDark ? Colors.white54 : Colors.black54),
+                    style: TextStyle(color: isDark ? Colors.white54 : AppColors.ink54),
                   ),
                 ],
               ),
@@ -1093,7 +1094,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
           style: GoogleFonts.inter(
             fontSize: 16,
             fontWeight: FontWeight.w800,
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? Colors.white : AppColors.ink,
           ),
         ),
         const SizedBox(height: 2),
@@ -1101,7 +1102,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
           label,
           style: TextStyle(
             fontSize: 11,
-            color: isDark ? Colors.white54 : Colors.black54,
+            color: isDark ? Colors.white54 : AppColors.ink54,
           ),
         ),
       ],
@@ -1116,7 +1117,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
         style: TextStyle(
           fontSize: 12,
           fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-          color: active ? (isDark ? Colors.white : Colors.black) : (isDark ? Colors.white54 : Colors.black54),
+          color: active ? (isDark ? Colors.white : AppColors.ink) : (isDark ? Colors.white54 : AppColors.ink54),
         ),
       ),
     );
@@ -1135,7 +1136,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
         color: isDark ? AppColors.darkCard : Colors.white,
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
-          color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+          color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06),
           width: 0.8,
         ),
       ),
@@ -1172,7 +1173,7 @@ cacheWidth: 1080,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1185,7 +1186,7 @@ cacheWidth: 1080,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        color: isDark ? Colors.white70 : AppColors.ink87,
                       ),
                     ),
                     if (entry.score > 0) ...[
@@ -1255,7 +1256,7 @@ cacheWidth: 1080,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+                            color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Row(
@@ -1264,14 +1265,14 @@ cacheWidth: 1080,
                               Icon(
                                 CupertinoIcons.arrow_2_squarepath,
                                 size: 10,
-                                color: isDark ? Colors.white60 : Colors.black54,
+                                color: isDark ? Colors.white60 : AppColors.ink54,
                               ),
                               const SizedBox(width: 3),
                               Text(
                                 'Ganti',
                                 style: TextStyle(
                                   fontSize: 10,
-                                  color: isDark ? Colors.white60 : Colors.black54,
+                                  color: isDark ? Colors.white60 : AppColors.ink54,
                                 ),
                               ),
                             ],
@@ -1308,7 +1309,7 @@ cacheWidth: 1080,
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.link_off,
+                                CupertinoIcons.link,
                                 size: 10,
                                 color: AppColors.coral,
                               ),
@@ -1328,14 +1329,14 @@ cacheWidth: 1080,
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+                          color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: Text(
                           'Belum Ada',
                           style: TextStyle(
                             fontSize: 10,
-                            color: isDark ? Colors.white38 : Colors.black38,
+                            color: isDark ? Colors.white38 : AppColors.ink38,
                           ),
                         ),
                       ),
@@ -1400,7 +1401,7 @@ cacheWidth: 1080,
         color: isDark ? AppColors.darkCard : Colors.white,
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
-          color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+          color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06),
           width: 0.8,
         ),
       ),
@@ -1437,7 +1438,7 @@ cacheWidth: 1080,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1450,7 +1451,7 @@ cacheWidth: 1080,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        color: isDark ? Colors.white70 : AppColors.ink87,
                       ),
                     ),
                     if (entry.score > 0) ...[
@@ -1520,7 +1521,7 @@ cacheWidth: 1080,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+                            color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Row(
@@ -1529,14 +1530,14 @@ cacheWidth: 1080,
                               Icon(
                                 CupertinoIcons.arrow_2_squarepath,
                                 size: 10,
-                                color: isDark ? Colors.white60 : Colors.black54,
+                                color: isDark ? Colors.white60 : AppColors.ink54,
                               ),
                               const SizedBox(width: 3),
                               Text(
                                 'Ganti',
                                 style: TextStyle(
                                   fontSize: 10,
-                                  color: isDark ? Colors.white60 : Colors.black54,
+                                  color: isDark ? Colors.white60 : AppColors.ink54,
                                 ),
                               ),
                             ],
@@ -1573,7 +1574,7 @@ cacheWidth: 1080,
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.link_off,
+                                CupertinoIcons.link,
                                 size: 10,
                                 color: AppColors.coral,
                               ),
@@ -1593,14 +1594,14 @@ cacheWidth: 1080,
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
-                          color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+                          color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: Text(
                           'Belum Ada',
                           style: TextStyle(
                             fontSize: 10,
-                            color: isDark ? Colors.white38 : Colors.black38,
+                            color: isDark ? Colors.white38 : AppColors.ink38,
                           ),
                         ),
                       ),
@@ -1735,7 +1736,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
             height: 4,
             margin: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
-              color: widget.isDark ? Colors.white24 : Colors.black12,
+              color: widget.isDark ? Colors.white24 : AppColors.ink12,
               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
           ),
@@ -1754,7 +1755,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                         style: GoogleFonts.inter(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
-                          color: widget.isDark ? Colors.white : Colors.black,
+                          color: widget.isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -1764,7 +1765,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12,
-                          color: widget.isDark ? Colors.white60 : Colors.black54,
+                          color: widget.isDark ? Colors.white60 : AppColors.ink54,
                         ),
                       ),
                     ],
@@ -1773,7 +1774,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                 IconButton(
                   icon: Icon(
                     CupertinoIcons.xmark_circle_fill,
-                    color: widget.isDark ? Colors.white38 : Colors.black38,
+                    color: widget.isDark ? Colors.white38 : AppColors.ink38,
                     size: 24,
                   ),
                   onPressed: () => Navigator.pop(context),
@@ -1810,14 +1811,14 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                               Icon(
                                 CupertinoIcons.film,
                                 size: 48,
-                                color: widget.isDark ? Colors.white24 : Colors.black26,
+                                color: widget.isDark ? Colors.white24 : AppColors.ink26,
                               ),
                               const SizedBox(height: 12),
                               Text(
                                 'Tidak ada anime server yang cocok dengan "${_controller.text}".',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: widget.isDark ? Colors.white54 : Colors.black54,
+                                  color: widget.isDark ? Colors.white54 : AppColors.ink54,
                                   fontSize: 13,
                                 ),
                               ),
@@ -1825,7 +1826,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                               Text(
                                 'Coba ubah kata kunci pencarian judul di atas.',
                                 style: TextStyle(
-                                  color: widget.isDark ? Colors.white38 : Colors.black38,
+                                  color: widget.isDark ? Colors.white38 : AppColors.ink38,
                                   fontSize: 12,
                                 ),
                               ),
@@ -1844,10 +1845,10 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                             decoration: BoxDecoration(
                               color: widget.isDark
                                   ? Colors.white.withValues(alpha: 0.04)
-                                  : Colors.black.withValues(alpha: 0.02),
+                                  : AppColors.ink.withValues(alpha: 0.02),
                               borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               border: Border.all(
-                                color: widget.isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+                                color: widget.isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06),
                                 width: 0.8,
                               ),
                             ),
@@ -1880,7 +1881,7 @@ cacheWidth: 1080,
                                         style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           fontSize: 14,
-                                          color: widget.isDark ? Colors.white : Colors.black,
+                                          color: widget.isDark ? Colors.white : AppColors.ink,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
@@ -1907,7 +1908,7 @@ cacheWidth: 1080,
                                             Text(
                                               item.status!,
                                               style: TextStyle(
-                                                color: widget.isDark ? Colors.white54 : Colors.black54,
+                                                color: widget.isDark ? Colors.white54 : AppColors.ink54,
                                                 fontSize: 11,
                                               ),
                                             ),
@@ -2044,7 +2045,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
             height: 4,
             margin: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
-              color: widget.isDark ? Colors.white24 : Colors.black12,
+              color: widget.isDark ? Colors.white24 : AppColors.ink12,
               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
           ),
@@ -2063,7 +2064,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                         style: GoogleFonts.inter(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
-                          color: widget.isDark ? Colors.white : Colors.black,
+                          color: widget.isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -2073,7 +2074,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12,
-                          color: widget.isDark ? Colors.white60 : Colors.black54,
+                          color: widget.isDark ? Colors.white60 : AppColors.ink54,
                         ),
                       ),
                     ],
@@ -2082,7 +2083,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                 IconButton(
                   icon: Icon(
                     CupertinoIcons.xmark_circle_fill,
-                    color: widget.isDark ? Colors.white38 : Colors.black38,
+                    color: widget.isDark ? Colors.white38 : AppColors.ink38,
                     size: 24,
                   ),
                   onPressed: () => Navigator.pop(context),
@@ -2119,14 +2120,14 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                               Icon(
                                 CupertinoIcons.book,
                                 size: 48,
-                                color: widget.isDark ? Colors.white24 : Colors.black26,
+                                color: widget.isDark ? Colors.white24 : AppColors.ink26,
                               ),
                               const SizedBox(height: 12),
                               Text(
                                 'Tidak ada komik server yang cocok dengan "${_controller.text}".',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: widget.isDark ? Colors.white54 : Colors.black54,
+                                  color: widget.isDark ? Colors.white54 : AppColors.ink54,
                                   fontSize: 13,
                                 ),
                               ),
@@ -2134,7 +2135,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                               Text(
                                 'Coba ubah kata kunci pencarian judul di atas.',
                                 style: TextStyle(
-                                  color: widget.isDark ? Colors.white38 : Colors.black38,
+                                  color: widget.isDark ? Colors.white38 : AppColors.ink38,
                                   fontSize: 12,
                                 ),
                               ),
@@ -2153,10 +2154,10 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                             decoration: BoxDecoration(
                               color: widget.isDark
                                   ? Colors.white.withValues(alpha: 0.04)
-                                  : Colors.black.withValues(alpha: 0.02),
+                                  : AppColors.ink.withValues(alpha: 0.02),
                               borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               border: Border.all(
-                                color: widget.isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
+                                color: widget.isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06),
                                 width: 0.8,
                               ),
                             ),
@@ -2189,7 +2190,7 @@ cacheWidth: 1080,
                                         style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                           fontSize: 14,
-                                          color: widget.isDark ? Colors.white : Colors.black,
+                                          color: widget.isDark ? Colors.white : AppColors.ink,
                                         ),
                                       ),
                                       const SizedBox(height: 4),
@@ -2216,7 +2217,7 @@ cacheWidth: 1080,
                                             Text(
                                               '★ ${item.rating}',
                                               style: TextStyle(
-                                                color: widget.isDark ? Colors.white54 : Colors.black54,
+                                                color: widget.isDark ? Colors.white54 : AppColors.ink54,
                                                 fontSize: 11,
                                               ),
                                             ),

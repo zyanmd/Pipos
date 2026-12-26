@@ -42,7 +42,7 @@ class AppUpdateDialog extends StatefulWidget {
     return showDialog(
       context: context,
       barrierDismissible: !isMandatory,
-      barrierColor: Colors.black.withValues(alpha: 0.75),
+      barrierColor: AppColors.ink.withValues(alpha: 0.75),
       builder: (ctx) => PopScope(
         canPop: !isMandatory,
         child: AppUpdateDialog(
@@ -257,7 +257,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.55 : 0.15),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.55 : 0.15),
               blurRadius: 8,
               offset: const Offset(0, 10),
             ),
@@ -290,7 +290,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => Icon(
                           CupertinoIcons.arrow_down_circle_fill,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                           size: 28,
                         ),
                       ),
@@ -371,7 +371,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                           decoration: BoxDecoration(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.10)
-                                : Colors.black.withValues(alpha: 0.06),
+                                : AppColors.ink.withValues(alpha: 0.06),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -393,19 +393,19 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.04)
-                    : Colors.black.withValues(alpha: 0.03),
+                    : AppColors.ink.withValues(alpha: 0.03),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                        color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       ),
                       child: Text(
                         widget.update.version,
                         style: TextStyle(
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.2,
@@ -419,7 +419,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                         decoration: BoxDecoration(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.08)
-                              : Colors.black.withValues(alpha: 0.06),
+                              : AppColors.ink.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: Text(
@@ -502,10 +502,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                         child: ElevatedButton(
                           onPressed: () => Navigator.pop(context),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: isDark ? Colors.white : Colors.black,
-                            foregroundColor: isDark ? Colors.black : Colors.white,
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.onPrimary,
                             elevation: 4,
-                            shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                            shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : AppColors.ink.withValues(alpha: 0.25),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                             ),
@@ -554,10 +554,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                         child: ElevatedButton(
                           onPressed: _startInAppUpdate,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: isDark ? Colors.white : Colors.black,
-                            foregroundColor: isDark ? Colors.black : Colors.white,
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.onPrimary,
                             elevation: 4,
-                            shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                            shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : AppColors.ink.withValues(alpha: 0.25),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                             ),
@@ -659,7 +659,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
+        color: isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.ink.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -681,7 +681,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          isDark ? Colors.white : Colors.black,
+                          isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                     ),
@@ -706,7 +706,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
             ],
@@ -717,9 +717,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             child: LinearProgressIndicator(
               value: _progress > 0 ? _progress : null,
               minHeight: 6,
-              backgroundColor: isDark ? Colors.white12 : Colors.black12,
+              backgroundColor: isDark ? Colors.white12 : AppColors.ink12,
               valueColor: AlwaysStoppedAnimation<Color>(
-                isDark ? Colors.white : Colors.black,
+                isDark ? Colors.white : AppColors.ink,
               ),
             ),
           ),
@@ -834,8 +834,8 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               ElevatedButton(
                 onPressed: _startInAppUpdate,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark ? Colors.white : Colors.black,
-                  foregroundColor: isDark ? Colors.black : Colors.white,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   minimumSize: Size.zero,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.smallRadius)),
@@ -906,7 +906,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   width: 5,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     shape: BoxShape.circle,
                   ),
                 ),

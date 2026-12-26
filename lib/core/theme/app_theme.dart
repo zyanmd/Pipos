@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 import 'app_metrics.dart';
@@ -38,7 +39,7 @@ class AppTheme {
       primaryContainer: AppColors.lightSurfaceAlt,
       onPrimaryContainer: AppColors.amberDeep,
       secondaryContainer: AppColors.lightSurfaceAlt,
-      onSecondaryContainer: Colors.black,
+      onSecondaryContainer: AppColors.ink,
       surfaceContainerHighest: AppColors.lightSurfaceAlt,
       outline: AppColors.lightBorder,
       outlineVariant: AppColors.lightDivider,
@@ -65,6 +66,13 @@ class AppTheme {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
         titleTextStyle: GoogleFonts.inter(
           color: AppColors.lightTextPrimary,
           fontSize: 20,
@@ -89,7 +97,7 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           side: BorderSide(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: AppColors.ink.withValues(alpha: 0.08),
             width: AppMetrics.borderWidth,
           ),
         ),
@@ -97,20 +105,30 @@ class AppTheme {
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
         backgroundColor: Colors.white,
+        selectedColor: AppColors.primary,
+        secondarySelectedColor: AppColors.primary,
+        checkmarkColor: AppColors.onPrimary,
+        disabledColor: AppColors.lightSurfaceAlt,
         side: BorderSide(
-          color: Colors.black.withValues(alpha: 0.08),
+          color: AppColors.ink.withValues(alpha: 0.08),
           width: AppMetrics.borderWidth,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        labelStyle:
-            GoogleFonts.inter(fontSize: AppMetrics.compactFontSize, fontWeight: FontWeight.w600),
+        labelStyle: GoogleFonts.inter(
+            fontSize: AppMetrics.compactFontSize,
+            fontWeight: FontWeight.w600,
+            color: AppColors.lightTextPrimary),
+        secondaryLabelStyle: GoogleFonts.inter(
+            fontSize: AppMetrics.compactFontSize,
+            fontWeight: FontWeight.w700,
+            color: AppColors.onPrimary),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
           side: BorderSide(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: AppColors.ink.withValues(alpha: 0.08),
             width: AppMetrics.borderWidth,
           ),
         ),
@@ -123,7 +141,7 @@ class AppTheme {
             top: Radius.circular(AppMetrics.sheetRadius),
           ),
           side: BorderSide(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: AppColors.ink.withValues(alpha: 0.08),
             width: AppMetrics.borderWidth,
           ),
         ),
@@ -160,10 +178,10 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: Colors.black,
+          foregroundColor: AppColors.ink,
           backgroundColor: Colors.white,
           side: BorderSide(
-            color: Colors.black.withValues(alpha: 0.16),
+            color: AppColors.ink.withValues(alpha: 0.16),
             width: AppMetrics.borderWidth,
           ),
           minimumSize: const Size(64, AppMetrics.controlHeight),
@@ -240,6 +258,24 @@ class AppTheme {
           return const Color(0x28000000);
         }),
       ),
+      cupertinoOverrideTheme: _cupertinoTheme(true),
+      textSelectionTheme: _textSelectionTheme(true),
+      popupMenuTheme: _popupMenuTheme(true),
+      tooltipTheme: _tooltipTheme(true),
+      datePickerTheme: _datePickerTheme(true),
+      timePickerTheme: _timePickerTheme(true),
+      dropdownMenuTheme: _dropdownMenuTheme(true),
+      searchBarTheme: _searchBarTheme(true),
+      searchViewTheme: _searchViewTheme(true),
+      segmentedButtonTheme: _segmentedButtonTheme(true),
+      navigationBarTheme: _navigationBarTheme(true),
+      bottomNavigationBarTheme: _bottomNavigationBarTheme(true),
+      drawerTheme: _drawerTheme(true),
+      expansionTileTheme: _expansionTileTheme(true),
+      badgeTheme: _badgeTheme(true),
+      bannerTheme: _bannerTheme(true),
+      floatingActionButtonTheme: _fabTheme(true),
+      menuTheme: _menuTheme(true),
       pageTransitionsTheme: _buildPageTransitionsTheme(animationsEnabled),
     );
   }
@@ -256,7 +292,7 @@ class AppTheme {
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
       secondary: AppColors.darkTextSecondary,
-      onSecondary: Colors.black,
+      onSecondary: AppColors.ink,
       surface: AppColors.darkSurface,
       onSurface: AppColors.darkTextPrimary,
       error: AppColors.error,
@@ -292,6 +328,13 @@ class AppTheme {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: Brightness.light,
+        ),
         titleTextStyle: GoogleFonts.inter(
           color: AppColors.darkTextPrimary,
           fontSize: 20,
@@ -324,13 +367,23 @@ class AppTheme {
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
         backgroundColor: AppColors.darkCard,
+        selectedColor: AppColors.primary,
+        secondarySelectedColor: AppColors.primary,
+        checkmarkColor: AppColors.onPrimary,
+        disabledColor: AppColors.darkSurfaceAlt,
         side: BorderSide(
           color: Colors.white.withValues(alpha: 0.12),
           width: AppMetrics.borderWidth,
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        labelStyle:
-            GoogleFonts.inter(fontSize: AppMetrics.compactFontSize, fontWeight: FontWeight.w600),
+        labelStyle: GoogleFonts.inter(
+            fontSize: AppMetrics.compactFontSize,
+            fontWeight: FontWeight.w600,
+            color: AppColors.darkTextPrimary),
+        secondaryLabelStyle: GoogleFonts.inter(
+            fontSize: AppMetrics.compactFontSize,
+            fontWeight: FontWeight.w700,
+            color: AppColors.onPrimary),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.darkCard,
@@ -471,10 +524,277 @@ class AppTheme {
           return const Color(0x33FFFFFF);
         }),
       ),
+      cupertinoOverrideTheme: _cupertinoTheme(false),
+      textSelectionTheme: _textSelectionTheme(false),
+      popupMenuTheme: _popupMenuTheme(false),
+      tooltipTheme: _tooltipTheme(false),
+      datePickerTheme: _datePickerTheme(false),
+      timePickerTheme: _timePickerTheme(false),
+      dropdownMenuTheme: _dropdownMenuTheme(false),
+      searchBarTheme: _searchBarTheme(false),
+      searchViewTheme: _searchViewTheme(false),
+      segmentedButtonTheme: _segmentedButtonTheme(false),
+      navigationBarTheme: _navigationBarTheme(false),
+      bottomNavigationBarTheme: _bottomNavigationBarTheme(false),
+      drawerTheme: _drawerTheme(false),
+      expansionTileTheme: _expansionTileTheme(false),
+      badgeTheme: _badgeTheme(false),
+      bannerTheme: _bannerTheme(false),
+      floatingActionButtonTheme: _fabTheme(false),
+      menuTheme: _menuTheme(false),
       pageTransitionsTheme: _buildPageTransitionsTheme(animationsEnabled),
     );
   }
 
+
+  /// Tema Cupertino satu identitas: dialog/action sheet/switch/search
+  /// tidak lagi biru-putih bawaan iOS.
+  static CupertinoThemeData _cupertinoTheme(bool light) => CupertinoThemeData(
+        brightness: light ? Brightness.light : Brightness.dark,
+        primaryColor: light ? AppColors.amberDeep : AppColors.primary,
+        primaryContrastingColor: AppColors.onPrimary,
+        scaffoldBackgroundColor:
+            light ? AppColors.lightBackground : AppColors.darkBackground,
+        barBackgroundColor:
+            light ? AppColors.lightSurface : AppColors.darkSurfaceRaised,
+        textTheme: CupertinoTextThemeData(
+          primaryColor: light ? AppColors.amberDeep : AppColors.primary,
+          textStyle: GoogleFonts.inter(
+            fontSize: 15,
+            color: light ? AppColors.lightTextPrimary : AppColors.darkTextPrimary,
+          ),
+          actionTextStyle: GoogleFonts.inter(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: light ? AppColors.amberDeep : AppColors.primary,
+          ),
+          navTitleTextStyle: GoogleFonts.inter(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: light ? AppColors.lightTextPrimary : AppColors.darkTextPrimary,
+          ),
+          navActionTextStyle: GoogleFonts.inter(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: light ? AppColors.amberDeep : AppColors.primary,
+          ),
+          pickerTextStyle: GoogleFonts.inter(
+            fontSize: 16,
+            color: light ? AppColors.lightTextPrimary : AppColors.darkTextPrimary,
+          ),
+          dateTimePickerTextStyle: GoogleFonts.inter(
+            fontSize: 16,
+            color: light ? AppColors.lightTextPrimary : AppColors.darkTextPrimary,
+          ),
+        ),
+      );
+
+  static TextSelectionThemeData _textSelectionTheme(bool light) =>
+      TextSelectionThemeData(
+        cursorColor: AppColors.primary,
+        selectionColor: AppColors.primaryTint,
+        selectionHandleColor: AppColors.primary,
+      );
+
+  static PopupMenuThemeData _popupMenuTheme(bool light) => PopupMenuThemeData(
+        color: light ? AppColors.lightSurface : AppColors.darkCard,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          side: BorderSide(
+            color: light
+                ? AppColors.ink.withValues(alpha: 0.08)
+                : Colors.white.withValues(alpha: 0.12),
+            width: AppMetrics.borderWidth,
+          ),
+        ),
+        textStyle: GoogleFonts.inter(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: light ? AppColors.lightTextPrimary : AppColors.darkTextPrimary,
+        ),
+      );
+
+  static TooltipThemeData _tooltipTheme(bool light) => TooltipThemeData(
+        decoration: BoxDecoration(
+          color: light ? AppColors.darkSurfaceRaised : AppColors.darkCardElevated,
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
+        ),
+        textStyle: GoogleFonts.inter(fontSize: 12, color: Colors.white),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      );
+
+  static DatePickerThemeData _datePickerTheme(bool light) => DatePickerThemeData(
+        backgroundColor: light ? AppColors.lightSurface : AppColors.darkCard,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: AppColors.primary,
+        headerForegroundColor: AppColors.onPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
+        ),
+        dayStyle: GoogleFonts.inter(fontSize: 14),
+        weekdayStyle: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600),
+        yearStyle: GoogleFonts.inter(fontSize: 14),
+      );
+
+  static TimePickerThemeData _timePickerTheme(bool light) => TimePickerThemeData(
+        backgroundColor: light ? AppColors.lightSurface : AppColors.darkCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
+        ),
+        hourMinuteTextStyle: GoogleFonts.inter(fontSize: 28, fontWeight: FontWeight.w700),
+        dayPeriodTextStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600),
+        helpTextStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600),
+      );
+
+  static DropdownMenuThemeData _dropdownMenuTheme(bool light) =>
+      DropdownMenuThemeData(
+        textStyle: GoogleFonts.inter(fontSize: 15),
+        menuStyle: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(
+              light ? AppColors.lightSurface : AppColors.darkCard),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          elevation: const WidgetStatePropertyAll(0),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          )),
+        ),
+      );
+
+  static SearchBarThemeData _searchBarTheme(bool light) => SearchBarThemeData(
+        backgroundColor: WidgetStatePropertyAll(
+            light ? AppColors.lightSurface : AppColors.darkSurfaceRaised),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: const WidgetStatePropertyAll(0),
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
+        textStyle: WidgetStatePropertyAll(GoogleFonts.inter(fontSize: 15)),
+        hintStyle: WidgetStatePropertyAll(GoogleFonts.inter(
+          fontSize: 15,
+          color: light ? AppColors.lightTextMuted : AppColors.darkTextMuted,
+        )),
+      );
+
+  static SearchViewThemeData _searchViewTheme(bool light) => SearchViewThemeData(
+        backgroundColor: light ? AppColors.lightBackground : AppColors.darkBackground,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        headerTextStyle: GoogleFonts.inter(fontSize: 15),
+        headerHintStyle: GoogleFonts.inter(
+          fontSize: 15,
+          color: light ? AppColors.lightTextMuted : AppColors.darkTextMuted,
+        ),
+      );
+
+  static SegmentedButtonThemeData _segmentedButtonTheme(bool light) =>
+      SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.selected)
+                  ? AppColors.primary
+                  : (light ? AppColors.lightSurface : AppColors.darkCard)),
+          foregroundColor: WidgetStateProperty.resolveWith((states) =>
+              states.contains(WidgetState.selected)
+                  ? AppColors.onPrimary
+                  : (light ? AppColors.lightTextPrimary : AppColors.darkTextPrimary)),
+          side: WidgetStatePropertyAll(BorderSide(
+            color: light
+                ? AppColors.ink.withValues(alpha: 0.10)
+                : Colors.white.withValues(alpha: 0.12),
+            width: AppMetrics.borderWidth,
+          )),
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
+          textStyle: WidgetStatePropertyAll(
+              GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
+        ),
+      );
+
+  static NavigationBarThemeData _navigationBarTheme(bool light) =>
+      NavigationBarThemeData(
+        backgroundColor: light ? AppColors.lightSurface : AppColors.darkSurfaceRaised,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppColors.primaryTint,
+        elevation: 0,
+        labelTextStyle: WidgetStatePropertyAll(
+            GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600)),
+      );
+
+  static BottomNavigationBarThemeData _bottomNavigationBarTheme(bool light) =>
+      BottomNavigationBarThemeData(
+        backgroundColor: light ? AppColors.lightSurface : AppColors.darkSurfaceRaised,
+        selectedItemColor: light ? AppColors.amberDeep : AppColors.primary,
+        unselectedItemColor:
+            light ? AppColors.lightTextMuted : AppColors.darkTextMuted,
+        elevation: 0,
+        type: BottomNavigationBarType.fixed,
+        selectedLabelStyle: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600),
+        unselectedLabelStyle: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500),
+      );
+
+  static DrawerThemeData _drawerTheme(bool light) => DrawerThemeData(
+        backgroundColor: light ? AppColors.lightBackground : AppColors.darkBackground,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.horizontal(
+              right: Radius.circular(AppMetrics.sheetRadius)),
+        ),
+      );
+
+  static ExpansionTileThemeData _expansionTileTheme(bool light) =>
+      ExpansionTileThemeData(
+        backgroundColor: light ? AppColors.lightSurface : AppColors.darkCard,
+        collapsedBackgroundColor:
+            light ? AppColors.lightSurface : AppColors.darkCard,
+        iconColor: light ? AppColors.amberDeep : AppColors.primary,
+        collapsedIconColor:
+            light ? AppColors.lightTextMuted : AppColors.darkTextMuted,
+        textColor: light ? AppColors.lightTextPrimary : AppColors.darkTextPrimary,
+        collapsedTextColor:
+            light ? AppColors.lightTextPrimary : AppColors.darkTextPrimary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+        ),
+        collapsedShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+        ),
+      );
+
+  static BadgeThemeData _badgeTheme(bool light) => BadgeThemeData(
+        backgroundColor: AppColors.coral,
+        textColor: Colors.white,
+        textStyle: GoogleFonts.inter(fontSize: 10, fontWeight: FontWeight.w700),
+      );
+
+  static MaterialBannerThemeData _bannerTheme(bool light) =>
+      MaterialBannerThemeData(
+        backgroundColor: light ? AppColors.lightSurfaceAlt : AppColors.darkCard,
+        surfaceTintColor: Colors.transparent,
+        contentTextStyle: GoogleFonts.inter(
+          fontSize: 14,
+          color: light ? AppColors.lightTextPrimary : AppColors.darkTextPrimary,
+        ),
+      );
+
+  static FloatingActionButtonThemeData _fabTheme(bool light) =>
+      FloatingActionButtonThemeData(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onPrimary,
+        elevation: 0,
+        shape: const CircleBorder(),
+      );
+
+  static MenuThemeData _menuTheme(bool light) => MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(
+              light ? AppColors.lightSurface : AppColors.darkCard),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          elevation: const WidgetStatePropertyAll(0),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          )),
+        ),
+      );
 
   /// Satu skala tipografi untuk semua permukaan (Inter, rata kiri, besar).
   static TextTheme _textScale(TextTheme base, Color color) {
@@ -574,7 +894,7 @@ class AppTheme {
 
   static InputDecorationTheme _inputDecoration(bool light) {
     final borderColor = light
-        ? Colors.black.withValues(alpha: 0.08)
+        ? AppColors.ink.withValues(alpha: 0.08)
         : Colors.white.withValues(alpha: 0.12);
     final hintColor =
         light ? AppColors.lightTextMuted : AppColors.darkTextMuted;

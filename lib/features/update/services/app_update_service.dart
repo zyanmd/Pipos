@@ -12,7 +12,19 @@ class AppUpdateService {
   static final AppUpdateService instance = AppUpdateService._();
 
   static const String currentVersion = '1.3.6';
-  static const int currentBuildNumber = 10145;
+  static const int currentBuildNumber = 10146;
+
+  static const UpdateChangelogItem _latestChangelog146 = UpdateChangelogItem(
+    version: '1.3.6',
+    date: '2026-12-26',
+    changes:
+        '**Versi 1.3.6 build 10146 - Tanpa Hitam Pekat, Semua Arang Keunguan!**\n'
+        '• **Hitam Pekat Dihapus** - Semua permukaan hitam pekat diganti arang keunguan: player, reader komik/novel, splash, dialog, sheet, kartu, dan latar aplikasi.\n'
+        '• **Tombol & Chip Amber** - Tombol utama dan chip terpilih yang tadinya putih/hitam monokrom kini amber dengan teks gelap arang.\n'
+        '• **Dialog & Sheet Selaras** - Dialog konfirmasi, menu pilihan, switch, pencarian, dan indikator loading kini mengikuti identitas Moko, bukan gaya bawaan biru-putih.\n'
+        '• **Ikon Satu Keluarga** - Ikon sisa gaya lama disatukan ke ikon garis yang sama di player, reader, dan pengaturan.\n'
+        '• **Tetap Ringan** - Tanpa blur, semua tombol dan fitur tetap seperti sebelumnya.',
+  );
 
   static const UpdateChangelogItem _latestChangelog145 = UpdateChangelogItem(
     version: '1.3.6',
@@ -381,7 +393,7 @@ class AppUpdateService {
           content: const Text(
             'Server tidak tersedia. Menampilkan info versi terakhir.',
           ),
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.darkSurfaceAlt,
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
             label: 'Lihat',
@@ -413,6 +425,7 @@ class AppUpdateService {
     updateUrl: 'https://sfile.co/Dj19cVRkhLH',
     fileSize: '~98 MB',
     changelog: const [
+      _latestChangelog146,
       _latestChangelog145,
       _latestChangelog143,
       _latestChangelog132,

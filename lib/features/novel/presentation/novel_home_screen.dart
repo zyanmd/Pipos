@@ -234,7 +234,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                   : double.infinity,
             ),
             child: RefreshIndicator(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.primary : AppColors.amberDeep,
               onRefresh: () => _loadInitialData(forceRefresh: true),
               child: CustomScrollView(
                 controller: _scrollController,
@@ -280,7 +280,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.14)
-                              : Colors.black.withValues(alpha: 0.08),
+                              : AppColors.ink.withValues(alpha: 0.08),
                           width: 1.0,
                         ),
                         child: Row(
@@ -429,7 +429,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                             decoration: BoxDecoration(
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.08)
-                                  : Colors.black.withValues(alpha: 0.05),
+                                  : AppColors.ink.withValues(alpha: 0.05),
                               borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                               border: Border.all(
                                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
@@ -461,7 +461,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                                 decoration: BoxDecoration(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.06)
-                                      : Colors.black.withValues(alpha: 0.04),
+                                      : AppColors.ink.withValues(alpha: 0.04),
                                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   border: Border.all(
                                     color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
@@ -554,19 +554,19 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                                 _error!,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                   fontSize: 14,
                                 ),
                               ),
                               const SizedBox(height: 18),
                               CupertinoButton(
-                                color: isDark ? Colors.white : Colors.black,
+                                color: isDark ? Colors.white : AppColors.ink,
                                 borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                                 onPressed: () => _loadInitialData(forceRefresh: true),
                                 child: Text(
                                   'Coba Lagi',
                                   style: TextStyle(
-                                    color: isDark ? Colors.black : Colors.white,
+                                    color: isDark ? AppColors.ink : Colors.white,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -589,7 +589,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                               Icon(
                                 CupertinoIcons.book,
                                 size: 48,
-                                color: isDark ? Colors.white38 : Colors.black38,
+                                color: isDark ? Colors.white38 : AppColors.ink38,
                               ),
                               const SizedBox(height: 14),
                               Text(
@@ -644,7 +644,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                         child: Center(
                           child: CupertinoActivityIndicator(
                             radius: 12,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       ),
@@ -742,7 +742,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        color: isDark ? Colors.white70 : AppColors.ink87,
                         letterSpacing: -0.2,
                       ),
                     ),
@@ -750,7 +750,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                     Icon(
                       CupertinoIcons.chevron_right,
                       size: 12,
-                      color: isDark ? Colors.white70 : Colors.black87,
+                      color: isDark ? Colors.white70 : AppColors.ink87,
                     ),
                   ],
                 ),
@@ -779,7 +779,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: 0.8,
                       ),
                     ),
@@ -805,7 +805,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                             decoration: BoxDecoration(
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.14)
-                                  : Colors.black.withValues(alpha: 0.07),
+                                  : AppColors.ink.withValues(alpha: 0.07),
                               borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             ),
                             child: Text(
@@ -813,7 +813,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white70 : Colors.black54,
+                                color: isDark ? Colors.white70 : AppColors.ink54,
                               ),
                             ),
                           ),
@@ -877,14 +877,14 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.white70 : Colors.black87,
+                        color: isDark ? Colors.white70 : AppColors.ink87,
                       ),
                     ),
                     const SizedBox(width: 3),
                     Icon(
                       CupertinoIcons.chevron_right,
                       size: 12,
-                      color: isDark ? Colors.white70 : Colors.black87,
+                      color: isDark ? Colors.white70 : AppColors.ink87,
                     ),
                   ],
                 ),
@@ -996,7 +996,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.08),
+                      color: AppColors.ink.withValues(alpha: isDark ? 0.25 : 0.08),
                       blurRadius: 4,
                       offset: const Offset(0, 1.5),
                     ),
@@ -1012,8 +1012,8 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: isSelected
-                    ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? Colors.white54 : Colors.black54),
+                    ? (isDark ? Colors.white : AppColors.ink)
+                    : (isDark ? Colors.white54 : AppColors.ink54),
                 letterSpacing: -0.2,
               ),
             ),

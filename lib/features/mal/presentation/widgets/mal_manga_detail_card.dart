@@ -173,7 +173,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                   width: 36,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white24 : Colors.black12,
+                    color: isDark ? Colors.white24 : AppColors.ink12,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                 ),
@@ -207,7 +207,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                       style: GoogleFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white : Colors.black,
+                        color: isDark ? Colors.white : AppColors.ink,
                       ),
                     ),
                   ),
@@ -228,20 +228,20 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                            color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(CupertinoIcons.search, size: 14, color: isDark ? Colors.white70 : Colors.black87),
+                              Icon(CupertinoIcons.search, size: 14, color: isDark ? Colors.white70 : AppColors.ink87),
                               const SizedBox(width: 4),
                               Text(
                                 'Ganti',
                                 style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: isDark ? Colors.white70 : Colors.black87,
+                                  color: isDark ? Colors.white70 : AppColors.ink87,
                                 ),
                               ),
                             ],
@@ -283,7 +283,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.link_off, size: 14, color: AppColors.coral),
+                              const Icon(CupertinoIcons.link, size: 14, color: AppColors.coral),
                               const SizedBox(width: 4),
                               Text(
                                 'Putuskan',
@@ -309,7 +309,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                 style: GoogleFonts.inter(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  color: isDark ? Colors.white70 : AppColors.ink87,
                 ),
               ),
               const SizedBox(height: 8),
@@ -335,7 +335,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white70 : Colors.black87,
+                      color: isDark ? Colors.white70 : AppColors.ink87,
                     ),
                   ),
                   Row(
@@ -408,10 +408,10 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                            color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             border: Border.all(
-                              color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                              color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                               width: 0.8,
                             ),
                           ),
@@ -423,11 +423,11 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                                 style: GoogleFonts.inter(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              Icon(CupertinoIcons.pencil, size: 14, color: isDark ? Colors.white60 : Colors.black54),
+                              Icon(CupertinoIcons.pencil, size: 14, color: isDark ? Colors.white60 : AppColors.ink54),
                             ],
                           ),
                         ),
@@ -494,7 +494,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white70 : Colors.black87,
+                      color: isDark ? Colors.white70 : AppColors.ink87,
                     ),
                   ),
                   Row(
@@ -506,7 +506,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                         style: GoogleFonts.inter(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                     ],
@@ -577,10 +577,10 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.07),
+          color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.07),
           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           border: Border.all(
-            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.10),
+            color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.10),
             width: 0.6,
           ),
         ),
@@ -589,7 +589,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
           style: GoogleFonts.inter(
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white70 : Colors.black87,
+            color: isDark ? Colors.white70 : AppColors.ink87,
           ),
         ),
       ),
@@ -608,7 +608,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
         decoration: BoxDecoration(
           color: active
               ? AppColors.malBlue
-              : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
+              : (isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05)),
           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           border: Border.all(
             color: active ? AppColors.malBlue : Colors.transparent,
@@ -619,7 +619,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
           style: GoogleFonts.inter(
             fontSize: 12,
             fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-            color: active ? Colors.white : (isDark ? Colors.white70 : Colors.black87),
+            color: active ? Colors.white : (isDark ? Colors.white70 : AppColors.ink87),
           ),
         ),
       ),
@@ -647,7 +647,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -715,7 +715,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                                 style: GoogleFonts.inter(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                   letterSpacing: -0.2,
                                 ),
                               ),
@@ -829,7 +829,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                           ? CupertinoIcons.search
                           : CupertinoIcons.chevron_right,
                       size: 14,
-                      color: isDark ? Colors.white30 : Colors.black26,
+                      color: isDark ? Colors.white30 : AppColors.ink26,
                     ),
                   ],
                 ),
@@ -922,7 +922,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: isDark ? Colors.white24 : Colors.black12,
+                color: isDark ? Colors.white24 : AppColors.ink12,
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
             ),
@@ -949,13 +949,13 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
                     style: GoogleFonts.inter(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : Colors.black,
+                      color: isDark ? Colors.white : AppColors.ink,
                     ),
                   ),
                 ],
               ),
               IconButton(
-                icon: Icon(CupertinoIcons.xmark, size: 18, color: isDark ? Colors.white54 : Colors.black54),
+                icon: Icon(CupertinoIcons.xmark, size: 18, color: isDark ? Colors.white54 : AppColors.ink54),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -980,13 +980,13 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(CupertinoIcons.tray, size: 36, color: isDark ? Colors.white24 : Colors.black26),
+                            Icon(CupertinoIcons.tray, size: 36, color: isDark ? Colors.white24 : AppColors.ink26),
                             const SizedBox(height: 8),
                             Text(
                               'Tidak ada komik ditemukan',
                               style: GoogleFonts.inter(
                                 fontSize: 13,
-                                color: isDark ? Colors.white54 : Colors.black45,
+                                color: isDark ? Colors.white54 : AppColors.ink45,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -994,7 +994,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
                               'Coba gunakan nama Romaji atau judul alternatif lain',
                               style: GoogleFonts.inter(
                                 fontSize: 11,
-                                color: isDark ? Colors.white38 : Colors.black38,
+                                color: isDark ? Colors.white38 : AppColors.ink38,
                               ),
                             ),
                           ],
@@ -1005,7 +1005,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
                         itemCount: _results.length,
                         separatorBuilder: (_, __) => Divider(
                           height: 1,
-                          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
+                          color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.06),
                         ),
                         itemBuilder: (ctx, i) {
                           final item = _results[i];
@@ -1029,7 +1029,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
                                       errorBuilder: (_, __, ___) => Container(
                                         width: 44,
                                         height: 60,
-                                        color: isDark ? Colors.white12 : Colors.black12,
+                                        color: isDark ? Colors.white12 : AppColors.ink12,
                                         child: const Icon(CupertinoIcons.book, size: 20),
                                       ),
 cacheWidth: 160,
@@ -1037,7 +1037,7 @@ cacheWidth: 160,
                                   : Container(
                                       width: 44,
                                       height: 60,
-                                      color: isDark ? Colors.white12 : Colors.black12,
+                                      color: isDark ? Colors.white12 : AppColors.ink12,
                                       child: const Icon(CupertinoIcons.book, size: 20),
                                     ),
                             ),
@@ -1048,7 +1048,7 @@ cacheWidth: 160,
                               style: GoogleFonts.inter(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : Colors.black,
+                                color: isDark ? Colors.white : AppColors.ink,
                               ),
                             ),
                             subtitle: Column(
@@ -1061,7 +1061,7 @@ cacheWidth: 160,
                                       chStr,
                                       style: GoogleFonts.inter(
                                         fontSize: 11,
-                                        color: isDark ? Colors.white60 : Colors.black54,
+                                        color: isDark ? Colors.white60 : AppColors.ink54,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),

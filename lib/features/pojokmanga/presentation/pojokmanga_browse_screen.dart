@@ -229,7 +229,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
          // Content Body
                   Expanded(
                     child: RefreshIndicator(
-                      color: isDark ? Colors.white : Colors.black,
+                      color: isDark ? AppColors.primary : AppColors.amberDeep,
                       onRefresh: () => _load(reset: true),
                       child: _buildContent(isDark, displayItems),
                     ),
@@ -263,7 +263,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   width: 1.0,
                 ),
               ),
@@ -285,7 +285,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   width: 1.0,
                 ),
               ),
@@ -333,14 +333,14 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
-                      : Colors.black.withValues(alpha: 0.08),
+                      : AppColors.ink.withValues(alpha: 0.08),
                   width: 1.0,
                 ),
               ),
               child: Icon(
                 _isGridView ? CupertinoIcons.list_bullet : CupertinoIcons.square_grid_2x2,
                 size: 20,
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
               ),
             ),
           ),
@@ -372,15 +372,15 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? (isDark ? Colors.white : Colors.black)
+                    ? AppColors.primary
                     : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isSelected
-                      ? (isDark ? Colors.white : Colors.black)
+                      ? (isDark ? Colors.white : AppColors.ink)
                       : (isDark
                           ? Colors.white.withValues(alpha: 0.12)
-                          : Colors.black.withValues(alpha: 0.08)),
+                          : AppColors.ink.withValues(alpha: 0.08)),
                   width: 1.0,
                 ),
               ),
@@ -390,7 +390,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                   fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   color: isSelected
-                      ? (isDark ? Colors.black : Colors.white)
+                      ? AppColors.onPrimary
                       : (isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight),
                   letterSpacing: -0.2,
                 ),
@@ -490,11 +490,11 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.5),
         color: isActive
-            ? (isDark ? Colors.white : Colors.black)
+            ? (isDark ? Colors.white : AppColors.ink)
             : (isDark ? AppColors.glassShadow : const Color(0xB8FFFFFF)),
         border: Border.all(
           color: isActive
-              ? (isDark ? Colors.white : Colors.black)
+              ? (isDark ? Colors.white : AppColors.ink)
               : (isDark ? const Color(0x33FFFFFF) : const Color(0x66FFFFFF)),
           width: 0.8,
         ),
@@ -506,7 +506,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
               icon,
               size: 14,
               color: isActive
-                  ? (isDark ? Colors.black : Colors.white)
+                  ? (isDark ? AppColors.ink : Colors.white)
                   : (isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight),
             ),
             const SizedBox(width: 5),
@@ -516,7 +516,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                 fontSize: 13,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 color: isActive
-                    ? (isDark ? Colors.black : Colors.white)
+                    ? (isDark ? AppColors.ink : Colors.white)
                     : (isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight),
                 letterSpacing: -0.2,
               ),
@@ -528,7 +528,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                 child: Icon(
                   CupertinoIcons.clear_circled_solid,
                   size: 14,
-                  color: isActive ? (isDark ? Colors.black54 : Colors.white70) : (isDark ? Colors.white54 : Colors.black54),
+                  color: isActive ? (isDark ? AppColors.ink54 : Colors.white70) : (isDark ? Colors.white54 : AppColors.ink54),
                 ),
               ),
             ],
@@ -552,7 +552,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
           decoration: BoxDecoration(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.04),
+                : AppColors.ink.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           ),
           child: Text(
@@ -608,13 +608,13 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
               const SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: () => _load(reset: true),
-                icon: Icon(CupertinoIcons.refresh, size: 16, color: isDark ? Colors.black : Colors.white),
-                label: Text('Coba Lagi', style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.w700)),
+                icon: Icon(CupertinoIcons.refresh, size: 16, color: isDark ? AppColors.ink : Colors.white),
+                label: Text('Coba Lagi', style: TextStyle(color: isDark ? AppColors.ink : Colors.white, fontWeight: FontWeight.w700)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark ? Colors.white : Colors.black,
-                  foregroundColor: isDark ? Colors.black : Colors.white,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
                   elevation: 4,
-                  shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                  shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : AppColors.ink.withValues(alpha: 0.25),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
@@ -633,7 +633,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
             Icon(
               CupertinoIcons.book,
               size: 54,
-              color: isDark ? Colors.white24 : Colors.black26,
+              color: isDark ? Colors.white24 : AppColors.ink26,
             ),
             const SizedBox(height: 12),
             Text(
@@ -797,7 +797,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                         _buildMiniBadge(
                           item.chapterLabel,
                           isDark,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                         ),
                       if (item.status.isNotEmpty)
                         _buildMiniBadge(
@@ -854,11 +854,11 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
       case 'manga':
         return AppColors.coral;
       case 'manhwa':
-        return Colors.deepPurpleAccent;
+        return AppColors.violet;
       case 'doujinshi':
-        return Colors.pinkAccent;
+        return AppColors.coral;
       default:
-        return isDark ? Colors.white70 : Colors.black87;
+        return isDark ? Colors.white70 : AppColors.ink87;
     }
   }
 
@@ -929,7 +929,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
               const SizedBox(height: 8),
@@ -940,8 +940,8 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                   title: Text(opt.$2),
                   trailing: opt.$1 == current
                       ? Icon(
-                          Icons.check,
-                          color: isDark ? Colors.white : Colors.black,
+                          CupertinoIcons.checkmark_alt,
+                          color: isDark ? Colors.white : AppColors.ink,
                         )
                       : null,
                   onTap: () {
@@ -1004,7 +1004,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                           ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(CupertinoIcons.xmark),
                           onPressed: () => Navigator.pop(ctx),
                         ),
                       ],
@@ -1024,7 +1024,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                             dense: true,
                             title: const Text('Semua Genre'),
                             trailing: isCurrent
-                                ? const Icon(Icons.check)
+                                ? const Icon(CupertinoIcons.checkmark_alt)
                                 : null,
                             onTap: () {
                               Navigator.pop(ctx);
@@ -1042,7 +1042,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                               ? Text('${g.count} judul')
                               : null,
                           trailing: isCurrent
-                              ? const Icon(Icons.check)
+                              ? const Icon(CupertinoIcons.checkmark_alt)
                               : null,
                           onTap: () {
                             Navigator.pop(ctx);

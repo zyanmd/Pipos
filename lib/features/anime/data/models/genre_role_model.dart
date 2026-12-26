@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/constants/app_colors.dart';
 
 /// Utility sanitasi dan normalisasi genre agar sinkron dengan backend
 class GenreUtils {
@@ -148,13 +149,13 @@ class GenreRoleItem {
         return Color(int.parse('FF$hex', radix: 16));
       }
     } catch (_) {}
-    return const Color(0xFFFFB43A);
+    return AppColors.primary;
   }
 
   Color get tierColor {
     switch (roleTier.toLowerCase().trim()) {
       case 'platinum':
-        return const Color(0xFFFFB43A);
+        return AppColors.primary;
       case 'gold':
         return const Color(0xFFFFD700);
       case 'silver':
@@ -327,7 +328,7 @@ class TopGenre {
         return Color(int.parse('FF$hex', radix: 16));
       }
     } catch (_) {}
-    return const Color(0xFFFFB43A);
+    return AppColors.primary;
   }
 
   factory TopGenre.fromJson(Map<String, dynamic> json) {
@@ -538,7 +539,7 @@ class GenreRoleCatalogTier {
   Color get tierColor {
     switch (tier.toLowerCase().trim()) {
       case 'platinum':
-        return const Color(0xFFFFB43A);
+        return AppColors.primary;
       case 'gold':
         return const Color(0xFFFFD700);
       case 'silver':
@@ -606,7 +607,7 @@ class GenreRoleCatalogItem {
         return Color(int.parse('FF$hex', radix: 16));
       }
     } catch (_) {}
-    return const Color(0xFFFFB43A);
+    return AppColors.primary;
   }
 
   factory GenreRoleCatalogItem.fromJson(Map<String, dynamic> json) {

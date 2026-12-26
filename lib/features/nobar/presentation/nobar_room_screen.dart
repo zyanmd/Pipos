@@ -27,6 +27,7 @@ import '../../anime/presentation/anime_episode_player.dart';
 import '../../anime/presentation/widgets/desktop_pip_overlay.dart';
 import '../data/models/nobar_model.dart';
 import '../data/nobar_repository.dart';
+import '../../../shared/widgets/moko_dialogs.dart';
 
 String _resolveNobarStreamUrl(String rawUrl) {
   var url = rawUrl.trim();
@@ -1043,7 +1044,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
     showCupertinoDialog(
       context: context,
       useRootNavigator: true,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: const Text('Kirim Pesan Nobar'),
         content: Padding(
           padding: const EdgeInsets.only(top: 10),
@@ -1051,7 +1052,16 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
             controller: controller,
             autofocus: true,
             placeholder: 'Tulis obrolan live...',
-            style: TextStyle(color: isDark ? Colors.white : Colors.black),
+            cursorColor: AppColors.primary,
+            placeholderStyle: TextStyle(
+              fontSize: 15,
+              color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
+            ),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceAlt,
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+            ),
+            style: TextStyle(color: isDark ? Colors.white : AppColors.ink),
             onSubmitted: (val) {
               Navigator.of(ctx).pop();
               _sendChatMessage(explicitMsg: val);
@@ -1059,11 +1069,11 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
           ),
         ),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('Batal'),
           ),
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDefaultAction: true,
             onPressed: () {
               final text = controller.text;
@@ -1302,14 +1312,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
     showCupertinoDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: const Text('Nobar Selesai'),
         content: const Padding(
           padding: EdgeInsets.only(top: 8),
           child: Text('Room ini telah dibubarkan oleh Host. Terima kasih sudah nobar bersama!'),
         ),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDefaultAction: true,
             onPressed: () {
               Navigator.of(ctx).pop();
@@ -1327,23 +1337,23 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
     if (_isHost) {
       final action = await showCupertinoModalPopup<String>(
         context: context,
-        builder: (ctx) => CupertinoActionSheet(
+        builder: (ctx) => MokoActionSheet(
           title: const Text('Opsi Keluar Host'),
           message: const Text(
             'Jika Anda meninggalkan sementara, film akan otomatis dijeda hingga Anda kembali (maksimal 1 menit). Jika tidak kembali dalam 1 menit, room akan otomatis dibubarkan.',
           ),
           actions: [
-            CupertinoActionSheetAction(
+            MokoActionSheetAction(
               onPressed: () => Navigator.of(ctx).pop('leave_temp'),
               child: const Text('Tinggalkan Sementara (Jeda Video)'),
             ),
-            CupertinoActionSheetAction(
+            MokoActionSheetAction(
               isDestructiveAction: true,
               onPressed: () => Navigator.of(ctx).pop('end_permanent'),
               child: const Text('Bubarkan Room Sekarang'),
             ),
           ],
-          cancelButton: CupertinoActionSheetAction(
+          cancelButton: MokoActionSheetAction(
             onPressed: () => Navigator.of(ctx).pop('cancel'),
             child: const Text('Batal'),
           ),
@@ -1366,19 +1376,19 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
     } else {
       final confirmed = await showCupertinoDialog<bool>(
         context: context,
-        builder: (ctx) => CupertinoAlertDialog(
+        builder: (ctx) => MokoAlertDialog(
           title: const Text('Keluar dari Nobar?'),
           content: const Padding(
             padding: EdgeInsets.only(top: 8),
             child: Text('Apakah Anda yakin ingin keluar dari room nobar ini?'),
           ),
           actions: [
-            CupertinoDialogAction(
+            MokoDialogAction(
               isDestructiveAction: true,
               onPressed: () => Navigator.of(ctx).pop(true),
               child: const Text('Keluar'),
             ),
-            CupertinoDialogAction(
+            MokoDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.of(ctx).pop(false),
               child: const Text('Batal'),
@@ -1527,8 +1537,8 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
   }
 
   Widget _buildEpisodeStrip(bool isDark) {
-    final textColor = isDark ? Colors.white : Colors.black;
-    final subColor = isDark ? Colors.white60 : Colors.black54;
+    final textColor = isDark ? Colors.white : AppColors.ink;
+    final subColor = isDark ? Colors.white60 : AppColors.ink54;
     final currentIdx = _currentRoomEpisodeIndex;
     final hasPrev = currentIdx > 0;
     final hasNext = currentIdx >= 0 && currentIdx < _roomEpisodes.length - 1;
@@ -1539,7 +1549,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
         color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+            color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
             width: 0.8,
           ),
         ),
@@ -1552,7 +1562,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
               Icon(
                 CupertinoIcons.square_stack_3d_up_fill,
                 size: 16,
-                color: isDark ? Colors.white70 : Colors.black87,
+                color: isDark ? Colors.white70 : AppColors.ink87,
               ),
               const SizedBox(width: 6),
               Text(
@@ -1999,7 +2009,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                     height: 5,
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white24 : Colors.black26,
+                      color: isDark ? Colors.white24 : AppColors.ink26,
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
@@ -2019,7 +2029,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                               style: GoogleFonts.inter(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : Colors.black,
+                                color: isDark ? Colors.white : AppColors.ink,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -2029,7 +2039,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                                   : 'Pilih kualitas video sesuai jaringan kamu',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: isDark ? Colors.white60 : Colors.black54,
+                                color: isDark ? Colors.white60 : AppColors.ink54,
                               ),
                             ),
                           ],
@@ -2069,8 +2079,8 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: active
-                            ? (isDark ? Colors.white : Colors.black)
-                            : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
+                            ? AppColors.primary
+                            : (isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06)),
                         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       ),
                       child: Text(
@@ -2079,8 +2089,8 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: active
-                              ? (isDark ? Colors.black : Colors.white)
-                              : (isDark ? Colors.white70 : Colors.black87),
+                              ? AppColors.onPrimary
+                              : (isDark ? Colors.white70 : AppColors.ink87),
                         ),
                       ),
                     ),
@@ -2097,7 +2107,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                       style: GoogleFonts.inter(
                         fontSize: 14,
                         fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                        color: isDark ? Colors.white : Colors.black,
+                        color: isDark ? Colors.white : AppColors.ink,
                       ),
                     ),
                     trailing: active
@@ -2254,7 +2264,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                     height: 5,
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white24 : Colors.black26,
+                      color: isDark ? Colors.white24 : AppColors.ink26,
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
@@ -2274,7 +2284,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                               style: GoogleFonts.inter(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : Colors.black,
+                                color: isDark ? Colors.white : AppColors.ink,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -2284,7 +2294,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                                   : 'Ganti server cadangan jika video buffering',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: isDark ? Colors.white60 : Colors.black54,
+                                color: isDark ? Colors.white60 : AppColors.ink54,
                               ),
                             ),
                           ],
@@ -2299,7 +2309,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                     padding: const EdgeInsets.all(24),
                     child: Text(
                       'Tidak ada server lain tersedia.',
-                      style: GoogleFonts.inter(color: isDark ? Colors.white60 : Colors.black54),
+                      style: GoogleFonts.inter(color: isDark ? Colors.white60 : AppColors.ink54),
                     ),
                   )
                 else
@@ -2312,8 +2322,8 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color: active
-                              ? (isDark ? Colors.white : Colors.black)
-                              : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
+                              ? AppColors.primary
+                              : (isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.06)),
                           borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         ),
                         child: Text(
@@ -2322,8 +2332,8 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: active
-                                ? (isDark ? Colors.black : Colors.white)
-                                : (isDark ? Colors.white70 : Colors.black87),
+                                ? AppColors.onPrimary
+                                : (isDark ? Colors.white70 : AppColors.ink87),
                           ),
                         ),
                       ),
@@ -2332,7 +2342,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                         style: GoogleFonts.inter(
                           fontSize: 14,
                           fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                       trailing: active
@@ -2397,7 +2407,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
             },
             child: Scaffold(
               resizeToAvoidBottomInset: false,
-              backgroundColor: Colors.black,
+              backgroundColor: AppColors.darkBackground,
               body: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -2443,7 +2453,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
           if (!didPop) _toggleFullscreen();
         },
         child: Scaffold(
-          backgroundColor: Colors.black,
+          backgroundColor: AppColors.darkBackground,
           body: SizedBox.expand(
             child: _buildVideoSection(isDark, isFullscreen: true),
           ),
@@ -2471,7 +2481,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                         children: [
                           _buildDesktopTopBar(isDark),
                           Container(
-                            color: Colors.black,
+                            color: AppColors.ink,
                             constraints: BoxConstraints(
                               maxHeight: (constraints.maxHeight - 52) * 0.72,
                             ),
@@ -2600,7 +2610,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               ),
               child: Row(
@@ -2609,7 +2619,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                   Icon(
                     CupertinoIcons.chevron_back,
                     size: 16,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: isDark ? Colors.white : AppColors.ink87,
                   ),
                   const SizedBox(width: 4),
                   Text(
@@ -2617,7 +2627,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : Colors.black87,
+                      color: isDark ? Colors.white : AppColors.ink87,
                     ),
                   ),
                 ],
@@ -2642,7 +2652,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: isDark ? Colors.white : AppColors.ink87,
                         ),
                       ),
                     ),
@@ -2678,7 +2688,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? Colors.white60 : Colors.black54,
+                    color: isDark ? Colors.white60 : AppColors.ink54,
                   ),
                 ),
               ],
@@ -2689,7 +2699,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.04),
+              color: isDark ? Colors.white.withValues(alpha: 0.05) : AppColors.ink.withValues(alpha: 0.04),
               borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
             ),
             child: Text(
@@ -2697,7 +2707,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white54 : Colors.black45,
+                color: isDark ? Colors.white54 : AppColors.ink45,
               ),
             ),
           ),
@@ -2781,7 +2791,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  color: isDark ? Colors.white70 : AppColors.ink87,
                 ),
               ),
               const SizedBox(width: 8),
@@ -2806,7 +2816,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white38 : Colors.black38,
+                  color: isDark ? Colors.white38 : AppColors.ink38,
                 ),
               ),
             ],
@@ -2819,7 +2829,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                       'Menunggu penonton lain bergabung...',
                       style: TextStyle(
                         fontSize: 12,
-                        color: isDark ? Colors.white38 : Colors.black38,
+                        color: isDark ? Colors.white38 : AppColors.ink38,
                       ),
                     ),
                   )
@@ -2866,7 +2876,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: p.isHost ? FontWeight.bold : FontWeight.w500,
-                                color: isDark ? Colors.white70 : Colors.black87,
+                                color: isDark ? Colors.white70 : AppColors.ink87,
                               ),
                             ),
                           ),
@@ -2887,7 +2897,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
         color: isDark ? AppColors.darkBackground : AppColors.lightCard,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+            color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
             width: 0.8,
           ),
         ),
@@ -2901,12 +2911,12 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
               ),
               child: Icon(
                 CupertinoIcons.chevron_back,
                 size: 20,
-                color: isDark ? Colors.white : Colors.black87,
+                color: isDark ? Colors.white : AppColors.ink87,
               ),
             ),
           ),
@@ -2959,7 +2969,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? Colors.white60 : Colors.black54,
+                    color: isDark ? Colors.white60 : AppColors.ink54,
                   ),
                 ),
               ],
@@ -2973,10 +2983,10 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.04),
+                color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
-                  color: isDark ? Colors.white10 : Colors.black12,
+                  color: isDark ? Colors.white10 : AppColors.ink12,
                 ),
               ),
               child: Row(
@@ -2996,7 +3006,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                   Icon(
                     CupertinoIcons.doc_on_doc,
                     size: 12,
-                    color: isDark ? Colors.white38 : Colors.black38,
+                    color: isDark ? Colors.white38 : AppColors.ink38,
                   ),
                 ],
               ),
@@ -3113,7 +3123,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
         if (_isHostAway && !_isHost)
           Positioned.fill(
             child: Container(
-              color: Colors.black.withValues(alpha: 0.75),
+              color: AppColors.ink.withValues(alpha: 0.75),
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Center(
                 child: Column(
@@ -3158,7 +3168,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
         if (_streamSwitchingStatus != null)
           Positioned.fill(
             child: Container(
-              color: Colors.black.withValues(alpha: 0.82),
+              color: AppColors.ink.withValues(alpha: 0.82),
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Center(
                 child: Column(
@@ -3214,7 +3224,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
       onDoubleTap: _toggleFullscreen,
       child: Container(
         width: double.infinity,
-        color: Colors.black,
+        color: AppColors.ink,
         child: isFullscreen
             ? SizedBox.expand(child: videoWidget)
             : AspectRatio(aspectRatio: 16 / 9, child: videoWidget),
@@ -3245,7 +3255,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.58),
+              color: AppColors.ink.withValues(alpha: 0.58),
               borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
               border: Border.all(
                 color: item.isHost
@@ -3255,7 +3265,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.35),
+                  color: AppColors.ink.withValues(alpha: 0.35),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -3286,7 +3296,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                     shadows: const [
                       Shadow(
                         blurRadius: 4,
-                        color: Colors.black,
+                        color: AppColors.ink,
                         offset: Offset(0, 1),
                       ),
                     ],
@@ -3368,7 +3378,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black38,
+                          color: AppColors.ink38,
                           blurRadius: 8,
                           spreadRadius: 1,
                           offset: Offset(0, 2),
@@ -3412,9 +3422,9 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.black.withValues(alpha: 0.65),
+            AppColors.ink.withValues(alpha: 0.65),
             Colors.transparent,
-            Colors.black.withValues(alpha: 0.75),
+            AppColors.ink.withValues(alpha: 0.75),
           ],
           stops: const [0.0, 0.5, 1.0],
         ),
@@ -3508,7 +3518,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                         decoration: BoxDecoration(
-                          color: Colors.black45,
+                          color: AppColors.ink45,
                           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(color: Colors.white24, width: 0.8),
                         ),
@@ -3562,7 +3572,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                         decoration: BoxDecoration(
-                          color: Colors.black45,
+                          color: AppColors.ink45,
                           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(color: Colors.white24, width: 0.8),
                         ),
@@ -3588,7 +3598,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                       decoration: BoxDecoration(
                         color: _showFullscreenChat
                             ? AppColors.primary.withValues(alpha: 0.85)
-                            : Colors.black54,
+                            : AppColors.ink54,
                         borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         border: Border.all(
                           color: _showFullscreenChat
@@ -3668,7 +3678,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                       decoration: BoxDecoration(
                         color: _showFullscreenChat
                             ? AppColors.primary.withValues(alpha: 0.85)
-                            : Colors.black54,
+                            : AppColors.ink54,
                         borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       ),
                       child: Row(
@@ -3698,7 +3708,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
                       decoration: BoxDecoration(
-                        color: Colors.black54,
+                        color: AppColors.ink54,
                         borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         border: Border.all(color: Colors.white24, width: 0.8),
                       ),
@@ -3720,7 +3730,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.5),
+                        color: AppColors.ink.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       ),
                       child: Text(
@@ -3749,7 +3759,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                 if (isBuffering)
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black54),
+                    decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.ink54),
                     child: const CupertinoActivityIndicator(color: Colors.white, radius: 14),
                   )
                 else
@@ -3772,7 +3782,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.65),
+                    color: AppColors.ink.withValues(alpha: 0.65),
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(color: Colors.white24, width: 0.8),
                   ),
@@ -3813,7 +3823,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: Colors.black54,
+                      color: AppColors.ink54,
                       borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(color: Colors.white12, width: 0.8),
                     ),
@@ -3839,7 +3849,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: Colors.black54,
+                        color: AppColors.ink54,
                         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(color: Colors.white24, width: 0.8),
                       ),
@@ -3956,7 +3966,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                     (defaultTargetPlatform == TargetPlatform.android ||
                      defaultTargetPlatform == TargetPlatform.windows)) ...[
                   MokoPlayerCircleButton(
-                    icon: Icons.picture_in_picture_alt_rounded,
+                    icon: CupertinoIcons.rectangle_on_rectangle,
                     iconSize: 20,
                     tooltip: 'Picture in Picture',
                     onTap: _enterPip,
@@ -3988,7 +3998,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
         color: isDark ? AppColors.darkBackground : AppColors.lightCard,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+            color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
             width: 0.8,
           ),
         ),
@@ -4105,10 +4115,10 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                    color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
-                      color: isDark ? Colors.white12 : Colors.black12,
+                      color: isDark ? Colors.white12 : AppColors.ink12,
                     ),
                   ),
                   child: Row(
@@ -4117,14 +4127,14 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                       if (_isLoadingResolution)
                         const CupertinoActivityIndicator(radius: 5.5)
                       else
-                        Icon(CupertinoIcons.slider_horizontal_3, size: 12, color: isDark ? Colors.white54 : Colors.black45),
+                        Icon(CupertinoIcons.slider_horizontal_3, size: 12, color: isDark ? Colors.white54 : AppColors.ink45),
                       const SizedBox(width: 4),
                       Text(
                         _selectedResolution.toUpperCase(),
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                         ),
                       ),
                     ],
@@ -4172,23 +4182,23 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                    color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
-                      color: isDark ? Colors.white12 : Colors.black12,
+                      color: isDark ? Colors.white12 : AppColors.ink12,
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(CupertinoIcons.tv, size: 12, color: isDark ? Colors.white54 : Colors.black45),
+                      Icon(CupertinoIcons.tv, size: 12, color: isDark ? Colors.white54 : AppColors.ink45),
                       const SizedBox(width: 4),
                       Text(
                         'S${_selectedServerIndex + 1}',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                         ),
                       ),
                     ],
@@ -4233,7 +4243,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
             Container(
               width: 1,
               height: 16,
-              color: isDark ? Colors.white12 : Colors.black12,
+              color: isDark ? Colors.white12 : AppColors.ink12,
             ),
             const SizedBox(width: 10),
 
@@ -4290,7 +4300,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
         color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
         border: Border(
           top: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05),
+            color: isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.ink.withValues(alpha: 0.05),
             width: 0.5,
           ),
         ),
@@ -4310,10 +4320,10 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 border: Border.all(
-                  color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08),
+                  color: isDark ? Colors.white.withValues(alpha: 0.1) : AppColors.ink.withValues(alpha: 0.08),
                   width: 0.8,
                 ),
               ),
@@ -4341,7 +4351,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
               color: isDark ? AppColors.darkBackground : Colors.white,
               border: Border(
                 bottom: BorderSide(
-                  color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+                  color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
                   width: 0.8,
                 ),
               ),
@@ -4359,7 +4369,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: isDark ? Colors.white : AppColors.ink87,
                   ),
                 ),
                 const Spacer(),
@@ -4371,12 +4381,12 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                     decoration: BoxDecoration(
                       color: _showFullscreenChat
                           ? AppColors.primary.withValues(alpha: 0.15)
-                          : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
+                          : (isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05)),
                       borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: _showFullscreenChat
                             ? AppColors.primary.withValues(alpha: 0.3)
-                            : (isDark ? Colors.white12 : Colors.black12),
+                            : (isDark ? Colors.white12 : AppColors.ink12),
                         width: 0.8,
                       ),
                     ),
@@ -4388,7 +4398,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                           size: 12,
                           color: _showFullscreenChat
                               ? AppColors.primary
-                              : (isDark ? Colors.white54 : Colors.black54),
+                              : (isDark ? Colors.white54 : AppColors.ink54),
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -4398,7 +4408,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                             fontWeight: FontWeight.bold,
                             color: _showFullscreenChat
                                 ? AppColors.primary
-                                : (isDark ? Colors.white54 : Colors.black54),
+                                : (isDark ? Colors.white54 : AppColors.ink54),
                           ),
                         ),
                       ],
@@ -4421,7 +4431,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                         Icon(
                           CupertinoIcons.chat_bubble_2,
                           size: 32,
-                          color: isDark ? Colors.white24 : Colors.black26,
+                          color: isDark ? Colors.white24 : AppColors.ink26,
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -4430,7 +4440,7 @@ class _NobarRoomScreenState extends State<NobarRoomScreen> with RouteAware {
                           style: TextStyle(
                             fontSize: 12,
                             height: 1.4,
-                            color: isDark ? Colors.white38 : Colors.black38,
+                            color: isDark ? Colors.white38 : AppColors.ink38,
                           ),
                         ),
                       ],
@@ -4459,7 +4469,7 @@ cacheExtent: 400,
             color: isDark ? AppColors.darkBackground : AppColors.lightCard,
             border: Border(
               top: BorderSide(
-                color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+                color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
                 width: 0.8,
               ),
             ),
@@ -4498,7 +4508,7 @@ cacheExtent: 400,
           margin: const EdgeInsets.symmetric(vertical: 4),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
           decoration: BoxDecoration(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+            color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           ),
           child: Text(
@@ -4506,7 +4516,7 @@ cacheExtent: 400,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: isDark ? Colors.white60 : Colors.black54,
+              color: isDark ? Colors.white60 : AppColors.ink54,
             ),
           ),
         ),
@@ -4539,12 +4549,12 @@ cacheExtent: 400,
               decoration: BoxDecoration(
                 color: isMe
                     ? AppColors.primary.withValues(alpha: 0.15)
-                    : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
+                    : (isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05)),
                 borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                 border: Border.all(
                   color: isMe
                       ? AppColors.primary.withValues(alpha: 0.35)
-                      : (isDark ? Colors.white12 : Colors.black12),
+                      : (isDark ? Colors.white12 : AppColors.ink12),
                   width: 0.8,
                 ),
               ),
@@ -4558,7 +4568,7 @@ cacheExtent: 400,
                       fontWeight: FontWeight.w600,
                       color: isMe
                           ? AppColors.primary
-                          : (isDark ? Colors.white70 : Colors.black87),
+                          : (isDark ? Colors.white70 : AppColors.ink87),
                     ),
                   ),
                   Text(
@@ -4604,7 +4614,7 @@ cacheExtent: 400,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                         ),
                       ),
                       if (isHostMsg) ...[
@@ -4650,7 +4660,7 @@ cacheExtent: 400,
                           msg.message,
                           style: TextStyle(
                             fontSize: 14,
-                            color: isMe ? Colors.white : (isDark ? Colors.white : Colors.black87),
+                            color: isMe ? Colors.white : (isDark ? Colors.white : AppColors.ink87),
                             height: 1.3,
                           ),
                         ),
@@ -4663,7 +4673,7 @@ cacheExtent: 400,
                             fontSize: 11,
                             color: isMe
                                 ? Colors.white.withValues(alpha: 0.7)
-                                : (isDark ? Colors.white54 : Colors.black45),
+                                : (isDark ? Colors.white54 : AppColors.ink45),
                           ),
                         ),
                       ],
@@ -4807,14 +4817,14 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
   void _showError(String message) {
     showCupertinoDialog(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: const Text('Info Episode'),
         content: Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(message),
         ),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('Mengerti'),
@@ -4863,7 +4873,7 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
             width: 36,
             height: 4.5,
             decoration: BoxDecoration(
-              color: isDark ? Colors.white24 : Colors.black26,
+              color: isDark ? Colors.white24 : AppColors.ink26,
               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
           ),
@@ -4889,7 +4899,7 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: isDark ? Colors.white54 : Colors.black54,
+                            color: isDark ? Colors.white54 : AppColors.ink54,
                           ),
                         ),
                       ],
@@ -4902,7 +4912,7 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
                     padding: const EdgeInsets.all(5),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+                      color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05),
                     ),
                     child: const Icon(CupertinoIcons.xmark, size: 16),
                   ),
@@ -4921,7 +4931,7 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
                   child: Container(
                     height: AppMetrics.compactHeight,
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
+                      color: isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.ink.withValues(alpha: 0.04),
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                     child: TextField(
@@ -4929,7 +4939,7 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
                       style: const TextStyle(fontSize: 13),
                       decoration: InputDecoration(
                         hintText: 'Cari nomor episode...',
-                        hintStyle: TextStyle(fontSize: 12, color: isDark ? Colors.white38 : Colors.black38),
+                        hintStyle: TextStyle(fontSize: 12, color: isDark ? Colors.white38 : AppColors.ink38),
                         prefixIcon: const Icon(CupertinoIcons.search, size: 16),
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(vertical: 9),
@@ -4982,7 +4992,7 @@ class _ChangeEpisodeModalState extends State<_ChangeEpisodeModal> {
                     ? Center(
                         child: Text(
                           'Daftar episode tidak ditemukan.',
-                          style: TextStyle(color: isDark ? Colors.white38 : Colors.black38),
+                          style: TextStyle(color: isDark ? Colors.white38 : AppColors.ink38),
                         ),
                       )
                     : GridView.builder(

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/constants/app_colors.dart';
 
 enum SwipeToReplyDirection {
   startToEnd, // Swipe right (left to right)
@@ -137,13 +138,13 @@ class _SwipeToReplyState extends State<SwipeToReply> with SingleTickerProviderSt
 
     final effectiveIconColor = widget.iconColor ??
         (_thresholdReached
-            ? (isDark ? Colors.white : Colors.black87)
-            : (isDark ? Colors.white70 : Colors.black54));
+            ? (isDark ? Colors.white : AppColors.ink87)
+            : (isDark ? Colors.white70 : AppColors.ink54));
 
     final effectiveBgColor = widget.iconBackgroundColor ??
         (_thresholdReached
-            ? (isDark ? Colors.white.withValues(alpha: 0.22) : Colors.black.withValues(alpha: 0.12))
-            : (isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.05)));
+            ? (isDark ? Colors.white.withValues(alpha: 0.22) : AppColors.ink.withValues(alpha: 0.12))
+            : (isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.05)));
 
     return GestureDetector(
       behavior: HitTestBehavior.translucent,

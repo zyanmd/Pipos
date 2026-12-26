@@ -109,7 +109,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
     if (_isLoading) {
       return Center(
         child: CupertinoActivityIndicator(
-          color: isDark ? Colors.white : Colors.black,
+          color: isDark ? Colors.white : AppColors.ink,
           radius: 14,
         ),
       );
@@ -177,7 +177,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.2,
-                  color: isDark ? Colors.white : Colors.black87,
+                  color: isDark ? Colors.white : AppColors.ink87,
                 ),
               ),
             ],
@@ -212,7 +212,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                       Text(
                         s['title']!,
                         style: TextStyle(
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: isDark ? Colors.white : AppColors.ink87,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
@@ -258,7 +258,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: isDark ? Colors.white : AppColors.ink87,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -267,7 +267,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                         style: TextStyle(
                           fontSize: 13,
                           height: 1.4,
-                          color: isDark ? Colors.white60 : Colors.black54,
+                          color: isDark ? Colors.white60 : AppColors.ink54,
                         ),
                       ),
                     ],
@@ -359,7 +359,7 @@ cacheExtent: 400,
           color: cardBg,
           borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
-            color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08),
+            color: isDark ? Colors.white12 : AppColors.ink.withValues(alpha: 0.08),
             width: AppMetrics.borderWidth,
           ),
           boxShadow: isDark ? null : AppMetrics.lightSoftShadow,
@@ -377,13 +377,13 @@ cacheExtent: 400,
                     imageUrl: item.thumbnail,
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
-                      color: isDark ? Colors.white10 : Colors.black12,
+                      color: isDark ? Colors.white10 : AppColors.ink12,
                       child: const Center(
                         child: CupertinoActivityIndicator(radius: 10),
                       ),
                     ),
                     errorWidget: (context, url, error) => Container(
-                      color: isDark ? Colors.white10 : Colors.black12,
+                      color: isDark ? Colors.white10 : AppColors.ink12,
                       child: Icon(CupertinoIcons.play_rectangle, color: textMuted),
                     ),
                   ),
@@ -393,7 +393,7 @@ cacheExtent: 400,
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.58),
+                        color: AppColors.ink.withValues(alpha: 0.58),
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.25),
@@ -415,7 +415,7 @@ cacheExtent: 400,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.72),
+                          color: AppColors.ink.withValues(alpha: 0.72),
                           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
                         child: Text(

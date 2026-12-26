@@ -200,7 +200,7 @@ class _DotCircleSpinnerState extends State<DotCircleSpinner>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final effectiveColor = widget.color ?? (isDark ? Colors.white : Colors.black);
+    final effectiveColor = widget.color ?? (isDark ? Colors.white : AppColors.ink);
 
     return AnimatedBuilder(
       animation: _controller,

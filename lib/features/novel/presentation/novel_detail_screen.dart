@@ -241,7 +241,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CupertinoActivityIndicator(radius: 14, color: isDark ? Colors.white : Colors.black),
+          CupertinoActivityIndicator(radius: 14, color: isDark ? Colors.white : AppColors.ink),
           const SizedBox(height: 16),
           Text(
             'Memuat detail novel...',
@@ -268,19 +268,19 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
               _error ?? 'Terjadi kesalahan saat memuat novel',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
                 fontSize: 14,
               ),
             ),
             const SizedBox(height: 18),
             CupertinoButton(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? Colors.white : AppColors.ink,
               borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               onPressed: _loadDetail,
               child: Text(
                 'Coba Lagi',
                 style: TextStyle(
-                  color: isDark ? Colors.black : Colors.white,
+                  color: isDark ? AppColors.ink : Colors.white,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -408,8 +408,8 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  Colors.black.withValues(alpha: 0.35),
-                                  Colors.black.withValues(alpha: 0.60),
+                                  AppColors.ink.withValues(alpha: 0.35),
+                                  AppColors.ink.withValues(alpha: 0.60),
                                   (isDark ? AppColors.darkBackground : AppColors.lightBackground)
                                       .withValues(alpha: 0.95),
                                   isDark ? AppColors.darkBackground : AppColors.lightBackground,
@@ -448,12 +448,12 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.20)
-                                : Colors.black.withValues(alpha: 0.10),
+                                : AppColors.ink.withValues(alpha: 0.10),
                             width: 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.16),
+                              color: AppColors.ink.withValues(alpha: isDark ? 0.45 : 0.16),
                               blurRadius: 8,
                               offset: const Offset(0, 8),
                             ),
@@ -503,17 +503,17 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                                     decoration: BoxDecoration(
-                                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                                      color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                                       borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                       border: Border.all(
-                                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.35),
+                                        color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.35),
                                         width: 0.7,
                                       ),
                                     ),
                                     child: Text(
                                       g,
                                       style: TextStyle(
-                                        color: isDark ? Colors.white : Colors.black,
+                                        color: isDark ? Colors.white : AppColors.ink,
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -678,7 +678,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                        color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                         blurRadius: 10,
                         offset: const Offset(0, 3),
                       ),
@@ -704,7 +704,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                         label: 'STATUS',
                         topColor: d.status.toLowerCase().contains('ongoing')
                             ? AppColors.primary
-                            : (isDark ? Colors.white : Colors.black),
+                            : (isDark ? Colors.white : AppColors.ink),
                         isDark: isDark,
                       ),
                       _buildVerticalHairline(isDark),
@@ -734,7 +734,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                          color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -792,7 +792,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.03),
+                        color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.03),
                         blurRadius: 10,
                         offset: const Offset(0, 3),
                       ),
@@ -848,7 +848,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                          color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           border: Border.all(
                             color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -861,7 +861,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                             Icon(
                               CupertinoIcons.arrow_up_arrow_down,
                               size: 14,
-                              color: isDark ? Colors.white70 : Colors.black87,
+                              color: isDark ? Colors.white70 : AppColors.ink87,
                             ),
                             const SizedBox(width: 4),
                             Text(
@@ -869,7 +869,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: isDark ? Colors.white : Colors.black,
+                                color: isDark ? Colors.white : AppColors.ink,
                               ),
                             ),
                           ],
@@ -894,7 +894,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                   child: TextField(
                     onChanged: (v) => setState(() => _chapterSearchQuery = v),
                     style: TextStyle(
-                      color: isDark ? Colors.white : Colors.black,
+                      color: isDark ? Colors.white : AppColors.ink,
                       fontSize: 13,
                     ),
                     decoration: InputDecoration(
@@ -984,7 +984,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                                     decoration: BoxDecoration(
                                       color: isLastRead
                                           ? AppColors.primary.withValues(alpha: 0.22)
-                                          : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
+                                          : (isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05)),
                                       borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                       border: Border.all(
                                         color: isLastRead
@@ -1003,7 +1003,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                                         fontWeight: FontWeight.w800,
                                         color: isLastRead
                                             ? AppColors.primary
-                                            : (isDark ? Colors.white : Colors.black87),
+                                            : (isDark ? Colors.white : AppColors.ink87),
                                         letterSpacing: -0.2,
                                       ),
                                     ),
@@ -1020,7 +1020,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: isLastRead ? FontWeight.w700 : FontWeight.w600,
-                                            color: isLastRead ? AppColors.primary : (isDark ? Colors.white : Colors.black87),
+                                            color: isLastRead ? AppColors.primary : (isDark ? Colors.white : AppColors.ink87),
                                             letterSpacing: -0.2,
                                           ),
                                         ),
@@ -1068,7 +1068,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                                   Icon(
                                     CupertinoIcons.chevron_right,
                                     size: 14,
-                                    color: isDark ? Colors.white38 : Colors.black38,
+                                    color: isDark ? Colors.white38 : AppColors.ink38,
                                   ),
                                 ],
                               ),
@@ -1131,7 +1131,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: topColor ?? (isDark ? Colors.white : Colors.black),
+              color: topColor ?? (isDark ? Colors.white : AppColors.ink),
               letterSpacing: -0.2,
             ),
           ),
@@ -1154,7 +1154,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
     return Container(
       width: 0.7,
       height: 28,
-      color: isDark ? Colors.white12 : Colors.black12,
+      color: isDark ? Colors.white12 : AppColors.ink12,
     );
   }
 
@@ -1181,13 +1181,13 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.07)
-                      : Colors.black.withValues(alpha: 0.04),
+                      : AppColors.ink.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 ),
                 child: Icon(
                   CupertinoIcons.tag_fill,
                   size: 14,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  color: isDark ? Colors.white70 : AppColors.ink87,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1223,7 +1223,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                   decoration: BoxDecoration(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.06)
-                        : Colors.black.withValues(alpha: 0.04),
+                        : AppColors.ink.withValues(alpha: 0.04),
                     borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     border: Border.all(
                       color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
@@ -1235,7 +1235,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white70 : Colors.black87,
+                      color: isDark ? Colors.white70 : AppColors.ink87,
                     ),
                   ),
                 ),
@@ -1264,13 +1264,13 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withValues(alpha: 0.07) : Colors.black.withValues(alpha: 0.04),
+                  color: isDark ? Colors.white.withValues(alpha: 0.07) : AppColors.ink.withValues(alpha: 0.04),
                   borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 ),
                 child: Icon(
                   icon,
                   size: 14,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  color: isDark ? Colors.white70 : AppColors.ink87,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1291,7 +1291,7 @@ class _NovelDetailScreenState extends State<NovelDetailScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : Colors.black87,
+                    color: isDark ? Colors.white : AppColors.ink87,
                   ),
                 ),
               ),

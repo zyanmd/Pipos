@@ -21,7 +21,7 @@ Future<void> showProfileFontPicker(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.65),
+    barrierColor: AppColors.ink.withValues(alpha: 0.65),
     builder: (ctx) => _ProfileFontPickerSheet(
       initialUser: user,
       onUpdated: onUpdated,
@@ -129,7 +129,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          backgroundColor: isDark ? AppColors.darkSurfaceAlt : Colors.black,
+          backgroundColor: isDark ? AppColors.darkSurfaceAlt : AppColors.ink,
           content: Row(
             children: [
               const Icon(CupertinoIcons.checkmark_circle_fill, color: Colors.white, size: 18),
@@ -182,12 +182,12 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
         color: isDark ? AppColors.darkBackground : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
+          color: isDark ? Colors.white.withValues(alpha: 0.12) : AppColors.ink.withValues(alpha: 0.08),
           width: 0.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
+            color: AppColors.ink.withValues(alpha: 0.4),
             blurRadius: 8,
             offset: const Offset(0, -6),
           ),
@@ -206,7 +206,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                 decoration: BoxDecoration(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.25)
-                      : Colors.black.withValues(alpha: 0.20),
+                      : AppColors.ink.withValues(alpha: 0.20),
                   borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
               ),
@@ -220,10 +220,10 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                      color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     ),
-                    child: Icon(CupertinoIcons.textformat, color: isDark ? Colors.white : Colors.black, size: 20),
+                    child: Icon(CupertinoIcons.textformat, color: isDark ? Colors.white : AppColors.ink, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -253,10 +253,10 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: isDark ? Colors.white12 : Colors.black12,
+                        color: isDark ? Colors.white12 : AppColors.ink12,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.close_rounded, size: 18, color: isDark ? Colors.white70 : Colors.black54),
+                      child: Icon(CupertinoIcons.xmark, size: 18, color: isDark ? Colors.white70 : AppColors.ink54),
                     ),
                   ),
                 ],
@@ -362,12 +362,12 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
         ),
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
-          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.20),
+          color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.20),
           width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.06),
+            color: AppColors.ink.withValues(alpha: isDark ? 0.3 : 0.06),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -421,9 +421,9 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                  color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
-                  border: Border.all(color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.25)),
+                  border: Border.all(color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.25)),
                 ),
                 child: Text(
                   _selectedFont?.name ?? 'System Default',
@@ -431,12 +431,12 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                       ? _selectedFont!.textStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                         )
                       : TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                         ),
                 ),
               ),
@@ -447,7 +447,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: isDark ? Colors.black26 : Colors.white.withValues(alpha: 0.6),
+              color: isDark ? AppColors.ink26 : Colors.white.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
             ),
             child: Text(
@@ -502,7 +502,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
         Icon(
           icon,
           size: 12,
-          color: isDark ? Colors.white70 : Colors.black87,
+          color: isDark ? Colors.white70 : AppColors.ink87,
         ),
         const SizedBox(width: 4),
         Text(
@@ -530,7 +530,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
         color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+          color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
         ),
       ),
       child: Column(
@@ -550,7 +550,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                  color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 ),
                 child: Text(
@@ -558,7 +558,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                   ),
                 ),
               ),
@@ -566,10 +566,10 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
           ),
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
-              activeTrackColor: isDark ? Colors.white : Colors.black,
-              inactiveTrackColor: isDark ? Colors.white12 : Colors.black12,
-              thumbColor: isDark ? Colors.white : Colors.black,
-              overlayColor: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
+              activeTrackColor: AppColors.primary,
+              inactiveTrackColor: isDark ? Colors.white12 : AppColors.ink12,
+              thumbColor: isDark ? Colors.white : AppColors.ink,
+              overlayColor: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.15),
               trackHeight: 3.5,
               thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
             ),
@@ -606,18 +606,18 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected
-                    ? (isDark ? Colors.black : Colors.white)
+                    ? AppColors.onPrimary
                     : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
               ),
               backgroundColor: isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt,
-              selectedColor: isDark ? Colors.white : Colors.black,
+              selectedColor: AppColors.primary,
               side: BorderSide(
                 color: isSelected
-                    ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06)),
+                    ? AppColors.primary
+                    : (isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06)),
                 width: 0.8,
               ),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.cardRadius)),
+              shape: const StadiumBorder(),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               onSelected: (_) {
                 HapticFeedback.selectionClick();
@@ -687,14 +687,14 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
             fontSize: 16,
             fontWeight: FontWeight.w700,
             color: isSelected
-                ? (isDark ? Colors.white : Colors.black)
+                ? AppColors.primary
                 : (isDark ? Colors.white70 : AppColors.lightTextPrimary),
           )
         : TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
             color: isSelected
-                ? (isDark ? Colors.white : Colors.black)
+                ? AppColors.primary
                 : (isDark ? Colors.white70 : AppColors.lightTextPrimary),
           );
 
@@ -718,19 +718,19 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: isSelected
-                ? (isDark ? Colors.white : Colors.black).withValues(alpha: isDark ? 0.16 : 0.08)
+                ? AppColors.primary.withValues(alpha: isDark ? 0.16 : 0.08)
                 : (isDark ? AppColors.darkSurface : AppColors.lightBackground),
             borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             border: Border.all(
               color: isSelected
-                  ? (isDark ? Colors.white : Colors.black)
-                  : (isDark ? Colors.white.withValues(alpha: 0.07) : Colors.black.withValues(alpha: 0.06)),
+                  ? AppColors.primary
+                  : (isDark ? Colors.white.withValues(alpha: 0.07) : AppColors.ink.withValues(alpha: 0.06)),
               width: isSelected ? 1.5 : 0.6,
             ),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
+                      color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.15),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                     ),
@@ -745,13 +745,13 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                 height: 38,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? (isDark ? Colors.white : Colors.black)
-                      : (isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04)),
+                      ? AppColors.primary
+                      : (isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.ink.withValues(alpha: 0.04)),
                   borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 ),
                 child: Icon(
                   isSelected ? CupertinoIcons.checkmark_alt : CupertinoIcons.textformat,
-                  color: isSelected ? (isDark ? Colors.black : Colors.white) : (isDark ? Colors.white70 : Colors.black54),
+                  color: isSelected ? (isDark ? AppColors.ink : Colors.white) : (isDark ? Colors.white70 : AppColors.ink54),
                   size: 20,
                 ),
               ),
@@ -768,7 +768,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                           decoration: BoxDecoration(
-                            color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+                            color: isDark ? Colors.white10 : AppColors.ink.withValues(alpha: 0.05),
                             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
                           child: Text(
@@ -776,7 +776,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
-                              color: isDark ? Colors.white60 : Colors.black54,
+                              color: isDark ? Colors.white60 : AppColors.ink54,
                             ),
                           ),
                         ),
@@ -794,7 +794,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
               ),
               if (isSelected) ...[
                 const SizedBox(width: 8),
-                Icon(CupertinoIcons.checkmark_seal_fill, color: isDark ? Colors.white : Colors.black, size: 20),
+                Icon(CupertinoIcons.checkmark_seal_fill, color: isDark ? Colors.white : AppColors.ink, size: 20),
               ],
             ],
           ),
@@ -815,7 +815,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
         color: isDark ? AppColors.darkBackground : Colors.white,
         border: Border(
           top: BorderSide(
-            color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
+            color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.06),
             width: 0.5,
           ),
         ),
@@ -826,9 +826,9 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
           OutlinedButton(
             onPressed: _isSaving ? null : _resetFont,
             style: OutlinedButton.styleFrom(
-              foregroundColor: isDark ? Colors.white70 : Colors.black54,
+              foregroundColor: isDark ? Colors.white70 : AppColors.ink54,
               side: BorderSide(
-                color: isDark ? Colors.white24 : Colors.black12,
+                color: isDark ? Colors.white24 : AppColors.ink12,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
@@ -841,12 +841,12 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
             child: ElevatedButton(
               onPressed: _isSaving ? null : _saveFont,
               style: ElevatedButton.styleFrom(
-                backgroundColor: isDark ? Colors.white : Colors.black,
-                foregroundColor: isDark ? Colors.black : Colors.white,
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                 elevation: 4,
-                shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : AppColors.ink.withValues(alpha: 0.25),
               ),
               child: _isSaving
                   ? SizedBox(
@@ -854,7 +854,7 @@ class _ProfileFontPickerSheetState extends State<_ProfileFontPickerSheet> {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(isDark ? Colors.black : Colors.white),
+                        valueColor: AlwaysStoppedAnimation<Color>(isDark ? AppColors.ink : Colors.white),
                       ),
                     )
                   : Text(

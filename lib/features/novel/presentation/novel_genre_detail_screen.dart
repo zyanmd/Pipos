@@ -139,7 +139,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
         body: SafeArea(
           top: false,
           child: RefreshIndicator(
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? AppColors.primary : AppColors.amberDeep,
             backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
             onRefresh: _loadInitial,
             child: CustomScrollView(
@@ -172,7 +172,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Center(
                         child: CupertinoActivityIndicator(
-                          color: isDark ? Colors.white70 : Colors.black54,
+                          color: isDark ? Colors.white70 : AppColors.ink54,
                         ),
                       ),
                     ),
@@ -198,7 +198,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
               decoration: BoxDecoration(
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.14)
-                    : Colors.black.withValues(alpha: 0.08),
+                    : AppColors.ink.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
               child: Text(
@@ -206,7 +206,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                 style: GoogleFonts.inter(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
-                  color: isDark ? Colors.white70 : Colors.black87,
+                  color: isDark ? Colors.white70 : AppColors.ink87,
                 ),
               ),
             )
@@ -278,12 +278,12 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.black.withValues(alpha: 0.05),
+                          : AppColors.ink.withValues(alpha: 0.05),
                       width: 0.8,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                        color: AppColors.ink.withValues(alpha: isDark ? 0.2 : 0.04),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -331,7 +331,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                                     decoration: BoxDecoration(
                                       color: isDark
                                           ? Colors.white.withValues(alpha: 0.1)
-                                          : Colors.black.withValues(alpha: 0.06),
+                                          : AppColors.ink.withValues(alpha: 0.06),
                                       borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                     ),
                                     child: Text(
@@ -339,7 +339,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                                       style: GoogleFonts.inter(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
-                                        color: isDark ? Colors.white70 : Colors.black87,
+                                        color: isDark ? Colors.white70 : AppColors.ink87,
                                       ),
                                     ),
                                   ),
@@ -349,7 +349,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                                     item.status,
                                     style: GoogleFonts.inter(
                                       fontSize: 11,
-                                      color: isDark ? Colors.white54 : Colors.black45,
+                                      color: isDark ? Colors.white54 : AppColors.ink45,
                                     ),
                                   ),
                                 ],
@@ -366,7 +366,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                                     style: GoogleFonts.inter(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
-                                      color: isDark ? Colors.white70 : Colors.black87,
+                                      color: isDark ? Colors.white70 : AppColors.ink87,
                                     ),
                                   ),
                                 ],
@@ -379,7 +379,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                       Icon(
                         CupertinoIcons.chevron_right,
                         size: 14,
-                        color: isDark ? Colors.white38 : Colors.black26,
+                        color: isDark ? Colors.white38 : AppColors.ink26,
                       ),
                     ],
                   ),
@@ -427,7 +427,7 @@ cacheExtent: 400,
             Icon(
               CupertinoIcons.exclamationmark_circle,
               size: 46,
-              color: isDark ? Colors.white54 : Colors.black45,
+              color: isDark ? Colors.white54 : AppColors.ink45,
             ),
             const SizedBox(height: 14),
             Text(
@@ -435,7 +435,7 @@ cacheExtent: 400,
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 14,
-                color: isDark ? Colors.white70 : Colors.black54,
+                color: isDark ? Colors.white70 : AppColors.ink54,
               ),
             ),
             const SizedBox(height: 16),
@@ -447,7 +447,7 @@ cacheExtent: 400,
                   color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
-                    color: isDark ? Colors.white12 : Colors.black12,
+                    color: isDark ? Colors.white12 : AppColors.ink12,
                   ),
                 ),
                 child: Text(
@@ -455,7 +455,7 @@ cacheExtent: 400,
                   style: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                   ),
                 ),
               ),
@@ -474,7 +474,7 @@ cacheExtent: 400,
           Icon(
             CupertinoIcons.book,
             size: 48,
-            color: isDark ? Colors.white38 : Colors.black26,
+            color: isDark ? Colors.white38 : AppColors.ink26,
           ),
           const SizedBox(height: 12),
           Text(
@@ -482,7 +482,7 @@ cacheExtent: 400,
             style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: isDark ? Colors.white60 : Colors.black45,
+              color: isDark ? Colors.white60 : AppColors.ink45,
             ),
           ),
         ],

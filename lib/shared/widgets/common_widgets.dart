@@ -34,7 +34,7 @@ class SegmentedControl<T> extends StatelessWidget {
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.12)
-              : Colors.black.withValues(alpha: 0.08),
+              : AppColors.ink.withValues(alpha: 0.08),
           width: AppMetrics.borderWidth,
         ),
       ),
@@ -56,7 +56,7 @@ class SegmentedControl<T> extends StatelessWidget {
                   boxShadow: selected
                       ? [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+                            color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.08),
                             blurRadius: 4,
                             offset: const Offset(0, 1),
                           ),
@@ -71,7 +71,7 @@ class SegmentedControl<T> extends StatelessWidget {
                         s.icon,
                         size: 16,
                         color: selected
-                            ? (isDark ? Colors.white : Colors.black87)
+                            ? (isDark ? Colors.white : AppColors.ink87)
                             : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                       ),
                       const SizedBox(width: 5),
@@ -83,7 +83,7 @@ class SegmentedControl<T> extends StatelessWidget {
                         fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                         letterSpacing: -0.2,
                         color: selected
-                            ? (isDark ? Colors.white : Colors.black87)
+                            ? (isDark ? Colors.white : AppColors.ink87)
                             : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                       ),
                     ),
@@ -144,7 +144,7 @@ class EmptyState extends StatelessWidget {
               fontSize: 17,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.3,
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? Colors.white : AppColors.ink,
             ),
           ),
           if (subtitle != null) ...[
@@ -211,7 +211,7 @@ class ErrorState extends StatelessWidget {
               fontSize: 17,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.3,
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? Colors.white : AppColors.ink,
             ),
           ),
           const SizedBox(height: 6),
@@ -273,7 +273,7 @@ class SectionHeader extends StatelessWidget {
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.6,
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     height: 1.15,
                   ),
                 ),

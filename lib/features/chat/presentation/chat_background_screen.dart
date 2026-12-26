@@ -126,7 +126,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
     if (!auth.isAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.darkSurfaceAlt,
           behavior: SnackBarBehavior.floating,
           content: Text('Silakan login terlebih dahulu untuk menyimpan background.'),
         ),
@@ -185,7 +185,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
         final activeBg = _localPreviewFile?.path ?? _service.activeBackgroundUrl;
         final hasActiveBg = activeBg != null && activeBg.isNotEmpty;
         final currentTextHex = _service.activeTextColor;
-        final effectiveTextColor = hasActiveBg ? _parseHex(currentTextHex, Colors.white) : (isDark ? Colors.black : Colors.white);
+        final effectiveTextColor = hasActiveBg ? _parseHex(currentTextHex, Colors.white) : (isDark ? AppColors.ink : Colors.white);
 
         return Scaffold(
           backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
@@ -195,7 +195,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
             leading: IconButton(
               icon: Icon(
                 CupertinoIcons.back,
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
               ),
               onPressed: () => Navigator.pop(context),
             ),
@@ -204,7 +204,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : Colors.black,
+                color: isDark ? Colors.white : AppColors.ink,
               ),
             ),
             actions: [
@@ -222,10 +222,10 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                   onPressed: _saving ? null : _saveToServer,
                   icon: _saving
                       ? const CupertinoActivityIndicator()
-                      : Icon(CupertinoIcons.cloud_upload_fill, size: 16, color: isDark ? Colors.white : Colors.black),
+                      : Icon(CupertinoIcons.cloud_upload_fill, size: 16, color: isDark ? Colors.white : AppColors.ink),
                   label: Text(
                     _saving ? '...' : 'Simpan',
-                    style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: isDark ? Colors.white : AppColors.ink, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -240,7 +240,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white54 : Colors.black45,
+                  color: isDark ? Colors.white54 : AppColors.ink45,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -252,7 +252,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                   color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
-                    color: isDark ? AppColors.darkBorder : Colors.black12,
+                    color: isDark ? AppColors.darkBorder : AppColors.ink12,
                   ),
                 ),
                 child: Column(
@@ -268,7 +268,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                             decoration: BoxDecoration(
                               color: hasActiveBg
                                   ? Colors.transparent
-                                  : (isDark ? Colors.white : Colors.black),
+                                  : (isDark ? Colors.white : AppColors.ink),
                               borderRadius: const BorderRadius.only(
                                 topLeft: Radius.circular(AppMetrics.cardRadius),
                                 topRight: Radius.circular(AppMetrics.cardRadius),
@@ -278,7 +278,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                               border: Border.all(
                                 color: hasActiveBg
                                     ? _service.currentPreset.borderColor.withValues(alpha: 0.6)
-                                    : (isDark ? Colors.white : Colors.black),
+                                    : (isDark ? Colors.white : AppColors.ink),
                                 width: 1.0,
                               ),
                             ),
@@ -303,7 +303,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                             speed: _service.animSpeed,
                                           ),
                                           Container(
-                                            color: Colors.black.withValues(alpha: 0.35),
+                                            color: AppColors.ink.withValues(alpha: 0.35),
                                           ),
                                         ],
                                       ),
@@ -382,7 +382,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white54 : Colors.black45,
+                  color: isDark ? Colors.white54 : AppColors.ink45,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -395,7 +395,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
                     color: _service.isCustom
-                        ? (isDark ? Colors.white : Colors.black)
+                        ? (isDark ? Colors.white : AppColors.ink)
                         : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
                     width: _service.isCustom ? 1.2 : 0.6,
                   ),
@@ -409,10 +409,10 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                            color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
-                          child: Icon(CupertinoIcons.photo_on_rectangle, color: isDark ? Colors.white : Colors.black, size: 20),
+                          child: Icon(CupertinoIcons.photo_on_rectangle, color: isDark ? Colors.white : AppColors.ink, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -424,14 +424,14 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: isDark ? Colors.white : Colors.black,
+                                  color: isDark ? Colors.white : AppColors.ink,
                                 ),
                               ),
                               Text(
                                 'Format PNG, JPG, GIF, WebP (Maksimal 5MB)',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: isDark ? Colors.white54 : Colors.black45,
+                                  color: isDark ? Colors.white54 : AppColors.ink45,
                                 ),
                               ),
                             ],
@@ -449,8 +449,8 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                         icon: const Icon(CupertinoIcons.cloud_upload_fill, size: 16),
                         label: Text(_uploading ? 'Mengunggah...' : 'Pilih Gambar / GIF dari Galeri'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: isDark ? Colors.white : Colors.black,
-                          side: BorderSide(color: isDark ? Colors.white24 : Colors.black26, width: 1.0),
+                          foregroundColor: isDark ? Colors.white : AppColors.ink,
+                          side: BorderSide(color: isDark ? Colors.white24 : AppColors.ink26, width: 1.0),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
                         ),
                       ),
@@ -466,7 +466,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white54 : Colors.black45,
+                  color: isDark ? Colors.white54 : AppColors.ink45,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -522,7 +522,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
-                                            color: isDark ? Colors.white : Colors.black87,
+                                            color: isDark ? Colors.white : AppColors.ink87,
                                           ),
                                         ),
                                         if (preset.isAnimated) ...[
@@ -549,21 +549,21 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                       preset.description,
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: isDark ? Colors.white54 : Colors.black45,
+                                        color: isDark ? Colors.white54 : AppColors.ink45,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
                               if (isSelected)
-                                Icon(CupertinoIcons.checkmark_circle_fill, color: isDark ? Colors.white : Colors.black, size: 20)
+                                Icon(CupertinoIcons.checkmark_circle_fill, color: isDark ? Colors.white : AppColors.ink, size: 20)
                               else
                                 Container(
                                   width: 18,
                                   height: 18,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: isDark ? Colors.white24 : Colors.black26),
+                                    border: Border.all(color: isDark ? Colors.white24 : AppColors.ink26),
                                   ),
                                 ),
                             ],
@@ -582,7 +582,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white54 : Colors.black45,
+                  color: isDark ? Colors.white54 : AppColors.ink45,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -619,7 +619,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                           color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           border: Border.all(
-                            color: isSel ? (isDark ? Colors.white : Colors.black) : Colors.transparent,
+                            color: isSel ? (isDark ? Colors.white : AppColors.ink) : Colors.transparent,
                             width: 1.5,
                           ),
                         ),
@@ -632,7 +632,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                               decoration: BoxDecoration(
                                 color: color,
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.black26),
+                                border: Border.all(color: AppColors.ink26),
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -641,7 +641,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
-                                color: isDark ? Colors.white : Colors.black87,
+                                color: isDark ? Colors.white : AppColors.ink87,
                               ),
                             ),
                           ],
@@ -659,7 +659,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white54 : Colors.black45,
+                  color: isDark ? Colors.white54 : AppColors.ink45,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -682,7 +682,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                       'Atur kelambatan animasi agar tenang dan tidak terburu-buru',
                       style: TextStyle(
                         fontSize: 12,
-                        color: isDark ? Colors.white54 : Colors.black45,
+                        color: isDark ? Colors.white54 : AppColors.ink45,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -735,7 +735,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 color: isDark ? AppColors.darkSurface : Colors.white,
                 border: Border(
                   top: BorderSide(
-                    color: isDark ? AppColors.darkBorder : Colors.black12,
+                    color: isDark ? AppColors.darkBorder : AppColors.ink12,
                     width: 0.5,
                   ),
                 ),
@@ -745,22 +745,22 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _saving ? null : _saveToServer,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: isDark ? Colors.white : Colors.black,
-                    foregroundColor: isDark ? Colors.black : Colors.white,
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.onPrimary,
                     elevation: 4,
-                    shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                    shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : AppColors.ink.withValues(alpha: 0.25),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                   ),
                   icon: _saving
-                      ? CupertinoActivityIndicator(color: isDark ? Colors.black : Colors.white)
-                      : Icon(CupertinoIcons.cloud_upload_fill, size: 20, color: isDark ? Colors.black : Colors.white),
+                      ? CupertinoActivityIndicator(color: isDark ? AppColors.ink : Colors.white)
+                      : Icon(CupertinoIcons.cloud_upload_fill, size: 20, color: isDark ? AppColors.ink : Colors.white),
                   label: Text(
                     _saving ? 'Menyimpan ke Database...' : 'Simpan Background ke Akun',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.3,
-                      color: isDark ? Colors.black : Colors.white,
+                      color: isDark ? AppColors.ink : Colors.white,
                     ),
                   ),
                 ),

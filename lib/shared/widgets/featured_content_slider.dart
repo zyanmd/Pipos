@@ -182,8 +182,8 @@ class _FeaturedCard extends StatelessWidget {
                     colors: [
                       Colors.transparent,
                       Colors.transparent,
-                      Colors.black.withValues(alpha: 0.50),
-                      Colors.black.withValues(alpha: 0.85),
+                      AppColors.ink.withValues(alpha: 0.50),
+                      AppColors.ink.withValues(alpha: 0.85),
                       screenBg,
                     ],
                   ),
@@ -210,7 +210,7 @@ class _FeaturedCard extends StatelessWidget {
                         letterSpacing: -0.4,
                         shadows: const [
                           Shadow(
-                            color: Colors.black87,
+                            color: AppColors.ink87,
                             blurRadius: 10,
                             offset: Offset(0, 1),
                           ),
@@ -232,7 +232,7 @@ class _FeaturedCard extends StatelessWidget {
                           height: 1.35,
                           shadows: const [
                             Shadow(
-                              color: Colors.black87,
+                              color: AppColors.ink87,
                               blurRadius: 6,
                               offset: Offset(0, 1),
                             ),
@@ -269,13 +269,13 @@ class _FeaturedCard extends StatelessWidget {
                                 Icon(
                                   item.actionIcon,
                                   size: 20,
-                                  color: Colors.black,
+                                  color: AppColors.ink,
                                 ),
                                 const SizedBox(width: 9),
                                 Text(
                                   item.actionLabel.isNotEmpty ? item.actionLabel : 'Watch',
                                   style: GoogleFonts.inter(
-                                    color: Colors.black,
+                                    color: AppColors.ink,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.2,
@@ -302,7 +302,7 @@ class _FeaturedCard extends StatelessWidget {
                             height: 52,
                             padding: const EdgeInsets.symmetric(horizontal: 22),
                             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
-                            color: Colors.black.withValues(alpha: 0.50),
+                            color: AppColors.ink.withValues(alpha: 0.50),
                             border: Border.all(
                               color: Colors.white.withValues(alpha: 0.30),
                               width: 0.8,
@@ -339,7 +339,7 @@ class _FeaturedCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4.5),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.55),
+                              color: AppColors.ink.withValues(alpha: 0.55),
                               borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.12),

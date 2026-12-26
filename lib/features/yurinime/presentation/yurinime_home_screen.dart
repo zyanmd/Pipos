@@ -329,7 +329,7 @@ class _YurinimeHomeScreenState extends State<YurinimeHomeScreen> {
                   : double.infinity,
             ),
             child: RefreshIndicator(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.primary : AppColors.amberDeep,
               edgeOffset: 112,
               onRefresh: _loadInitial,
               child: CustomScrollView(
@@ -369,7 +369,7 @@ class _YurinimeHomeScreenState extends State<YurinimeHomeScreen> {
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.14)
-                              : Colors.black.withValues(alpha: 0.08),
+                              : AppColors.ink.withValues(alpha: 0.08),
                           width: 1.0,
                         ),
                         child: Row(

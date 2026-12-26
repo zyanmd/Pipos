@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,11 +30,11 @@ extension ThemeModeOptionExt on ThemeModeOption {
   IconData get icon {
     switch (this) {
       case ThemeModeOption.light:
-        return Icons.light_mode_rounded;
+        return CupertinoIcons.sun_max_fill;
       case ThemeModeOption.dark:
-        return Icons.dark_mode_rounded;
+        return CupertinoIcons.moon_fill;
       case ThemeModeOption.system:
-        return Icons.brightness_auto_rounded;
+        return CupertinoIcons.circle_lefthalf_fill;
     }
   }
 }

@@ -78,7 +78,7 @@ class PosterCard extends StatelessWidget {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+                      color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.08),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -165,7 +165,7 @@ class PosterCard extends StatelessWidget {
                               ),
                               boxShadow: const [
                                 BoxShadow(
-                                  color: Colors.black26,
+                                  color: AppColors.ink26,
                                   blurRadius: 4,
                                   offset: Offset(0, 1),
                                 ),
@@ -261,7 +261,7 @@ class PosterCard extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
+                        color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.10),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
@@ -300,7 +300,7 @@ class PosterCard extends StatelessWidget {
                                   ),
                                   boxShadow: const [
                                     BoxShadow(
-                                      color: Colors.black26,
+                                      color: AppColors.ink26,
                                       blurRadius: 4,
                                       offset: Offset(0, 1),
                                     ),
@@ -402,7 +402,7 @@ class ScheduleCard extends StatelessWidget {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.08),
+                      color: AppColors.ink.withValues(alpha: isDark ? 0.30 : 0.08),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
@@ -448,7 +448,7 @@ class ScheduleCard extends StatelessWidget {
                               ),
                               boxShadow: const [
                                 BoxShadow(
-                                  color: Colors.black26,
+                                  color: AppColors.ink26,
                                   blurRadius: 4,
                                   offset: Offset(0, 1),
                                 ),
@@ -530,7 +530,7 @@ class FeaturedHeroCard extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+                  color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.12),
                   blurRadius: 8,
                   offset: const Offset(0, 5),
                 ),
@@ -577,7 +577,7 @@ class FeaturedHeroCard extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.70),
+                                  color: AppColors.ink.withValues(alpha: 0.70),
                                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   border: Border.all(
                                     color: Colors.white.withValues(alpha: 0.20),
@@ -585,7 +585,7 @@ class FeaturedHeroCard extends StatelessWidget {
                                   ),
                                   boxShadow: const [
                                     BoxShadow(
-                                      color: Colors.black26,
+                                      color: AppColors.ink26,
                                       blurRadius: 4,
                                       offset: Offset(0, 1),
                                     ),
@@ -626,7 +626,7 @@ class FeaturedHeroCard extends StatelessWidget {
                                   ),
                                   boxShadow: const [
                                     BoxShadow(
-                                      color: Colors.black26,
+                                      color: AppColors.ink26,
                                       blurRadius: 4,
                                       offset: Offset(0, 1),
                                     ),

@@ -201,7 +201,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                                       ? AppColors.primary
                                       : (isDark
                                           ? Colors.white.withValues(alpha: 0.12)
-                                          : Colors.black.withValues(alpha: 0.08)),
+                                          : AppColors.ink.withValues(alpha: 0.08)),
                                   width: AppMetrics.borderWidth,
                                 ),
                                 boxShadow: isSelected
@@ -219,7 +219,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                                 style: TextStyle(
                                   color: isSelected
                                       ? Colors.white
-                                      : (isDark ? Colors.white70 : Colors.black87),
+                                      : (isDark ? Colors.white70 : AppColors.ink87),
                                   fontSize: AppMetrics.compactFontSize,
                                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                                 ),
@@ -237,7 +237,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                         ? Center(
                             child: CupertinoActivityIndicator(
                               radius: 14,
-                              color: isDark ? Colors.white : Colors.black,
+                              color: isDark ? Colors.white : AppColors.ink,
                             ),
                           )
                         : _error != null
@@ -277,7 +277,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                                                 : 'Cari Ribuan Web Novel & Light Novel',
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
-                                              color: isDark ? Colors.white : Colors.black87,
+                                              color: isDark ? Colors.white : AppColors.ink87,
                                               fontSize: 15,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -287,7 +287,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                                             'Ketik judul di kotak pencarian atau ketuk salah satu genre di atas.',
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
-                                              color: isDark ? Colors.white38 : Colors.black45,
+                                              color: isDark ? Colors.white38 : AppColors.ink45,
                                               fontSize: 13,
                                             ),
                                           ),
@@ -358,13 +358,13 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                     decoration: BoxDecoration(
-                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                      color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                     child: Text(
                       item.type,
                       style: TextStyle(
-                        color: isDark ? Colors.white : Colors.black,
+                        color: isDark ? Colors.white : AppColors.ink,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),
@@ -397,7 +397,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded, size: 16, color: AppColors.primary),
+                      const Icon(CupertinoIcons.star_fill, size: 16, color: AppColors.primary),
                       const SizedBox(width: 4),
                       Text(
                         item.rating.toStringAsFixed(1),

@@ -347,7 +347,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   : double.infinity,
             ),
             child: RefreshIndicator(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.primary : AppColors.amberDeep,
               edgeOffset: 112,
               onRefresh: _load,
               child: CustomScrollView(
@@ -366,7 +366,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           vertical: 2.5,
                         ),
                         decoration: BoxDecoration(
-                          color: (isDark ? Colors.white : Colors.black)
+                          color: (isDark ? Colors.white : AppColors.ink)
                               .withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(
                             AppMetrics.pillRadius,
@@ -377,7 +377,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       )
@@ -406,7 +406,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: AppMetrics.borderWidth,
                       ),
                     ),
@@ -425,7 +425,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 CupertinoIcons.play_circle_fill,
                                 size: 14,
                                 color: _mode == _Mode.anime
-                                    ? (isDark ? Colors.white : Colors.black)
+                                    ? (isDark ? Colors.white : AppColors.ink)
                                     : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                               ),
                               const SizedBox(width: 5),
@@ -435,7 +435,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: _mode == _Mode.anime
-                                      ? (isDark ? Colors.white : Colors.black87)
+                                      ? (isDark ? Colors.white : AppColors.ink87)
                                       : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                                 ),
                               ),
@@ -451,7 +451,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 CupertinoIcons.book_fill,
                                 size: 14,
                                 color: _mode == _Mode.comic
-                                    ? (isDark ? Colors.white : Colors.black)
+                                    ? (isDark ? Colors.white : AppColors.ink)
                                     : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                               ),
                               const SizedBox(width: 5),
@@ -461,7 +461,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: _mode == _Mode.comic
-                                      ? (isDark ? Colors.white : Colors.black87)
+                                      ? (isDark ? Colors.white : AppColors.ink87)
                                       : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                                 ),
                               ),
@@ -477,7 +477,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 CupertinoIcons.text_quote,
                                 size: 14,
                                 color: _mode == _Mode.novel
-                                    ? (isDark ? Colors.white : Colors.black)
+                                    ? (isDark ? Colors.white : AppColors.ink)
                                     : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                               ),
                               const SizedBox(width: 5),
@@ -487,7 +487,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: _mode == _Mode.novel
-                                      ? (isDark ? Colors.white : Colors.black87)
+                                      ? (isDark ? Colors.white : AppColors.ink87)
                                       : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                                 ),
                               ),
@@ -517,10 +517,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       decoration: BoxDecoration(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.06)
-                            : Colors.black.withValues(alpha: 0.04),
+                            : AppColors.ink.withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         border: Border.all(
-                          color: isDark ? Colors.white12 : Colors.black12,
+                          color: isDark ? Colors.white12 : AppColors.ink12,
                         ),
                       ),
                       child: Row(
@@ -687,7 +687,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.04),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -759,7 +759,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.65),
+                              color: AppColors.ink.withValues(alpha: 0.65),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(CupertinoIcons.play_arrow_solid, color: Colors.white, size: 10),
@@ -855,12 +855,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                          color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           CupertinoIcons.play_arrow_solid,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                           size: 14,
                         ),
                       ),
@@ -877,7 +877,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: Icon(
                             CupertinoIcons.trash,
                             size: 16,
-                            color: isDark ? Colors.white38 : Colors.black26,
+                            color: isDark ? Colors.white38 : AppColors.ink26,
                           ),
                         ),
                       ),
@@ -908,7 +908,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.04),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -967,7 +967,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.65),
+                              color: AppColors.ink.withValues(alpha: 0.65),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(CupertinoIcons.book_fill, color: Colors.white, size: 10),
@@ -1089,7 +1089,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: Icon(
                             CupertinoIcons.trash,
                             size: 16,
-                            color: isDark ? Colors.white38 : Colors.black26,
+                            color: isDark ? Colors.white38 : AppColors.ink26,
                           ),
                         ),
                       ),
@@ -1123,7 +1123,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.20 : 0.04),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.20 : 0.04),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -1193,7 +1193,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.65),
+                              color: AppColors.ink.withValues(alpha: 0.65),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(CupertinoIcons.book_fill, color: Colors.white, size: 10),
@@ -1320,7 +1320,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           child: Icon(
                             CupertinoIcons.trash,
                             size: 16,
-                            color: isDark ? Colors.white38 : Colors.black26,
+                            color: isDark ? Colors.white38 : AppColors.ink26,
                           ),
                         ),
                       ),

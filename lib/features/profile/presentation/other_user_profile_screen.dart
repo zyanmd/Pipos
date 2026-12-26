@@ -31,6 +31,7 @@ import '../../anime/presentation/widgets/genre_role_widgets.dart';
 import '../../gamification/presentation/widgets/level_xp_card.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/theme/app_metrics.dart';
+import '../../../shared/widgets/moko_dialogs.dart';
 
 class OtherUserProfileScreen extends StatefulWidget {
   final String username;
@@ -89,15 +90,15 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   Future<void> _removeProfileFavoriteItem({required int id, required String title, required String type}) async {
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: Text('Hapus $type Disukai?'),
         content: Text('Yakin ingin menghapus "$title" dari daftar anime/komik favorit di profil kamu?'),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Batal'),
           ),
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Hapus'),
@@ -476,7 +477,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     try {
       await showCupertinoDialog<void>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: const Text('Kirim Permintaan Teman'),
         content: Padding(
           padding: const EdgeInsets.only(top: 10),
@@ -490,24 +491,25 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               CupertinoTextField(
                 controller: msgCtrl,
                 placeholder: 'Halo! Salam kenal ya...',
-                style: TextStyle(color: isDark ? Colors.white : Colors.black, fontSize: 13),
+                style: TextStyle(color: isDark ? Colors.white : AppColors.ink, fontSize: 13),
                 maxLines: 2,
                 maxLength: 100,
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
+                  color: isDark ? Colors.white.withValues(alpha: 0.1) : AppColors.ink.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                 ),
+                cursorColor: AppColors.primary,
               ),
             ],
           ),
         ),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Batal'),
           ),
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDefaultAction: true,
             onPressed: () async {
               final message = msgCtrl.text;
@@ -606,17 +608,17 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   void _showFriendsMenu() {
     showCupertinoModalPopup(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
+      builder: (ctx) => MokoActionSheet(
         title: Text('Pertemanan dengan @${widget.username}'),
         actions: [
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             onPressed: () {
               Navigator.pop(ctx);
               _navigateToChatWithMention();
             },
             child: const Text('Kirim Pesan / Obrolan'),
           ),
-          CupertinoActionSheetAction(
+          MokoActionSheetAction(
             isDestructiveAction: true,
             onPressed: () {
               Navigator.pop(ctx);
@@ -625,7 +627,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
             child: const Text('Hapus Teman (Unfriend)'),
           ),
         ],
-        cancelButton: CupertinoActionSheetAction(
+        cancelButton: MokoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
           child: const Text('Tutup'),
         ),
@@ -636,16 +638,16 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
   void _confirmUnfriend() {
     showCupertinoDialog(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
+      builder: (ctx) => MokoAlertDialog(
         title: const Text('Hapus Pertemanan?'),
         content: Text('Apakah kamu yakin ingin menghapus @${widget.username} dari daftar teman?'),
         actions: [
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Batal'),
           ),
-          CupertinoDialogAction(
+          MokoDialogAction(
             isDestructiveAction: true,
             onPressed: () async {
               Navigator.pop(ctx);
@@ -696,8 +698,8 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final fontModel = _effectiveFontModel;
     final bgColor = isDark ? AppColors.darkSurface : Colors.white;
-    final textPrimary = isDark ? Colors.white : Colors.black;
-    final textSecondary = isDark ? Colors.white60 : Colors.black54;
+    final textPrimary = isDark ? Colors.white : AppColors.ink;
+    final textSecondary = isDark ? Colors.white60 : AppColors.ink54;
 
     showModalBottomSheet(
       context: context,
@@ -712,7 +714,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
             color: bgColor,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
             border: Border.all(
-              color: isDark ? Colors.white12 : Colors.black12,
+              color: isDark ? Colors.white12 : AppColors.ink12,
               width: 0.8,
             ),
           ),
@@ -724,7 +726,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white24 : Colors.black26,
+                  color: isDark ? Colors.white24 : AppColors.ink26,
                   borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
               ),
@@ -762,7 +764,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               Divider(
                 height: 1,
                 thickness: 0.5,
-                color: isDark ? Colors.white12 : Colors.black12,
+                color: isDark ? Colors.white12 : AppColors.ink12,
               ),
               Expanded(
                 child: FutureBuilder<List<FriendUserItem>>(
@@ -811,7 +813,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                       separatorBuilder: (_, __) => Divider(
                         height: 1,
                         thickness: 0.5,
-                        color: isDark ? Colors.white12 : Colors.black12,
+                        color: isDark ? Colors.white12 : AppColors.ink12,
                       ),
                       itemBuilder: (lCtx, idx) {
                         final f = friends[idx];
@@ -844,7 +846,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08),
+                                    color: isDark ? Colors.white12 : AppColors.ink.withValues(alpha: 0.08),
                                     borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                   ),
                                   child: Text(
@@ -911,7 +913,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       SnackBar(
         content: Text(
           msg,
-          style: TextStyle(color: isDark ? Colors.black : Colors.white),
+          style: TextStyle(color: isDark ? AppColors.ink : Colors.white),
         ),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
@@ -926,7 +928,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     final user = _user;
     final fontModel = _effectiveFontModel;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? Colors.black : AppColors.lightBackground;
+    final bgColor = isDark ? AppColors.ink : AppColors.lightBackground;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -989,10 +991,10 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               delegate: _SliverTabBarDelegate(
                 TabBar(
                   controller: _tabController,
-                  indicatorColor: isDark ? Colors.white : Colors.black,
+                  indicatorColor: isDark ? Colors.white : AppColors.ink,
                   indicatorWeight: 2.5,
-                  labelColor: isDark ? Colors.white : Colors.black,
-                  unselectedLabelColor: isDark ? Colors.white38 : Colors.black38,
+                  labelColor: isDark ? Colors.white : AppColors.ink,
+                  unselectedLabelColor: isDark ? Colors.white38 : AppColors.ink38,
                   labelStyle: _heroTextStyle(fontModel, fontWeight: FontWeight.bold, fontSize: 13),
                   tabs: [
                     Tab(
@@ -1049,14 +1051,14 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           height: 44,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.black.withValues(alpha: 0.55),
+            color: AppColors.ink.withValues(alpha: 0.55),
             border: Border.all(
               color: Colors.white.withValues(alpha: 0.35),
               width: 1.0,
             ),
             boxShadow: const [
               BoxShadow(
-                color: Colors.black26,
+                color: AppColors.ink26,
                 blurRadius: 4,
                 offset: Offset(0, 1),
               ),
@@ -1086,7 +1088,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           ),
           boxShadow: const [
             BoxShadow(
-              color: Colors.black26,
+              color: AppColors.ink26,
               blurRadius: 8,
               offset: Offset(0, 2),
             ),
@@ -1118,9 +1120,9 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (ctx) => Scaffold(
-          backgroundColor: Colors.black,
+          backgroundColor: AppColors.darkBackground,
           appBar: AppBar(
-            backgroundColor: Colors.black,
+            backgroundColor: AppColors.darkBackground,
             elevation: 0,
             leading: IconButton(
               icon: const Icon(CupertinoIcons.xmark, color: Colors.white),
@@ -1141,7 +1143,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                       fit: BoxFit.contain,
                       cacheWidth: 800,
                       errorBuilder: (_, __, ___) => const Center(
-                        child: Icon(Icons.broken_image_rounded, color: Colors.white54, size: 48),
+                        child: Icon(CupertinoIcons.photo, color: Colors.white54, size: 48),
                       ),
                     ),
                   )
@@ -1149,12 +1151,12 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                     imageProvider: NetworkImage(coverUrl),
                     minScale: PhotoViewComputedScale.contained,
                     maxScale: PhotoViewComputedScale.covered * 3.0,
-                    backgroundDecoration: const BoxDecoration(color: Colors.black),
+                    backgroundDecoration: const BoxDecoration(color: AppColors.darkBackground),
                     loadingBuilder: (_, __) => const Center(
                       child: CupertinoActivityIndicator(color: Colors.white),
                     ),
                     errorBuilder: (_, __, ___) => const Center(
-                      child: Icon(Icons.broken_image_rounded, color: Colors.white54, size: 48),
+                      child: Icon(CupertinoIcons.photo, color: Colors.white54, size: 48),
                     ),
                   ),
           ),
@@ -1197,8 +1199,8 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    isDark ? Colors.black.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.5),
-                    isDark ? Colors.black : AppColors.lightBackground,
+                    isDark ? AppColors.ink.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.5),
+                    isDark ? AppColors.ink : AppColors.lightBackground,
                   ],
                   stops: const [0.0, 0.6, 1.0],
                 ),
@@ -1219,7 +1221,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
         child: Icon(
           CupertinoIcons.sparkles,
           size: 48,
-          color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
+          color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.15),
         ),
       ),
     );
@@ -1257,7 +1259,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.black.withValues(alpha: 0.08),
+                  : AppColors.ink.withValues(alpha: 0.08),
               width: AppMetrics.borderWidth,
             ),
             child: Column(
@@ -1324,14 +1326,14 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                       color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                       border: Border.all(
-                                        color: isDark ? Colors.white24 : Colors.black12,
+                                        color: isDark ? Colors.white24 : AppColors.ink12,
                                         width: 0.6,
                                       ),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(CupertinoIcons.shield_lefthalf_fill, size: 9, color: isDark ? Colors.white : Colors.black),
+                                        Icon(CupertinoIcons.shield_lefthalf_fill, size: 9, color: isDark ? Colors.white : AppColors.ink),
                                         const SizedBox(width: 3),
                                         Text(
                                           'ADMIN',
@@ -1339,7 +1341,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                             fontModel,
                                             fontSize: 9,
                                             fontWeight: FontWeight.w800,
-                                            color: isDark ? Colors.white : Colors.black,
+                                            color: isDark ? Colors.white : AppColors.ink,
                                             letterSpacing: 0.4,
                                           ),
                                         ),
@@ -1367,14 +1369,14 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
                                     decoration: BoxDecoration(
-                                      color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.07),
+                                      color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.07),
                                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
-                                      border: Border.all(color: isDark ? Colors.white12 : Colors.black12, width: 0.6),
+                                      border: Border.all(color: isDark ? Colors.white12 : AppColors.ink12, width: 0.6),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(CupertinoIcons.at, size: 12, color: isDark ? Colors.white60 : Colors.black45),
+                                        Icon(CupertinoIcons.at, size: 12, color: isDark ? Colors.white60 : AppColors.ink45),
                                         const SizedBox(width: 3),
                                         Text(
                                           user?.username ?? widget.username,
@@ -1382,11 +1384,11 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                             fontModel,
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
-                                            color: isDark ? Colors.white70 : Colors.black87,
+                                            color: isDark ? Colors.white70 : AppColors.ink87,
                                           ),
                                         ),
                                         const SizedBox(width: 4),
-                                        Icon(CupertinoIcons.doc_on_doc, size: 10, color: isDark ? Colors.white38 : Colors.black38),
+                                        Icon(CupertinoIcons.doc_on_doc, size: 10, color: isDark ? Colors.white38 : AppColors.ink38),
                                       ],
                                     ),
                                   ),
@@ -1398,12 +1400,12 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                   decoration: BoxDecoration(
                                     color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
-                                    border: Border.all(color: isDark ? Colors.white24 : Colors.black12, width: 0.6),
+                                    border: Border.all(color: isDark ? Colors.white24 : AppColors.ink12, width: 0.6),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(CupertinoIcons.shield_lefthalf_fill, size: 9, color: isDark ? Colors.white : Colors.black),
+                                      Icon(CupertinoIcons.shield_lefthalf_fill, size: 9, color: isDark ? Colors.white : AppColors.ink),
                                       const SizedBox(width: 3),
                                       Text(
                                         role.toUpperCase(),
@@ -1411,7 +1413,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                           fontModel,
                                           fontSize: 9,
                                           fontWeight: FontWeight.w800,
-                                          color: isDark ? Colors.white : Colors.black,
+                                          color: isDark ? Colors.white : AppColors.ink,
                                           letterSpacing: 0.4,
                                         ),
                                       ),
@@ -1485,10 +1487,10 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
-                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
+                        color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.04),
                         borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         border: Border.all(
-                          color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
+                          color: isDark ? Colors.white.withValues(alpha: 0.08) : AppColors.ink.withValues(alpha: 0.05),
                           width: AppMetrics.borderWidth,
                         ),
                       ),
@@ -1651,11 +1653,11 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           height: 48,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? Colors.white : AppColors.ink,
             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.12),
+                color: AppColors.ink.withValues(alpha: isDark ? 0.3 : 0.12),
                 blurRadius: 8,
                 offset: const Offset(0, 3),
               ),
@@ -1664,7 +1666,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(CupertinoIcons.pencil, size: 14, color: isDark ? Colors.black : Colors.white),
+              Icon(CupertinoIcons.pencil, size: 14, color: isDark ? AppColors.ink : Colors.white),
               const SizedBox(width: 6),
               Text(
                 'Edit Profil',
@@ -1672,7 +1674,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   fontModel,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.black : Colors.white,
+                  color: isDark ? AppColors.ink : Colors.white,
                   letterSpacing: -0.2,
                 ),
               ),
@@ -1699,7 +1701,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                     color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
-                      color: isDark ? Colors.white24 : Colors.black12,
+                      color: isDark ? Colors.white24 : AppColors.ink12,
                       width: AppMetrics.borderWidth,
                     ),
                   ),
@@ -1714,7 +1716,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                           fontModel,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : Colors.black,
+                          color: isDark ? Colors.white : AppColors.ink,
                           letterSpacing: -0.2,
                         ),
                       ),
@@ -1751,14 +1753,14 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                     color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
-                      color: isDark ? Colors.white24 : Colors.black12,
+                      color: isDark ? Colors.white24 : AppColors.ink12,
                       width: AppMetrics.borderWidth,
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(CupertinoIcons.clock_fill, size: 14, color: isDark ? Colors.white70 : Colors.black54),
+                      Icon(CupertinoIcons.clock_fill, size: 14, color: isDark ? Colors.white70 : AppColors.ink54),
                       const SizedBox(width: 5),
                       Text(
                         'Menunggu (Batal)',
@@ -1766,7 +1768,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                           fontModel,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white70 : Colors.black87,
+                          color: isDark ? Colors.white70 : AppColors.ink87,
                         ),
                       ),
                     ],
@@ -1799,11 +1801,11 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 child: Container(
                   height: 48,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.12),
+                        color: AppColors.ink.withValues(alpha: isDark ? 0.3 : 0.12),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -1812,7 +1814,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(CupertinoIcons.person_badge_plus_fill, size: 14, color: isDark ? Colors.black : Colors.white),
+                      Icon(CupertinoIcons.person_badge_plus_fill, size: 14, color: isDark ? AppColors.ink : Colors.white),
                       const SizedBox(width: 5),
                       Text(
                         'Terima',
@@ -1820,7 +1822,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                           fontModel,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.black : Colors.white,
+                          color: isDark ? AppColors.ink : Colors.white,
                           letterSpacing: -0.2,
                         ),
                       ),
@@ -1855,11 +1857,11 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 child: Container(
                   height: 48,
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white : Colors.black,
+                    color: isDark ? Colors.white : AppColors.ink,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.12),
+                        color: AppColors.ink.withValues(alpha: isDark ? 0.3 : 0.12),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -1868,7 +1870,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(CupertinoIcons.person_badge_plus_fill, size: 14, color: isDark ? Colors.black : Colors.white),
+                      Icon(CupertinoIcons.person_badge_plus_fill, size: 14, color: isDark ? AppColors.ink : Colors.white),
                       const SizedBox(width: 5),
                       Text(
                         'Tambah Teman',
@@ -1876,7 +1878,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                           fontModel,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.black : Colors.white,
+                          color: isDark ? AppColors.ink : Colors.white,
                           letterSpacing: -0.2,
                         ),
                       ),
@@ -1920,17 +1922,17 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
         decoration: BoxDecoration(
           color: isDark
               ? Colors.white.withValues(alpha: 0.10)
-              : Colors.black.withValues(alpha: 0.06),
+              : AppColors.ink.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.14) : Colors.black.withValues(alpha: 0.08),
+            color: isDark ? Colors.white.withValues(alpha: 0.14) : AppColors.ink.withValues(alpha: 0.08),
             width: 1.0,
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 16, color: isDark ? Colors.white : Colors.black),
+            Icon(icon, size: 16, color: isDark ? Colors.white : AppColors.ink),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -1939,7 +1941,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   fontModel,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                   letterSpacing: -0.2,
                 ),
                 maxLines: 1,
@@ -1972,7 +1974,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           color: isDark ? AppColors.darkSurface : Colors.white,
           borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08),
+            color: isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.08),
             width: AppMetrics.borderWidth,
           ),
           boxShadow: isDark ? null : AppMetrics.lightSoftShadow,
@@ -1997,7 +1999,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 Icon(
                   CupertinoIcons.chevron_forward,
                   size: 14,
-                  color: isDark ? Colors.white.withValues(alpha: 0.25) : Colors.black.withValues(alpha: 0.2),
+                  color: isDark ? Colors.white.withValues(alpha: 0.25) : AppColors.ink.withValues(alpha: 0.2),
                 ),
               ],
             ),
@@ -2061,7 +2063,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           color: isDark ? AppColors.darkSurface : Colors.white,
           borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
-            color: isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08),
+            color: isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.08),
             width: AppMetrics.borderWidth,
           ),
           boxShadow: isDark ? null : AppMetrics.lightSoftShadow,
@@ -2228,10 +2230,10 @@ cacheExtent: 400,
     required ProfileFontModel? fontModel,
     required bool isDark,
   }) {
-    final activeBg = isDark ? Colors.white : Colors.black;
-    final activeFg = isDark ? Colors.black : Colors.white;
+    final activeBg = isDark ? Colors.white : AppColors.ink;
+    final activeFg = isDark ? AppColors.ink : Colors.white;
     final inactiveBg = isDark ? AppColors.darkSurface : Colors.white;
-    final inactiveFg = isDark ? Colors.white60 : Colors.black54;
+    final inactiveFg = isDark ? Colors.white60 : AppColors.ink54;
 
     return BouncyTap(
       scaleDown: 0.94,
@@ -2249,7 +2251,7 @@ cacheExtent: 400,
           border: Border.all(
             color: selected
                 ? activeBg
-                : (isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08)),
+                : (isDark ? Colors.white.withValues(alpha: 0.12) : AppColors.ink.withValues(alpha: 0.08)),
             width: AppMetrics.borderWidth,
           ),
         ),
@@ -2279,7 +2281,7 @@ cacheExtent: 400,
 
   Widget _buildAnimeBookmarkCard(UserAnimeFavorite a, ProfileFontModel? fontModel, bool isDark) {
     final cardBg = isDark ? AppColors.darkSurface : Colors.white;
-    final borderColor = isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08);
+    final borderColor = isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.08);
 
     return GestureDetector(
       onTap: () {
@@ -2298,7 +2300,7 @@ cacheExtent: 400,
           border: Border.all(color: borderColor, width: 0.8),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.08),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -2318,7 +2320,7 @@ cacheExtent: 400,
               else
                 Container(
                   color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
-                  child: Icon(CupertinoIcons.film, color: isDark ? Colors.white30 : Colors.black26, size: 36),
+                  child: Icon(CupertinoIcons.film, color: isDark ? Colors.white30 : AppColors.ink26, size: 36),
                 ),
 
        // Gradient Overlay
@@ -2329,9 +2331,9 @@ cacheExtent: 400,
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.black.withValues(alpha: 0.1),
-                        Colors.black.withValues(alpha: 0.4),
-                        Colors.black.withValues(alpha: 0.95),
+                        AppColors.ink.withValues(alpha: 0.1),
+                        AppColors.ink.withValues(alpha: 0.4),
+                        AppColors.ink.withValues(alpha: 0.95),
                       ],
                       stops: const [0.0, 0.45, 1.0],
                     ),
@@ -2346,7 +2348,7 @@ cacheExtent: 400,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.75),
+                    color: AppColors.ink.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     border: Border.all(color: Colors.white24, width: 0.5),
                   ),
@@ -2379,7 +2381,7 @@ cacheExtent: 400,
                   child: Container(
                     padding: const EdgeInsets.all(5),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.7),
+                      color: AppColors.ink.withValues(alpha: 0.7),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: Colors.white30,
@@ -2422,7 +2424,7 @@ cacheExtent: 400,
 
   Widget _buildComicBookmarkCard(UserComicFavorite c, ProfileFontModel? fontModel, bool isDark) {
     final cardBg = isDark ? AppColors.darkSurface : Colors.white;
-    final borderColor = isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08);
+    final borderColor = isDark ? Colors.white.withValues(alpha: 0.10) : AppColors.ink.withValues(alpha: 0.08);
 
     return GestureDetector(
       onTap: () {
@@ -2441,7 +2443,7 @@ cacheExtent: 400,
           border: Border.all(color: borderColor, width: 0.8),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+              color: AppColors.ink.withValues(alpha: isDark ? 0.35 : 0.08),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -2461,7 +2463,7 @@ cacheExtent: 400,
               else
                 Container(
                   color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
-                  child: Icon(CupertinoIcons.book, color: isDark ? Colors.white30 : Colors.black26, size: 36),
+                  child: Icon(CupertinoIcons.book, color: isDark ? Colors.white30 : AppColors.ink26, size: 36),
                 ),
 
        // Gradient Overlay
@@ -2472,9 +2474,9 @@ cacheExtent: 400,
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.black.withValues(alpha: 0.1),
-                        Colors.black.withValues(alpha: 0.4),
-                        Colors.black.withValues(alpha: 0.95),
+                        AppColors.ink.withValues(alpha: 0.1),
+                        AppColors.ink.withValues(alpha: 0.4),
+                        AppColors.ink.withValues(alpha: 0.95),
                       ],
                       stops: const [0.0, 0.45, 1.0],
                     ),
@@ -2489,7 +2491,7 @@ cacheExtent: 400,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.75),
+                    color: AppColors.ink.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     border: Border.all(color: Colors.white24, width: 0.5),
                   ),
@@ -2522,7 +2524,7 @@ cacheExtent: 400,
                   child: Container(
                     padding: const EdgeInsets.all(5),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.7),
+                      color: AppColors.ink.withValues(alpha: 0.7),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: Colors.white30,
@@ -2546,7 +2548,7 @@ cacheExtent: 400,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.75),
+                      color: AppColors.ink.withValues(alpha: 0.75),
                       borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       border: Border.all(color: Colors.white24, width: 0.5),
                     ),
@@ -2604,8 +2606,8 @@ cacheExtent: 400,
       );
     }
 
-    final textPrimary = isDark ? Colors.white : Colors.black;
-    final textSecondary = isDark ? Colors.white60 : Colors.black54;
+    final textPrimary = isDark ? Colors.white : AppColors.ink;
+    final textSecondary = isDark ? Colors.white60 : AppColors.ink54;
 
     return ListView.separated(
       padding: const EdgeInsets.all(16),
@@ -2655,7 +2657,7 @@ cacheExtent: 400,
                   if (c.createdAt != null)
                     Text(
                       _formatDate(c.createdAt!),
-                      style: _heroTextStyle(fontModel, fontSize: 10, color: isDark ? Colors.white38 : Colors.black38),
+                      style: _heroTextStyle(fontModel, fontSize: 10, color: isDark ? Colors.white38 : AppColors.ink38),
                     ),
                 ],
               ),
@@ -2667,15 +2669,15 @@ cacheExtent: 400,
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   margin: const EdgeInsets.only(bottom: 6),
                   decoration: BoxDecoration(
-                    color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
+                    color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
-                    border: Border.all(color: isDark ? Colors.white24 : Colors.black26, width: 0.5),
+                    border: Border.all(color: isDark ? Colors.white24 : AppColors.ink26, width: 0.5),
                   ),
                   child: Text('SPOILER', style: TextStyle(fontSize: 10, color: textSecondary, fontWeight: FontWeight.bold)),
                 ),
               Text(
                 c.content,
-                style: _heroTextStyle(fontModel, fontSize: 15, color: isDark ? Colors.white : Colors.black87, height: 1.32),
+                style: _heroTextStyle(fontModel, fontSize: 15, color: isDark ? Colors.white : AppColors.ink87, height: 1.32),
               ),
 
        // Attached Media
@@ -2729,7 +2731,7 @@ cacheExtent: 400,
       );
     }
 
-    final textSecondary = isDark ? Colors.white60 : Colors.black54;
+    final textSecondary = isDark ? Colors.white60 : AppColors.ink54;
 
     return ListView.separated(
       padding: const EdgeInsets.all(16),
@@ -2767,7 +2769,7 @@ cacheExtent: 400,
                   if (m.createdAt != null)
                     Text(
                       _formatDate(m.createdAt!),
-                      style: _heroTextStyle(fontModel, fontSize: 10, color: isDark ? Colors.white38 : Colors.black38),
+                      style: _heroTextStyle(fontModel, fontSize: 10, color: isDark ? Colors.white38 : AppColors.ink38),
                     ),
                 ],
               ),
@@ -2775,7 +2777,7 @@ cacheExtent: 400,
               if (m.message.isNotEmpty)
                 Text(
                   m.message,
-                  style: _heroTextStyle(fontModel, fontSize: 15, color: isDark ? Colors.white : Colors.black87, height: 1.32),
+                  style: _heroTextStyle(fontModel, fontSize: 15, color: isDark ? Colors.white : AppColors.ink87, height: 1.32),
                 ),
               if (m.mediaUrl != null && m.mediaUrl!.isNotEmpty) ...[
                 const SizedBox(height: 8),
@@ -2805,17 +2807,17 @@ cacheExtent: 400,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 48, color: isDark ? Colors.white24 : Colors.black26),
+            Icon(icon, size: 48, color: isDark ? Colors.white24 : AppColors.ink26),
             const SizedBox(height: 12),
             Text(
               title,
-              style: _heroTextStyle(fontModel, fontSize: 16, fontWeight: FontWeight.bold, color: isDark ? Colors.white70 : Colors.black87),
+              style: _heroTextStyle(fontModel, fontSize: 16, fontWeight: FontWeight.bold, color: isDark ? Colors.white70 : AppColors.ink87),
             ),
             const SizedBox(height: 6),
             Text(
               desc,
               textAlign: TextAlign.center,
-              style: _heroTextStyle(fontModel, fontSize: 12, color: isDark ? Colors.white38 : Colors.black45, height: 1.4),
+              style: _heroTextStyle(fontModel, fontSize: 12, color: isDark ? Colors.white38 : AppColors.ink45, height: 1.4),
             ),
           ],
         ),
@@ -2837,14 +2839,14 @@ cacheExtent: 400,
             ? (isDark ? AppColors.primary : AppColors.lightSurfaceAlt)
             : (isDark
                 ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.04)),
+                : AppColors.ink.withValues(alpha: 0.04)),
         borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         border: Border.all(
           color: isFestive
               ? AppColors.primary.withValues(alpha: 0.55)
               : (isDark
                   ? Colors.white.withValues(alpha: 0.12)
-                  : Colors.black.withValues(alpha: 0.08)),
+                  : AppColors.ink.withValues(alpha: 0.08)),
           width: 0.8,
         ),
       ),
@@ -2856,7 +2858,7 @@ cacheExtent: 400,
             size: 12,
             color: isFestive
                 ? AppColors.primary
-                : (isDark ? Colors.white70 : Colors.black54),
+                : (isDark ? Colors.white70 : AppColors.ink54),
           ),
           const SizedBox(width: 5),
           Text(
@@ -2867,7 +2869,7 @@ cacheExtent: 400,
               fontWeight: isFestive ? FontWeight.w700 : FontWeight.w500,
               color: isFestive
                   ? (isDark ? AppColors.coral : AppColors.coral)
-                  : (isDark ? Colors.white70 : Colors.black87),
+                  : (isDark ? Colors.white70 : AppColors.ink87),
               letterSpacing: -0.2,
             ),
           ),

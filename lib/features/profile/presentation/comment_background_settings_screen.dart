@@ -143,7 +143,7 @@ class _CommentBackgroundSettingsScreenState
     if (!auth.isAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.darkSurfaceAlt,
           behavior: SnackBarBehavior.floating,
           content: Text('Silakan login terlebih dahulu untuk menyimpan background.'),
         ),
@@ -202,7 +202,7 @@ class _CommentBackgroundSettingsScreenState
         leading: IconButton(
           icon: Icon(
             CupertinoIcons.chevron_back,
-            color: isDark ? Colors.white : Colors.black,
+            color: isDark ? Colors.white : AppColors.ink,
             size: 26,
           ),
           onPressed: () => Navigator.pop(context),
@@ -234,10 +234,10 @@ class _CommentBackgroundSettingsScreenState
               onPressed: _saving ? null : _saveToServer,
               icon: _saving
                   ? const CupertinoActivityIndicator()
-                  : Icon(CupertinoIcons.cloud_upload_fill, size: 16, color: isDark ? Colors.white : Colors.black),
+                  : Icon(CupertinoIcons.cloud_upload_fill, size: 16, color: isDark ? Colors.white : AppColors.ink),
               label: Text(
                 _saving ? '...' : 'Simpan',
-                style: TextStyle(color: isDark ? Colors.white : Colors.black, fontWeight: FontWeight.bold),
+                style: TextStyle(color: isDark ? Colors.white : AppColors.ink, fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -292,10 +292,10 @@ class _CommentBackgroundSettingsScreenState
                             );
                           },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isDark ? Colors.white : Colors.black,
-                      foregroundColor: isDark ? Colors.black : Colors.white,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
                       elevation: 4,
-                      shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
+                      shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : AppColors.ink.withValues(alpha: 0.25),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                       ),
@@ -304,7 +304,7 @@ class _CommentBackgroundSettingsScreenState
                         ? SizedBox(
                             width: 20,
                             height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: isDark ? Colors.black : Colors.white),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: isDark ? AppColors.ink : Colors.white),
                           )
                         : Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -425,7 +425,7 @@ class _CommentBackgroundSettingsScreenState
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.animation_rounded, size: 12, color: Colors.white),
+                      Icon(CupertinoIcons.sparkles, size: 12, color: Colors.white),
                       SizedBox(width: 3),
                       Text(
                         'GIF CARD AKTIF',
@@ -483,7 +483,7 @@ cacheWidth: 1080,
                           ),
              // Darkening overlay for text readability
                           Container(
-                            color: Colors.black.withValues(
+                            color: AppColors.ink.withValues(
                               alpha: _service.overlayOpacity,
                             ),
                           ),
@@ -521,7 +521,7 @@ cacheWidth: 1080,
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                       decoration: BoxDecoration(
-                                        color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                                        color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                                         borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                       ),
                                       child: Text(
@@ -529,7 +529,7 @@ cacheWidth: 1080,
                                         style: TextStyle(
                                           fontSize: 9,
                                           fontWeight: FontWeight.w700,
-                                          color: isDark ? Colors.white : Colors.black,
+                                          color: isDark ? Colors.white : AppColors.ink,
                                         ),
                                       ),
                                     ),
@@ -569,7 +569,7 @@ cacheWidth: 1080,
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.25),
+                          color: AppColors.ink.withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: const Row(
@@ -695,7 +695,7 @@ cacheWidth: 1080,
                     if (isSelected)
                       Icon(
                         CupertinoIcons.checkmark_circle_fill,
-                        color: isDark ? Colors.white : Colors.black,
+                        color: isDark ? Colors.white : AppColors.ink,
                         size: 20,
                       )
                     else
@@ -730,7 +730,7 @@ cacheWidth: 1080,
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isCustomSelected
-              ? (isDark ? Colors.white : Colors.black)
+              ? (isDark ? Colors.white : AppColors.ink)
               : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
           width: isCustomSelected ? 1.0 : 0.5,
         ),
@@ -745,13 +745,13 @@ cacheWidth: 1080,
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                  color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 ),
                 child: Icon(
                   CupertinoIcons.photo_on_rectangle,
                   size: 18,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
               const SizedBox(width: 12),
@@ -783,7 +783,7 @@ cacheWidth: 1080,
               else if (isCustomSelected)
                 Icon(
                   CupertinoIcons.checkmark_circle_fill,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                   size: 20,
                 ),
             ],
@@ -799,8 +799,8 @@ cacheWidth: 1080,
               icon: const Icon(CupertinoIcons.cloud_upload_fill, size: 16),
               label: Text(_uploading ? 'Mengunggah ke Server...' : 'Pilih Gambar / GIF dari Galeri'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: isDark ? Colors.white : Colors.black,
-                side: BorderSide(color: isDark ? Colors.white24 : Colors.black26, width: 1.0),
+                foregroundColor: isDark ? Colors.white : AppColors.ink,
+                side: BorderSide(color: isDark ? Colors.white24 : AppColors.ink26, width: 1.0),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
               ),
             ),
@@ -816,7 +816,7 @@ cacheWidth: 1080,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : Colors.black,
+                      color: isDark ? Colors.white : AppColors.ink,
                     ),
                   ),
                 ),
@@ -880,10 +880,10 @@ cacheWidth: 1080,
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                           decoration: BoxDecoration(
-                            color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
+                            color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             border: Border.all(
-                              color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.3),
+                              color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.3),
                               width: 0.8,
                             ),
                           ),
@@ -892,7 +892,7 @@ cacheWidth: 1080,
                             style: TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w800,
-                              color: isDark ? Colors.white : Colors.black,
+                              color: isDark ? Colors.white : AppColors.ink,
                             ),
                           ),
                         ),
@@ -911,7 +911,7 @@ cacheWidth: 1080,
               ),
               CupertinoSwitch(
                 value: _service.enableGifCard,
-                activeTrackColor: isDark ? Colors.white : Colors.black,
+                activeTrackColor: AppColors.primary,
                 onChanged: (val) {
                   HapticFeedback.selectionClick();
                   _service.setEnableGifCard(val);
@@ -1008,7 +1008,7 @@ cacheWidth: 1080,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : Colors.black,
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
             ],
@@ -1025,7 +1025,7 @@ cacheWidth: 1080,
             value: _service.overlayOpacity,
             min: 0.10,
             max: 0.85,
-            activeColor: isDark ? Colors.white : Colors.black,
+            activeColor: isDark ? Colors.white : AppColors.ink,
             onChanged: (val) {
               _service.setOverlayOpacity(val);
             },
@@ -1067,7 +1067,7 @@ cacheWidth: 1080,
               ),
               CupertinoSwitch(
                 value: _service.borderGlow,
-                activeTrackColor: isDark ? Colors.white : Colors.black,
+                activeTrackColor: AppColors.primary,
                 onChanged: (val) {
                   HapticFeedback.selectionClick();
                   _service.setBorderGlow(val);

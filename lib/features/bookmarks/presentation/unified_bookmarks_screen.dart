@@ -196,7 +196,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
         backgroundColor: Colors.transparent,
         body: SmoothEntranceTransition(
           child: RefreshIndicator(
-          color: isDark ? Colors.white : Colors.black,
+          color: isDark ? AppColors.primary : AppColors.amberDeep,
           edgeOffset: 112,
           onRefresh: _load,
           child: CustomScrollView(
@@ -214,7 +214,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                           vertical: 2.5,
                         ),
                         decoration: BoxDecoration(
-                          color: (isDark ? Colors.white : Colors.black)
+                          color: (isDark ? Colors.white : AppColors.ink)
                               .withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(
                             AppMetrics.pillRadius,
@@ -225,7 +225,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
-                            color: isDark ? Colors.white : Colors.black,
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       )
@@ -254,7 +254,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.black.withValues(alpha: 0.08),
+                            : AppColors.ink.withValues(alpha: 0.08),
                         width: AppMetrics.borderWidth,
                       ),
                     ),
@@ -273,7 +273,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                                 CupertinoIcons.play_circle_fill,
                                 size: 14,
                                 color: _type == _Type.anime
-                                    ? (isDark ? Colors.white : Colors.black)
+                                    ? (isDark ? Colors.white : AppColors.ink)
                                     : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                               ),
                               const SizedBox(width: 5),
@@ -283,7 +283,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: _type == _Type.anime
-                                      ? (isDark ? Colors.white : Colors.black87)
+                                      ? (isDark ? Colors.white : AppColors.ink87)
                                       : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                                 ),
                               ),
@@ -299,7 +299,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                                 CupertinoIcons.book_fill,
                                 size: 14,
                                 color: _type == _Type.comic
-                                    ? (isDark ? Colors.white : Colors.black)
+                                    ? (isDark ? Colors.white : AppColors.ink)
                                     : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                               ),
                               const SizedBox(width: 5),
@@ -309,7 +309,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: _type == _Type.comic
-                                      ? (isDark ? Colors.white : Colors.black87)
+                                      ? (isDark ? Colors.white : AppColors.ink87)
                                       : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                                 ),
                               ),
@@ -325,7 +325,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                                 CupertinoIcons.text_quote,
                                 size: 14,
                                 color: _type == _Type.novel
-                                    ? (isDark ? Colors.white : Colors.black)
+                                    ? (isDark ? Colors.white : AppColors.ink)
                                     : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                               ),
                               const SizedBox(width: 5),
@@ -335,7 +335,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: _type == _Type.novel
-                                      ? (isDark ? Colors.white : Colors.black87)
+                                      ? (isDark ? Colors.white : AppColors.ink87)
                                       : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                                 ),
                               ),
@@ -447,7 +447,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                                     width: 28,
                                     height: 28,
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.75),
+                                      color: AppColors.ink.withValues(alpha: 0.75),
                                       shape: BoxShape.circle,
                                       border: Border.all(
                                         color: Colors.white.withValues(alpha: 0.25),
@@ -517,7 +517,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                                     width: 28,
                                     height: 28,
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.75),
+                                      color: AppColors.ink.withValues(alpha: 0.75),
                                       shape: BoxShape.circle,
                                       border: Border.all(
                                         color: Colors.white.withValues(alpha: 0.25),
@@ -591,7 +591,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                                     width: 28,
                                     height: 28,
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.75),
+                                      color: AppColors.ink.withValues(alpha: 0.75),
                                       shape: BoxShape.circle,
                                       border: Border.all(
                                         color: Colors.white.withValues(alpha: 0.25),

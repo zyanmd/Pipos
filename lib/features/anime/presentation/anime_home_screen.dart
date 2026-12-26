@@ -672,12 +672,12 @@ cacheExtent: 400,
      border: Border.all(
        color: isDark
            ? Colors.white.withValues(alpha: 0.14)
-           : Colors.black.withValues(alpha: 0.08),
+           : AppColors.ink.withValues(alpha: 0.08),
        width: 1.0,
      ),
      boxShadow: [
        BoxShadow(
-         color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.06),
+         color: AppColors.ink.withValues(alpha: isDark ? 0.28 : 0.06),
          blurRadius: 10,
          offset: const Offset(0, 3),
        ),
@@ -687,7 +687,7 @@ cacheExtent: 400,
      child: Icon(
        icon,
                 size: 22,
-                color: iconColor ?? (isDark ? Colors.white : Colors.black
+                color: iconColor ?? (isDark ? Colors.white : AppColors.ink
      ),
    ),
  ),
@@ -798,7 +798,7 @@ cacheExtent: 400,
                   : double.infinity,
             ),
             child: RefreshIndicator(
-              color: isDark ? Colors.white : Colors.black,
+              color: isDark ? AppColors.primary : AppColors.amberDeep,
               edgeOffset: 112,
               onRefresh: _load,
               child: CustomScrollView(
@@ -832,7 +832,7 @@ cacheExtent: 400,
                         border: Border.all(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.14)
-                              : Colors.black.withValues(alpha: 0.08),
+                              : AppColors.ink.withValues(alpha: 0.08),
                           width: 1.0,
                         ),
                         child: Row(
@@ -1058,7 +1058,7 @@ cacheExtent: 400,
                                             )
                                           : Container(
                                               color: AppColors.darkCard,
-                                              child: const Icon(Icons.play_arrow, color: Colors.white54),
+                                              child: const Icon(CupertinoIcons.play_fill, color: Colors.white54),
                                             ),
                                     ),
                                     Expanded(
@@ -1087,7 +1087,7 @@ cacheExtent: 400,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(
                                                   fontSize: 11,
-                                                  color: isDark ? Colors.white : Colors.black,
+                                                  color: isDark ? Colors.white : AppColors.ink,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
@@ -1101,14 +1101,14 @@ cacheExtent: 400,
                                                   style: TextStyle(
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w700,
-                                                    color: isDark ? Colors.white60 : Colors.black54,
+                                                    color: isDark ? Colors.white60 : AppColors.ink54,
                                                   ),
                                                 ),
                                                 const Spacer(),
                                                 Icon(
                                                   CupertinoIcons.play_circle_fill,
                                                   size: 20,
-                                                  color: isDark ? Colors.white : Colors.black,
+                                                  color: isDark ? Colors.white : AppColors.ink,
                                                 ),
                                               ],
                                             ),
@@ -1126,7 +1126,7 @@ cacheExtent: 400,
                                     value: progressVal,
                                     minHeight: 3.5,
                                     backgroundColor: Colors.white12,
-                                    valueColor: AlwaysStoppedAnimation<Color>(isDark ? Colors.white : Colors.black),
+                                    valueColor: AlwaysStoppedAnimation<Color>(isDark ? Colors.white : AppColors.ink),
                                   ),
                                 ),
                               ],
@@ -1248,7 +1248,7 @@ cacheExtent: 400,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
+                            color: AppColors.ink.withValues(alpha: isDark ? 0.25 : 0.05),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -1260,12 +1260,12 @@ cacheExtent: 400,
                             width: 36,
                             height: 36,
                             decoration: BoxDecoration(
-                              color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
+                              color: (isDark ? Colors.white : AppColors.ink).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             ),
                             child: Icon(
                               CupertinoIcons.textformat_abc,
-                              color: isDark ? Colors.white : Colors.black,
+                              color: isDark ? Colors.white : AppColors.ink,
                               size: 20,
                             ),
                           ),
