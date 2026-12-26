@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
+import '../../../core/constants/app_colors.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/config/api_config.dart';
@@ -11,7 +12,19 @@ class AppUpdateService {
   static final AppUpdateService instance = AppUpdateService._();
 
   static const String currentVersion = '1.3.6';
-  static const int currentBuildNumber = 10144;
+  static const int currentBuildNumber = 10145;
+
+  static const UpdateChangelogItem _latestChangelog145 = UpdateChangelogItem(
+    version: '1.3.6',
+    date: '2026-12-26',
+    changes:
+        '**Versi 1.3.6 build 10145 - Tampilan Konsisten di Semua Layar!**\n'
+        '• **Satu Warna, Satu Gaya** - Arang keunguan, amber, dan coral kini seragam di beranda, pencarian, detail, player, reader, profil, chat, pengaturan, dialog, dan widget. Warna oranye/abu lama yang menyimpang disatukan.\n'
+        '• **Bubble Seragam** - Kartu, tombol, chip, thumbnail, sheet, dan dialog memakai satu skala lengkung yang sama, tidak ada lagi sudut kotak yang menyempil.\n'
+        '• **Tipografi & Ikon Rapi** - Ukuran teks dan ikon diselaraskan satu tangga di semua layar, satu font untuk seluruh aplikasi.\n'
+        '• **Kontrol Selaras** - Switch, slider, checkbox, form garis bawah, toast, loading, dan layar kosong/error kini satu gaya di mana pun.\n'
+        '• **Tetap Ringan** - Tanpa blur, semua tombol dan fitur tetap seperti sebelumnya.',
+  );
 
   static const UpdateChangelogItem _latestChangelog143 = UpdateChangelogItem(
     version: '1.3.6',
@@ -344,7 +357,7 @@ class AppUpdateService {
             content: Text(
               'Aplikasi Moko sudah versi terbaru ($currentVersion).',
             ),
-            backgroundColor: const Color(0xFFFFB43A),
+            backgroundColor: AppColors.primary,
             action: SnackBarAction(
               label: 'Lihat Info',
               textColor: Colors.white,
@@ -368,7 +381,7 @@ class AppUpdateService {
           content: const Text(
             'Server tidak tersedia. Menampilkan info versi terakhir.',
           ),
-          backgroundColor: const Color(0xFFF59E0B),
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
             label: 'Lihat',
@@ -400,6 +413,7 @@ class AppUpdateService {
     updateUrl: 'https://sfile.co/Dj19cVRkhLH',
     fileSize: '~98 MB',
     changelog: const [
+      _latestChangelog145,
       _latestChangelog143,
       _latestChangelog132,
       _latestChangelog131,
@@ -469,6 +483,7 @@ class AppUpdateService {
     updateUrl: 'https://sfile.co/Dj19cVRkhLH',
     fileSize: '~98 MB',
     changelog: const [
+      _latestChangelog145,
       _latestChangelog143,
       _latestChangelog132,
       _latestChangelog131,

@@ -667,7 +667,7 @@ cacheExtent: 400,
    width: 44,
    height: 44,
    decoration: BoxDecoration(
-     color: isDark ? const Color(0xFF1C1628) : Colors.white,
+     color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
      shape: BoxShape.circle,
      border: Border.all(
        color: isDark
@@ -686,7 +686,7 @@ cacheExtent: 400,
    child: Center(
      child: Icon(
        icon,
-                size: 21,
+                size: 22,
                 color: iconColor ?? (isDark ? Colors.white : Colors.black
      ),
    ),
@@ -710,7 +710,7 @@ cacheExtent: 400,
       onPressed: onTap,
       variant: BubbleButtonVariant.secondary,
       height: AppMetrics.controlHeight,
-      fontSize: 13.5,
+      fontSize: 14,
       expanded: true,
     );
   }
@@ -734,13 +734,13 @@ cacheExtent: 400,
       Color tagAccent;
       final tagUpper = tag.toUpperCase();
       if (tagUpper.contains('SEDANG TAYANG') || tagUpper.contains('ONGOING')) {
-        tagAccent = const Color(0xFFFFB43A); // Apple iOS vibrant emerald green
+        tagAccent = AppColors.primary; // Apple iOS vibrant emerald green
       } else if (tagUpper.contains('TAYANG HARI INI')) {
-        tagAccent = const Color(0xFFFFB43A); // Apple iOS vibrant electric blue
+        tagAccent = AppColors.primary; // Apple iOS vibrant electric blue
       } else if (tagUpper.contains('UNGGULAN')) {
-        tagAccent = const Color(0xFFFFD60A); // Apple iOS vivid gold
+        tagAccent = AppColors.primary; // Apple iOS vivid gold
       } else {
-        tagAccent = const Color(0xFFFFB43A);
+        tagAccent = AppColors.primary;
       }
 
       String effectiveId = a.id;
@@ -823,11 +823,11 @@ cacheExtent: 400,
                       alignment: Alignment.centerLeft,
                       child: GlassContainer(
                         height: 44,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         blur: 18,
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         color: isDark
-                            ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                            ? AppColors.darkSurfaceRaised.withValues(alpha: 0.90)
                             : Colors.white.withValues(alpha: 0.92),
                         border: Border.all(
                           color: isDark
@@ -884,7 +884,7 @@ cacheExtent: 400,
                           return _buildIosActionButton(
                             icon: CupertinoIcons.film_fill,
                             tooltip: 'Javtiful (JAV)',
-                            iconColor: const Color(0xFFFFB43A),
+                            iconColor: AppColors.primary,
                             onTap: () => Navigator.push(
                               context,
                               CupertinoPageRoute(
@@ -1034,7 +1034,7 @@ cacheExtent: 400,
                           onTap: () => _resumeWatching(item),
                           child: GlassContainer(
                             width: 220,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                             blur: 10,
                             clipBehavior: Clip.antiAlias,
                             border: Border.all(
@@ -1057,7 +1057,7 @@ cacheExtent: 400,
                                               memCacheHeight: 250,
                                             )
                                           : Container(
-                                              color: Colors.grey.shade900,
+                                              color: AppColors.darkCard,
                                               child: const Icon(Icons.play_arrow, color: Colors.white54),
                                             ),
                                     ),
@@ -1099,7 +1099,7 @@ cacheExtent: 400,
                                                       ? '${AnimeWatchProgressService.formatDuration(item.currentTime)}${item.progress > 0 ? ' • ${item.progress.toStringAsFixed(0)}%' : ''}'
                                                       : (item.progress > 0 ? '${item.progress.toStringAsFixed(0)}%' : 'Lanjut'),
                                                   style: TextStyle(
-                                                    fontSize: 10.5,
+                                                    fontSize: 11,
                                                     fontWeight: FontWeight.w700,
                                                     color: isDark ? Colors.white60 : Colors.black54,
                                                   ),
@@ -1107,7 +1107,7 @@ cacheExtent: 400,
                                                 const Spacer(),
                                                 Icon(
                                                   CupertinoIcons.play_circle_fill,
-                                                  size: 19,
+                                                  size: 20,
                                                   color: isDark ? Colors.white : Colors.black,
                                                 ),
                                               ],
@@ -1174,7 +1174,7 @@ cacheExtent: 400,
                             ),
                             variant: BubbleButtonVariant.secondary,
                             height: 36,
-                            fontSize: 12.5,
+                            fontSize: 13,
                             trailingIcon: CupertinoIcons.chevron_right,
                           ),
                         ],
@@ -1200,14 +1200,14 @@ cacheExtent: 400,
                                 ),
                               ),
                               child: GlassContainer(
-                                borderRadius: BorderRadius.circular(999),
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                                 blur: 10,
                                 child: Center(
                                   child: Text(
                                     g['name']!,
                                     style: TextStyle(
-                                      fontSize: 13.5,
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                       letterSpacing: -0.2,
                                       color: isDark
@@ -1241,7 +1241,7 @@ cacheExtent: 400,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(
                           color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                           width: 0.5,
@@ -1261,7 +1261,7 @@ cacheExtent: 400,
                             height: 36,
                             decoration: BoxDecoration(
                               color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             ),
                             child: Icon(
                               CupertinoIcons.textformat_abc,
@@ -1289,7 +1289,7 @@ cacheExtent: 400,
                                 Text(
                                   'Jelajahi seluruh katalog anime berdasarkan alfabet',
                                   style: TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: 12,
                                     color: isDark
                                         ? AppColors.iosTextSecondaryDark
                                         : AppColors.iosTextSecondaryLight,

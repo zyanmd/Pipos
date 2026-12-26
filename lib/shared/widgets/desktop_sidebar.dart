@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import '../../core/theme/app_metrics.dart';
+import '../../core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -56,9 +58,9 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
     final user = authProvider.user;
 
     final width = _isCollapsed ? 74.0 : 236.0;
-    final bgColor = isDark ? const Color(0xFF0D0D11) : const Color(0xFFF9F9FB);
+    final bgColor = isDark ? AppColors.darkBackground : AppColors.lightBackground;
     final borderColor =
-        isDark ? const Color(0xFF2E2447) : const Color(0xFFE4E4E7);
+        isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt;
 
     return ValueListenableBuilder<bool>(
       valueListenable: PipService.instance.isFullscreen,
@@ -193,7 +195,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                                     label: 'JAV (18+)',
                                     active: false,
                                     isDark: isDark,
-                                    customColor: const Color(0xFFFFB43A),
+                                    customColor: AppColors.primary,
                                     onTap: () =>
                                         _pushScreen(const JavHomeScreen()),
                                   ),
@@ -203,7 +205,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                                     label: 'Hentai',
                                     active: false,
                                     isDark: isDark,
-                                    customColor: const Color(0xFFFFB43A),
+                                    customColor: AppColors.primary,
                                     onTap: () =>
                                         _pushScreen(const YurinimeHomeScreen()),
                                   ),
@@ -213,7 +215,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                                     label: 'Komik',
                                     active: false,
                                     isDark: isDark,
-                                    customColor: const Color(0xFFFFB43A),
+                                    customColor: AppColors.primary,
                                     onTap: () => _pushScreen(
                                         const PojokmangaHomeScreen()),
                                   ),
@@ -353,7 +355,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
               child: GestureDetector(
                 onTap: () => widget.onTap(0),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   child: Image.asset(
                     'assets/icons/moko.png',
                     width: 38,
@@ -368,7 +370,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                 GestureDetector(
                   onTap: () => widget.onTap(0),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     child: Image.asset(
                       'assets/icons/moko.png',
                       width: 34,
@@ -383,7 +385,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                     children: [
                       Text(
                         'Moko',
-                        style: GoogleFonts.outfit(
+                        style: GoogleFonts.inter(
                           fontSize: 21,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.5,
@@ -396,11 +398,11 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                             horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
                           color:
-                              const Color(0xFFFFB43A).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(5),
+                              AppColors.primary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(
                             color:
-                                const Color(0xFFFFB43A).withValues(alpha: 0.40),
+                                AppColors.primary.withValues(alpha: 0.40),
                             width: 0.6,
                           ),
                         ),
@@ -411,8 +413,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.5,
                             color: isDark
-                                ? const Color(0xFF818CF8)
-                                : const Color(0xFF4F46E5),
+                                ? AppColors.primary
+                                : AppColors.primary,
                           ),
                         ),
                       ),
@@ -434,20 +436,20 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 onTap: () => _pushScreen(const AnimeSearchScreen()),
                 child: Container(
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF16161B)
-                        : const Color(0xFFF1E9DB),
-                    borderRadius: BorderRadius.circular(10),
+                        ? AppColors.darkBackground
+                        : AppColors.lightSurfaceAlt,
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     border: Border.all(
                       color: isDark
-                          ? const Color(0xFF262630)
-                          : const Color(0xFFDFDFE6),
+                          ? AppColors.darkCard
+                          : AppColors.lightSurfaceAlt,
                       width: 0.8,
                     ),
                   ),
@@ -469,16 +471,16 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           onTap: () => _pushScreen(const AnimeSearchScreen()),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF16161B) : const Color(0xFFF1E9DB),
-              borderRadius: BorderRadius.circular(10),
+              color: isDark ? AppColors.darkBackground : AppColors.lightSurfaceAlt,
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
               border: Border.all(
                 color:
-                    isDark ? const Color(0xFF262630) : const Color(0xFFDFDFE6),
+                    isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt,
                 width: 0.8,
               ),
             ),
@@ -486,7 +488,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
               children: [
                 Icon(
                   CupertinoIcons.search,
-                  size: 15,
+                  size: 16,
                   color: isDark ? Colors.white54 : Colors.black45,
                 ),
                 const SizedBox(width: 8),
@@ -496,7 +498,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       color: isDark ? Colors.white38 : Colors.black45,
                     ),
                   ),
@@ -506,14 +508,14 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                       const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF262630)
-                        : const Color(0xFFDCDCE2),
-                    borderRadius: BorderRadius.circular(4),
+                        ? AppColors.darkCard
+                        : AppColors.lightSurfaceAlt,
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                   child: Text(
                     'Ctrl K',
                     style: GoogleFonts.inter(
-                      fontSize: 9.5,
+                      fontSize: 10,
                       fontWeight: FontWeight.w600,
                       color: isDark ? Colors.white54 : Colors.black54,
                     ),
@@ -586,9 +588,9 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
         waitDuration: const Duration(milliseconds: 300),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           child: InkWell(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             onTap: () {
               HapticFeedback.selectionClick();
               onTap();
@@ -603,7 +605,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                 vertical: 9,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 color: activeBgColor,
                 border: active
                     ? Border.all(
@@ -621,7 +623,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                 children: [
                   Icon(
                     active ? activeIcon : icon,
-                    size: 21,
+                    size: 22,
                     color: effectiveColor,
                   ),
                   if (!_isCollapsed) ...[
@@ -630,7 +632,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                       child: Text(
                         label,
                         style: GoogleFonts.inter(
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight:
                               active ? FontWeight.w700 : FontWeight.w500,
                           color: effectiveColor,
@@ -644,7 +646,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                         height: 16,
                         decoration: BoxDecoration(
                           color: isDark ? Colors.white : Colors.black,
-                          borderRadius: BorderRadius.circular(2),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
                       ),
                   ],
@@ -689,9 +691,9 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
       waitDuration: const Duration(milliseconds: 300),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           onTap: () {
             HapticFeedback.selectionClick();
             onTap();
@@ -706,7 +708,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
               vertical: 8,
             ),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
               color: activeBgColor,
             ),
             child: Row(
@@ -761,7 +763,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                               decoration: BoxDecoration(
                                 color: (isDark ? Colors.white : Colors.black)
                                     .withValues(alpha: 0.08),
-                                borderRadius: BorderRadius.circular(4),
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                               ),
                               child: Text(
                                 'Lv. $level • $xp XP',
@@ -769,8 +771,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   color: isDark
-                                      ? const Color(0xFFFBBF24)
-                                      : const Color(0xFFD97706),
+                                      ? AppColors.primary
+                                      : AppColors.primary,
                                 ),
                               ),
                             ),
@@ -799,17 +801,17 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
       message: tooltip,
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           onTap: onTap,
           hoverColor:
               isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 8),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF16161B) : const Color(0xFFEAEAEF),
-              borderRadius: BorderRadius.circular(8),
+              color: isDark ? AppColors.darkBackground : AppColors.lightSurfaceAlt,
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -823,7 +825,7 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
                 Text(
                   label,
                   style: GoogleFonts.inter(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white70 : Colors.black87,
                   ),
@@ -846,21 +848,21 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
       message: tooltip,
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           onTap: onTap,
           hoverColor:
               isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
           child: Container(
             padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF16161B) : const Color(0xFFEAEAEF),
-              borderRadius: BorderRadius.circular(8),
+              color: isDark ? AppColors.darkBackground : AppColors.lightSurfaceAlt,
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
             ),
             child: Icon(
               icon,
-              size: 15,
+              size: 16,
               color: isDark ? Colors.white70 : Colors.black87,
             ),
           ),
@@ -879,9 +881,9 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
       message: tooltip,
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           onTap: onTap,
           hoverColor:
               isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
@@ -890,8 +892,8 @@ class _DesktopSidebarState extends State<DesktopSidebar> {
             height: 38,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF16161B) : const Color(0xFFEAEAEF),
-              borderRadius: BorderRadius.circular(8),
+              color: isDark ? AppColors.darkBackground : AppColors.lightSurfaceAlt,
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
             ),
             child: Icon(
               icon,

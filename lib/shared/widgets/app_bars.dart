@@ -54,7 +54,6 @@ class LargeTitleAppBar extends StatelessWidget {
                 fontSize: isShrunk ? 17 : 32,
                 fontWeight: isShrunk ? FontWeight.w600 : FontWeight.w700,
                 letterSpacing: isShrunk ? 0 : -0.5,
-                fontFamily: 'Poppins',
               ),
               child: Text(title),
             ),
@@ -102,7 +101,7 @@ class BlurAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: transparent
           ? Colors.transparent
           : (Theme.of(context).brightness == Brightness.dark
-              ? const Color(0xF20F0F12)
+              ? AppColors.darkSurfaceRaised98
               : const Color(0xF8FFFFFF)),
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -147,7 +146,7 @@ class BubbleTitlePill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
           color: isDark
-              ? const Color(0xFF1C1628).withValues(alpha: 0.92)
+              ? AppColors.darkSurfaceRaised.withValues(alpha: 0.92)
               : Colors.white.withValues(alpha: 0.94),
           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           border: Border.all(

@@ -131,7 +131,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                                     Text(
                                       'Platform Streaming Anime & Komik Bebas Iklan',
                                       style: GoogleFonts.inter(
-                                        fontSize: 12.5,
+                                        fontSize: 13,
                                         color: isDark ? Colors.white60 : Colors.black54,
                                       ),
                                     ),
@@ -282,7 +282,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
         color: cardBg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(color: borderColor),
       ),
       child: Padding(
@@ -298,7 +298,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: item.iconColor.withValues(alpha: isDark ? 0.16 : 0.10),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
                   child: Icon(
                     item.icon,
@@ -317,12 +317,12 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
                               color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             ),
                             child: Text(
                               item.category.toUpperCase(),
                               style: GoogleFonts.inter(
-                                fontSize: 9.5,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.4,
                                 color: isDark ? Colors.white60 : Colors.black54,
@@ -334,16 +334,16 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFB43A).withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(4),
+                                color: AppColors.primary.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                               ),
                               child: Text(
                                 item.badge!.toUpperCase(),
                                 style: GoogleFonts.inter(
-                                  fontSize: 9.5,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.3,
-                                  color: const Color(0xFFFFB43A),
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
@@ -386,7 +386,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
                     color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     border: Border.all(
                       color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.04),
                     ),
@@ -403,7 +403,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
                       Text(
                         h,
                         style: GoogleFonts.inter(
-                          fontSize: 11.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: isDark ? Colors.white70 : Colors.black87,
                         ),
@@ -427,7 +427,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Pemutar Video Super Cepat & Jernih',
         badge: 'Unggulan',
         icon: CupertinoIcons.play_circle_fill,
-        iconColor: const Color(0xFFFFB43A),
+        iconColor: AppColors.primary,
         description:
             'Nonton anime favorit dengan gambar jernih berkualitas tinggi tanpa jeda buffering. Video dimuat seketika, sangat hemat kuota internet, dan mendukung berbagai format video secara langsung.',
         highlights: [
@@ -442,7 +442,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Pilihan Server Alternatif Otomatis',
         badge: 'Lancar',
         icon: Icons.dns_rounded,
-        iconColor: const Color(0xFFFFB43A),
+        iconColor: AppColors.primary,
         description:
             'Tersedia beragam server cadangan berkecepatan tinggi. Jika salah satu server sedang bermasalah atau lambat, aplikasi secara otomatis merekomendasikan server alternatif agar tontonan Anda tetap lancar.',
         highlights: [
@@ -457,7 +457,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Mode Layar Mengambang (PiP)',
         badge: 'Multitasking',
         icon: Icons.picture_in_picture_alt_rounded,
-        iconColor: const Color(0xFFFF9500),
+        iconColor: AppColors.primary,
         description:
             'Tonton anime di jendela kecil yang mengambang di layar ponsel atau laptop sambil membalas pesan WhatsApp, browsing, atau membuka aplikasi lain tanpa menghentikan pemutaran.',
         highlights: [
@@ -472,7 +472,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Kontrol Sentuh Praktis & Lanjut Nonton',
         badge: 'Praktis',
         icon: CupertinoIcons.hand_draw_fill,
-        iconColor: const Color(0xFFFFB43A),
+        iconColor: AppColors.primary,
         description:
             'Navigasi video serba mudah: Ketuk dua kali untuk maju/mundur 10 detik, tahan layar untuk kecepatan 2x instan, kunci sentuhan layar, dan otomatis melanjutkan dari menit terakhir tontonan Anda.',
         highlights: [
@@ -487,7 +487,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Jadwal Rilis Anime Setiap Hari',
         badge: 'Terjadwal',
         icon: CupertinoIcons.calendar_today,
-        iconColor: const Color(0xFFFFB43A),
+        iconColor: AppColors.primary,
         description:
             'Pantau jadwal tayang anime ongoing setiap harinya dari hari Senin sampai Minggu. Informasi update selalu tepat waktu sesuai jam penayangan dan ketersediaan takarir bahasa Indonesia.',
         highlights: [
@@ -504,7 +504,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Pembaca Komik & Webtoon Sangat Mulus',
         badge: 'Nyaman',
         icon: CupertinoIcons.book_fill,
-        iconColor: const Color(0xFFFFB43A),
+        iconColor: AppColors.primary,
         description:
             'Nikmati puluhan ribu judul Manga, Manhwa, dan Manhua dalam Bahasa Indonesia dengan mode gulir vertikal tanpa jeda unduhan antar gambar. Tampilan gambar tajam dan ramah untuk mata.',
         highlights: [
@@ -519,7 +519,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Koleksi Favorit & Riwayat Baca',
         badge: 'Tersimpan',
         icon: CupertinoIcons.bookmark_fill,
-        iconColor: const Color(0xFFFFCC00),
+        iconColor: AppColors.primary,
         description:
             'Simpan komik favorit kamu ke daftar bookmark dan akses kembali kapan saja. Riwayat membaca tersinkronisasi otomatis sehingga kamu tidak akan lupa bab terakhir yang telah diselesaikan.',
         highlights: [
@@ -536,7 +536,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Komentar Episode & Diskusi Bersama',
         badge: 'Sosial',
         icon: CupertinoIcons.chat_bubble_2_fill,
-        iconColor: const Color(0xFFFFB43A),
+        iconColor: AppColors.primary,
         description:
             'Diskusikan momen terbaik tiap episode bersama ribuan sesama penggemar anime. Kamu bisa melampirkan gambar meme reaksi, membalas komentar teman dengan geser jari, dan memberi like pada ulasan seru.',
         highlights: [
@@ -551,7 +551,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Perlindungan Anti Bocoran Cerita (Spoiler)',
         badge: 'Aman',
         icon: CupertinoIcons.eye_slash_fill,
-        iconColor: const Color(0xFFFF3B30),
+        iconColor: AppColors.error,
         description:
             'Nonton tenang tanpa takut bocoran cerita penting! Komentar yang mengandung spoiler akan otomatis diburamkan dan hanya dapat dilihat jika kamu sengaja mengetuknya.',
         highlights: [
@@ -566,7 +566,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Kustomisasi Tema & Tampilan Komentar',
         badge: 'Kustom',
         icon: CupertinoIcons.photo_fill_on_rectangle_fill,
-        iconColor: const Color(0xFF5AC8FA),
+        iconColor: AppColors.primary,
         description:
             'Ekspresikan kepribadianmu dengan memilih gambar latar belakang estetis untuk kartu komentarmu, lengkap dengan efek transparan elegan yang membuat komentarmu tampil menonjol.',
         highlights: [
@@ -583,7 +583,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Level Penonton & Gelar Penggemar',
         badge: 'Peringkat',
         icon: CupertinoIcons.shield_lefthalf_fill,
-        iconColor: const Color(0xFFFF9500),
+        iconColor: AppColors.primary,
         description:
             'Aplikasi mencatat waktu menontonmu di berbagai genre anime. Semakin sering kamu menonton, semakin tinggi level akun dan semakin banyak gelar kehormatan penggemar anime yang terbuka!',
         highlights: [
@@ -598,7 +598,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Dekorasi Bingkai Foto & Gaya Tulisan',
         badge: 'Kreatif',
         icon: CupertinoIcons.person_crop_circle_badge_checkmark,
-        iconColor: const Color(0xFF30B0C7),
+        iconColor: AppColors.primary,
         description:
             'Perindah foto profil akunmu dengan berbagai bingkai animasi menarik. Kamu bebas menyesuaikan ukuran dan letak bingkai, serta memilih jenis font kartu profil yang paling kamu suka.',
         highlights: [
@@ -615,7 +615,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Panggilan Darurat Cepat (SOS 112)',
         badge: 'Keamanan',
         icon: CupertinoIcons.phone_badge_plus,
-        iconColor: const Color(0xFFFF3B30),
+        iconColor: AppColors.error,
         description:
             'Bantuan darurat saat dibutuhkan: Jika berada dalam situasi bahaya nyata, cukup guncangkan ponsel Anda. Aplikasi akan memunculkan konfirmasi keselamatan darurat dan segera membuka panggilan bantuan 112.',
         highlights: [
@@ -630,7 +630,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Pemberitahuan Rilis & Ulang Tahun',
         badge: 'Pengingat',
         icon: CupertinoIcons.bell_fill,
-        iconColor: const Color(0xFFFFCC00),
+        iconColor: AppColors.primary,
         description:
             'Dapatkan pemberitahuan tepat waktu untuk episode anime baru, bab komik rilis, dan ucapan selamat hari ulang tahun spesial untukmu. Kamu bebas mengatur notifikasi sesuai kenyamanan.',
         highlights: [
@@ -645,7 +645,7 @@ class _AppFeaturesScreenState extends State<AppFeaturesScreen> {
         title: 'Tampilan Halus & Ramah Baterai',
         badge: 'Performa',
         icon: CupertinoIcons.bolt_fill,
-        iconColor: const Color(0xFFFFB43A),
+        iconColor: AppColors.primary,
         description:
             'Navigasi dan animasi aplikasi dirancang sangat halus, cepat, dan ringan di ponsel mana pun. Tema Gelap murni membuat mata tidak lelah di malam hari sekaligus menghemat daya baterai.',
         highlights: [

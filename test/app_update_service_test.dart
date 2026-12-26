@@ -4,7 +4,7 @@ import 'package:moko/features/update/services/app_update_service.dart';
 
 AppUpdateModel _model({
   String version = '1.3.6',
-  int buildNumber = 10145,
+  int buildNumber = 10146,
   bool forceUpdate = false,
   String? minimumVersion,
 }) {

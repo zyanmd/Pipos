@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -417,7 +418,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
             height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark ? const Color(0xFF1C1628) : Colors.white,
+              color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                 width: 1.0,
@@ -425,7 +426,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
             ),
             child: Icon(
               icon,
-              size: 17,
+              size: 18,
               color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
             ),
           ),
@@ -501,8 +502,8 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                      borderRadius: BorderRadius.circular(999),
+                      color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
@@ -576,8 +577,8 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                            borderRadius: BorderRadius.circular(999),
+                            color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             border: Border.all(
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.12)
@@ -592,7 +593,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                               const SizedBox(width: 5),
                               Text(
                                 _currentVideo.views,
-                                style: TextStyle(fontSize: 11.5, color: textMuted, fontWeight: FontWeight.w600),
+                                style: TextStyle(fontSize: 12, color: textMuted, fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
@@ -600,8 +601,8 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                         decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                          borderRadius: BorderRadius.circular(999),
+                          color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.12)
@@ -611,7 +612,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                         ),
                         child: Text(
                           'HD',
-                          style: TextStyle(fontSize: 11.5, color: textMuted, fontWeight: FontWeight.w600),
+                          style: TextStyle(fontSize: 12, color: textMuted, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],
@@ -663,8 +664,8 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                            borderRadius: BorderRadius.circular(999),
+                            color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             border: Border.all(
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.12)
@@ -674,7 +675,7 @@ class _ZpicPlayerScreenState extends State<ZpicPlayerScreen>
                           child: Text(
                             '${_recommendations.length} video',
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: textMuted,
                             ),
@@ -771,8 +772,8 @@ cacheExtent: 400,
       onTap: () => _selectVideo(item),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          color: isDark ? const Color(0xFF1C1628) : Colors.white,
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+          color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.12)
@@ -788,7 +789,7 @@ cacheExtent: 400,
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(21),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -803,7 +804,7 @@ cacheExtent: 400,
                 ),
                 errorWidget: (context, url, error) => Container(
                   color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
-                  child: const Icon(CupertinoIcons.play_rectangle, color: Colors.grey, size: 24),
+                  child: const Icon(CupertinoIcons.play_rectangle, color: AppColors.lightTextMuted, size: 24),
                 ),
               ),
               Container(
@@ -828,7 +829,7 @@ cacheExtent: 400,
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.65),
-                      borderRadius: BorderRadius.circular(5),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                     child: Text(
                       item.views,
@@ -886,7 +887,7 @@ cacheExtent: 400,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(CupertinoIcons.exclamationmark_circle, color: Color(0xFFFF3B30), size: 36),
+                const Icon(CupertinoIcons.exclamationmark_circle, color: AppColors.error, size: 36),
                 const SizedBox(height: 8),
                 Text(
                   _errorMessage!,

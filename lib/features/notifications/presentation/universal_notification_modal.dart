@@ -168,7 +168,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
             actorUsername: n.actorUsername ?? 'Moko',
             actorAvatar: n.actorAvatar,
             title: 'Hari Ulang Tahun! 🎂',
-            subtitle: 'Selamat Ulang Tahun 🎉',
+            subtitle: 'Selamat Ulang Tahun',
             previewText: n.message,
             createdAt: _parseDate(n.createdAt),
             rawCreatedAt: n.createdAt,
@@ -540,7 +540,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
       builder: (ctx) {
         final dialogDark = Theme.of(ctx).brightness == Brightness.dark;
         return AlertDialog(
-          backgroundColor: dialogDark ? const Color(0xFF1A1A20) : Colors.white,
+          backgroundColor: dialogDark ? AppColors.primary : Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
             side: BorderSide(
@@ -563,7 +563,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
           ),
           content: Text(
             notif.message,
-            style: const TextStyle(fontSize: 14.5, height: 1.45),
+            style: const TextStyle(fontSize: 15, height: 1.45),
           ),
           actions: [
             BubbleButton(
@@ -600,7 +600,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
       height: screenHeight * 0.88,
       padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF111115) : const Color(0xFFF7F7FA),
+        color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppMetrics.sheetRadius),
         ),
@@ -648,7 +648,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: isDark
-                              ? const Color(0xFF1D1D24)
+                              ? AppColors.primary
                               : Colors.white,
                           border: Border.all(
                             color: isDark
@@ -756,12 +756,12 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                       height: AppMetrics.iconButtonSize,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFFFF9500).withValues(alpha: 0.16),
+                        color: AppColors.primary.withValues(alpha: 0.16),
                       ),
                       child: const Center(
                         child: Icon(
                           CupertinoIcons.bell_fill,
-                          color: Color(0xFFFF9500),
+                          color: AppColors.primary,
                           size: 20,
                         ),
                       ),
@@ -774,7 +774,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                           Text(
                             'Izin Notifikasi HP Belum Aktif',
                             style: TextStyle(
-                              fontSize: 13.5,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: isDark ? Colors.white : Colors.black87,
                             ),
@@ -783,7 +783,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                           Text(
                             'Aktifkan agar update episode & pengumuman muncul di HP.',
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               height: 1.3,
                               color: isDark ? Colors.white60 : Colors.black54,
                             ),
@@ -795,7 +795,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                     BubbleButton(
                       label: 'Aktifkan',
                       height: AppMetrics.compactHeight,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       onPressed: () async {
                         HapticFeedback.lightImpact();
                         await OneSignalService.instance
@@ -913,7 +913,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
         decoration: BoxDecoration(
           color: isSelected
               ? (isDark ? Colors.white : Colors.black)
-              : (isDark ? const Color(0xFF1C1C23) : Colors.white),
+              : (isDark ? AppColors.primary : Colors.white),
           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           border: Border.all(
             color: isSelected
@@ -957,7 +957,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                 child: Text(
                   count > 99 ? '99+' : '$count',
                   style: TextStyle(
-                    fontSize: 10.5,
+                    fontSize: 11,
                     color: isSelected
                         ? (isDark ? Colors.white : Colors.black)
                         : (isDark ? Colors.black : Colors.white),
@@ -994,7 +994,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isDark
-                        ? const Color(0xFF1C1C23)
+                        ? AppColors.primary
                         : Colors.white,
                     border: Border.all(
                       color: isDark ? Colors.white12 : Colors.black12,
@@ -1083,8 +1083,8 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
     }
 
     final cardBg = isDark
-        ? (item.isRead ? const Color(0xFF17171D) : const Color(0xFF202028))
-        : (item.isRead ? Colors.white : const Color(0xFFFFFFFF));
+        ? (item.isRead ? AppColors.primary : AppColors.primary)
+        : (item.isRead ? Colors.white : Colors.white);
 
     final cardBorder = isDark
         ? Colors.white.withValues(alpha: item.isRead ? 0.08 : 0.18)
@@ -1197,7 +1197,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                               color: isDark ? Colors.white : Colors.black,
                               border: Border.all(
                                 color: isDark
-                                    ? const Color(0xFF17171D)
+                                    ? AppColors.primary
                                     : Colors.white,
                                 width: 1.8,
                               ),
@@ -1258,7 +1258,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: isDark ? Colors.white54 : Colors.black54,
                             ),
@@ -1285,7 +1285,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                     overflow: TextOverflow.ellipsis,
                     text: TextSpan(
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 14,
                         color: isDark ? Colors.white : Colors.black87,
                         height: 1.32,
                       ),
@@ -1301,7 +1301,7 @@ class _UniversalNotificationModalState extends State<UniversalNotificationModal>
                               padding: const EdgeInsets.only(left: 4, right: 3),
                               child: Icon(
                                 CupertinoIcons.checkmark_seal_fill,
-                                size: 13,
+                                size: 14,
                                 color: isDark ? Colors.white : Colors.black,
                               ),
                             ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/constants/app_colors.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
@@ -50,7 +51,7 @@ class _PojokmangaSearchScreenState extends State<PojokmangaSearchScreen> {
   int _searchSeq = 0;
 
   static const String _historyKey = 'recent_pojokmanga_searches';
-  static const Color _accent = Color(0xFFFFB43A);
+  static const Color _accent = AppColors.primary;
 
   @override
   void initState() {
@@ -283,7 +284,7 @@ cacheExtent: 400,
                     ),
                     child: const Icon(
                       CupertinoIcons.clock_fill,
-                      size: 15,
+                      size: 16,
                       color: _accent,
                     ),
                   ),
@@ -336,7 +337,7 @@ cacheExtent: 400,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 9, 10, 9),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF181822) : Colors.white,
+                    color: isDark ? AppColors.darkSurface : Colors.white,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
                       color: isDark
@@ -350,14 +351,14 @@ cacheExtent: 400,
                     children: [
                       Icon(
                         CupertinoIcons.search,
-                        size: 13,
+                        size: 14,
                         color: isDark ? Colors.white54 : Colors.black45,
                       ),
                       const SizedBox(width: 7),
                       Text(
                         item,
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: isDark ? Colors.white : Colors.black87,
                         ),
@@ -369,7 +370,7 @@ cacheExtent: 400,
                           padding: const EdgeInsets.all(3),
                           child: Icon(
                             CupertinoIcons.xmark,
-                            size: 13,
+                            size: 14,
                             color: isDark ? Colors.white38 : Colors.black45,
                           ),
                         ),
@@ -395,7 +396,7 @@ cacheExtent: 400,
               ),
               child: const Icon(
                 CupertinoIcons.flame_fill,
-                size: 15,
+                size: 16,
                 color: _accent,
               ),
             ),
@@ -438,7 +439,7 @@ cacheExtent: 400,
                   genre.name,
                   style: TextStyle(
                     color: isDark ? Colors.white : Colors.black87,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -461,7 +462,7 @@ cacheExtent: 400,
                 height: 46,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [_accent, Color(0xFF0284C7)],
+                    colors: [_accent, AppColors.primary],
                   ),
                   borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   boxShadow: [
@@ -487,7 +488,7 @@ cacheExtent: 400,
                       'Koleksi Komik Lengkap',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 14.5,
+                        fontSize: 15,
                         color: isDark ? Colors.white : Colors.black87,
                       ),
                     ),
@@ -495,7 +496,7 @@ cacheExtent: 400,
                     Text(
                       'Temukan ribuan judul komik terbaru setiap hari.',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         height: 1.4,
                         color: isDark ? Colors.white60 : Colors.black54,
                       ),
@@ -543,7 +544,7 @@ cacheExtent: 400,
                     Text(
                       '$total Komik Ditemukan',
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: _accent,
                       ),
@@ -558,7 +559,7 @@ cacheExtent: 400,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: isDark ? Colors.white60 : Colors.black54,
                   ),

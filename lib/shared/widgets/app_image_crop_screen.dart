@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../core/theme/app_metrics.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
@@ -108,7 +109,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
         setState(() => _isProcessing = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppColors.coral,
             behavior: SnackBarBehavior.floating,
             content: Text('Gagal memotong gambar: $e'),
           ),
@@ -274,7 +275,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
@@ -304,8 +305,8 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
               decoration: const BoxDecoration(
                 color: AppColors.chatChromeDark,
                 borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
+                  topLeft: Radius.circular(AppMetrics.cardRadius),
+                  topRight: Radius.circular(AppMetrics.cardRadius),
                 ),
               ),
               child: Column(
@@ -384,7 +385,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
                         elevation: 4,
                         shadowColor: Colors.white.withValues(alpha: 0.35),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                         ),
                       ),
                       onPressed: _isProcessing ? null : _applyCrop,
@@ -427,7 +428,7 @@ class _AppImageCropScreenState extends State<AppImageCropScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           border: Border.all(
             color: isSelected ? Colors.white : Colors.white12,
           ),

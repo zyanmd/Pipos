@@ -23,7 +23,10 @@ class AppMetrics {
  /// Ukuran ikon standar di dalam kontrol.
   static const double iconSize = 20;
 
- // ── Uniform Radii (hanya 4 skala di seluruh aplikasi) ────────────────────
+ // ── Uniform Radii (hanya 5 skala di seluruh aplikasi) ────────────────────
+ /// Radius elemen kecil: badge, thumbnail kecil, chip gambar.
+  static const double smallRadius = 10;
+
  /// Radius seragam semua kartu, container grup, poster, snackbar, dan input multiline.
   static const double cardRadius = 22;
 

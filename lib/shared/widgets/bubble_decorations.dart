@@ -534,7 +534,7 @@ class BubblePill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: fg),
+            Icon(icon, size: 14, color: fg),
             const SizedBox(width: 6),
           ],
           DefaultTextStyle.merge(
@@ -712,7 +712,7 @@ class BubbleIconButton extends StatelessWidget {
     final bg = filled
         ? (isDark ? Colors.white : Colors.black)
         : (isDark
-            ? const Color(0xCC181820)
+            ? AppColors.darkSurfaceRaised80
             : Colors.white.withValues(alpha: 0.92));
     final rim = isDark
         ? Colors.white.withValues(alpha: 0.14)
@@ -784,7 +784,7 @@ class BubbleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = color ?? (isDark ? const Color(0xFF1C1628) : Colors.white);
+    final bg = color ?? (isDark ? AppColors.darkSurfaceRaised : Colors.white);
 
     final card = Container(
       margin: margin,
@@ -840,8 +840,8 @@ class BubbleCta extends StatelessWidget {
     final fg = foreground ?? (isDark ? Colors.black : Colors.white);
     final colors = gradient ??
         (isDark
-            ? const [Color(0xFFFDFDFD), Color(0xFFE9E9EE)]
-            : const [Color(0xFF101014), Color(0xFF2A2A32)]);
+            ? const [AppColors.lightBackground, AppColors.lightSurfaceAlt]
+            : const [AppColors.primary, AppColors.darkCard]);
 
     return BouncyTap(
       scaleDown: 0.975,

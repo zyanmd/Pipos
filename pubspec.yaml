@@ -1,7 +1,7 @@
 name: moko
 description: Moko - streaming anime & reading comics.
 publish_to: 'none'
-version: 1.3.6+10144
+version: 1.3.6+10145
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

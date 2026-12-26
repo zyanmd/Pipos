@@ -19,9 +19,9 @@ class AppTheme {
 
   static ThemeData _buildLight({bool animationsEnabled = true}) {
     final base = ThemeData.light(useMaterial3: true);
-    final textTheme = GoogleFonts.interTextTheme(base.textTheme).apply(
-      bodyColor: AppColors.lightTextPrimary,
-      displayColor: AppColors.lightTextPrimary,
+    final textTheme = _textScale(
+      GoogleFonts.interTextTheme(base.textTheme),
+      AppColors.lightTextPrimary,
     );
 
     final scheme = ColorScheme.fromSeed(
@@ -36,7 +36,7 @@ class AppTheme {
       brightness: Brightness.light,
     ).copyWith(
       primaryContainer: AppColors.lightSurfaceAlt,
-      onPrimaryContainer: const Color(0xFF9A620F),
+      onPrimaryContainer: AppColors.amberDeep,
       secondaryContainer: AppColors.lightSurfaceAlt,
       onSecondaryContainer: Colors.black,
       surfaceContainerHighest: AppColors.lightSurfaceAlt,
@@ -74,7 +74,7 @@ class AppTheme {
         iconTheme: const IconThemeData(color: AppColors.lightTextPrimary),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: const Color(0xFF9A620F),
+        labelColor: AppColors.amberDeep,
         unselectedLabelColor: AppColors.lightTextMuted,
         indicatorColor: AppColors.primary,
         labelStyle:
@@ -137,7 +137,7 @@ class AppTheme {
           minimumSize: const Size(64, AppMetrics.controlHeight),
           padding: AppMetrics.pillPadding,
           shape: const StadiumBorder(),
-          textStyle: GoogleFonts.outfit(
+          textStyle: GoogleFonts.inter(
             fontSize: AppMetrics.buttonFontSize,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
@@ -151,7 +151,7 @@ class AppTheme {
           minimumSize: const Size(64, AppMetrics.controlHeight),
           padding: AppMetrics.pillPadding,
           shape: const StadiumBorder(),
-          textStyle: GoogleFonts.outfit(
+          textStyle: GoogleFonts.inter(
             fontSize: AppMetrics.buttonFontSize,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
@@ -169,7 +169,7 @@ class AppTheme {
           minimumSize: const Size(64, AppMetrics.controlHeight),
           padding: AppMetrics.pillPadding,
           shape: const StadiumBorder(),
-          textStyle: GoogleFonts.outfit(
+          textStyle: GoogleFonts.inter(
             fontSize: AppMetrics.buttonFontSize,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
@@ -208,7 +208,7 @@ class AppTheme {
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.darkSurface,
+        backgroundColor: AppColors.darkSurfaceAlt,
         contentTextStyle: GoogleFonts.inter(color: Colors.white, fontSize: 14),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
@@ -217,6 +217,10 @@ class AppTheme {
       ),
       progressIndicatorTheme:
           const ProgressIndicatorThemeData(color: AppColors.primary),
+      switchTheme: _switchTheme(true),
+      checkboxTheme: _checkboxTheme(true),
+      radioTheme: _radioTheme(true),
+      sliderTheme: _sliderTheme(true),
       dividerTheme: const DividerThemeData(
         color: AppColors.lightDivider,
         thickness: 0.5,
@@ -225,7 +229,7 @@ class AppTheme {
       scrollbarTheme: ScrollbarThemeData(
         thumbVisibility: const WidgetStatePropertyAll(true),
         thickness: const WidgetStatePropertyAll(7.0),
-        radius: const Radius.circular(8.0),
+        radius: const Radius.circular(AppMetrics.smallRadius),
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.dragged)) {
             return const Color(0x99000000);
@@ -242,9 +246,9 @@ class AppTheme {
 
   static ThemeData _buildDark({bool animationsEnabled = true}) {
     final base = ThemeData.dark(useMaterial3: true);
-    final textTheme = GoogleFonts.interTextTheme(base.textTheme).apply(
-      bodyColor: AppColors.darkTextPrimary,
-      displayColor: AppColors.darkTextPrimary,
+    final textTheme = _textScale(
+      GoogleFonts.interTextTheme(base.textTheme),
+      AppColors.darkTextPrimary,
     );
 
     final scheme = ColorScheme.fromSeed(
@@ -360,7 +364,7 @@ class AppTheme {
           minimumSize: const Size(64, AppMetrics.controlHeight),
           padding: AppMetrics.pillPadding,
           shape: const StadiumBorder(),
-          textStyle: GoogleFonts.outfit(
+          textStyle: GoogleFonts.inter(
             fontSize: AppMetrics.buttonFontSize,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
@@ -374,7 +378,7 @@ class AppTheme {
           minimumSize: const Size(64, AppMetrics.controlHeight),
           padding: AppMetrics.pillPadding,
           shape: const StadiumBorder(),
-          textStyle: GoogleFonts.outfit(
+          textStyle: GoogleFonts.inter(
             fontSize: AppMetrics.buttonFontSize,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
@@ -392,7 +396,7 @@ class AppTheme {
           minimumSize: const Size(64, AppMetrics.controlHeight),
           padding: AppMetrics.pillPadding,
           shape: const StadiumBorder(),
-          textStyle: GoogleFonts.outfit(
+          textStyle: GoogleFonts.inter(
             fontSize: AppMetrics.buttonFontSize,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
@@ -444,6 +448,10 @@ class AppTheme {
       ),
       progressIndicatorTheme:
           const ProgressIndicatorThemeData(color: AppColors.primary),
+      switchTheme: _switchTheme(false),
+      checkboxTheme: _checkboxTheme(false),
+      radioTheme: _radioTheme(false),
+      sliderTheme: _sliderTheme(false),
       dividerTheme: const DividerThemeData(
         color: AppColors.darkDivider,
         thickness: 0.5,
@@ -452,7 +460,7 @@ class AppTheme {
       scrollbarTheme: ScrollbarThemeData(
         thumbVisibility: const WidgetStatePropertyAll(true),
         thickness: const WidgetStatePropertyAll(7.0),
-        radius: const Radius.circular(8.0),
+        radius: const Radius.circular(AppMetrics.smallRadius),
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.dragged)) {
             return const Color(0xB3FFFFFF);
@@ -466,6 +474,75 @@ class AppTheme {
       pageTransitionsTheme: _buildPageTransitionsTheme(animationsEnabled),
     );
   }
+
+
+  /// Satu skala tipografi untuk semua permukaan (Inter, rata kiri, besar).
+  static TextTheme _textScale(TextTheme base, Color color) {
+    TextStyle st(double size, FontWeight w, [double ls = 0]) =>
+        GoogleFonts.inter(fontSize: size, fontWeight: w, letterSpacing: ls, color: color);
+    return base.copyWith(
+      displayLarge: st(32, FontWeight.w800, -0.8),
+      displayMedium: st(28, FontWeight.w800, -0.6),
+      headlineLarge: st(24, FontWeight.w800, -0.5),
+      headlineMedium: st(20, FontWeight.w700, -0.4),
+      headlineSmall: st(18, FontWeight.w700, -0.3),
+      titleLarge: st(20, FontWeight.w700, -0.4),
+      titleMedium: st(16, FontWeight.w700, -0.2),
+      titleSmall: st(14, FontWeight.w600),
+      bodyLarge: st(16, FontWeight.w400),
+      bodyMedium: st(14, FontWeight.w400),
+      bodySmall: st(12, FontWeight.w400),
+      labelLarge: st(15, FontWeight.w700, -0.2),
+      labelMedium: st(13, FontWeight.w600),
+      labelSmall: st(11, FontWeight.w600),
+    );
+  }
+
+  /// Switch/checkbox/radio/slider satu gaya amber di kedua tema.
+  static SwitchThemeData _switchTheme(bool light) => SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? AppColors.onPrimary
+                : (light ? Colors.white : AppColors.darkTextSecondary)),
+        trackColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? AppColors.primary
+                : (light ? AppColors.lightDivider : AppColors.darkSurfaceAlt)),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      );
+
+  static CheckboxThemeData _checkboxTheme(bool light) => CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? AppColors.primary
+                : Colors.transparent),
+        checkColor: const WidgetStatePropertyAll(AppColors.onPrimary),
+        side: BorderSide(
+          color: light ? AppColors.lightTextMuted : AppColors.darkTextMuted,
+          width: 1.4,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
+        ),
+      );
+
+  static RadioThemeData _radioTheme(bool light) => RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? AppColors.primary
+                : (light ? AppColors.lightTextMuted : AppColors.darkTextMuted)),
+      );
+
+  static SliderThemeData _sliderTheme(bool light) => SliderThemeData(
+        activeTrackColor: AppColors.primary,
+        inactiveTrackColor:
+            light ? AppColors.lightDivider : AppColors.darkSurfaceAlt,
+        thumbColor: AppColors.primary,
+        overlayColor: AppColors.primaryTint,
+        trackHeight: 4,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
+      );
 
   static PageTransitionsTheme _buildPageTransitionsTheme(
       bool animationsEnabled,) {
@@ -515,7 +592,7 @@ class AppTheme {
         fontWeight: FontWeight.w500,
       ),
       floatingLabelStyle: GoogleFonts.inter(
-        color: light ? const Color(0xFF9A620F) : AppColors.primary,
+        color: light ? AppColors.amberDeep : AppColors.primary,
         fontSize: 12,
         fontWeight: FontWeight.w600,
       ),
@@ -538,13 +615,11 @@ class AppTheme {
       focusedBorder: const UnderlineInputBorder(
         borderSide: BorderSide(color: AppColors.primary, width: 1.6),
       ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
-        borderSide: const BorderSide(color: AppColors.error, width: 1.2),
+      errorBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: AppColors.error, width: 1.2),
       ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
-        borderSide: const BorderSide(color: AppColors.error, width: 1.4),
+      focusedErrorBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: AppColors.error, width: 1.6),
       ),
       prefixIconColor: hintColor,
       suffixIconColor: hintColor,

@@ -304,8 +304,8 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
         maxHeight: MediaQuery.of(context).size.height * 0.88,
       ),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF161618) : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        color: isDark ? AppColors.darkBackground : Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.4),
@@ -315,7 +315,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -329,7 +329,7 @@ class _UserProfileCardSheetState extends State<_UserProfileCardSheet> {
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.25)
                       : Colors.black.withValues(alpha: 0.20),
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
               ),
             ),
@@ -454,7 +454,7 @@ cacheWidth: 1080,
                       colors: [
                         Colors.black.withValues(alpha: 0.45),
                         Colors.transparent,
-                        (isDark ? const Color(0xFF161618) : Colors.white)
+                        (isDark ? AppColors.darkBackground : Colors.white)
                             .withValues(alpha: 0.8),
                       ],
                       stops: const [0.0, 0.5, 1.0],
@@ -471,7 +471,7 @@ cacheWidth: 1080,
                   onTap: () => Navigator.pop(context),
                   child: RepaintBoundary(
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
@@ -500,12 +500,12 @@ cacheWidth: 1080,
                   left: 14,
                   child: RepaintBoundary(
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color: (isDark ? Colors.black : Colors.black).withValues(alpha: 0.75),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             border: Border.all(
                               color: Colors.white.withValues(alpha: 0.3),
                               width: 0.5,
@@ -556,7 +556,7 @@ cacheWidth: 1080,
                     offsetX: user.avatarDecorationOffsetX ?? (isMe ? currentAuthUser?.avatarDecorationOffsetX : resolvedDecor?.decorationOffsetX) ?? 0,
                     offsetY: user.avatarDecorationOffsetY ?? (isMe ? currentAuthUser?.avatarDecorationOffsetY : resolvedDecor?.decorationOffsetY) ?? 0,
                     borderWidth: 3.0,
-                    borderColor: isDark ? const Color(0xFF161618) : Colors.white,
+                    borderColor: isDark ? AppColors.darkBackground : Colors.white,
                   ),
                 ),
               ),
@@ -593,7 +593,7 @@ cacheWidth: 1080,
                       const Icon(
                         CupertinoIcons.checkmark_seal_fill,
                         size: 18,
-                        color: Color(0xFFFFB43A),
+                        color: AppColors.primary,
                       ),
                     ],
                     if (isAdmin) ...[
@@ -602,13 +602,13 @@ cacheWidth: 1080,
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(colors: AppColors.sakuraGradient),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: Text(
                           'ADMIN',
                           style: _cardTextStyle(
                             fontModel,
-                            fontSize: 9.5,
+                            fontSize: 10,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
                             letterSpacing: 0.5,
@@ -641,7 +641,7 @@ cacheWidth: 1080,
                   '@${user.username}',
                   style: _cardTextStyle(
                     fontModel,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                   ),
@@ -673,7 +673,7 @@ cacheWidth: 1080,
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.05)
                           : Colors.black.withValues(alpha: 0.03),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.08)
@@ -685,7 +685,7 @@ cacheWidth: 1080,
                       user.bio!.trim(),
                       style: _cardTextStyle(
                         fontModel,
-                        fontSize: 13.5,
+                        fontSize: 14,
                         color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
                         height: 1.4,
                       ),
@@ -742,8 +742,8 @@ cacheWidth: 1080,
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurface : const Color(0xFFF7F7FA),
-                    borderRadius: BorderRadius.circular(18),
+                    color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.08)
@@ -759,7 +759,7 @@ cacheWidth: 1080,
                         children: [
                           Icon(
                             CupertinoIcons.play_circle_fill,
-                            size: 13,
+                            size: 14,
                             color: isDark ? Colors.white70 : Colors.black87,
                           ),
                           const SizedBox(width: 6),
@@ -767,7 +767,7 @@ cacheWidth: 1080,
                             'STATISTIK TONTONAN (ANIME)',
                             style: _cardTextStyle(
                               fontModel,
-                              fontSize: 10.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.4,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
@@ -815,7 +815,7 @@ cacheWidth: 1080,
                             Expanded(
                               child: _buildStatItem(
                                 icon: CupertinoIcons.time_solid,
-                                iconColor: const Color(0xFFFFB43A),
+                                iconColor: AppColors.primary,
                                 value: _watchDuration,
                                 label: 'Durasi',
                                 isDark: isDark,
@@ -843,15 +843,15 @@ cacheWidth: 1080,
                         children: [
                           const Icon(
                             CupertinoIcons.book_fill,
-                            size: 13,
-                            color: Color(0xFFFF9500),
+                            size: 14,
+                            color: AppColors.primary,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             'STATISTIK BACAAN (KOMIK)',
                             style: _cardTextStyle(
                               fontModel,
-                              fontSize: 10.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.4,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
@@ -866,7 +866,7 @@ cacheWidth: 1080,
                           Expanded(
                             child: _buildStatItem(
                               icon: CupertinoIcons.book_circle_fill,
-                              iconColor: const Color(0xFFFF9500),
+                              iconColor: AppColors.primary,
                               value: '$_comicHistoryCount',
                               label: 'Bab Dibaca',
                               isDark: isDark,
@@ -882,7 +882,7 @@ cacheWidth: 1080,
                           Expanded(
                             child: _buildStatItem(
                               icon: CupertinoIcons.square_grid_2x2_fill,
-                              iconColor: const Color(0xFFFFB43A),
+                              iconColor: AppColors.primary,
                               value: '$_comicUniqueRead',
                               label: 'Judul Unik',
                               isDark: isDark,
@@ -898,7 +898,7 @@ cacheWidth: 1080,
                           Expanded(
                             child: _buildStatItem(
                               icon: CupertinoIcons.heart_fill,
-                              iconColor: const Color(0xFFFFB43A),
+                              iconColor: AppColors.primary,
                               value: '$_comicBookmarkCount',
                               label: 'Favorit',
                               isDark: isDark,
@@ -938,7 +938,7 @@ cacheWidth: 1080,
                             side: BorderSide(color: isDark ? Colors.white24 : Colors.black26, width: 1.0),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             ),
                           ),
                         ),
@@ -969,7 +969,7 @@ cacheWidth: 1080,
                             side: BorderSide(color: isDark ? Colors.white24 : Colors.black26, width: 1.0),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             ),
                           ),
                         ),
@@ -1001,7 +1001,7 @@ cacheWidth: 1080,
                         shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                         ),
                       ),
                     ),
@@ -1033,7 +1033,7 @@ cacheWidth: 1080,
                         shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                         ),
                       ),
                     ),
@@ -1055,9 +1055,9 @@ cacheWidth: 1080,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xFFFFB43A),
-            Color(0xFF8E44AD),
-            Color(0xFF2C3E50),
+            AppColors.primary,
+            AppColors.coral,
+            AppColors.primary,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1131,22 +1131,22 @@ cacheWidth: 1080,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFFFFB43A),
-            Color(0xFFFFB43A),
-            Color(0xFFFF9500),
-            Color(0xFFFFCC00),
+            AppColors.primary,
+            AppColors.primary,
+            AppColors.primary,
+            AppColors.primary,
           ],
           stops: [0.0, 0.35, 0.75, 1.0],
         ),
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFFB43A).withValues(alpha: 0.38),
+            color: AppColors.primary.withValues(alpha: 0.38),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: const Color(0xFFFF9500).withValues(alpha: 0.22),
+            color: AppColors.primary.withValues(alpha: 0.22),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1210,12 +1210,12 @@ cacheWidth: 1080,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFFFFB43A), Color(0xFFFF9500)],
+            colors: [AppColors.primary, AppColors.primary],
           ),
           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFFFB43A).withValues(alpha: 0.30),
+              color: AppColors.primary.withValues(alpha: 0.30),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -1230,7 +1230,7 @@ cacheWidth: 1080,
               text,
               style: _cardTextStyle(
                 fontModel,
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
               ),
@@ -1244,7 +1244,7 @@ cacheWidth: 1080,
       children: [
         Icon(
           icon,
-          size: 13,
+          size: 14,
           color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
         ),
         const SizedBox(width: 4),
@@ -1331,7 +1331,7 @@ cacheWidth: 1080,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(CupertinoIcons.exclamationmark_circle, size: 36, color: Colors.redAccent),
+            const Icon(CupertinoIcons.exclamationmark_circle, size: 36, color: AppColors.coral),
             const SizedBox(height: 12),
             Text(
               _error ?? 'Pengguna tidak ditemukan',

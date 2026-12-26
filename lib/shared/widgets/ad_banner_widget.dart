@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_metrics.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/admob_service.dart';
@@ -69,7 +70,7 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkCard : AppColors.lightCard,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           border: Border.all(
             color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
             width: 0.5,

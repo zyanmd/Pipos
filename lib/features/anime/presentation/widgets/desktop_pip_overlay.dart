@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -162,7 +163,7 @@ class _DesktopPipOverlayState extends State<DesktopPipOverlay> {
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.65),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(color: Colors.white24, width: 0.8),
                       ),
                       child: Row(

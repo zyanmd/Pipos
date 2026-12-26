@@ -97,7 +97,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: isDark ? AppColors.darkCard : Colors.white,
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isDark ? AppColors.darkBorder : Colors.black.withValues(alpha: 0.06),
                         width: 0.6,
@@ -166,7 +166,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   _buildSettingTile(
                     icon: CupertinoIcons.paintbrush_fill,
-                    iconBg: const Color(0xFFFFB43A),
+                    iconBg: AppColors.primary,
                     title: 'Tema Aplikasi',
                     subtitle: theme.mode.label,
                     isDark: isDark,
@@ -175,7 +175,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildDivider(isDark),
                   _buildSettingTile(
                     icon: CupertinoIcons.sparkles,
-                    iconBg: const Color(0xFFFFB43A),
+                    iconBg: AppColors.primary,
                     title: 'Animasi Halus',
                     subtitle: theme.isAnimationEnabled
                         ? 'Aktif (Transisi geser & efek visual mulus)'
@@ -183,7 +183,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     isDark: isDark,
                     trailing: CupertinoSwitch(
                       value: theme.isAnimationEnabled,
-                      activeTrackColor: const Color(0xFFFFB43A),
+                      activeTrackColor: AppColors.primary,
                       onChanged: (val) {
                         HapticFeedback.selectionClick();
                         theme.setAnimationEnabled(val);
@@ -201,7 +201,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         final autoRotate = AutoRotateService.instance;
                         return _buildSettingTile(
                           icon: CupertinoIcons.device_phone_landscape,
-                          iconBg: const Color(0xFFFFB43A),
+                          iconBg: AppColors.primary,
                           title: 'Matikan Auto-Rotate saat Keluar',
                           subtitle: autoRotate.isAutoDisableOnExit
                               ? (autoRotate.hasWriteSettingsPermission
@@ -211,7 +211,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           isDark: isDark,
                           trailing: CupertinoSwitch(
                             value: autoRotate.isAutoDisableOnExit,
-                            activeTrackColor: const Color(0xFFFFB43A),
+                            activeTrackColor: AppColors.primary,
                             onChanged: (val) async {
                               HapticFeedback.selectionClick();
                               if (val && !autoRotate.hasWriteSettingsPermission) {
@@ -244,7 +244,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   _buildSettingTile(
                     icon: CupertinoIcons.bell_fill,
-                    iconBg: const Color(0xFFFF9500),
+                    iconBg: AppColors.primary,
                     title: 'Notifikasi Rilisan (Anime & Komik)',
                     subtitle: OneSignalService.instance.summaryLabel,
                     isDark: isDark,
@@ -264,7 +264,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   _buildSettingTile(
                     icon: CupertinoIcons.sparkles,
-                    iconBg: const Color(0xFFFFB43A),
+                    iconBg: AppColors.primary,
                     title: 'Semua Fitur Aplikasi',
                     subtitle: 'Daftar lengkap kemampuan & keunggulan Moko',
                     isDark: isDark,
@@ -276,7 +276,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildDivider(isDark),
                   _buildSettingTile(
                     icon: CupertinoIcons.arrow_down_circle_fill,
-                    iconBg: const Color(0xFFFFB43A),
+                    iconBg: AppColors.primary,
                     title: 'Versi Aplikasi',
                     subtitle: 'Ketuk untuk periksa pembaruan',
                     isDark: isDark,
@@ -287,14 +287,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           return Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(12),
+                              color: AppColors.primary.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             ),
                             child: const Text(
                               'Update Baru',
                               style: TextStyle(
-                                color: Color(0xFFFFB43A),
-                                fontSize: 11.5,
+                                color: AppColors.primary,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -304,7 +304,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                           ),
                           child: Text(
                             AppUpdateService.currentVersion,
@@ -322,7 +322,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildDivider(isDark),
                   _buildSettingTile(
                     icon: CupertinoIcons.heart_fill,
-                    iconBg: const Color(0xFFFFB43A),
+                    iconBg: AppColors.primary,
                     title: 'Beri Dukungan (Donasi)',
                     subtitle: 'Dukung server MOKO via Sociabuzz @zanegg',
                     isDark: isDark,
@@ -332,7 +332,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildDivider(isDark),
                   _buildSettingTile(
                     icon: CupertinoIcons.shield_fill,
-                    iconBg: const Color(0xFFFFB43A),
+                    iconBg: AppColors.primary,
                     title: 'Kebijakan Privasi',
                     subtitle: 'Perlindungan data & keamanan pengguna',
                     isDark: isDark,
@@ -345,10 +345,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _buildDivider(isDark),
                     _buildSettingTile(
                       icon: CupertinoIcons.trash_fill,
-                      iconBg: const Color(0xFFFF3B30),
+                      iconBg: AppColors.error,
                       title: 'Uninstall Moko',
                       subtitle: 'Hapus pemasangan aplikasi dari komputer ini',
-                      titleColor: const Color(0xFFFF3B30),
+                      titleColor: AppColors.error,
                       isDark: isDark,
                       onTap: () => _confirmUninstallWindows(context),
                     ),
@@ -366,7 +366,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     _buildSettingTile(
                       icon: CupertinoIcons.textformat,
-                      iconBg: const Color(0xFF30B0C7),
+                      iconBg: AppColors.primary,
                       title: 'Font Profil Card',
                       subtitle: user.profileFontData != null ? user.profileFontData!.name : 'System Default',
                       isDark: isDark,
@@ -375,7 +375,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _buildDivider(isDark),
                     _buildSettingTile(
                       icon: CupertinoIcons.arrow_right_square_fill,
-                      iconBg: const Color(0xFFFF9500),
+                      iconBg: AppColors.primary,
                       title: 'Keluar Akun',
                       subtitle: 'Keluar dari akun di perangkat ini',
                       isDark: isDark,
@@ -384,10 +384,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _buildDivider(isDark),
                     _buildSettingTile(
                       icon: CupertinoIcons.trash_fill,
-                      iconBg: const Color(0xFFFF3B30),
+                      iconBg: AppColors.error,
                       title: 'Hapus Akun',
                       subtitle: 'Hapus permanen akun & seluruh data dari server',
-                      titleColor: const Color(0xFFFF3B30),
+                      titleColor: AppColors.error,
                       isDark: isDark,
                       onTap: () => showDeleteAccountDialog(context),
                     ),
@@ -403,7 +403,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
                     color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   ),
                   child: Text(
                     'MOKO Anime & Komik • v${AppUpdateService.currentVersion}',
@@ -437,7 +437,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : Colors.black.withValues(alpha: 0.06),
           width: 0.6,
@@ -451,7 +451,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         child: Column(
           children: children,
         ),
@@ -479,7 +479,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           height: 32,
           decoration: BoxDecoration(
             color: iconBg,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
             boxShadow: [
               BoxShadow(
                 color: iconBg.withValues(alpha: 0.35),
@@ -488,12 +488,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
           ),
-          child: Icon(icon, color: Colors.white, size: 17),
+          child: Icon(icon, color: Colors.white, size: 18),
         ),
         title: Text(
           title,
           style: TextStyle(
-            fontSize: 14.5,
+            fontSize: 15,
             fontWeight: FontWeight.w600,
             color: titleColor ?? (isDark ? Colors.white : Colors.black),
             letterSpacing: -0.2,
@@ -511,7 +511,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         trailing: trailing ??
             Icon(
               CupertinoIcons.chevron_right,
-              size: 15,
+              size: 16,
               color: isDark ? Colors.white30 : Colors.black26,
             ),
       ),
@@ -533,7 +533,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 11.5,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
           color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
           letterSpacing: 0.6,
@@ -643,7 +643,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return Container(
           margin: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF221A33) : Colors.white,
+            color: isDark ? AppColors.darkCard : Colors.white,
             borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
             border: Border.all(
               color: isDark
@@ -675,11 +675,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: m == ThemeModeOption.dark
                           ? AppColors.darkSurface
                           : (m == ThemeModeOption.light
-                              ? Colors.grey.shade100
+                              ? AppColors.lightSurfaceAlt
                               : (isDark
                                   ? AppColors.darkSurfaceAlt
-                                  : Colors.grey.shade200)),
-                      borderRadius: BorderRadius.circular(10),
+                                  : AppColors.lightSurfaceAlt)),
+                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.15)

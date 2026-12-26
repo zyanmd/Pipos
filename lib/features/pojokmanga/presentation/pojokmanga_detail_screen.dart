@@ -1,5 +1,6 @@
 
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -162,7 +163,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 16.5,
+                      fontSize: 17,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.4,
                       color: isDark ? Colors.white : AppColors.lightTextPrimary,
@@ -230,7 +231,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                         width: 114,
                         height: 164,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.20)
@@ -246,7 +247,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                           ],
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(21),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           child: coverUrl != null && coverUrl.isNotEmpty
                               ? AppNetworkImage(
                                   url: coverUrl,
@@ -289,8 +290,8 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                                     decoration: BoxDecoration(
-                                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                                      borderRadius: BorderRadius.circular(999),
+                                      color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                       border: Border.all(
                                         color: isDark
                                             ? Colors.white.withValues(alpha: 0.14)
@@ -302,7 +303,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                                       g.name,
                                       style: TextStyle(
                                         color: isDark ? Colors.white : Colors.black,
-                                        fontSize: 10.5,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -352,7 +353,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               fontWeight: FontWeight.w500,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                             ),
@@ -365,24 +366,24 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFF9500).withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(8),
+                                color: AppColors.primary.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                 border: Border.all(
-                                  color: const Color(0xFFFF9500).withValues(alpha: 0.35),
+                                  color: AppColors.primary.withValues(alpha: 0.35),
                                   width: 0.7,
                                 ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(CupertinoIcons.star_fill, size: 12, color: Color(0xFFFF9500)),
+                                  const Icon(CupertinoIcons.star_fill, size: 12, color: AppColors.primary),
                                   const SizedBox(width: 4),
                                   Text(
                                     '${_formatRating(d.rating)} / 10',
                                     style: const TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w800,
-                                      color: Color(0xFFFF9500),
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                 ],
@@ -418,7 +419,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                           color: isDark ? Colors.white70 : Colors.black54,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                         ),
                       ),
                       onPressed: () => _openReader(d.latestChapter!),
@@ -443,7 +444,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkCard : Colors.white,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
                       color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                       width: 0.6,
@@ -461,7 +462,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                       _buildStatsCol(
                         top: d.rating > 0 ? '★ ${_formatRating(d.rating)}' : '-',
                         label: 'SKOR',
-                        topColor: const Color(0xFFFF9500),
+                        topColor: AppColors.primary,
                         isDark: isDark,
                       ),
                       _buildVerticalHairline(isDark),
@@ -477,7 +478,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                         topColor: (d.status.toLowerCase().contains('selesai') ||
                                 d.status.toLowerCase().contains('completed') ||
                                 d.status.toLowerCase().contains('finished'))
-                            ? const Color(0xFFFFB43A)
+                            ? AppColors.primary
                             : (isDark ? Colors.white : Colors.black),
                         isDark: isDark,
                       ),
@@ -501,7 +502,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: isDark ? AppColors.darkCard : Colors.white,
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                         width: 0.6,
@@ -525,7 +526,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                 Container(
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkCard : Colors.white,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
                       color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                       width: 0.6,
@@ -623,12 +624,12 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.08)
                                 : Colors.black.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Text(
                             '${d.chapters.length}',
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                             ),
@@ -645,7 +646,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                 Container(
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkCard : Colors.white,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
                       color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                       width: 0.6,
@@ -659,7 +660,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(19),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     child: chapters.isEmpty
                         ? Padding(
                             padding: const EdgeInsets.all(28.0),
@@ -788,7 +789,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
         onTap: () => _showSortActionSheet(context),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -796,7 +797,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
                 : Colors.black.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.12)
@@ -809,14 +810,14 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
             children: [
               Icon(
                 CupertinoIcons.arrow_up_arrow_down,
-                size: 13,
+                size: 14,
                 color: isDark ? Colors.white : Colors.black,
               ),
               const SizedBox(width: 5),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: isDark ? Colors.white : AppColors.lightTextPrimary,
                   letterSpacing: -0.2,
@@ -825,7 +826,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
               const SizedBox(width: 3),
               Icon(
                 CupertinoIcons.chevron_down,
-                size: 11,
+                size: 12,
                 color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
               ),
             ],
@@ -961,13 +962,13 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   onTap: onLoadMore,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
                       color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.3),
                         width: 0.8,
@@ -981,7 +982,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                         Text(
                           'Muat $nextBatch Lagi',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: isDark ? Colors.white : Colors.black,
                           ),
@@ -995,7 +996,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   onTap: onShowAll,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -1003,7 +1004,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.06)
                           : Colors.black.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
@@ -1014,7 +1015,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                     child: Text(
                       'Tampilkan Semua',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: isDark ? Colors.white70 : AppColors.lightTextPrimary,
                       ),
@@ -1044,7 +1045,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 14.5,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
               color: topColor ?? (isDark ? Colors.white : AppColors.darkSurface),
               letterSpacing: -0.3,
@@ -1054,7 +1055,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
           Text(
             label,
             style: TextStyle(
-              fontSize: 9.5,
+              fontSize: 10,
               fontWeight: FontWeight.w600,
               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
               letterSpacing: 0.2,
@@ -1095,7 +1096,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
                 ),
@@ -1108,7 +1109,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white : AppColors.lightTextPrimary,
                   ),
@@ -1140,7 +1141,7 @@ class _PojokmangaDetailScreenState extends State<PojokmangaDetailScreen> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xCC1C1628),
+              color: AppColors.darkSurfaceRaised80,
               shape: BoxShape.circle,
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.20),
@@ -1234,7 +1235,7 @@ class _PojokChapterTile extends StatelessWidget {
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.08)
                       : Colors.black.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   border: Border.all(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.14)

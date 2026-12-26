@@ -34,7 +34,7 @@
             android:paddingHorizontal="7dp"
             android:paddingVertical="2dp"
             android:text="RILIS TERBARU"
-            android:textColor="#FF6B6B"
+            android:textColor="#FFB43A"
             android:textStyle="bold"
             android:textSize="9sp" />
 
@@ -45,7 +45,7 @@
             android:layout_weight="1"
             android:gravity="end"
             android:text="Update Terbaru"
-            android:textColor="#8E8E93"
+            android:textColor="#9A8FB0"
             android:textSize="10sp" />
     </LinearLayout>
 
@@ -63,7 +63,7 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:text="Belum ada anime rilis terbaru."
-        android:textColor="#8E8E93"
+        android:textColor="#9A8FB0"
         android:textSize="12sp"
         android:visibility="gone" />
 

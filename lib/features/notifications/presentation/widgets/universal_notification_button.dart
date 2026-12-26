@@ -58,7 +58,7 @@ class UniversalNotificationButton extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: backgroundColor ??
                           (isDark
-                              ? const Color(0xFF1C1628)
+                              ? AppColors.darkSurfaceRaised
                               : Colors.white),
                       shape: BoxShape.circle,
                       border: Border.all(

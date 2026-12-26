@@ -1,4 +1,6 @@
 import 'dart:async';
+import '../../../core/theme/app_metrics.dart';
+import '../../../core/constants/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -224,13 +226,13 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
   Color get _backgroundColor {
     switch (_themeMode) {
       case ReaderThemeMode.oled:
-        return const Color(0xFF000000);
+        return Colors.black;
       case ReaderThemeMode.dark:
-        return const Color(0xFF1A1426);
+        return AppColors.darkSurface;
       case ReaderThemeMode.sepia:
-        return const Color(0xFFF7EED6);
+        return AppColors.lightSurfaceAlt;
       case ReaderThemeMode.light:
-        return const Color(0xFFFFFFFF);
+        return Colors.white;
     }
   }
 
@@ -262,7 +264,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
   Color get _appBarBg {
     return _themeMode == ReaderThemeMode.light || _themeMode == ReaderThemeMode.sepia
         ? _backgroundColor.withValues(alpha: 0.95)
-        : const Color(0xFF0D0D11).withValues(alpha: 0.95);
+        : AppColors.darkBackground.withValues(alpha: 0.95);
   }
 
   Color get _appBarTextColor {
@@ -299,14 +301,14 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
             final isDarkSheet = _themeMode == ReaderThemeMode.oled || _themeMode == ReaderThemeMode.dark;
-            final sheetBg = isDarkSheet ? const Color(0xFF1C1628) : const Color(0xFFFBFBFB);
+            final sheetBg = isDarkSheet ? AppColors.darkSurfaceRaised : const Color(0xFFFBFBFB);
             final sheetFg = isDarkSheet ? Colors.white : Colors.black87;
 
             return Container(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               decoration: BoxDecoration(
                 color: sheetBg,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
                 border: Border(
                   top: BorderSide(
                     color: isDarkSheet ? Colors.white12 : Colors.black12,
@@ -324,7 +326,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                       height: 4,
                       decoration: BoxDecoration(
                         color: isDarkSheet ? Colors.white24 : Colors.black26,
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       ),
                     ),
                   ),
@@ -380,10 +382,10 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _buildThemeCircle(ReaderThemeMode.oled, 'OLED', const Color(0xFF000000), setModalState),
+                      _buildThemeCircle(ReaderThemeMode.oled, 'OLED', Colors.black, setModalState),
                       _buildThemeCircle(ReaderThemeMode.dark, 'Malam', const Color(0xFF1E1E26), setModalState),
-                      _buildThemeCircle(ReaderThemeMode.sepia, 'Sepia', const Color(0xFFF7EED6), setModalState),
-                      _buildThemeCircle(ReaderThemeMode.light, 'Terang', const Color(0xFFFFFFFF), setModalState),
+                      _buildThemeCircle(ReaderThemeMode.sepia, 'Sepia', AppColors.lightSurfaceAlt, setModalState),
+                      _buildThemeCircle(ReaderThemeMode.light, 'Terang', Colors.white, setModalState),
                     ],
                   ),
                   const Divider(height: 28, thickness: 0.5),
@@ -427,7 +429,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
               color: color,
               shape: BoxShape.circle,
               border: Border.all(
-                color: isSelected ? Colors.blueAccent : Colors.grey.withValues(alpha: 0.3),
+                color: isSelected ? AppColors.primary : AppColors.lightTextMuted.withValues(alpha: 0.3),
                 width: isSelected ? 3 : 1,
               ),
             ),
@@ -466,7 +468,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
             color: isSelected
                 ? (isDarkSheet ? Colors.white : Colors.black)
                 : (isDarkSheet ? Colors.white10 : Colors.black.withValues(alpha: 0.05)),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           ),
           alignment: Alignment.center,
           child: Text(
@@ -491,7 +493,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         final isDarkSheet = _themeMode == ReaderThemeMode.oled || _themeMode == ReaderThemeMode.dark;
-        final sheetBg = isDarkSheet ? const Color(0xFF14141A) : const Color(0xFFFFFFFF);
+        final sheetBg = isDarkSheet ? AppColors.darkBackground : Colors.white;
         final sheetFg = isDarkSheet ? Colors.white : Colors.black87;
 
         return DraggableScrollableSheet(
@@ -502,7 +504,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
             return Container(
               decoration: BoxDecoration(
                 color: sheetBg,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
               ),
               child: Column(
                 children: [
@@ -512,7 +514,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: isDarkSheet ? Colors.white24 : Colors.black26,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
                   Padding(
@@ -563,9 +565,9 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                                   decoration: BoxDecoration(
                                     color: isCurrent
-                                        ? Colors.blueAccent.withValues(alpha: 0.2)
+                                        ? AppColors.primary.withValues(alpha: 0.2)
                                         : (isDarkSheet ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                   ),
                                   child: Text(
                                     ch.chapterBadge,
@@ -573,7 +575,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                      color: isCurrent ? Colors.blueAccent : (isDarkSheet ? Colors.white70 : Colors.black87),
+                                      color: isCurrent ? AppColors.primary : (isDarkSheet ? Colors.white70 : Colors.black87),
                                     ),
                                   ),
                                 ),
@@ -582,9 +584,9 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    color: isCurrent ? Colors.blueAccent : sheetFg,
+                                    color: isCurrent ? AppColors.primary : sheetFg,
                                     fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
-                                    fontSize: 13.5,
+                                    fontSize: 14,
                                   ),
                                 ),
                                 subtitle: ch.date.isNotEmpty
@@ -597,7 +599,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                                       )
                                     : null,
                                 trailing: isCurrent
-                                    ? const Icon(Icons.check, color: Colors.blueAccent, size: 18)
+                                    ? const Icon(Icons.check, color: AppColors.primary, size: 18)
                                     : null,
                                 onTap: () {
                                   Navigator.pop(ctx);
@@ -679,7 +681,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                 color: _appBarBg,
                 border: Border(
                   bottom: BorderSide(
-                    color: Colors.grey.withValues(alpha: 0.15),
+                    color: AppColors.lightTextMuted.withValues(alpha: 0.15),
                     width: 0.5,
                   ),
                 ),
@@ -745,7 +747,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                 color: _appBarBg,
                 border: Border(
                   top: BorderSide(
-                    color: Colors.grey.withValues(alpha: 0.15),
+                    color: AppColors.lightTextMuted.withValues(alpha: 0.15),
                     width: 0.5,
                   ),
                 ),
@@ -763,8 +765,8 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(16),
+                        color: AppColors.lightTextMuted.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -817,7 +819,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(CupertinoIcons.exclamationmark_triangle, size: 48, color: Colors.orange.shade400),
+              Icon(CupertinoIcons.exclamationmark_triangle, size: 48, color: AppColors.primary),
               const SizedBox(height: 16),
               Text(
                 _error!,
@@ -830,9 +832,9 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                 icon: const Icon(CupertinoIcons.refresh, size: 16),
                 label: const Text('Coba Lagi'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
                 ),
               ),
             ],
@@ -904,7 +906,7 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _textColor,
                       side: BorderSide(color: _subtextColor.withValues(alpha: 0.3)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
                     ),
                   ),
                   ElevatedButton.icon(
@@ -912,9 +914,9 @@ class _NovelReaderScreenState extends State<NovelReaderScreen> {
                     icon: const Icon(CupertinoIcons.arrow_right, size: 16),
                     label: const Text('Chapter Selanjutnya'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blueAccent,
+                      backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
                     ),
                   ),
                 ],

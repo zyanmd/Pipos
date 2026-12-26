@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
@@ -145,12 +146,12 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark ? const Color(0xFF1C1628) : Colors.white,
+              color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                 width: 1.0,
@@ -217,9 +218,9 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1C1628).withValues(alpha: 0.92)
+                          ? AppColors.darkSurfaceRaised.withValues(alpha: 0.92)
                           : Colors.white.withValues(alpha: 0.94),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
@@ -275,7 +276,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                       color: isDark
                           ? AppColors.darkSurface.withValues(alpha: 0.75)
                           : AppColors.lightBackground.withValues(alpha: 0.90),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.08)
@@ -289,9 +290,9 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
+                              colors: [AppColors.primary, AppColors.primary],
                             ),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: const Icon(
                             CupertinoIcons.sparkles,
@@ -307,7 +308,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                               Text(
                                 _description,
                                 style: TextStyle(
-                                  fontSize: 12.5,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w500,
                                   height: 1.35,
                                   color: isDark
@@ -342,8 +343,8 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                   child: Container(
                     height: 50,
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                      borderRadius: BorderRadius.circular(999),
+                      color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
@@ -368,7 +369,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                         ),
                         prefixIcon: Icon(
                           CupertinoIcons.search,
-                          size: 17,
+                          size: 18,
                           color: isDark ? Colors.white54 : Colors.black45,
                         ),
                         suffixIcon: _searchCtrl.text.isNotEmpty
@@ -502,7 +503,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                             color: isDark
                                 ? AppColors.darkCard
                                 : Colors.white,
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             border: Border.all(
                               color: isDark
                                   ? AppColors.darkBorder
@@ -510,7 +511,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                             ),
                           ),
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             onTap: () {
                               HapticFeedback.lightImpact();
                               Navigator.push(
@@ -525,7 +526,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                               child: Row(
                                 children: [
                                   ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                     child: SizedBox(
                                       width: 65,
                                       height: 90,
@@ -545,7 +546,7 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
-                                            fontSize: 14.5,
+                                            fontSize: 15,
                                             fontWeight: FontWeight.w700,
                                             color: isDark
                                                 ? AppColors.darkTextPrimary
@@ -560,17 +561,17 @@ class _AnimeNewReleasesScreenState extends State<AnimeNewReleasesScreen> {
                                                 padding: const EdgeInsets.symmetric(
                                                     horizontal: 6, vertical: 2,),
                                                 decoration: BoxDecoration(
-                                                  color: const Color(0xFFFFB43A)
+                                                  color: AppColors.primary
                                                       .withValues(alpha: 0.15),
                                                   borderRadius:
-                                                      BorderRadius.circular(6),
+                                                      BorderRadius.circular(AppMetrics.smallRadius),
                                                 ),
                                                 child: Text(
                                                   AnimeModel.formatEpisode(a.episode),
                                                   style: const TextStyle(
                                                     fontSize: 11,
                                                     fontWeight: FontWeight.w700,
-                                                    color: Color(0xFFFFB43A),
+                                                    color: AppColors.primary,
                                                   ),
                                                 ),
                                               ),

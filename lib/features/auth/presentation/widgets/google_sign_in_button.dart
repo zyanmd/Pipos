@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../../core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_metrics.dart';
@@ -35,9 +36,9 @@ class GoogleSignInButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: isDark ? const Color(0xFF1C1628) : Colors.white,
-          foregroundColor: isDark ? Colors.white : const Color(0xFF1D1D1F),
-          disabledBackgroundColor: (isDark ? const Color(0xFF1C1628) : Colors.white).withValues(alpha: 0.6),
+          backgroundColor: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+          foregroundColor: isDark ? Colors.white : AppColors.lightTextPrimary,
+          disabledBackgroundColor: (isDark ? AppColors.darkSurfaceRaised : Colors.white).withValues(alpha: 0.6),
           side: BorderSide(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.14)
@@ -67,7 +68,7 @@ class GoogleSignInButton extends StatelessWidget {
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -0.2,
-                        color: isDark ? Colors.white : const Color(0xFF1D1D1F),
+                        color: isDark ? Colors.white : AppColors.lightTextPrimary,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),

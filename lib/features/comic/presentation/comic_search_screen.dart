@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,16 +35,16 @@ class _ComicSearchScreenState extends State<ComicSearchScreen> {
 
   static const String _historyKey = 'recent_comic_searches';
   static const List<Map<String, dynamic>> _popularGenres = [
-    {'name': 'Manhwa', 'icon': '', 'color': Color(0xFFFFB43A)},
-    {'name': 'Manga', 'icon': '', 'color': Color(0xFFEF4444)},
-    {'name': 'Manhua', 'icon': '', 'color': Color(0xFFF59E0B)},
+    {'name': 'Manhwa', 'icon': '', 'color': AppColors.primary},
+    {'name': 'Manga', 'icon': '', 'color': AppColors.error},
+    {'name': 'Manhua', 'icon': '', 'color': AppColors.primary},
     {'name': 'Action', 'icon': '', 'color': Color(0xFFDC2626)},
-    {'name': 'Romance', 'icon': '', 'color': Color(0xFFEC4899)},
-    {'name': 'Fantasy', 'icon': '', 'color': Color(0xFFFFB43A)},
-    {'name': 'Isekai', 'icon': '', 'color': Color(0xFFFFB43A)},
-    {'name': 'Comedy', 'icon': '', 'color': Color(0xFFFFB43A)},
-    {'name': 'Martial Arts', 'icon': '', 'color': Color(0xFFD97706)},
-    {'name': 'Horor', 'icon': '', 'color': Color(0xFFFFB43A)},
+    {'name': 'Romance', 'icon': '', 'color': AppColors.coral},
+    {'name': 'Fantasy', 'icon': '', 'color': AppColors.primary},
+    {'name': 'Isekai', 'icon': '', 'color': AppColors.primary},
+    {'name': 'Comedy', 'icon': '', 'color': AppColors.primary},
+    {'name': 'Martial Arts', 'icon': '', 'color': AppColors.primary},
+    {'name': 'Horor', 'icon': '', 'color': AppColors.primary},
   ];
 
   @override
@@ -221,13 +222,13 @@ cacheExtent: 400,
                     width: 30,
                     height: 30,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFB43A).withValues(alpha: 0.16),
+                      color: AppColors.primary.withValues(alpha: 0.16),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       CupertinoIcons.clock_fill,
-                      size: 15,
-                      color: Color(0xFFFFB43A),
+                      size: 16,
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -276,7 +277,7 @@ cacheExtent: 400,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 9, 10, 9),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF181822) : Colors.white,
+                    color: isDark ? AppColors.darkSurface : Colors.white,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
                       color: isDark
@@ -290,14 +291,14 @@ cacheExtent: 400,
                     children: [
                       Icon(
                         CupertinoIcons.search,
-                        size: 13,
+                        size: 14,
                         color: isDark ? Colors.white54 : Colors.black45,
                       ),
                       const SizedBox(width: 7),
                       Text(
                         item,
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: isDark ? Colors.white : Colors.black87,
                         ),
@@ -309,7 +310,7 @@ cacheExtent: 400,
                           padding: const EdgeInsets.all(3),
                           child: Icon(
                             CupertinoIcons.xmark,
-                            size: 13,
+                            size: 14,
                             color: isDark ? Colors.white38 : Colors.black45,
                           ),
                         ),
@@ -330,13 +331,13 @@ cacheExtent: 400,
               width: 30,
               height: 30,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFB43A).withValues(alpha: 0.16),
+                color: AppColors.primary.withValues(alpha: 0.16),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 CupertinoIcons.flame_fill,
-                size: 15,
-                color: Color(0xFFFFB43A),
+                size: 16,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(width: 10),
@@ -385,7 +386,7 @@ cacheExtent: 400,
                       name,
                       style: TextStyle(
                         color: isDark ? Colors.white : Colors.black87,
-                        fontSize: 13.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -402,7 +403,7 @@ cacheExtent: 400,
           padding: const EdgeInsets.all(18),
           radius: AppMetrics.cardRadius,
           borderColor: isDark
-              ? const Color(0xFFFFB43A).withValues(alpha: 0.22)
+              ? AppColors.primary.withValues(alpha: 0.22)
               : null,
           child: Row(
             children: [
@@ -411,12 +412,12 @@ cacheExtent: 400,
                 height: 46,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFFFB43A), Color(0xFF0284C7)],
+                    colors: [AppColors.primary, AppColors.primary],
                   ),
                   borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
+                      color: AppColors.primary.withValues(alpha: 0.3),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),
@@ -437,7 +438,7 @@ cacheExtent: 400,
                       'Koleksi Komik Lengkap',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 14.5,
+                        fontSize: 15,
                         color: isDark ? Colors.white : Colors.black87,
                       ),
                     ),
@@ -445,7 +446,7 @@ cacheExtent: 400,
                     Text(
                       'Temukan ribuan chapter manga hitam-putih, manhwa berwarna, dan manhua terupdate setiap hari.',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         height: 1.4,
                         color: isDark ? Colors.white60 : Colors.black54,
                       ),
@@ -472,10 +473,10 @@ cacheExtent: 400,
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFB43A).withValues(alpha: 0.14),
+                  color: AppColors.primary.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   border: Border.all(
-                    color: const Color(0xFFFFB43A).withValues(alpha: 0.30),
+                    color: AppColors.primary.withValues(alpha: 0.30),
                     width: AppMetrics.borderWidth,
                   ),
                 ),
@@ -485,15 +486,15 @@ cacheExtent: 400,
                     const Icon(
                       CupertinoIcons.sparkles,
                       size: 14,
-                      color: Color(0xFFFFB43A),
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       '${_results.length} Komik Ditemukan',
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFFFB43A),
+                        color: AppColors.primary,
                       ),
                     ),
                   ],
@@ -506,7 +507,7 @@ cacheExtent: 400,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: isDark ? Colors.white60 : Colors.black54,
                   ),
@@ -529,13 +530,13 @@ cacheExtent: 400,
                         width: 60,
                         height: 60,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
+                          color: AppColors.primary.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           CupertinoIcons.search,
                           size: 28,
-                          color: Color(0xFFFFB43A),
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(height: 16),

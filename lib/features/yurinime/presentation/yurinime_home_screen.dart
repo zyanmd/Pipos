@@ -191,7 +191,7 @@ class _YurinimeHomeScreenState extends State<YurinimeHomeScreen> {
         actionIcon: CupertinoIcons.play_fill,
         actionLabel: 'Tonton',
         secondaryActionLabel: 'Detail',
-        accentColor: const Color(0xFFFFB43A),
+        accentColor: AppColors.primary,
         onTap: () => _openDetail(card),
         onSecondaryTap: () => _openDetail(card),
       );
@@ -263,7 +263,7 @@ class _YurinimeHomeScreenState extends State<YurinimeHomeScreen> {
                 onPressed: () => _openBrowse(),
                 variant: BubbleButtonVariant.secondary,
                 height: 36,
-                fontSize: 12.5,
+                fontSize: 13,
                 trailingIcon: CupertinoIcons.chevron_right,
               ),
             ],
@@ -300,8 +300,8 @@ class _YurinimeHomeScreenState extends State<YurinimeHomeScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (!AdultContentService.instance.is18Unlocked) {
-      final bg = isDark ? const Color(0xFF1C1628) : AppColors.lightBackground;
-      final textPrimary = isDark ? Colors.white : const Color(0xFF221A33);
+      final bg = isDark ? AppColors.darkSurfaceRaised : AppColors.lightBackground;
+      final textPrimary = isDark ? Colors.white : AppColors.darkCard;
       return Scaffold(
         backgroundColor: bg,
         appBar: AppBar(
@@ -360,11 +360,11 @@ class _YurinimeHomeScreenState extends State<YurinimeHomeScreen> {
                       alignment: Alignment.centerLeft,
                       child: GlassContainer(
                         height: 44,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         blur: 18,
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         color: isDark
-                            ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                            ? AppColors.darkSurfaceRaised.withValues(alpha: 0.90)
                             : Colors.white.withValues(alpha: 0.92),
                         border: Border.all(
                           color: isDark
@@ -381,8 +381,8 @@ class _YurinimeHomeScreenState extends State<YurinimeHomeScreen> {
                                 vertical: 3,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFB43A),
-                                borderRadius: BorderRadius.circular(999),
+                                color: AppColors.primary,
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                               ),
                               child: const Text(
                                 '18+',
@@ -553,7 +553,7 @@ cacheExtent: 400,
                                 fontSize: 12,
                                 color: isDark
                                     ? Colors.white60
-                                    : const Color(0xFF8E8E93),
+                                    : AppColors.lightTextMuted,
                               ),
                             ),
                           ),

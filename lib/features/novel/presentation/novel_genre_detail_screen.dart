@@ -204,7 +204,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
               child: Text(
                 '${widget.genre.count}',
                 style: GoogleFonts.inter(
-                  fontSize: 10.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: isDark ? Colors.white70 : Colors.black87,
                 ),
@@ -274,7 +274,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                     color: isDark
                         ? AppColors.chatChromeDark
                         : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.08)
@@ -292,7 +292,7 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                   child: Row(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         child: SizedBox(
                           width: 60,
                           height: 84,
@@ -313,10 +313,10 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
-                                fontSize: 14.5,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.3,
-                                color: isDark ? Colors.white : const Color(0xFF1D1D1F),
+                                color: isDark ? Colors.white : AppColors.lightTextPrimary,
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -332,12 +332,12 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                                       color: isDark
                                           ? Colors.white.withValues(alpha: 0.1)
                                           : Colors.black.withValues(alpha: 0.06),
-                                      borderRadius: BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                     ),
                                     child: Text(
                                       item.type,
                                       style: GoogleFonts.inter(
-                                        fontSize: 10.5,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                         color: isDark ? Colors.white70 : Colors.black87,
                                       ),
@@ -357,14 +357,14 @@ class _NovelGenreDetailScreenState extends State<NovelGenreDetailScreen> {
                                 if (item.rating > 0) ...[
                                   const Icon(
                                     CupertinoIcons.star_fill,
-                                    size: 11,
-                                    color: Color(0xFFFFB800),
+                                    size: 12,
+                                    color: AppColors.primary,
                                   ),
                                   const SizedBox(width: 3),
                                   Text(
                                     item.rating.toStringAsFixed(1),
                                     style: GoogleFonts.inter(
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       color: isDark ? Colors.white70 : Colors.black87,
                                     ),
@@ -444,8 +444,8 @@ cacheExtent: 400,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : const Color(0xFFF1E9DB),
-                  borderRadius: BorderRadius.circular(20),
+                  color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
                     color: isDark ? Colors.white12 : Colors.black12,
                   ),

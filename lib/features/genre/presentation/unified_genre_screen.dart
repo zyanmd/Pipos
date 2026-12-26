@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
@@ -149,22 +150,22 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
 
   Color _getGenreColor(String name) {
     final n = name.toLowerCase();
-    if (n.contains('action') || n.contains('martial')) return const Color(0xFFFFB43A);
-    if (n.contains('adventure')) return const Color(0xFFFF9500);
-    if (n.contains('comedy')) return const Color(0xFFFFCC00);
-    if (n.contains('romance')) return const Color(0xFFFFB43A);
-    if (n.contains('fantasy') || n.contains('magic')) return const Color(0xFFFFB43A);
-    if (n.contains('reincarnation') || n.contains('isekai')) return const Color(0xFFFFB43A);
-    if (n.contains('manhwa')) return const Color(0xFFFFB43A);
-    if (n.contains('manhua')) return const Color(0xFFFF9500);
-    if (n.contains('shounen') || n.contains('super-power')) return const Color(0xFFFF3B30);
-    if (n.contains('horror') || n.contains('thriller')) return const Color(0xFFFF453A);
-    if (n.contains('sci-fi') || n.contains('mecha')) return const Color(0xFFFFB43A);
-    if (n.contains('school')) return const Color(0xFFFFB43A);
-    if (n.contains('sports') || n.contains('sport')) return const Color(0xFFFFB43A);
-    if (n.contains('music')) return const Color(0xFFBF5AF2);
-    if (n.contains('slice')) return const Color(0xFF5E5CE6);
-    return const Color(0xFF5E5CE6);
+    if (n.contains('action') || n.contains('martial')) return AppColors.primary;
+    if (n.contains('adventure')) return AppColors.primary;
+    if (n.contains('comedy')) return AppColors.primary;
+    if (n.contains('romance')) return AppColors.primary;
+    if (n.contains('fantasy') || n.contains('magic')) return AppColors.primary;
+    if (n.contains('reincarnation') || n.contains('isekai')) return AppColors.primary;
+    if (n.contains('manhwa')) return AppColors.primary;
+    if (n.contains('manhua')) return AppColors.primary;
+    if (n.contains('shounen') || n.contains('super-power')) return AppColors.error;
+    if (n.contains('horror') || n.contains('thriller')) return AppColors.error;
+    if (n.contains('sci-fi') || n.contains('mecha')) return AppColors.primary;
+    if (n.contains('school')) return AppColors.primary;
+    if (n.contains('sports') || n.contains('sport')) return AppColors.primary;
+    if (n.contains('music')) return AppColors.coral;
+    if (n.contains('slice')) return AppColors.primary;
+    return AppColors.primary;
   }
 
   String _getGenreSubtitle(GenreModel g, bool isComic) {
@@ -233,12 +234,12 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark ? const Color(0xFF1C1628) : Colors.white,
+              color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                 width: 1.0,
@@ -311,9 +312,9 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1C1628).withValues(alpha: 0.92)
+                          ? AppColors.darkSurfaceRaised.withValues(alpha: 0.92)
                           : Colors.white.withValues(alpha: 0.94),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
@@ -351,8 +352,8 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                   child: Container(
                     height: 52,
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                      borderRadius: BorderRadius.circular(999),
+                      color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
@@ -364,7 +365,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                     child: CupertinoSlidingSegmentedControl<GenreType>(
                       groupValue: _selectedType,
                       backgroundColor: Colors.transparent,
-                      thumbColor: isDark ? const Color(0xFF282832) : const Color(0xFFF7F3EC),
+                      thumbColor: isDark ? AppColors.primary : AppColors.lightBackground,
                       children: {
                         GenreType.anime: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -373,7 +374,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                             children: [
                               Icon(
                                 CupertinoIcons.play_circle_fill,
-                                size: 15,
+                                size: 16,
                                 color: _selectedType == GenreType.anime
                                     ? (isDark ? Colors.white : Colors.black)
                                     : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
@@ -399,7 +400,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                             children: [
                               Icon(
                                 CupertinoIcons.book_fill,
-                                size: 15,
+                                size: 16,
                                 color: _selectedType == GenreType.comic
                                     ? (isDark ? Colors.white : Colors.black)
                                     : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
@@ -437,8 +438,8 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                   child: Container(
                     height: 50,
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                      borderRadius: BorderRadius.circular(999),
+                      color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
@@ -483,7 +484,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                             },
                             child: Icon(
                               CupertinoIcons.clear_thick_circled,
-                              size: 17,
+                              size: 18,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                             ),
                           ),
@@ -580,12 +581,12 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                                   ),
                                 );
                               },
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                                 decoration: BoxDecoration(
-                                  color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                                  borderRadius: BorderRadius.circular(22),
+                                  color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   border: Border.all(
                                     color: isDark
                                         ? Colors.white.withValues(alpha: 0.12)
@@ -608,7 +609,7 @@ class _UnifiedGenreScreenState extends State<UnifiedGenreScreen> {
                                       height: 40,
                                       decoration: BoxDecoration(
                                         color: tintColor.withValues(alpha: isDark ? 0.16 : 0.10),
-                                        borderRadius: BorderRadius.circular(11),
+                                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                         border: Border.all(
                                           color: tintColor.withValues(alpha: isDark ? 0.30 : 0.20),
                                           width: 0.5,

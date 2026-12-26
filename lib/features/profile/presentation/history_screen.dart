@@ -375,7 +375,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         child: Text(
                           '${currentList.length}',
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w800,
                             color: isDark ? Colors.white : Colors.black,
                           ),
@@ -400,7 +400,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   child: Container(
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF181820)
+                          ? AppColors.primary
                           : Colors.white,
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
@@ -518,7 +518,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.06)
                             : Colors.black.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         border: Border.all(
                           color: isDark ? Colors.white12 : Colors.black12,
                         ),
@@ -527,8 +527,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         children: [
                           const Icon(
                             CupertinoIcons.search,
-                            size: 15,
-                            color: Colors.grey,
+                            size: 16,
+                            color: AppColors.lightTextMuted,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -556,8 +556,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               },
                               child: const Icon(
                                 CupertinoIcons.clear_circled_solid,
-                                size: 15,
-                                color: Colors.grey,
+                                size: 16,
+                                color: AppColors.lightTextMuted,
                               ),
                             ),
                         ],
@@ -732,7 +732,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 children: [
          // Poster Thumbnail
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     child: Stack(
                       children: [
                         SizedBox(
@@ -745,12 +745,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                   cacheWidth: 210,
                                   errorBuilder: (_, __, ___) => Container(
                                     color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
-                                    child: const Icon(CupertinoIcons.film, color: Colors.grey, size: 24),
+                                    child: const Icon(CupertinoIcons.film, color: AppColors.lightTextMuted, size: 24),
                                   ),
                                 )
                               : Container(
                                   color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
-                                  child: const Icon(CupertinoIcons.film, color: Colors.grey, size: 24),
+                                  child: const Icon(CupertinoIcons.film, color: AppColors.lightTextMuted, size: 24),
                                 ),
                         ),
                         Positioned(
@@ -793,12 +793,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(colors: AppColors.sakuraGradient),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(CupertinoIcons.play_circle_fill, size: 11, color: Colors.white),
+                              const Icon(CupertinoIcons.play_circle_fill, size: 12, color: Colors.white),
                               const SizedBox(width: 4),
                               Text(
                                 m.formattedEpisode,
@@ -872,7 +872,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           height: 30,
                           decoration: BoxDecoration(
                             color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(15),
+                            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           ),
                           child: Icon(
                             CupertinoIcons.trash,
@@ -942,7 +942,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 children: [
          // Poster Thumbnail
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     child: Stack(
                       children: [
                         SizedBox(
@@ -958,7 +958,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 )
                               : Container(
                                   color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
-                                  child: const Icon(CupertinoIcons.book, color: Colors.grey, size: 24),
+                                  child: const Icon(CupertinoIcons.book, color: AppColors.lightTextMuted, size: 24),
                                 ),
                         ),
                         Positioned(
@@ -1000,22 +1000,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFB43A).withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(8),
+                            color: AppColors.primary.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             border: Border.all(
-                              color: const Color(0xFFFFB43A).withValues(alpha: 0.40),
+                              color: AppColors.primary.withValues(alpha: 0.40),
                               width: 0.5,
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(CupertinoIcons.book_fill, size: 11, color: Color(0xFFFFB43A)),
+                              const Icon(CupertinoIcons.book_fill, size: 12, color: AppColors.primary),
                               const SizedBox(width: 4),
                               Text(
                                 m.formattedChapter,
                                 style: const TextStyle(
-                                  color: Color(0xFFFFB43A),
+                                  color: AppColors.primary,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -1067,12 +1067,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
+                          color: AppColors.primary.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           CupertinoIcons.book_solid,
-                          color: Color(0xFFFFB43A),
+                          color: AppColors.primary,
                           size: 14,
                         ),
                       ),
@@ -1084,7 +1084,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           height: 30,
                           decoration: BoxDecoration(
                             color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(15),
+                            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           ),
                           child: Icon(
                             CupertinoIcons.trash,
@@ -1168,7 +1168,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 children: [
          // Poster Thumbnail
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     child: Stack(
                       children: [
                         SizedBox(
@@ -1184,7 +1184,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 )
                               : Container(
                                   color: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
-                                  child: const Icon(CupertinoIcons.text_quote, color: Colors.grey, size: 24),
+                                  child: const Icon(CupertinoIcons.text_quote, color: AppColors.lightTextMuted, size: 24),
                                 ),
                         ),
                         Positioned(
@@ -1227,17 +1227,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: Colors.blueAccent.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
+                              color: AppColors.primary.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                               border: Border.all(
-                                color: Colors.blueAccent.withValues(alpha: 0.35),
+                                color: AppColors.primary.withValues(alpha: 0.35),
                                 width: 0.5,
                               ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(CupertinoIcons.text_quote, size: 11, color: Colors.blueAccent),
+                                const Icon(CupertinoIcons.text_quote, size: 12, color: AppColors.primary),
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
@@ -1245,7 +1245,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Colors.blueAccent,
+                                      color: AppColors.primary,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -1298,12 +1298,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: Colors.blueAccent.withValues(alpha: 0.12),
+                          color: AppColors.primary.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           CupertinoIcons.book_solid,
-                          color: Colors.blueAccent,
+                          color: AppColors.primary,
                           size: 14,
                         ),
                       ),
@@ -1315,7 +1315,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           height: 30,
                           decoration: BoxDecoration(
                             color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(15),
+                            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           ),
                           child: Icon(
                             CupertinoIcons.trash,

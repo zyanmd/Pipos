@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -101,7 +102,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppColors.coral,
             behavior: SnackBarBehavior.floating,
             content: Text('Gagal mengunggah ke server. Pastikan backend aktif dan coba lagi.'),
           ),
@@ -125,7 +126,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
     if (!auth.isAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          backgroundColor: Colors.orange,
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
           content: Text('Silakan login terlebih dahulu untuk menyimpan background.'),
         ),
@@ -144,16 +145,16 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
         SnackBar(
           backgroundColor: AppColors.iosGreen,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
           content: const Text('Background chat berhasil disimpan ke database server!'),
         ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.coral,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
           content: const Text('Gagal menyimpan ke server. Pastikan backend aktif dan coba lagi.'),
         ),
       );
@@ -213,7 +214,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                   _service.reset();
                   setState(() => _localPreviewFile = null);
                 },
-                child: const Text('Reset', style: TextStyle(color: Colors.grey)),
+                child: const Text('Reset', style: TextStyle(color: AppColors.lightTextMuted)),
               ),
               Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -248,8 +249,8 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1A1426) : AppColors.lightSurfaceAlt,
-                  borderRadius: BorderRadius.circular(18),
+                  color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
                     color: isDark ? AppColors.darkBorder : Colors.black12,
                   ),
@@ -269,10 +270,10 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                   ? Colors.transparent
                                   : (isDark ? Colors.white : Colors.black),
                               borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(16),
-                                topRight: Radius.circular(16),
-                                bottomLeft: Radius.circular(16),
-                                bottomRight: Radius.circular(4),
+                                topLeft: Radius.circular(AppMetrics.cardRadius),
+                                topRight: Radius.circular(AppMetrics.cardRadius),
+                                bottomLeft: Radius.circular(AppMetrics.cardRadius),
+                                bottomRight: Radius.circular(AppMetrics.pillRadius),
                               ),
                               border: Border.all(
                                 color: hasActiveBg
@@ -283,10 +284,10 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                             ),
                             child: ClipRRect(
                               borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(15.5),
-                                topRight: Radius.circular(15.5),
-                                bottomLeft: Radius.circular(15.5),
-                                bottomRight: Radius.circular(3.5),
+                                topLeft: Radius.circular(AppMetrics.cardRadius),
+                                topRight: Radius.circular(AppMetrics.cardRadius),
+                                bottomLeft: Radius.circular(AppMetrics.cardRadius),
+                                bottomRight: Radius.circular(AppMetrics.pillRadius),
                               ),
                               child: Stack(
                                 children: [
@@ -339,14 +340,14 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                             Text(
                                               '14:20',
                                               style: TextStyle(
-                                                fontSize: 9.5,
+                                                fontSize: 10,
                                                 color: effectiveTextColor.withValues(alpha: 0.65),
                                               ),
                                             ),
                                             const SizedBox(width: 3),
                                             Icon(
                                               CupertinoIcons.checkmark_alt,
-                                              size: 11,
+                                              size: 12,
                                               color: effectiveTextColor.withValues(alpha: 0.75),
                                             ),
                                           ],
@@ -391,7 +392,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkCard : AppColors.lightSurface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
                     color: _service.isCustom
                         ? (isDark ? Colors.white : Colors.black)
@@ -409,7 +410,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                           height: 38,
                           decoration: BoxDecoration(
                             color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Icon(CupertinoIcons.photo_on_rectangle, color: isDark ? Colors.white : Colors.black, size: 20),
                         ),
@@ -429,7 +430,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                               Text(
                                 'Format PNG, JPG, GIF, WebP (Maksimal 5MB)',
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   color: isDark ? Colors.white54 : Colors.black45,
                                 ),
                               ),
@@ -450,7 +451,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: isDark ? Colors.white : Colors.black,
                           side: BorderSide(color: isDark ? Colors.white24 : Colors.black26, width: 1.0),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
                         ),
                       ),
                     ),
@@ -474,7 +475,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
               Container(
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkCard : AppColors.lightSurface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
                     color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                     width: 0.5,
@@ -504,10 +505,10 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                   ),
-                                  borderRadius: BorderRadius.circular(9),
+                                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                   border: Border.all(color: preset.borderColor.withValues(alpha: 0.8)),
                                 ),
-                                child: Icon(preset.icon, size: 17, color: preset.accentColor),
+                                child: Icon(preset.icon, size: 18, color: preset.accentColor),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -530,12 +531,12 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                             decoration: BoxDecoration(
                                               color: preset.accentColor.withValues(alpha: 0.18),
-                                              borderRadius: BorderRadius.circular(5),
+                                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                             ),
                                             child: Text(
                                               'GIF',
                                               style: TextStyle(
-                                                fontSize: 9.5,
+                                                fontSize: 10,
                                                 fontWeight: FontWeight.w800,
                                                 color: preset.accentColor,
                                               ),
@@ -547,7 +548,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                                     Text(
                                       preset.description,
                                       style: TextStyle(
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         color: isDark ? Colors.white54 : Colors.black45,
                                       ),
                                     ),
@@ -591,7 +592,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkCard : AppColors.lightSurface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
                     color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                     width: 0.5,
@@ -611,12 +612,12 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                         HapticFeedback.selectionClick();
                         _service.setTextColor(hex);
                       },
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
                           color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           border: Border.all(
                             color: isSel ? (isDark ? Colors.white : Colors.black) : Colors.transparent,
                             width: 1.5,
@@ -668,7 +669,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkCard : AppColors.lightSurface,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
                     color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                     width: 0.5,
@@ -731,7 +732,7 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1A1426) : Colors.white,
+                color: isDark ? AppColors.darkSurface : Colors.white,
                 border: Border(
                   top: BorderSide(
                     color: isDark ? AppColors.darkBorder : Colors.black12,
@@ -748,11 +749,11 @@ class _ChatBackgroundScreenState extends State<ChatBackgroundScreen> {
                     foregroundColor: isDark ? Colors.black : Colors.white,
                     elevation: 4,
                     shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                   ),
                   icon: _saving
                       ? CupertinoActivityIndicator(color: isDark ? Colors.black : Colors.white)
-                      : Icon(CupertinoIcons.cloud_upload_fill, size: 19, color: isDark ? Colors.black : Colors.white),
+                      : Icon(CupertinoIcons.cloud_upload_fill, size: 20, color: isDark ? Colors.black : Colors.white),
                   label: Text(
                     _saving ? 'Menyimpan ke Database...' : 'Simpan Background ke Akun',
                     style: TextStyle(

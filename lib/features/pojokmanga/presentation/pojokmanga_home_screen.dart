@@ -1,5 +1,6 @@
 
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -111,7 +112,7 @@ class _PojokmangaHomeScreenState extends State<PojokmangaHomeScreen> {
           child: GlassContainer(
             width: 44,
             height: 44,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             blur: 10,
             border: Border.all(
               color: isDark
@@ -194,11 +195,11 @@ class _PojokmangaHomeScreenState extends State<PojokmangaHomeScreen> {
                         const SizedBox(width: 8),
                         GlassContainer(
                           height: 44,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           blur: 18,
                           padding: const EdgeInsets.symmetric(horizontal: 18),
                           color: isDark
-                              ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                              ? AppColors.darkSurfaceRaised.withValues(alpha: 0.90)
                               : Colors.white.withValues(alpha: 0.92),
                           border: Border.all(
                             color: isDark
@@ -227,8 +228,8 @@ class _PojokmangaHomeScreenState extends State<PojokmangaHomeScreen> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFB43A),
-                                  borderRadius: BorderRadius.circular(6),
+                                  color: AppColors.primary,
+                                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                 ),
                                 child: const Text(
                                   '18+',
@@ -344,7 +345,7 @@ cacheExtent: 400,
                                             : Colors.black
                                                 .withValues(alpha: 0.05),
                                         borderRadius:
-                                            BorderRadius.circular(999),
+                                            BorderRadius.circular(AppMetrics.pillRadius),
                                         border: Border.all(
                                           color: isDark
                                               ? Colors.white
@@ -360,7 +361,7 @@ cacheExtent: 400,
                                           Text(
                                             'Lihat Semua',
                                             style: TextStyle(
-                                              fontSize: 12.8,
+                                              fontSize: 13,
                                               fontWeight: FontWeight.w600,
                                               color: isDark
                                                   ? Colors.white
@@ -371,7 +372,7 @@ cacheExtent: 400,
                                           const SizedBox(width: 4),
                                           Icon(
                                             CupertinoIcons.chevron_right,
-                                            size: 13,
+                                            size: 14,
                                             color: isDark
                                                 ? Colors.white70
                                                 : Colors.black87,
@@ -399,7 +400,7 @@ cacheExtent: 400,
                                           _openBrowse(genre: g.slug),
                                       child: ClipRRect(
                                         borderRadius:
-                                            BorderRadius.circular(999),
+                                            BorderRadius.circular(AppMetrics.pillRadius),
                                         child: Container(
                                             padding:
                                                 const EdgeInsets.symmetric(
@@ -414,7 +415,7 @@ cacheExtent: 400,
                                                       alpha: 0.75,
                                                     ),
                                               borderRadius:
-                                                  BorderRadius.circular(999),
+                                                  BorderRadius.circular(AppMetrics.pillRadius),
                                               border: Border.all(
                                                 color: isDark
                                                     ? Colors.white.withValues(
@@ -443,7 +444,7 @@ cacheExtent: 400,
                                               child: Text(
                                                 g.name,
                                                 style: TextStyle(
-                                                  fontSize: 13.5,
+                                                  fontSize: 14,
                                                   fontWeight: FontWeight.w600,
                                                   letterSpacing: -0.2,
                                                   color: isDark

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -226,7 +227,7 @@ class _FeaturedCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.inter(
                           color: Colors.white.withValues(alpha: 0.78),
-                          fontSize: 12.8,
+                          fontSize: 13,
                           fontWeight: FontWeight.w400,
                           height: 1.35,
                           shadows: const [
@@ -255,7 +256,7 @@ class _FeaturedCard extends StatelessWidget {
                           child: GlassContainer(
                             height: 52,
                             padding: const EdgeInsets.symmetric(horizontal: 22),
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             color: Colors.white.withValues(alpha: 0.94),
                             border: Border.all(
                               color: Colors.white.withValues(alpha: 0.85),
@@ -300,7 +301,7 @@ class _FeaturedCard extends StatelessWidget {
                           child: GlassContainer(
                             height: 52,
                             padding: const EdgeInsets.symmetric(horizontal: 22),
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             color: Colors.black.withValues(alpha: 0.50),
                             border: Border.all(
                               color: Colors.white.withValues(alpha: 0.30),
@@ -339,7 +340,7 @@ class _FeaturedCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4.5),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.55),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.12),
                                 width: 0.6,
@@ -358,7 +359,7 @@ class _FeaturedCard extends StatelessWidget {
                                     width: isActive ? 14 : 4.5,
                                     height: 4.5,
                                     decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(2.5),
+                                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                       color: isActive
                                           ? Colors.white
                                           : Colors.white.withValues(alpha: 0.35),

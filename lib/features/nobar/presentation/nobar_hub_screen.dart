@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -227,7 +228,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
               Text(
                 'Publik',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: _activeTab == 0 ? FontWeight.w700 : FontWeight.w500,
                   color: _activeTab == 0
                       ? (isDark ? Colors.white : Colors.black)
@@ -253,7 +254,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
               Text(
                 'Kode',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: _activeTab == 1 ? FontWeight.w700 : FontWeight.w500,
                   color: _activeTab == 1
                       ? (isDark ? Colors.white : Colors.black)
@@ -279,7 +280,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
               Text(
                 'Chat',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: _activeTab == 2 ? FontWeight.w700 : FontWeight.w500,
                   color: _activeTab == 2
                       ? (isDark ? Colors.white : Colors.black)
@@ -328,9 +329,9 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                         alignment: Alignment.centerLeft,
                         decoration: BoxDecoration(
                           color: isDark
-                              ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                              ? AppColors.darkSurfaceRaised.withValues(alpha: 0.90)
                               : Colors.white.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.14)
@@ -370,9 +371,9 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                             decoration: BoxDecoration(
                               color: isDark
-                                  ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                                  ? AppColors.darkSurfaceRaised.withValues(alpha: 0.90)
                                   : Colors.white.withValues(alpha: 0.92),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                               border: Border.all(
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.14)
@@ -393,7 +394,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                                   'Layar Penuh',
                                   style: TextStyle(
                                     color: isDark ? Colors.white : Colors.black,
-                                    fontSize: 13.5,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -408,11 +409,11 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                           height: 44,
                           padding: const EdgeInsets.symmetric(horizontal: 18),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFB43A),
-                            borderRadius: BorderRadius.circular(999),
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
+                                color: AppColors.primary.withValues(alpha: 0.3),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -421,13 +422,13 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(CupertinoIcons.add, color: Colors.white, size: 19),
+                              Icon(CupertinoIcons.add, color: Colors.white, size: 20),
                               SizedBox(width: 7),
                               Text(
                                 'Buat Room',
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 14.5,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -490,7 +491,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCard : AppColors.lightCard,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                 border: Border.all(
                   color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.06),
                   width: 0.8,
@@ -502,13 +503,13 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: const Color(0xFFFFB43A).withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+                      color: AppColors.primary.withValues(alpha: 0.14),
                     ),
                     child: const Icon(
                       CupertinoIcons.play_rectangle_fill,
                       size: 32,
-                      color: Color(0xFFFFB43A),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -522,7 +523,7 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                     'Jadilah yang pertama membuat room nonton bareng anime favoritmu dan ajak teman-teman nonton bareng live!',
                     textAlign: TextAlign.left,
                     style: TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 14,
                       height: 1.45,
                       color: isDark ? Colors.white60 : Colors.black54,
                     ),
@@ -534,8 +535,8 @@ class _NobarHubScreenState extends State<NobarHubScreen> {
                       width: double.infinity,
                       height: 52,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFB43A),
-                        borderRadius: BorderRadius.circular(999),
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       ),
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -578,7 +579,7 @@ cacheExtent: 400,
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : AppColors.lightCard,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
         border: Border.all(
           color: isDark ? Colors.white.withValues(alpha: 0.09) : Colors.black.withValues(alpha: 0.06),
           width: 0.8,
@@ -594,7 +595,7 @@ cacheExtent: 400,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
           onTap: () => _joinPublicRoom(room),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -603,7 +604,7 @@ cacheExtent: 400,
               children: [
         // Anime Poster Thumbnail
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   child: Container(
                     width: 78,
                     height: 110,
@@ -613,9 +614,9 @@ cacheExtent: 400,
                             room.animePoster,
                             fit: BoxFit.cover,
                             cacheWidth: 240,
-                            errorBuilder: (_, __, ___) => const Icon(CupertinoIcons.film, color: Colors.grey),
+                            errorBuilder: (_, __, ___) => const Icon(CupertinoIcons.film, color: AppColors.lightTextMuted),
                           )
-                        : const Icon(CupertinoIcons.film, color: Colors.grey),
+                        : const Icon(CupertinoIcons.film, color: AppColors.lightTextMuted),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -629,20 +630,20 @@ cacheExtent: 400,
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFF3B30).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(999),
+                              color: AppColors.error.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(CupertinoIcons.circle_fill, size: 6, color: Color(0xFFFF3B30)),
+                                Icon(CupertinoIcons.circle_fill, size: 6, color: AppColors.error),
                                 SizedBox(width: 4),
                                 Text(
                                   'LIVE NOBAR',
                                   style: TextStyle(
-                                    fontSize: 9.5,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFFFF3B30),
+                                    color: AppColors.error,
                                   ),
                                 ),
                               ],
@@ -654,16 +655,16 @@ cacheExtent: 400,
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
                               color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(CupertinoIcons.person_2_fill, size: 12, color: Color(0xFFFFB43A)),
+                                const Icon(CupertinoIcons.person_2_fill, size: 12, color: AppColors.primary),
                                 const SizedBox(width: 5),
                                 Text(
                                   '${room.participantsCount} Nonton',
-                                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
@@ -675,7 +676,7 @@ cacheExtent: 400,
                         room.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold, letterSpacing: -0.3),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: -0.3),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -683,7 +684,7 @@ cacheExtent: 400,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           color: isDark ? Colors.white60 : Colors.black54,
                         ),
                       ),
@@ -712,8 +713,8 @@ cacheExtent: 400,
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFB43A),
-                              borderRadius: BorderRadius.circular(999),
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             ),
                             child: _joiningRoomCode == room.code
                                 ? const SizedBox(
@@ -754,10 +755,10 @@ cacheExtent: 400,
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                color: const Color(0xFFFF9500).withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+                color: AppColors.primary.withValues(alpha: 0.15),
               ),
-              child: const Icon(CupertinoIcons.lock_shield_fill, color: Color(0xFFFF9500), size: 28),
+              child: const Icon(CupertinoIcons.lock_shield_fill, color: AppColors.primary, size: 28),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -774,7 +775,7 @@ cacheExtent: 400,
                     'Minta kode room 6 karakter dari temanmu untuk bergabung ke nobar privat.',
                     textAlign: TextAlign.left,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       height: 1.35,
                       color: isDark ? Colors.white60 : Colors.black54,
                     ),
@@ -804,7 +805,7 @@ cacheExtent: 400,
           textCapitalization: TextCapitalization.characters,
           height: 48,
           style: const TextStyle(
-            fontSize: 16.5,
+            fontSize: 17,
             fontWeight: FontWeight.w800,
             letterSpacing: 2,
           ),
@@ -838,11 +839,11 @@ cacheExtent: 400,
             width: double.infinity,
             height: 52,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFB43A),
-              borderRadius: BorderRadius.circular(999),
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
+                  color: AppColors.primary.withValues(alpha: 0.3),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -1187,7 +1188,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
       height: MediaQuery.of(context).size.height * 0.85,
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : AppColors.lightCard,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       child: SafeArea(
         top: false,
@@ -1199,8 +1200,8 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(2),
+                color: AppColors.lightTextMuted.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
             ),
             Padding(
@@ -1208,12 +1209,12 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
               child: Row(
                 children: [
                   const Text(
-                    '🎬 Buat Room Nobar',
+                    'Buat Room Nobar',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(CupertinoIcons.xmark_circle_fill, size: 22, color: Colors.grey),
+                    icon: const Icon(CupertinoIcons.xmark_circle_fill, size: 22, color: AppColors.lightTextMuted),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -1269,9 +1270,9 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
                               width: 80,
                               margin: const EdgeInsets.only(right: 8),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                                 border: Border.all(
-                                  color: isSelected ? const Color(0xFFFFB43A) : Colors.transparent,
+                                  color: isSelected ? AppColors.primary : Colors.transparent,
                                   width: 2.5,
                                 ),
                               ),
@@ -1279,7 +1280,7 @@ class _CreateNobarRoomSheetState extends State<CreateNobarRoomSheet> {
                                 children: [
                                   Expanded(
                                     child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                       child: Image.network(
                                         a.thumb ?? '',
                                         fit: BoxFit.cover,
@@ -1320,7 +1321,7 @@ cacheExtent: 400,
                           SizedBox(width: 8),
                           Text(
                             'Memuat episode…',
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                            style: TextStyle(fontSize: 12, color: AppColors.lightTextMuted),
                           ),
                         ],
                       )
@@ -1330,17 +1331,17 @@ cacheExtent: 400,
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              color: Color(0xFFFFB43A).withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(999),
+                              color: AppColors.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(CupertinoIcons.play_fill, size: 11, color: Color(0xFFFFB43A)),
+                                Icon(CupertinoIcons.play_fill, size: 12, color: AppColors.primary),
                                 SizedBox(width: 5),
                                 Text(
                                   'Mulai dari Episode ${_firstEpisodeLabel()}',
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFFFB43A)),
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primary),
                                 ),
                               ],
                             ),
@@ -1350,7 +1351,7 @@ cacheExtent: 400,
                     else
                       const Text(
                         'Daftar episode gagal dimuat — coba pilih anime lain.',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                        style: TextStyle(fontSize: 12, color: AppColors.lightTextMuted),
                       ),
                     const SizedBox(height: 16),
                   ],
@@ -1365,14 +1366,14 @@ cacheExtent: 400,
                             Text('Room Privat', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                             Text(
                               'Hanya teman yang memiliki kode / sandi yang bisa bergabung',
-                              style: TextStyle(fontSize: 11, color: Colors.grey),
+                              style: TextStyle(fontSize: 11, color: AppColors.lightTextMuted),
                             ),
                           ],
                         ),
                       ),
                       CupertinoSwitch(
                         value: _isPrivate,
-                        activeTrackColor: const Color(0xFFFFB43A),
+                        activeTrackColor: AppColors.primary,
                         onChanged: (val) => setState(() => _isPrivate = val),
                       ),
                     ],
@@ -1383,7 +1384,7 @@ cacheExtent: 400,
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
                         color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       ),
                       child: TextField(
                         controller: _passcodeController,
@@ -1406,8 +1407,8 @@ cacheExtent: 400,
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFB43A),
-                        borderRadius: BorderRadius.circular(16),
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       ),
                       child: Center(
                         child: _isCreating
@@ -1428,7 +1429,7 @@ cacheExtent: 400,
                                 ],
                               )
                             : const Text(
-                                'Mulai Nonton Bareng 🎬',
+                                'Mulai Nonton Bareng',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 14,

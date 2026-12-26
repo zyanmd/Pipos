@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 import 'dart:ui' show PlatformDispatcher, PointerDeviceKind;
 import 'package:flutter/cupertino.dart';
+import 'core/constants/app_colors.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -64,7 +65,7 @@ void main() async {
  // Shield users from raw red screen errors in Flutter runtime
   ErrorWidget.builder = (FlutterErrorDetails details) {
     return const Scaffold(
-      backgroundColor: const Color(0xFF05100B),
+      backgroundColor: AppColors.darkBackground,
       body: Center(
         child: AppNotFoundWidget(
           title: 'Terjadi Kendala Tampilan',

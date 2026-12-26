@@ -495,7 +495,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 maxLength: 100,
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 ),
               ),
             ],
@@ -710,7 +710,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
           ),
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
             border: Border.all(
               color: isDark ? Colors.white12 : Colors.black12,
               width: 0.8,
@@ -725,7 +725,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 height: 4,
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white24 : Colors.black26,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
               ),
               Padding(
@@ -845,7 +845,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: isDark ? Colors.white12 : Colors.black.withValues(alpha: 0.08),
-                                    borderRadius: BorderRadius.circular(6),
+                                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                   ),
                                   child: Text(
                                     'Anda',
@@ -862,7 +862,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                 const Icon(
                                   CupertinoIcons.checkmark_seal_fill,
                                   size: 14,
-                                  color: Color(0xFFFFB43A),
+                                  color: AppColors.primary,
                                 ),
                               ],
                             ],
@@ -916,7 +916,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 2),
         backgroundColor: isDark ? Colors.white : AppColors.darkSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
       ),
     );
   }
@@ -926,7 +926,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
     final user = _user;
     final fontModel = _effectiveFontModel;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDark ? const Color(0xFF000000) : AppColors.lightBackground;
+    final bgColor = isDark ? Colors.black : AppColors.lightBackground;
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -1078,8 +1078,8 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xCC1C1628),
-          borderRadius: BorderRadius.circular(999),
+          color: AppColors.darkSurfaceRaised80,
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.22),
             width: 1.0,
@@ -1095,7 +1095,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: const [
-            Icon(CupertinoIcons.eye_fill, size: 11, color: Colors.white),
+            Icon(CupertinoIcons.eye_fill, size: 12, color: Colors.white),
             SizedBox(width: 4),
             Text(
               'Sampul',
@@ -1198,7 +1198,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   colors: [
                     Colors.transparent,
                     isDark ? Colors.black.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.5),
-                    isDark ? const Color(0xFF000000) : AppColors.lightBackground,
+                    isDark ? Colors.black : AppColors.lightBackground,
                   ],
                   stops: const [0.0, 0.6, 1.0],
                 ),
@@ -1282,7 +1282,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                   (user?.avatarDecorationCode != null && user!.avatarDecorationCode!.isNotEmpty)
                               ? 0.0
                               : 2.5,
-                          borderColor: isDark ? const Color(0xFF2E2447) : Colors.white,
+                          borderColor: isDark ? AppColors.darkSurfaceAlt : Colors.white,
                         ),
                       ),
                       const SizedBox(width: 14),
@@ -1313,7 +1313,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                   const Icon(
                                     CupertinoIcons.checkmark_seal_fill,
                                     size: 16,
-                                    color: Color(0xFFFFB43A),
+                                    color: AppColors.primary,
                                   ),
                                 ],
                                 if (user?.isAdmin == true) ...[
@@ -1374,7 +1374,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(CupertinoIcons.at, size: 11, color: isDark ? Colors.white60 : Colors.black45),
+                                        Icon(CupertinoIcons.at, size: 12, color: isDark ? Colors.white60 : Colors.black45),
                                         const SizedBox(width: 3),
                                         Text(
                                           user?.username ?? widget.username,
@@ -1496,8 +1496,8 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                         bio,
                         style: _heroTextStyle(
                           fontModel,
-                          fontSize: 12.5,
-                          color: isDark ? Colors.white70 : const Color(0xFF3C3C43),
+                          fontSize: 13,
+                          color: isDark ? Colors.white70 : AppColors.darkDivider,
                           height: 1.35,
                           letterSpacing: -0.1,
                         ),
@@ -1525,7 +1525,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   Expanded(
                     child: _buildBentoStatCard(
                       icon: CupertinoIcons.play_circle_fill,
-                      accentColor: const Color(0xFFFFB43A),
+                      accentColor: AppColors.primary,
                       value: '$_watchCount',
                       label: 'Anime Ditonton',
                       subtitle: 'Riwayat tontonan',
@@ -1543,7 +1543,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   Expanded(
                     child: _buildBentoStatCard(
                       icon: CupertinoIcons.book_fill,
-                      accentColor: const Color(0xFFFFB43A),
+                      accentColor: AppColors.primary,
                       value: '$_comicReadCount',
                       label: 'Komik Dibaca',
                       subtitle: 'Riwayat bacaan',
@@ -1568,7 +1568,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   Expanded(
                     child: _buildBentoCompactStatCard(
                       icon: CupertinoIcons.heart_fill,
-                      accentColor: const Color(0xFFFF9500),
+                      accentColor: AppColors.primary,
                       value: '$likedCount',
                       label: 'Disukai',
                       isDark: isDark,
@@ -1585,7 +1585,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   Expanded(
                     child: _buildBentoCompactStatCard(
                       icon: CupertinoIcons.person_2_fill,
-                      accentColor: const Color(0xFFFFB43A),
+                      accentColor: AppColors.primary,
                       value: '$_friendCount',
                       label: 'Teman',
                       isDark: isDark,
@@ -1597,7 +1597,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   Expanded(
                     child: _buildBentoCompactStatCard(
                       icon: CupertinoIcons.bolt_fill,
-                      accentColor: const Color(0xFFFFB43A),
+                      accentColor: AppColors.primary,
                       value: _watchDuration.isNotEmpty ? _formatCompactDuration(_watchDuration) : (user?.role?.toUpperCase() ?? 'AKTIF'),
                       label: _watchDuration.isNotEmpty ? 'Durasi' : 'Status',
                       isDark: isDark,
@@ -1706,13 +1706,13 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(CupertinoIcons.checkmark_seal_fill, size: 15, color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030)),
+                      Icon(CupertinoIcons.checkmark_seal_fill, size: 16, color: isDark ? AppColors.primary : AppColors.primary),
                       const SizedBox(width: 5),
                       Text(
                         'Berteman',
                         style: _heroTextStyle(
                           fontModel,
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: isDark ? Colors.white : Colors.black,
                           letterSpacing: -0.2,
@@ -1818,7 +1818,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                         'Terima',
                         style: _heroTextStyle(
                           fontModel,
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: isDark ? Colors.black : Colors.white,
                           letterSpacing: -0.2,
@@ -1874,7 +1874,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                         'Tambah Teman',
                         style: _heroTextStyle(
                           fontModel,
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: isDark ? Colors.black : Colors.white,
                           letterSpacing: -0.2,
@@ -1991,7 +1991,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                     borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
                   child: Center(
-                    child: Icon(icon, size: 19, color: accentColor),
+                    child: Icon(icon, size: 20, color: accentColor),
                   ),
                 ),
                 Icon(
@@ -2019,9 +2019,9 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white.withValues(alpha: 0.85) : const Color(0xFF3C3C43),
+                color: isDark ? Colors.white.withValues(alpha: 0.85) : AppColors.darkDivider,
                 letterSpacing: -0.2,
               ),
             ),
@@ -2030,9 +2030,9 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white38 : const Color(0xFF8E8E93),
+                color: isDark ? Colors.white38 : AppColors.lightTextMuted,
                 letterSpacing: -0.1,
               ),
             ),
@@ -2076,7 +2076,7 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
                 borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               ),
               child: Center(
-                child: Icon(icon, size: 17, color: accentColor),
+                child: Icon(icon, size: 18, color: accentColor),
               ),
             ),
             const SizedBox(height: 8),
@@ -2097,9 +2097,9 @@ class _OtherUserProfileScreenState extends State<OtherUserProfileScreen>
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white60 : const Color(0xFF8E8E93),
+                color: isDark ? Colors.white60 : AppColors.lightTextMuted,
                 letterSpacing: -0.1,
               ),
             ),
@@ -2294,7 +2294,7 @@ cacheExtent: 400,
       child: Container(
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           border: Border.all(color: borderColor, width: 0.8),
           boxShadow: [
             BoxShadow(
@@ -2305,7 +2305,7 @@ cacheExtent: 400,
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -2317,7 +2317,7 @@ cacheExtent: 400,
                 )
               else
                 Container(
-                  color: isDark ? const Color(0xFF1B202E) : AppColors.lightSurfaceAlt,
+                  color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
                   child: Icon(CupertinoIcons.film, color: isDark ? Colors.white30 : Colors.black26, size: 36),
                 ),
 
@@ -2347,7 +2347,7 @@ cacheExtent: 400,
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.75),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     border: Border.all(color: Colors.white24, width: 0.5),
                   ),
                   child: Row(
@@ -2359,7 +2359,7 @@ cacheExtent: 400,
                         'ANIME',
                         style: _heroTextStyle(
                           fontModel,
-                          fontSize: 9.5,
+                          fontSize: 10,
                           fontWeight: FontWeight.w900,
                           color: Colors.white,
                           letterSpacing: 0.4,
@@ -2388,7 +2388,7 @@ cacheExtent: 400,
                     ),
                     child: const Icon(
                       CupertinoIcons.heart_fill,
-                      size: 13,
+                      size: 14,
                       color: Colors.white,
                     ),
                   ),
@@ -2406,7 +2406,7 @@ cacheExtent: 400,
                   overflow: TextOverflow.ellipsis,
                   style: _heroTextStyle(
                     fontModel,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                     height: 1.25,
@@ -2437,7 +2437,7 @@ cacheExtent: 400,
       child: Container(
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           border: Border.all(color: borderColor, width: 0.8),
           boxShadow: [
             BoxShadow(
@@ -2448,7 +2448,7 @@ cacheExtent: 400,
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -2460,7 +2460,7 @@ cacheExtent: 400,
                 )
               else
                 Container(
-                  color: isDark ? const Color(0xFF1B202E) : AppColors.lightSurfaceAlt,
+                  color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
                   child: Icon(CupertinoIcons.book, color: isDark ? Colors.white30 : Colors.black26, size: 36),
                 ),
 
@@ -2490,7 +2490,7 @@ cacheExtent: 400,
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.75),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     border: Border.all(color: Colors.white24, width: 0.5),
                   ),
                   child: Row(
@@ -2502,7 +2502,7 @@ cacheExtent: 400,
                         'KOMIK',
                         style: _heroTextStyle(
                           fontModel,
-                          fontSize: 9.5,
+                          fontSize: 10,
                           fontWeight: FontWeight.w900,
                           color: Colors.white,
                           letterSpacing: 0.4,
@@ -2531,7 +2531,7 @@ cacheExtent: 400,
                     ),
                     child: const Icon(
                       CupertinoIcons.heart_fill,
-                      size: 13,
+                      size: 14,
                       color: Colors.white,
                     ),
                   ),
@@ -2547,7 +2547,7 @@ cacheExtent: 400,
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.75),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       border: Border.all(color: Colors.white24, width: 0.5),
                     ),
                     child: Text(
@@ -2573,7 +2573,7 @@ cacheExtent: 400,
                   overflow: TextOverflow.ellipsis,
                   style: _heroTextStyle(
                     fontModel,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                     height: 1.25,
@@ -2618,10 +2618,10 @@ cacheExtent: 400,
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkSurface : Colors.white,
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(16),
-              topRight: Radius.circular(16),
-              bottomLeft: Radius.circular(6),
-              bottomRight: Radius.circular(16),
+              topLeft: Radius.circular(AppMetrics.cardRadius),
+              topRight: Radius.circular(AppMetrics.cardRadius),
+              bottomLeft: Radius.circular(AppMetrics.smallRadius),
+              bottomRight: Radius.circular(AppMetrics.cardRadius),
             ),
           ),
           child: Column(
@@ -2668,21 +2668,21 @@ cacheExtent: 400,
                   margin: const EdgeInsets.only(bottom: 6),
                   decoration: BoxDecoration(
                     color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     border: Border.all(color: isDark ? Colors.white24 : Colors.black26, width: 0.5),
                   ),
                   child: Text('SPOILER', style: TextStyle(fontSize: 10, color: textSecondary, fontWeight: FontWeight.bold)),
                 ),
               Text(
                 c.content,
-                style: _heroTextStyle(fontModel, fontSize: 14.5, color: isDark ? Colors.white : Colors.black87, height: 1.32),
+                style: _heroTextStyle(fontModel, fontSize: 15, color: isDark ? Colors.white : Colors.black87, height: 1.32),
               ),
 
        // Attached Media
               if (c.mediaUrl != null && c.mediaUrl!.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   child: CalmGif(
                     source: c.mediaUrl!,
                     height: 140,
@@ -2696,11 +2696,11 @@ cacheExtent: 400,
        // Footer Likes & Replies
               Row(
                 children: [
-                  Icon(CupertinoIcons.heart_fill, size: 13, color: textSecondary),
+                  Icon(CupertinoIcons.heart_fill, size: 14, color: textSecondary),
                   const SizedBox(width: 4),
                   Text('${c.likesCount}', style: _heroTextStyle(fontModel, fontSize: 11, color: textSecondary)),
                   const SizedBox(width: 14),
-                  Icon(CupertinoIcons.reply, size: 13, color: textSecondary),
+                  Icon(CupertinoIcons.reply, size: 14, color: textSecondary),
                   const SizedBox(width: 4),
                   Text('${c.repliesCount}', style: _heroTextStyle(fontModel, fontSize: 11, color: textSecondary)),
                 ],
@@ -2742,10 +2742,10 @@ cacheExtent: 400,
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkSurface : Colors.white,
             borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(16),
-              topRight: Radius.circular(16),
-              bottomLeft: Radius.circular(6),
-              bottomRight: Radius.circular(16),
+              topLeft: Radius.circular(AppMetrics.cardRadius),
+              topRight: Radius.circular(AppMetrics.cardRadius),
+              bottomLeft: Radius.circular(AppMetrics.smallRadius),
+              bottomRight: Radius.circular(AppMetrics.cardRadius),
             ),
           ),
           child: Column(
@@ -2756,7 +2756,7 @@ cacheExtent: 400,
                 children: [
                   Row(
                     children: [
-                      Icon(CupertinoIcons.chat_bubble_text_fill, size: 13, color: textSecondary),
+                      Icon(CupertinoIcons.chat_bubble_text_fill, size: 14, color: textSecondary),
                       const SizedBox(width: 6),
                       Text(
                         'Pesan Komunitas',
@@ -2775,12 +2775,12 @@ cacheExtent: 400,
               if (m.message.isNotEmpty)
                 Text(
                   m.message,
-                  style: _heroTextStyle(fontModel, fontSize: 14.5, color: isDark ? Colors.white : Colors.black87, height: 1.32),
+                  style: _heroTextStyle(fontModel, fontSize: 15, color: isDark ? Colors.white : Colors.black87, height: 1.32),
                 ),
               if (m.mediaUrl != null && m.mediaUrl!.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   child: CalmGif(
                     source: m.mediaUrl!,
                     height: 140,
@@ -2834,14 +2834,14 @@ cacheExtent: 400,
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         color: isFestive
-            ? (isDark ? const Color(0xFF381524) : const Color(0xFFFFEBF0))
+            ? (isDark ? AppColors.primary : AppColors.lightSurfaceAlt)
             : (isDark
                 ? Colors.white.withValues(alpha: 0.06)
                 : Colors.black.withValues(alpha: 0.04)),
         borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         border: Border.all(
           color: isFestive
-              ? const Color(0xFFFFB43A).withValues(alpha: 0.55)
+              ? AppColors.primary.withValues(alpha: 0.55)
               : (isDark
                   ? Colors.white.withValues(alpha: 0.12)
                   : Colors.black.withValues(alpha: 0.08)),
@@ -2855,7 +2855,7 @@ cacheExtent: 400,
             icon,
             size: 12,
             color: isFestive
-                ? const Color(0xFFFFB43A)
+                ? AppColors.primary
                 : (isDark ? Colors.white70 : Colors.black54),
           ),
           const SizedBox(width: 5),
@@ -2866,7 +2866,7 @@ cacheExtent: 400,
               fontSize: 12,
               fontWeight: isFestive ? FontWeight.w700 : FontWeight.w500,
               color: isFestive
-                  ? (isDark ? const Color(0xFFFF6482) : const Color(0xFFD81B60))
+                  ? (isDark ? AppColors.coral : AppColors.coral)
                   : (isDark ? Colors.white70 : Colors.black87),
               letterSpacing: -0.2,
             ),

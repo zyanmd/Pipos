@@ -470,7 +470,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
           content: const Text('Profil berhasil diperbarui'),
         ),
       );
@@ -480,7 +480,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
           content: Text(_repo.errorMessage(e)),
         ),
       );
@@ -644,7 +644,7 @@ cacheWidth: 1080,
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.65),
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   border: Border.all(
                                     color: Colors.white.withValues(alpha: 0.2),
                                     width: 0.5,
@@ -655,7 +655,7 @@ cacheWidth: 1080,
                                   children: [
                                     Icon(
                                       CupertinoIcons.camera_fill,
-                                      size: 13,
+                                      size: 14,
                                       color: Colors.white,
                                     ),
                                     SizedBox(width: 4.5),
@@ -745,7 +745,7 @@ cacheWidth: 1080,
                                 child: Icon(
                                   CupertinoIcons.camera_fill,
                                   color: isDark ? Colors.black : Colors.white,
-                                  size: 13,
+                                  size: 14,
                                 ),
                               ),
                             ),
@@ -775,7 +775,7 @@ cacheWidth: 1080,
                 ),
                 prefixIcon: Icon(
                   CupertinoIcons.person,
-                  size: 19,
+                  size: 20,
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
                 filled: true,
@@ -784,7 +784,7 @@ cacheWidth: 1080,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
+                    color: isDark ? AppColors.darkBorder : AppColors.hairlineLightStrong,
                     width: 0.8,
                   ),
                 ),
@@ -818,7 +818,7 @@ cacheWidth: 1080,
                   padding: const EdgeInsets.only(bottom: 40),
                   child: Icon(
                     CupertinoIcons.pencil,
-                    size: 19,
+                    size: 20,
                     color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                   ),
                 ),
@@ -828,7 +828,7 @@ cacheWidth: 1080,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
+                    color: isDark ? AppColors.darkBorder : AppColors.hairlineLightStrong,
                     width: 0.8,
                   ),
                 ),
@@ -860,7 +860,7 @@ cacheWidth: 1080,
                 ),
                 prefixIcon: Icon(
                   CupertinoIcons.mail,
-                  size: 19,
+                  size: 20,
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
                 filled: true,
@@ -869,7 +869,7 @@ cacheWidth: 1080,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
+                    color: isDark ? AppColors.darkBorder : AppColors.hairlineLightStrong,
                     width: 0.8,
                   ),
                 ),
@@ -900,7 +900,7 @@ cacheWidth: 1080,
                 ),
                 prefixIcon: Icon(
                   CupertinoIcons.location,
-                  size: 19,
+                  size: 20,
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
                 filled: true,
@@ -909,7 +909,7 @@ cacheWidth: 1080,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
+                    color: isDark ? AppColors.darkBorder : AppColors.hairlineLightStrong,
                     width: 0.8,
                   ),
                 ),
@@ -941,7 +941,7 @@ cacheWidth: 1080,
                 ),
                 prefixIcon: Icon(
                   CupertinoIcons.globe,
-                  size: 19,
+                  size: 20,
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
                 filled: true,
@@ -950,7 +950,7 @@ cacheWidth: 1080,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
+                    color: isDark ? AppColors.darkBorder : AppColors.hairlineLightStrong,
                     width: 0.8,
                   ),
                 ),
@@ -1010,7 +1010,7 @@ cacheWidth: 1080,
                   color: isDark ? AppColors.darkCard : AppColors.lightBackground,
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(
-                    color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
+                    color: isDark ? AppColors.darkBorder : AppColors.hairlineLightStrong,
                     width: 0.8,
                   ),
                 ),
@@ -1018,7 +1018,7 @@ cacheWidth: 1080,
                   children: [
                     Icon(
                       CupertinoIcons.calendar,
-                      size: 19,
+                      size: 20,
                       color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                     ),
                     const SizedBox(width: 12),
@@ -1084,7 +1084,7 @@ cacheWidth: 1080,
                 ),
                 prefixIcon: Icon(
                   CupertinoIcons.at,
-                  size: 19,
+                  size: 20,
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
                 filled: true,
@@ -1093,7 +1093,7 @@ cacheWidth: 1080,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   borderSide: BorderSide(
-                    color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
+                    color: isDark ? AppColors.darkBorder : AppColors.hairlineLightStrong,
                     width: 0.8,
                   ),
                 ),
@@ -1138,7 +1138,7 @@ cacheWidth: 1080,
                 title: const Text('Font Profil Card', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                 subtitle: Text(
                   widget.user.profileFontData != null ? widget.user.profileFontData!.name : 'System Default',
-                  style: const TextStyle(fontSize: 12.5),
+                  style: const TextStyle(fontSize: 13),
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () {
@@ -1284,7 +1284,7 @@ cacheWidth: 1080,
         color: isDark ? AppColors.darkCard : AppColors.lightBackground,
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder : const Color(0x1F000000),
+          color: isDark ? AppColors.darkBorder : AppColors.hairlineLightStrong,
           width: 0.8,
         ),
       ),
@@ -1302,7 +1302,7 @@ cacheWidth: 1080,
               Text(
                 'Privasi Tanggal Lahir',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                 ),
@@ -1323,7 +1323,7 @@ cacheWidth: 1080,
                         _birthdayVisibility = opt['key'] as String;
                       });
                     },
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
                       padding: const EdgeInsets.symmetric(vertical: 9),
@@ -1331,7 +1331,7 @@ cacheWidth: 1080,
                         color: isSelected
                             ? (isDark ? Colors.white : Colors.black)
                             : (isDark ? AppColors.darkSurfaceAlt : Colors.white),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         boxShadow: isSelected
                             ? [
                                 BoxShadow(
@@ -1378,7 +1378,7 @@ cacheWidth: 1080,
             children: [
               Icon(
                 CupertinoIcons.info_circle,
-                size: 13,
+                size: 14,
                 color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
               ),
               const SizedBox(width: 6),
@@ -1386,7 +1386,7 @@ cacheWidth: 1080,
                 child: Text(
                   currentOption['desc'] as String,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     height: 1.35,
                     color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                   ),

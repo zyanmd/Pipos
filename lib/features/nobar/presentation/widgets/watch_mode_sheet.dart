@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -40,7 +41,7 @@ Future<void> showWatchModeSheet({
       return Container(
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.cardRadius)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.25),
@@ -62,7 +63,7 @@ Future<void> showWatchModeSheet({
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white24 : Colors.black26,
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
               ),
 
@@ -71,7 +72,7 @@ Future<void> showWatchModeSheet({
                 children: [
                   if (animeThumb.isNotEmpty)
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       child: Image.network(
                         animeThumb,
                         width: 44,
@@ -105,7 +106,7 @@ Future<void> showWatchModeSheet({
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w500,
                             color: subtextColor,
                           ),
@@ -125,7 +126,7 @@ Future<void> showWatchModeSheet({
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
                     color: surfaceBg,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
                       color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
                     ),
@@ -136,12 +137,12 @@ Future<void> showWatchModeSheet({
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
+                          color: AppColors.primary.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           CupertinoIcons.play_circle_fill,
-                          color: Color(0xFFFFB43A),
+                          color: AppColors.primary,
                           size: 26,
                         ),
                       ),
@@ -162,7 +163,7 @@ Future<void> showWatchModeSheet({
                             Text(
                               'Putar di pemutar anime pribadi dengan kontrol penuh',
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 color: subtextColor,
                               ),
                             ),
@@ -188,9 +189,9 @@ Future<void> showWatchModeSheet({
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
                     color: surfaceBg,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
-                      color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                      color: AppColors.primary.withValues(alpha: 0.35),
                       width: 1.2,
                     ),
                   ),
@@ -201,7 +202,7 @@ Future<void> showWatchModeSheet({
                         height: 44,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFFFB43A), Color(0xFFFF8E3C)],
+                            colors: [AppColors.primary, AppColors.primary],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -232,14 +233,14 @@ Future<void> showWatchModeSheet({
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFFB43A).withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(6),
+                                    color: AppColors.primary.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                   ),
                                   child: const Text(
                                     'LIVE',
                                     style: TextStyle(
-                                      color: Color(0xFFFFB43A),
-                                      fontSize: 9.5,
+                                      color: AppColors.primary,
+                                      fontSize: 10,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
@@ -250,7 +251,7 @@ Future<void> showWatchModeSheet({
                             Text(
                               'Buat room nobar & nonton bareng realtime via chat & emoji',
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 color: subtextColor,
                               ),
                             ),
@@ -278,7 +279,7 @@ Future<void> showWatchModeSheet({
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
                   child: Text(
                     'Batal',

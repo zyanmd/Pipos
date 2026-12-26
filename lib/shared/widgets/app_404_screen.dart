@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
+import '../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -52,7 +53,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF090A0F) : const Color(0xFFF7F8FA),
+      backgroundColor: isDark ? AppColors.primary : AppColors.lightBackground,
       body: Stack(
         children: [
      // Background ambient gradient orbs
@@ -72,8 +73,8 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          (isDark ? const Color(0xFF6C5CE7) : const Color(0xFFFFB43A)).withValues(alpha: 0.28),
-                          (isDark ? const Color(0xFFFFB43A) : const Color(0xFFFF5252)).withValues(alpha: 0.15),
+                          (isDark ? AppColors.primary : AppColors.primary).withValues(alpha: 0.28),
+                          (isDark ? AppColors.primary : AppColors.coral).withValues(alpha: 0.15),
                           Colors.transparent,
                         ],
                         stops: const [0.0, 0.55, 1.0],
@@ -137,8 +138,8 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: isDark
-                                    ? const Color(0xFF6C5CE7).withValues(alpha: 0.25)
-                                    : const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                                    ? AppColors.primary.withValues(alpha: 0.25)
+                                    : AppColors.primary.withValues(alpha: 0.35),
                                 width: 1.5,
                               ),
                             ),
@@ -157,7 +158,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                                     gradient: SweepGradient(
                                       colors: [
                                         Colors.transparent,
-                                        const Color(0xFF6C5CE7).withValues(alpha: 0.2),
+                                        AppColors.primary.withValues(alpha: 0.2),
                                         Colors.transparent,
                                       ],
                                       stops: const [0.0, 0.5, 1.0],
@@ -173,10 +174,10 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                             height: 80,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isDark ? const Color(0xFF14151F) : Colors.white,
+                              color: isDark ? AppColors.primary : Colors.white,
                               boxShadow: [
                                 BoxShadow(
-                                  color: (isDark ? const Color(0xFF6C5CE7) : const Color(0xFFFFB43A)).withValues(alpha: 0.35),
+                                  color: (isDark ? AppColors.primary : AppColors.primary).withValues(alpha: 0.35),
                                   blurRadius: 8,
                                   spreadRadius: 2,
                                 ),
@@ -189,7 +190,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                             child: const Icon(
                               CupertinoIcons.compass,
                               size: 40,
-                              color: Color(0xFFFFB43A),
+                              color: AppColors.primary,
                             ),
                           ),
                         ],
@@ -202,9 +203,9 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                     ShaderMask(
                       shaderCallback: (bounds) => const LinearGradient(
                         colors: [
-                          Color(0xFFFFB43A),
-                          Color(0xFFFFB43A),
-                          Color(0xFFFF8A00),
+                          AppColors.primary,
+                          AppColors.primary,
+                          AppColors.primary,
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -231,7 +232,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.5,
-                        color: isDark ? Colors.white : const Color(0xFF111111),
+                        color: isDark ? Colors.white : AppColors.darkBackground,
                       ),
                     ),
 
@@ -247,7 +248,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
                           height: 1.5,
-                          color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF636366),
+                          color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary,
                         ),
                       ),
                     ),
@@ -275,7 +276,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                                   icon: const Icon(CupertinoIcons.house_fill, size: 18),
                                   label: Text(
                                     'Kembali ke Beranda',
-                                    style: GoogleFonts.outfit(
+                                    style: GoogleFonts.inter(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: -0.3,
@@ -287,7 +288,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                                     elevation: 4,
                                     shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(28),
+                                      borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                                     ),
                                   ),
                                 ),
@@ -310,7 +311,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                                   icon: const Icon(CupertinoIcons.search, size: 18),
                                   label: Text(
                                     'Cari Anime / Konten',
-                                    style: GoogleFonts.outfit(
+                                    style: GoogleFonts.inter(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
                                       letterSpacing: -0.2,
@@ -324,7 +325,7 @@ class _App404ScreenState extends State<App404Screen> with SingleTickerProviderSt
                                       width: 1.4,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(28),
+                                      borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                                     ),
                                   ),
                                 ),
@@ -372,16 +373,16 @@ class AppNotFoundWidget extends StatelessWidget {
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark ? const Color(0xFF1A1C24) : const Color(0xFFEDEBF5),
+                color: isDark ? AppColors.primary : AppColors.lightSurfaceAlt,
                 border: Border.all(
-                  color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
+                  color: AppColors.primary.withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
               child: const Icon(
                 CupertinoIcons.compass,
                 size: 40,
-                color: Color(0xFFFFB43A),
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 16),
@@ -392,7 +393,7 @@ class AppNotFoundWidget extends StatelessWidget {
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
-                color: isDark ? Colors.white : const Color(0xFF111111),
+                color: isDark ? Colors.white : AppColors.darkBackground,
               ),
             ),
             const SizedBox(height: 6),
@@ -401,7 +402,7 @@ class AppNotFoundWidget extends StatelessWidget {
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 13,
-                color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF636366),
+                color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary,
                 height: 1.4,
               ),
             ),
@@ -416,12 +417,12 @@ class AppNotFoundWidget extends StatelessWidget {
                   shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
                   padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                   ),
                 ),
                 child: Text(
                   actionLabel!,
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.inter(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,

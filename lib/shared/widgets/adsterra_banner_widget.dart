@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -30,7 +31,7 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? AppColors.chatChromeDark : Colors.white;
-    final borderColor = isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000);
+    final borderColor = isDark ? AppColors.hairlineDark : AppColors.hairlineLight;
     final badgeBg = isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.06);
     final textColor = isDark ? Colors.white : AppColors.darkSurface;
     final subtextColor = isDark ? Colors.white60 : Colors.black54;
@@ -39,7 +40,7 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
       margin: widget.margin,
       decoration: BoxDecoration(
         color: cardBg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(color: borderColor, width: 0.8),
         boxShadow: [
           BoxShadow(
@@ -51,9 +52,9 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           onTap: () {
             HapticFeedback.lightImpact();
             AdsterraService.openSmartlink();
@@ -68,7 +69,7 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
                   height: 42,
                   decoration: BoxDecoration(
                     color: badgeBg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                     border: Border.all(color: borderColor, width: 0.5),
                   ),
                   child: Center(
@@ -92,12 +93,12 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             ),
                             child: Text(
                               'SPONSOR',
                               style: GoogleFonts.inter(
-                                fontSize: 9.5,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.6,
                                 color: textColor,
@@ -140,7 +141,7 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white : Colors.black,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -156,7 +157,7 @@ class _AdsterraBannerWidgetState extends State<AdsterraBannerWidget> {
                       const SizedBox(width: 3),
                       Icon(
                         CupertinoIcons.arrow_up_right,
-                        size: 11,
+                        size: 12,
                         color: isDark ? Colors.black : Colors.white,
                       ),
                     ],

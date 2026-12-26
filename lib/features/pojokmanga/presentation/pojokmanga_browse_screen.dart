@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -258,7 +259,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
@@ -279,8 +280,8 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                borderRadius: BorderRadius.circular(999),
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
@@ -328,7 +329,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
@@ -372,8 +373,8 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? const Color(0xFF1C1628) : Colors.white),
-                borderRadius: BorderRadius.circular(999),
+                    : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isSelected
                       ? (isDark ? Colors.white : Colors.black)
@@ -386,7 +387,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
               child: Text(
                 opt['label']!,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   color: isSelected
                       ? (isDark ? Colors.black : Colors.white)
@@ -486,11 +487,11 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
       scaleDown: 0.94,
       onTap: onTap,
       child: GlassContainer(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.5),
         color: isActive
             ? (isDark ? Colors.white : Colors.black)
-            : (isDark ? const Color(0x331C1C1E) : const Color(0xB8FFFFFF)),
+            : (isDark ? AppColors.glassShadow : const Color(0xB8FFFFFF)),
         border: Border.all(
           color: isActive
               ? (isDark ? Colors.white : Colors.black)
@@ -503,7 +504,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
           children: [
             Icon(
               icon,
-              size: 13,
+              size: 14,
               color: isActive
                   ? (isDark ? Colors.black : Colors.white)
                   : (isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight),
@@ -512,7 +513,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
             Text(
               label,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 color: isActive
                     ? (isDark ? Colors.black : Colors.white)
@@ -526,7 +527,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                 onTap: onClear,
                 child: Icon(
                   CupertinoIcons.clear_circled_solid,
-                  size: 13,
+                  size: 14,
                   color: isActive ? (isDark ? Colors.black54 : Colors.white70) : (isDark ? Colors.white54 : Colors.black54),
                 ),
               ),
@@ -552,12 +553,12 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
                 : Colors.black.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           ),
           child: Text(
             '$count komik',
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight,
             ),
@@ -594,7 +595,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(CupertinoIcons.exclamationmark_triangle_fill, size: 48, color: Colors.amber),
+              const Icon(CupertinoIcons.exclamationmark_triangle_fill, size: 48, color: AppColors.primary),
               const SizedBox(height: 12),
               Text(
                 _error!,
@@ -614,7 +615,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                   foregroundColor: isDark ? Colors.black : Colors.white,
                   elevation: 4,
                   shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
               ),
@@ -714,7 +715,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                 child: Text(
                   'Semua komik telah ditampilkan',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13,
                     color: isDark ? AppColors.iosTextTertiaryDark : AppColors.iosTextTertiaryLight,
                     letterSpacing: -0.2,
                   ),
@@ -744,7 +745,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           border: Border.all(
             color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
             width: 0.5,
@@ -754,7 +755,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
           children: [
       // Cover thumbnail
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
               child: SizedBox(
                 width: 54,
                 height: 76,
@@ -806,8 +807,8 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                                   item.status.toLowerCase().contains('tamat') ||
                                   item.status.toLowerCase().contains('completed') ||
                                   item.status.toLowerCase().contains('finished')
-                              ? Colors.teal
-                              : Colors.orange,
+                              ? AppColors.primary
+                              : AppColors.primary,
                         ),
                     ],
                   ),
@@ -831,7 +832,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: isDark ? 0.18 : 0.1),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
         border: Border.all(
           color: color.withValues(alpha: 0.3),
           width: 0.5,
@@ -851,7 +852,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
   Color _getTypeColor(String type, bool isDark) {
     switch (type.toLowerCase()) {
       case 'manga':
-        return Colors.redAccent;
+        return AppColors.coral;
       case 'manhwa':
         return Colors.deepPurpleAccent;
       case 'doujinshi':
@@ -905,7 +906,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
         return Container(
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkSurface : Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.cardRadius)),
           ),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           child: Column(
@@ -918,8 +919,8 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                   width: 40,
                   height: 4.5,
                   decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(3),
+                    color: AppColors.lightTextMuted.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                 ),
               ),
@@ -971,7 +972,7 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkSurface : Colors.white,
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(20),
+                  top: Radius.circular(AppMetrics.cardRadius),
                 ),
               ),
               child: Column(
@@ -982,8 +983,8 @@ class _PojokmangaBrowseScreenState extends State<PojokmangaBrowseScreen> {
                       width: 40,
                       height: 4.5,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(3),
+                        color: AppColors.lightTextMuted.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       ),
                     ),
                   ),

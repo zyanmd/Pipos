@@ -159,9 +159,9 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF15151D) : Colors.white;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF221A33);
-    final textMuted = isDark ? Colors.white54 : const Color(0xFF8E8E93);
+    final cardBg = isDark ? AppColors.darkBackground : Colors.white;
+    final textPrimary = isDark ? Colors.white : AppColors.darkCard;
+    final textMuted = isDark ? Colors.white54 : AppColors.lightTextMuted;
 
     if (!AdultContentService.instance.is18Unlocked) {
       return AmbientBackground(
@@ -182,11 +182,11 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                       height: 68,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFFFFB43A).withValues(alpha: 0.14),
+                        color: AppColors.primary.withValues(alpha: 0.14),
                       ),
                       child: const Icon(
                         CupertinoIcons.lock_shield_fill,
-                        color: Color(0xFFFFB43A),
+                        color: AppColors.primary,
                         size: 32,
                       ),
                     ),
@@ -205,7 +205,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: textMuted,
-                        fontSize: 13.5,
+                        fontSize: 14,
                         height: 1.4,
                       ),
                     ),
@@ -268,14 +268,14 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? const Color(0xFFFFB43A)
-                                : (isDark ? const Color(0xFF1A1A22) : Colors.white),
+                                ? AppColors.primary
+                                : (isDark ? AppColors.darkSurface : Colors.white),
                             borderRadius: BorderRadius.circular(
                               AppMetrics.pillRadius,
                             ),
                             border: Border.all(
                               color: isSelected
-                                  ? const Color(0xFFFFB43A)
+                                  ? AppColors.primary
                                   : (isDark
                                       ? Colors.white.withValues(alpha: 0.12)
                                       : Colors.black.withValues(alpha: 0.08)),
@@ -334,7 +334,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
             children: [
               const Icon(
                 CupertinoIcons.exclamationmark_triangle_fill,
-                color: Color(0xFFFF453A),
+                color: AppColors.error,
                 size: 40,
               ),
               const SizedBox(height: 12),
@@ -376,13 +376,13 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                 width: 30,
                 height: 30,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFB43A).withValues(alpha: 0.16),
+                  color: AppColors.primary.withValues(alpha: 0.16),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   CupertinoIcons.flame_fill,
-                  size: 15,
-                  color: Color(0xFFFFB43A),
+                  size: 16,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: 10),
@@ -412,10 +412,10 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.14 : 0.09),
+                    color: AppColors.primary.withValues(alpha: isDark ? 0.14 : 0.09),
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
-                      color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.30 : 0.22),
+                      color: AppColors.primary.withValues(alpha: isDark ? 0.30 : 0.22),
                       width: AppMetrics.borderWidth,
                     ),
                   ),
@@ -428,7 +428,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                         s['title']!,
                         style: TextStyle(
                           color: isDark ? Colors.white : Colors.black87,
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -444,7 +444,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
             padding: const EdgeInsets.all(18),
             radius: AppMetrics.cardRadius,
             borderColor: isDark
-                ? const Color(0xFFFFB43A).withValues(alpha: 0.22)
+                ? AppColors.primary.withValues(alpha: 0.22)
                 : null,
             child: Row(
               children: [
@@ -453,7 +453,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                   height: 46,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFFFB43A), Color(0xFFE11D48)],
+                      colors: [AppColors.primary, AppColors.primary],
                     ),
                     borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
@@ -472,7 +472,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                         'Pencarian Video JAV',
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
-                          fontSize: 14.5,
+                          fontSize: 15,
                           color: isDark ? Colors.white : Colors.black87,
                         ),
                       ),
@@ -480,7 +480,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                       Text(
                         'Ketik kode video, nama aktris, atau judul untuk mencari katalog lengkap.',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           height: 1.4,
                           color: isDark ? Colors.white60 : Colors.black54,
                         ),
@@ -506,13 +506,13 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
                 width: 58,
                 height: 58,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
+                  color: AppColors.primary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   CupertinoIcons.film,
                   size: 28,
-                  color: Color(0xFFFFB43A),
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 14),
@@ -528,7 +528,7 @@ class _JavSearchScreenState extends State<JavSearchScreen> {
               Text(
                 'Coba gunakan kata kunci kode film atau nama aktris lainnya.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: textMuted, fontSize: 12.5),
+                style: TextStyle(color: textMuted, fontSize: 13),
               ),
             ],
           ),
@@ -604,7 +604,7 @@ cacheExtent: 400,
                     fit: BoxFit.cover,
                     placeholder: (_, __) => Container(
                       color: isDark
-                          ? const Color(0xFF1E1E28)
+                          ? AppColors.darkSurfaceRaised
                           : AppColors.lightSurfaceAlt,
                     ),
                     errorWidget: (_, __, ___) => const Center(
@@ -621,7 +621,7 @@ cacheExtent: 400,
                           vertical: 3,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFB43A),
+                          color: AppColors.primary,
                           borderRadius: BorderRadius.circular(
                             AppMetrics.pillRadius,
                           ),
@@ -630,7 +630,7 @@ cacheExtent: 400,
                           item.quality,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 9.5,
+                            fontSize: 10,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -675,7 +675,7 @@ cacheExtent: 400,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: textPrimary,
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       height: 1.28,
                     ),
@@ -687,7 +687,7 @@ cacheExtent: 400,
                       if (item.views.isNotEmpty)
                         Text(
                           item.views,
-                          style: TextStyle(color: textMuted, fontSize: 10.5),
+                          style: TextStyle(color: textMuted, fontSize: 11),
                         ),
                       if (item.timeAgo.isNotEmpty)
                         Text(

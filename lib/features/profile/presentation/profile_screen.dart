@@ -111,15 +111,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          backgroundColor: isDark ? const Color(0xFF2E2447) : Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.cardRadius)),
+          backgroundColor: isDark ? AppColors.darkSurfaceAlt : Colors.white,
           elevation: 8,
           duration: const Duration(seconds: 3),
           content: Row(
             children: [
               Icon(
                 newStatus ? CupertinoIcons.lock_open_fill : CupertinoIcons.lock_fill,
-                color: newStatus ? const Color(0xFFFFB43A) : Colors.grey,
+                color: newStatus ? AppColors.primary : AppColors.lightTextMuted,
                 size: 22,
               ),
               const SizedBox(width: 12),
@@ -161,14 +161,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
             backgroundColor: Theme.of(context).brightness == Brightness.dark
                 ? AppColors.darkSurfaceAlt
-                : const Color(0xFF333333),
+                : AppColors.darkCard,
             duration: const Duration(milliseconds: 1000),
             content: Text(
               'Tekan $remaining kali lagi untuk membuka Mode 18+...',
-              style: const TextStyle(fontSize: 12.5, color: Colors.white),
+              style: const TextStyle(fontSize: 13, color: Colors.white),
             ),
           ),
         );
@@ -576,7 +576,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             shape: BoxShape.circle,
             color: onCover
                 ? Colors.black.withValues(alpha: 0.55)
-                : (isDark ? const Color(0xFF1C1628) : Colors.white),
+                : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
             border: Border.all(
               color: onCover
                   ? Colors.white.withValues(alpha: 0.35)
@@ -613,8 +613,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: const Color(0xCC1C1628),
-          borderRadius: BorderRadius.circular(999),
+          color: AppColors.darkSurfaceRaised80,
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.22),
             width: 1.0,
@@ -630,7 +630,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: const [
-            Icon(CupertinoIcons.eye_fill, size: 11, color: Colors.white),
+            Icon(CupertinoIcons.eye_fill, size: 12, color: Colors.white),
             SizedBox(width: 4),
             Text(
               'Sampul',
@@ -677,7 +677,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         speed: 1.0,
                         minFrameDurationMs: 20,
                         placeholder: Container(
-                          color: isDark ? const Color(0xFF141418) : AppColors.lightSurfaceAlt,
+                          color: isDark ? AppColors.darkBackground : AppColors.lightSurfaceAlt,
                         ),
                         errorWidget: Image.network(
                           coverImage,
@@ -686,7 +686,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           height: double.infinity,
                           cacheWidth: 800,
                           errorBuilder: (_, __, ___) => Container(
-                            color: isDark ? const Color(0xFF141418) : AppColors.lightSurfaceAlt,
+                            color: isDark ? AppColors.darkBackground : AppColors.lightSurfaceAlt,
                           ),
                         ),
                       )
@@ -697,7 +697,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         height: double.infinity,
                         cacheWidth: 800,
                         errorBuilder: (_, __, ___) => Container(
-                          color: isDark ? const Color(0xFF141418) : AppColors.lightSurfaceAlt,
+                          color: isDark ? AppColors.darkBackground : AppColors.lightSurfaceAlt,
                         ),
                       ),
               ),
@@ -718,7 +718,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       colors: [
                         Colors.transparent,
                         isDark ? Colors.black.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.5),
-                        isDark ? const Color(0xFF000000) : AppColors.lightBackground,
+                        isDark ? Colors.black : AppColors.lightBackground,
                       ],
                       stops: const [0.0, 0.6, 1.0],
                     ),
@@ -754,8 +754,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       alignment: Alignment.centerLeft,
                       decoration: BoxDecoration(
-                        color: const Color(0xCC1C1628),
-                        borderRadius: BorderRadius.circular(999),
+                        color: AppColors.darkSurfaceRaised80,
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.22),
                           width: 1.0,
@@ -1016,7 +1016,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     count > 99 ? '99+' : '$count',
                                     style: TextStyle(
                                       color: isDark ? Colors.black : Colors.white,
-                                      fontSize: 10.5,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
@@ -1124,13 +1124,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             _buildGlassTile(
                               icon: CupertinoIcons.shield_fill,
-                              iconColor: const Color(0xFFFFB43A),
+                              iconColor: AppColors.primary,
                               title: 'Mode 18+',
                               subtitle: 'Sentuh saklar untuk mengunci kembali',
                               isDark: isDark,
                               trailing: CupertinoSwitch(
                                 value: true,
-                                activeTrackColor: const Color(0xFFFFB43A),
+                                activeTrackColor: AppColors.primary,
                                 onChanged: (val) {
                                   HapticFeedback.selectionClick();
                                   AdultContentService.instance.set18Unlocked(
@@ -1143,7 +1143,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             _buildGlassTile(
                               icon: CupertinoIcons.film_fill,
-                              iconColor: const Color(0xFFFFB43A),
+                              iconColor: AppColors.primary,
                               title: 'Javtiful (JAV)',
                               subtitle: 'Streaming Film & Video JAV HD',
                               isDark: isDark,
@@ -1172,7 +1172,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             _buildGlassTile(
                               icon: CupertinoIcons.heart_fill,
-                              iconColor: const Color(0xFFFFB43A),
+                              iconColor: AppColors.primary,
                               title: 'Hentai',
                               subtitle: 'Streaming hentai sub Indo & unduhan',
                               isDark: isDark,
@@ -1187,7 +1187,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             _buildGlassTile(
                               icon: CupertinoIcons.book_fill,
-                              iconColor: const Color(0xFFFFB43A),
+                              iconColor: AppColors.primary,
                               title: 'Komik',
                               subtitle: 'Baca komik & doujinshi Bahasa Indonesia',
                               isDark: isDark,
@@ -1251,9 +1251,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           if (user != null)
                             _buildGlassTile(
                               icon: CupertinoIcons.square_arrow_right,
-                              iconColor: const Color(0xFFFF3B30),
+                              iconColor: AppColors.error,
                               title: 'Keluar dari Akun',
-                              titleColor: const Color(0xFFFF3B30),
+                              titleColor: AppColors.error,
                               isDark: isDark,
                               showChevron: false,
                               onTap: _loading ? null : _handleLogout,
@@ -1409,7 +1409,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: GlassContainer(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
         blur: 10,
         border: Border.all(
@@ -1465,7 +1465,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         'Masuk dengan Google untuk sinkronisasi bookmark & riwayat.',
                         textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 12.8,
+                          fontSize: 13,
                           color: isDark ? Colors.white60 : Colors.black54,
                           height: 1.35,
                         ),
@@ -1500,7 +1500,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(
                     'Masuk dengan Google',
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 15,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.2,
                       color: isDark ? Colors.black : Colors.white,
@@ -1587,23 +1587,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFFFFB43A),
-            Color(0xFFFFB43A),
-            Color(0xFFFF9500),
-            Color(0xFFFFCC00),
+            AppColors.primary,
+            AppColors.primary,
+            AppColors.primary,
+            AppColors.primary,
           ],
           stops: [0.0, 0.35, 0.75, 1.0],
         ),
         borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFFB43A).withValues(alpha: 0.40),
+            color: AppColors.primary.withValues(alpha: 0.40),
             blurRadius: 8,
             spreadRadius: 1,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: const Color(0xFFFF9500).withValues(alpha: 0.25),
+            color: AppColors.primary.withValues(alpha: 0.25),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1644,7 +1644,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 : 'Hari ini adalah hari spesialmu! Semoga harimu menyenangkan dan penuh kebahagiaan! 🎁🥳',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: Colors.white,
               height: 1.35,
@@ -1709,7 +1709,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               offsetY: user.avatarDecorationOffsetY ?? 0,
                               fallbackName: displayName,
                               borderWidth: (user.fullAvatarDecorationUrl != null || (user.avatarDecorationCode != null && user.avatarDecorationCode!.isNotEmpty)) ? 0.0 : 2.5,
-                              borderColor: isDark ? const Color(0xFF2E2447) : Colors.white,
+                              borderColor: isDark ? AppColors.darkSurfaceAlt : Colors.white,
                               onTap: () {
                                 HapticFeedback.selectionClick();
                                 AdMobService.instance.showRewardedAd(
@@ -1740,7 +1740,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: isDark ? Colors.white : Colors.black,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: isDark ? const Color(0xFF18181C) : Colors.white,
+                                      color: isDark ? AppColors.darkSurface : Colors.white,
                                       width: 2,
                                     ),
                                     boxShadow: [
@@ -1753,7 +1753,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   child: Icon(
                                     CupertinoIcons.camera_fill,
                                     color: isDark ? Colors.black : Colors.white,
-                                    size: 11,
+                                    size: 12,
                                   ),
                                 ),
                               ),
@@ -1793,7 +1793,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     const Icon(
                                       CupertinoIcons.checkmark_seal_fill,
                                       size: 16,
-                                      color: Color(0xFFFFB43A),
+                                      color: AppColors.primary,
                                     ),
                                   ],
                                   if (user.isAdmin) ...[
@@ -1855,7 +1855,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(CupertinoIcons.at, size: 11, color: isDark ? Colors.white60 : Colors.black45),
+                                        Icon(CupertinoIcons.at, size: 12, color: isDark ? Colors.white60 : Colors.black45),
                                         const SizedBox(width: 3),
                                         Text(user.username, style: _heroTextStyle(fontModel, fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? Colors.white70 : Colors.black87)),
                                         const SizedBox(width: 4),
@@ -1923,8 +1923,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         user.bio!,
                         style: _heroTextStyle(
                           fontModel,
-                          fontSize: 12.5,
-                          color: isDark ? Colors.white70 : const Color(0xFF3C3C43),
+                          fontSize: 13,
+                          color: isDark ? Colors.white70 : AppColors.darkDivider,
                           height: 1.35,
                           letterSpacing: -0.1,
                         ),
@@ -1951,7 +1951,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               height: 48,
                               decoration: BoxDecoration(
                                 color: isDark ? Colors.white : Colors.black,
-                                borderRadius: BorderRadius.circular(999),
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: isDark ? 0.30 : 0.12),
@@ -1988,7 +1988,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.10)
                                     : Colors.black.withValues(alpha: 0.06),
-                                borderRadius: BorderRadius.circular(999),
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 border: Border.all(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.14)
@@ -2026,7 +2026,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.10)
                                     : Colors.black.withValues(alpha: 0.06),
-                                borderRadius: BorderRadius.circular(999),
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 border: Border.all(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.14)
@@ -2063,7 +2063,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: _buildBentoStatCard(
                       icon: CupertinoIcons.play_circle_fill,
-                      accentColor: const Color(0xFFFFB43A),
+                      accentColor: AppColors.primary,
                       value: '$_watchCount',
                       label: 'Anime Ditonton',
                       subtitle: 'Riwayat tontonan',
@@ -2079,7 +2079,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: _buildBentoStatCard(
                       icon: CupertinoIcons.book_fill,
-                      accentColor: const Color(0xFFFFB43A),
+                      accentColor: AppColors.primary,
                       value: '$_comicReadCount',
                       label: 'Komik Dibaca',
                       subtitle: 'Chapter terakhir',
@@ -2102,7 +2102,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: _buildBentoCompactStatCard(
                       icon: CupertinoIcons.bookmark_fill,
-                      accentColor: const Color(0xFFFF9500),
+                      accentColor: AppColors.primary,
                       value: '$_bookmarkCount',
                       label: 'Bookmark',
                       isDark: isDark,
@@ -2117,7 +2117,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: _buildBentoCompactStatCard(
                       icon: CupertinoIcons.person_2_fill,
-                      accentColor: const Color(0xFFFFB43A),
+                      accentColor: AppColors.primary,
                       value: '$_friendCount',
                       label: 'Teman',
                       isDark: isDark,
@@ -2132,7 +2132,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Expanded(
                     child: _buildBentoCompactStatCard(
                       icon: CupertinoIcons.bolt_fill,
-                      accentColor: const Color(0xFFFFB43A),
+                      accentColor: AppColors.primary,
                       value: _watchDuration.isNotEmpty ? _formatCompactDuration(_watchDuration) : (user.role?.toUpperCase() ?? 'AKTIF'),
                       label: _watchDuration.isNotEmpty ? 'Durasi' : 'Status',
                       isDark: isDark,
@@ -2197,7 +2197,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
                   child: Center(
-                    child: Icon(icon, size: 19, color: accentColor),
+                    child: Icon(icon, size: 20, color: accentColor),
                   ),
                 ),
                 Icon(
@@ -2225,9 +2225,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.white.withValues(alpha: 0.85) : const Color(0xFF3C3C43),
+                color: isDark ? Colors.white.withValues(alpha: 0.85) : AppColors.darkDivider,
                 letterSpacing: -0.2,
               ),
             ),
@@ -2236,9 +2236,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: isDark ? Colors.white38 : const Color(0xFF8E8E93),
+                color: isDark ? Colors.white38 : AppColors.lightTextMuted,
                 letterSpacing: -0.1,
               ),
             ),
@@ -2282,7 +2282,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               ),
               child: Center(
-                child: Icon(icon, size: 17, color: accentColor),
+                child: Icon(icon, size: 18, color: accentColor),
               ),
             ),
             const SizedBox(height: 8),
@@ -2303,9 +2303,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white60 : const Color(0xFF8E8E93),
+                color: isDark ? Colors.white60 : AppColors.lightTextMuted,
                 letterSpacing: -0.1,
               ),
             ),
@@ -2336,14 +2336,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         color: isFestive
-            ? (isDark ? const Color(0xFF381524) : const Color(0xFFFFEBF0))
+            ? (isDark ? AppColors.primary : AppColors.lightSurfaceAlt)
             : (isDark
                 ? Colors.white.withValues(alpha: 0.06)
                 : Colors.black.withValues(alpha: 0.04)),
         borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         border: Border.all(
           color: isFestive
-              ? const Color(0xFFFFB43A).withValues(alpha: 0.55)
+              ? AppColors.primary.withValues(alpha: 0.55)
               : (isDark
                   ? Colors.white.withValues(alpha: 0.12)
                   : Colors.black.withValues(alpha: 0.08)),
@@ -2357,7 +2357,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon,
             size: 12,
             color: isFestive
-                ? const Color(0xFFFFB43A)
+                ? AppColors.primary
                 : (isDark ? Colors.white70 : Colors.black54),
           ),
           const SizedBox(width: 5),
@@ -2368,7 +2368,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               fontSize: 12,
               fontWeight: isFestive ? FontWeight.w700 : FontWeight.w500,
               color: isFestive
-                  ? (isDark ? const Color(0xFFFF6482) : const Color(0xFFD81B60))
+                  ? (isDark ? AppColors.coral : AppColors.coral)
                   : (isDark ? Colors.white70 : Colors.black87),
               letterSpacing: -0.2,
             ),
@@ -2397,19 +2397,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: isDark
-                    ? [const Color(0xFF16233B), const Color(0xFF141418)]
-                    : [const Color(0xFFEAF1FB), Colors.white],
+                    ? [AppColors.primary, AppColors.darkBackground]
+                    : [AppColors.lightBackground, Colors.white],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
               border: Border.all(
-                color: const Color(0xFF2E51A2).withValues(alpha: isDark ? 0.35 : 0.20),
+                color: AppColors.malBlue.withValues(alpha: isDark ? 0.35 : 0.20),
                 width: 0.8,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF2E51A2).withValues(alpha: isDark ? 0.18 : 0.08),
+                  color: AppColors.malBlue.withValues(alpha: isDark ? 0.18 : 0.08),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -2422,11 +2422,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF2E51A2),
-                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.malBlue,
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF2E51A2).withValues(alpha: 0.40),
+                        color: AppColors.malBlue.withValues(alpha: 0.40),
                         blurRadius: 10,
                         offset: const Offset(0, 3),
                       ),
@@ -2457,7 +2457,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Text(
                             'MyAnimeList Sync',
                             style: GoogleFonts.inter(
-                              fontSize: 15.5,
+                              fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: isDark ? Colors.white : Colors.black,
                               letterSpacing: -0.2,
@@ -2468,17 +2468,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: isConnected
-                                  ? const Color(0xFFFFB43A).withValues(alpha: 0.18)
+                                  ? AppColors.primary.withValues(alpha: 0.18)
                                   : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             ),
                             child: Text(
                               isConnected ? 'AKTIF' : 'OFFLINE',
                               style: TextStyle(
-                                fontSize: 9.5,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w800,
                                 color: isConnected
-                                    ? const Color(0xFFFFB43A)
+                                    ? AppColors.primary
                                     : (isDark ? Colors.white54 : Colors.black45),
                                 letterSpacing: 0.5,
                               ),
@@ -2516,7 +2516,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Icon(
                     CupertinoIcons.chevron_forward,
-                    size: 15,
+                    size: 16,
                     color: isDark ? Colors.white70 : Colors.black54,
                   ),
                 ),
@@ -2534,7 +2534,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Text(
         title,
         style: TextStyle(
-          fontSize: 11.5,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.6,
           color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
@@ -2616,7 +2616,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: Icon(
                 icon,
-                size: 19,
+                size: 20,
                 color: iconColor ?? (isDark ? Colors.white : Colors.black),
               ),
             ),
@@ -2673,8 +2673,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             else if (showChevron)
               Icon(
                 CupertinoIcons.chevron_forward,
-                size: 15,
-                color: isDark ? Colors.white38 : const Color(0xFFC7C7CC),
+                size: 16,
+                color: isDark ? Colors.white38 : AppColors.lightSurfaceAlt,
               ),
           ],
         ),
@@ -2727,14 +2727,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
+                            color: AppColors.primary.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
                           child: const Text(
                             'UPDATE TERSEDIA',
                             style: TextStyle(
-                              color: Color(0xFFFFB43A),
-                              fontSize: 9.5,
+                              color: AppColors.primary,
+                              fontSize: 10,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.3,
                             ),
@@ -2744,7 +2744,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Text(
                           update.version,
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w800,
                             color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                           ),
@@ -2755,7 +2755,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       'Pembaruan baru tersedia! Ketuk untuk melihat catatan rilis & unduh langsung di aplikasi.',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
                         height: 1.25,
                       ),

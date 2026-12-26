@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
+import '../../../core/constants/app_colors.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -187,7 +189,7 @@ class _JavReelsScreenState extends State<JavReelsScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(CupertinoIcons.lock_shield_fill, color: Color(0xFFFFB43A), size: 54),
+                const Icon(CupertinoIcons.lock_shield_fill, color: AppColors.primary, size: 54),
                 const SizedBox(height: 16),
                 const Text('Mode 18+ Terkunci', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
@@ -228,8 +230,8 @@ class _JavReelsScreenState extends State<JavReelsScreen>
                     ),
                     const SizedBox(height: 16),
                     CupertinoButton(
-                      color: const Color(0xFFFFB43A),
-                      borderRadius: BorderRadius.circular(14),
+                      color: AppColors.primary,
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       onPressed: _loadReels,
                       child: const Text('Muat Ulang', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                     ),
@@ -270,12 +272,12 @@ class _JavReelsScreenState extends State<JavReelsScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
+                        colors: [AppColors.primary, AppColors.primary],
                       ),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFFB43A).withValues(alpha: 0.5),
+                          color: AppColors.primary.withValues(alpha: 0.5),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -620,7 +622,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                 child: const Icon(
                   CupertinoIcons.heart_fill,
                   size: 96,
-                  color: Color(0xFFFFB43A),
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -650,7 +652,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                         ),
                         child: Icon(
                           _isLiked ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
-                          color: _isLiked ? const Color(0xFFFFB43A) : Colors.white,
+                          color: _isLiked ? AppColors.primary : Colors.white,
                           size: 24,
                         ),
                       ),
@@ -682,8 +684,8 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFB43A),
-                          borderRadius: BorderRadius.circular(5),
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
                         child: Text(
                           widget.video.quality,
@@ -701,7 +703,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.6),
-                          borderRadius: BorderRadius.circular(5),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(color: Colors.white24, width: 0.6),
                         ),
                         child: Row(
@@ -742,7 +744,7 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 14.5,
+                    fontSize: 15,
                     fontWeight: FontWeight.w700,
                     height: 1.3,
                     shadows: [
@@ -759,12 +761,12 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
+                        colors: [AppColors.primary, AppColors.primary],
                       ),
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFFB43A).withValues(alpha: 0.45),
+                          color: AppColors.primary.withValues(alpha: 0.45),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -773,13 +775,13 @@ class _JavReelPageItemState extends State<_JavReelPageItem> with SingleTickerPro
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(CupertinoIcons.play_fill, size: 13, color: Colors.white),
+                        Icon(CupertinoIcons.play_fill, size: 14, color: Colors.white),
                         SizedBox(width: 6),
                         Text(
                           'Tonton Full Video',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

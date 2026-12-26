@@ -1,4 +1,6 @@
 import 'dart:async';
+import '../../../core/theme/app_metrics.dart';
+import '../../../core/constants/app_colors.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
@@ -104,9 +106,9 @@ class _DracinPlayerScreenState extends State<DracinPlayerScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
-      backgroundColor: isDark ? const Color(0xFF2A2140) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkSurfaceAlt : Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppMetrics.cardRadius)),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -148,11 +150,11 @@ class _DracinPlayerScreenState extends State<DracinPlayerScreen> {
                         child: Container(
                           decoration: BoxDecoration(
                             color: active
-                                ? const Color(0xFFFFB43A)
+                                ? AppColors.primary
                                 : (isDark
                                     ? Colors.white.withValues(alpha: 0.08)
                                     : Colors.black.withValues(alpha: 0.05)),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Center(
                             child: Text(
@@ -661,7 +663,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                     const SizedBox(height: 16),
                     CupertinoButton(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       onPressed: () {
                         setState(() {
                           _loading = true;
@@ -776,7 +778,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                         ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.45),
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           border: Border.all(
                             color: Colors.white.withValues(alpha: 0.22),
                           ),
@@ -811,7 +813,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.65),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     ),
                     child: Text(
                       _currentSubtitle,
@@ -907,7 +909,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                                     height: 5,
                                     decoration: BoxDecoration(
                                       color: Colors.white24,
-                                      borderRadius: BorderRadius.circular(999),
+                                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                     ),
                                   ),
                                   Container(
@@ -915,7 +917,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                                     width: w * buffered,
                                     decoration: BoxDecoration(
                                       color: Colors.white38,
-                                      borderRadius: BorderRadius.circular(999),
+                                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                     ),
                                   ),
                                   Container(
@@ -924,11 +926,11 @@ class _EpisodePageState extends State<_EpisodePage> {
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
                                         colors: [
-                                          Color(0xFFFFB43A),
-                                          Color(0xFFFF7A59),
+                                          AppColors.primary,
+                                          AppColors.coral,
                                         ],
                                       ),
-                                      borderRadius: BorderRadius.circular(999),
+                                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                     ),
                                   ),
                                   Positioned(
@@ -941,7 +943,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                                         shape: BoxShape.circle,
                                         color: Colors.white,
                                         border: Border.all(
-                                          color: const Color(0xFFFFB43A),
+                                          color: AppColors.primary,
                                           width: 3,
                                         ),
                                         boxShadow: const [
@@ -968,7 +970,7 @@ class _EpisodePageState extends State<_EpisodePage> {
                             _fmt(position),
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 12.5,
+                              fontSize: 13,
                               fontWeight: FontWeight.w700,
                               fontFeatures: [FontFeature.tabularFigures()],
                             ),

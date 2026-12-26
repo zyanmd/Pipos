@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
@@ -152,7 +153,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
@@ -173,8 +174,8 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                borderRadius: BorderRadius.circular(999),
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
@@ -202,12 +203,12 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                     decoration: BoxDecoration(
                       color: isDark ? Colors.white : Colors.black,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                     child: Text(
                       _selectedLetter,
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: isDark ? Colors.black : Colors.white,
                       ),
@@ -230,7 +231,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
@@ -279,8 +280,8 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? const Color(0xFF1C1628) : Colors.white),
-                borderRadius: BorderRadius.circular(999),
+                    : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isSelected
                       ? (isDark ? Colors.white : Colors.black)
@@ -316,8 +317,8 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
             child: Container(
               height: 50,
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                borderRadius: BorderRadius.circular(999),
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.12)
@@ -365,7 +366,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
               color: isDark
                   ? Colors.white.withValues(alpha: 0.08)
                   : Colors.black.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                 width: 0.5,
@@ -374,7 +375,7 @@ class _AnimeListScreenState extends State<AnimeListScreen> {
             child: Text(
               '$resultCount judul',
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight,
               ),
@@ -462,7 +463,7 @@ cacheExtent: 400,
         return Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
             onTap: () {
               Navigator.push(
                 context,
@@ -478,7 +479,7 @@ cacheExtent: 400,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCard : AppColors.lightCard,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 border: Border.all(
                   color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                   width: 0.5,
@@ -494,7 +495,7 @@ cacheExtent: 400,
               child: Row(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     child: SizedBox(
                       width: 58,
                       height: 80,
@@ -527,7 +528,7 @@ cacheExtent: 400,
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
                                 color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.10),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                               ),
                               child: Text(
                                 item.firstLetter ?? _selectedLetter,
@@ -546,7 +547,7 @@ cacheExtent: 400,
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.12)
                                       : Colors.black.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                 ),
                                 child: Text(
                                   item.type!,

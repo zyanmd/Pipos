@@ -419,7 +419,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
           titleTrailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
             decoration: BoxDecoration(
-              color: const Color(0xFF2E51A2),
+              color: AppColors.malBlue,
               borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
             child: const Text(
@@ -427,7 +427,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w900,
-                fontSize: 10.5,
+                fontSize: 11,
                 letterSpacing: 0.4,
               ),
             ),
@@ -469,19 +469,19 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: isDark
-                  ? const [Color(0xFF1B2A4A), Color(0xFF141418)]
+                  ? const [Color(0xFF1B2A4A), AppColors.darkBackground]
                   : const [Color(0xFFE8EEF8), Colors.white],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
             border: Border.all(
-              color: const Color(0xFF2E51A2).withValues(alpha: 0.3),
+              color: AppColors.malBlue.withValues(alpha: 0.3),
               width: 1,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF2E51A2).withValues(alpha: 0.12),
+                color: AppColors.malBlue.withValues(alpha: 0.12),
                 blurRadius: 8,
                 offset: const Offset(0, 6),
               ),
@@ -493,11 +493,11 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2E51A2),
+                  color: AppColors.malBlue,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF2E51A2).withValues(alpha: 0.4),
+                      color: AppColors.malBlue.withValues(alpha: 0.4),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -572,14 +572,14 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
             height: 54,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF2E51A2), Color(0xFF1D356A)],
+                colors: [AppColors.malBlue, Color(0xFF1D356A)],
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
               ),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF2E51A2).withValues(alpha: 0.35),
+                  color: AppColors.malBlue.withValues(alpha: 0.35),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -620,10 +620,10 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFF2E51A2).withValues(alpha: 0.15),
+            color: AppColors.malBlue.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: 18, color: const Color(0xFF2E51A2)),
+          child: Icon(icon, size: 18, color: AppColors.malBlue),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -670,7 +670,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkCard : Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             border: Border.all(
               color: isDark ? Colors.white12 : Colors.black12,
               width: 0.8,
@@ -682,7 +682,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                 children: [
                   CircleAvatar(
                     radius: 26,
-                    backgroundColor: const Color(0xFF2E51A2),
+                    backgroundColor: AppColors.malBlue,
                     backgroundImage: user?.picture != null
                         ? NetworkImage(user!.picture!)
                         : null,
@@ -709,15 +709,15 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFB43A).withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(6),
+                                color: AppColors.primary.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                               ),
                               child: const Text(
                                 '✓ Terhubung',
                                 style: TextStyle(
-                                  fontSize: 10.5,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFFFFB43A),
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ),
@@ -727,7 +727,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(CupertinoIcons.power, color: Colors.redAccent, size: 20),
+                    icon: const Icon(CupertinoIcons.power, color: AppColors.coral, size: 20),
                     tooltip: 'Putuskan Hubungan',
                     onPressed: _disconnect,
                   ),
@@ -763,14 +763,14 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCard : Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                 border: Border.all(
                   color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
                 ),
               ),
               child: Row(
                 children: [
-                  const Icon(CupertinoIcons.bolt_fill, color: Color(0xFF2E51A2), size: 22),
+                  const Icon(CupertinoIcons.bolt_fill, color: AppColors.malBlue, size: 22),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -796,7 +796,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                   ),
                   CupertinoSwitch(
                     value: autoScrobble,
-                    activeTrackColor: const Color(0xFF2E51A2),
+                    activeTrackColor: AppColors.malBlue,
                     onChanged: (val) {
                       HapticFeedback.selectionClick();
                       MalService.instance.setAutoScrobble(val);
@@ -854,14 +854,14 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                 border: Border.all(
-                  color: const Color(0xFF2E51A2).withValues(alpha: isDark ? 0.35 : 0.20),
+                  color: AppColors.malBlue.withValues(alpha: isDark ? 0.35 : 0.20),
                   width: 0.8,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF2E51A2).withValues(alpha: isDark ? 0.12 : 0.05),
+                    color: AppColors.malBlue.withValues(alpha: isDark ? 0.12 : 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
@@ -873,15 +873,15 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2E51A2).withValues(alpha: 0.15),
+                      color: AppColors.malBlue.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: Center(
                       child: isSyncing
-                          ? const CupertinoActivityIndicator(radius: 10, color: Color(0xFF2E51A2))
+                          ? const CupertinoActivityIndicator(radius: 10, color: AppColors.malBlue)
                           : const Icon(
                               CupertinoIcons.arrow_2_circlepath,
-                              color: Color(0xFF2E51A2),
+                              color: AppColors.malBlue,
                               size: 20,
                             ),
                     ),
@@ -896,7 +896,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                             Text(
                               'Sinkronisasi Akun',
                               style: TextStyle(
-                                fontSize: 13.5,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? Colors.white : Colors.black,
                               ),
@@ -906,15 +906,15 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF2E51A2).withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(4),
+                                  color: AppColors.malBlue.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 ),
                                 child: const Text(
                                   'Proses',
                                   style: TextStyle(
-                                    fontSize: 9.5,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF2E51A2),
+                                    color: AppColors.malBlue,
                                   ),
                                 ),
                               ),
@@ -942,14 +942,14 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                       decoration: BoxDecoration(
                         color: isSyncing
-                            ? Colors.grey.withValues(alpha: 0.2)
-                            : const Color(0xFF2E51A2),
-                        borderRadius: BorderRadius.circular(10),
+                            ? AppColors.lightTextMuted.withValues(alpha: 0.2)
+                            : AppColors.malBlue,
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       ),
                       child: Text(
                         isSyncing ? 'Sinkron...' : 'Sinkronkan',
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: isSyncing
                               ? (isDark ? Colors.white38 : Colors.black38)
@@ -970,7 +970,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
         CupertinoSlidingSegmentedControl<String>(
           groupValue: _selectedMedia,
           backgroundColor: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
-          thumbColor: const Color(0xFF2E51A2),
+          thumbColor: AppColors.malBlue,
           children: {
             'anime': _mediaSegment('Anime', CupertinoIcons.film, _selectedMedia == 'anime'),
             'manga': _mediaSegment('Komik (Manga)', CupertinoIcons.book, _selectedMedia == 'manga'),
@@ -1070,14 +1070,14 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 14, color: active ? Colors.white : Colors.grey),
+          Icon(icon, size: 14, color: active ? Colors.white : AppColors.lightTextMuted),
           const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
               fontSize: 13,
               fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-              color: active ? Colors.white : Colors.grey,
+              color: active ? Colors.white : AppColors.lightTextMuted,
             ),
           ),
         ],
@@ -1100,7 +1100,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 10.5,
+            fontSize: 11,
             color: isDark ? Colors.white54 : Colors.black54,
           ),
         ),
@@ -1133,7 +1133,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
           width: 0.8,
@@ -1144,7 +1144,7 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
         children: [
      // Poster
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
             child: SizedBox(
               width: 56,
               height: 80,
@@ -1152,10 +1152,10 @@ class _MalIntegrationScreenState extends State<MalIntegrationScreen> {
                   ? Image.network(
                       anime.mainPicture!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade800),
+                      errorBuilder: (_, __, ___) => Container(color: AppColors.darkSurfaceAlt),
 cacheWidth: 1080,
 )
-                  : Container(color: Colors.grey.shade800),
+                  : Container(color: AppColors.darkSurfaceAlt),
             ),
           ),
           const SizedBox(width: 12),
@@ -1193,20 +1193,20 @@ cacheWidth: 1080,
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF9500).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(4),
+                          color: AppColors.primary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(CupertinoIcons.star_fill, size: 9, color: Color(0xFFFF9500)),
+                            const Icon(CupertinoIcons.star_fill, size: 9, color: AppColors.primary),
                             const SizedBox(width: 2),
                             Text(
                               '${entry.score}',
                               style: const TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFFFF9500),
+                                color: AppColors.primary,
                               ),
                             ),
                           ],
@@ -1229,21 +1229,21 @@ cacheWidth: 1080,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.4)),
+                            color: AppColors.primary.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
+                            border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(CupertinoIcons.play_circle_fill, size: 11, color: Color(0xFFFFB43A)),
+                              Icon(CupertinoIcons.play_circle_fill, size: 12, color: AppColors.primary),
                               SizedBox(width: 3),
                               Text(
                                 'Tersedia',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFFFFB43A),
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ],
@@ -1256,7 +1256,7 @@ cacheWidth: 1080,
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
                             color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1270,7 +1270,7 @@ cacheWidth: 1080,
                               Text(
                                 'Ganti',
                                 style: TextStyle(
-                                  fontSize: 9.5,
+                                  fontSize: 10,
                                   color: isDark ? Colors.white60 : Colors.black54,
                                 ),
                               ),
@@ -1301,8 +1301,8 @@ cacheWidth: 1080,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.red.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(6),
+                            color: AppColors.error.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1310,14 +1310,14 @@ cacheWidth: 1080,
                               Icon(
                                 Icons.link_off,
                                 size: 10,
-                                color: Colors.redAccent,
+                                color: AppColors.coral,
                               ),
                               SizedBox(width: 3),
                               Text(
                                 'Putuskan',
                                 style: TextStyle(
-                                  fontSize: 9.5,
-                                  color: Colors.redAccent,
+                                  fontSize: 10,
+                                  color: AppColors.coral,
                                 ),
                               ),
                             ],
@@ -1329,7 +1329,7 @@ cacheWidth: 1080,
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
                           color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: Text(
                           'Belum Ada',
@@ -1344,21 +1344,21 @@ cacheWidth: 1080,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2E51A2).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFF2E51A2).withValues(alpha: 0.4)),
+                            color: AppColors.malBlue.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
+                            border: Border.all(color: AppColors.malBlue.withValues(alpha: 0.4)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(CupertinoIcons.search, size: 10, color: Color(0xFF2E51A2)),
+                              Icon(CupertinoIcons.search, size: 10, color: AppColors.malBlue),
                               SizedBox(width: 3),
                               Text(
                                 'Cocokkan',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF2E51A2),
+                                  color: AppColors.malBlue,
                                 ),
                               ),
                             ],
@@ -1377,7 +1377,7 @@ cacheWidth: 1080,
             Padding(
               padding: const EdgeInsets.only(left: 6),
               child: IconButton(
-                icon: const Icon(CupertinoIcons.plus_circle, color: Color(0xFF2E51A2), size: 28),
+                icon: const Icon(CupertinoIcons.plus_circle, color: AppColors.malBlue, size: 28),
                 tooltip: '+1 Episode',
                 onPressed: () => _incrementEpisode(entry),
               ),
@@ -1398,7 +1398,7 @@ cacheWidth: 1080,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
           width: 0.8,
@@ -1409,7 +1409,7 @@ cacheWidth: 1080,
         children: [
      // Poster
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
             child: SizedBox(
               width: 56,
               height: 80,
@@ -1417,10 +1417,10 @@ cacheWidth: 1080,
                   ? Image.network(
                       manga.mainPicture!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade800),
+                      errorBuilder: (_, __, ___) => Container(color: AppColors.darkSurfaceAlt),
 cacheWidth: 1080,
 )
-                  : Container(color: Colors.grey.shade800),
+                  : Container(color: AppColors.darkSurfaceAlt),
             ),
           ),
           const SizedBox(width: 12),
@@ -1458,20 +1458,20 @@ cacheWidth: 1080,
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF9500).withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(4),
+                          color: AppColors.primary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(CupertinoIcons.star_fill, size: 9, color: Color(0xFFFF9500)),
+                            const Icon(CupertinoIcons.star_fill, size: 9, color: AppColors.primary),
                             const SizedBox(width: 2),
                             Text(
                               '${entry.score}',
                               style: const TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFFFF9500),
+                                color: AppColors.primary,
                               ),
                             ),
                           ],
@@ -1494,21 +1494,21 @@ cacheWidth: 1080,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFFFFB43A).withValues(alpha: 0.4)),
+                            color: AppColors.primary.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
+                            border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(CupertinoIcons.book_fill, size: 11, color: Color(0xFFFFB43A)),
+                              Icon(CupertinoIcons.book_fill, size: 12, color: AppColors.primary),
                               SizedBox(width: 3),
                               Text(
                                 'Tersedia',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFFFFB43A),
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ],
@@ -1521,7 +1521,7 @@ cacheWidth: 1080,
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
                             color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1535,7 +1535,7 @@ cacheWidth: 1080,
                               Text(
                                 'Ganti',
                                 style: TextStyle(
-                                  fontSize: 9.5,
+                                  fontSize: 10,
                                   color: isDark ? Colors.white60 : Colors.black54,
                                 ),
                               ),
@@ -1566,8 +1566,8 @@ cacheWidth: 1080,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.red.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(6),
+                            color: AppColors.error.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1575,14 +1575,14 @@ cacheWidth: 1080,
                               Icon(
                                 Icons.link_off,
                                 size: 10,
-                                color: Colors.redAccent,
+                                color: AppColors.coral,
                               ),
                               SizedBox(width: 3),
                               Text(
                                 'Putuskan',
                                 style: TextStyle(
-                                  fontSize: 9.5,
-                                  color: Colors.redAccent,
+                                  fontSize: 10,
+                                  color: AppColors.coral,
                                 ),
                               ),
                             ],
@@ -1594,7 +1594,7 @@ cacheWidth: 1080,
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                         decoration: BoxDecoration(
                           color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: Text(
                           'Belum Ada',
@@ -1609,21 +1609,21 @@ cacheWidth: 1080,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2E51A2).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: const Color(0xFF2E51A2).withValues(alpha: 0.4)),
+                            color: AppColors.malBlue.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
+                            border: Border.all(color: AppColors.malBlue.withValues(alpha: 0.4)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(CupertinoIcons.search, size: 10, color: Color(0xFF2E51A2)),
+                              Icon(CupertinoIcons.search, size: 10, color: AppColors.malBlue),
                               SizedBox(width: 3),
                               Text(
                                 'Cocokkan',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF2E51A2),
+                                  color: AppColors.malBlue,
                                 ),
                               ),
                             ],
@@ -1642,7 +1642,7 @@ cacheWidth: 1080,
             Padding(
               padding: const EdgeInsets.only(left: 6),
               child: IconButton(
-                icon: const Icon(CupertinoIcons.plus_circle, color: Color(0xFF2E51A2), size: 28),
+                icon: const Icon(CupertinoIcons.plus_circle, color: AppColors.malBlue, size: 28),
                 tooltip: '+1 Chapter',
                 onPressed: () => _incrementChapter(entry),
               ),
@@ -1725,7 +1725,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
       padding: EdgeInsets.only(bottom: bottomInset),
       decoration: BoxDecoration(
         color: widget.isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       child: Column(
         children: [
@@ -1736,7 +1736,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
             margin: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
               color: widget.isDark ? Colors.white24 : Colors.black12,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
           ),
 
@@ -1826,7 +1826,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                                 'Coba ubah kata kunci pencarian judul di atas.',
                                 style: TextStyle(
                                   color: widget.isDark ? Colors.white38 : Colors.black38,
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                 ),
                               ),
                             ],
@@ -1845,7 +1845,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                               color: widget.isDark
                                   ? Colors.white.withValues(alpha: 0.04)
                                   : Colors.black.withValues(alpha: 0.02),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               border: Border.all(
                                 color: widget.isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
                                 width: 0.8,
@@ -1854,7 +1854,7 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                             child: Row(
                               children: [
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                   child: SizedBox(
                                     width: 48,
                                     height: 68,
@@ -1862,10 +1862,10 @@ class _ServerAnimeMatchModalState extends State<_ServerAnimeMatchModal> {
                                         ? Image.network(
                                             item.thumb!,
                                             fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade800),
+                                            errorBuilder: (_, __, ___) => Container(color: AppColors.darkSurfaceAlt),
 cacheWidth: 1080,
 )
-                                        : Container(color: Colors.grey.shade800),
+                                        : Container(color: AppColors.darkSurfaceAlt),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
@@ -1879,7 +1879,7 @@ cacheWidth: 1080,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontWeight: FontWeight.w700,
-                                          fontSize: 13.5,
+                                          fontSize: 14,
                                           color: widget.isDark ? Colors.white : Colors.black,
                                         ),
                                       ),
@@ -1891,13 +1891,13 @@ cacheWidth: 1080,
                                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                               margin: const EdgeInsets.only(right: 6),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFF2E51A2).withValues(alpha: 0.15),
-                                                borderRadius: BorderRadius.circular(4),
+                                                color: AppColors.malBlue.withValues(alpha: 0.15),
+                                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                               ),
                                               child: Text(
                                                 item.type!,
                                                 style: const TextStyle(
-                                                  color: Color(0xFF2E51A2),
+                                                  color: AppColors.malBlue,
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.bold,
                                                 ),
@@ -1938,15 +1938,15 @@ cacheWidth: 1080,
                                   icon: const Icon(CupertinoIcons.link, size: 14),
                                   label: const Text(
                                     'Hubungkan',
-                                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                                   ),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF2E51A2),
+                                    backgroundColor: AppColors.malBlue,
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                     ),
                                   ),
                                 ),
@@ -2034,7 +2034,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
       padding: EdgeInsets.only(bottom: bottomInset),
       decoration: BoxDecoration(
         color: widget.isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       child: Column(
         children: [
@@ -2045,7 +2045,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
             margin: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
               color: widget.isDark ? Colors.white24 : Colors.black12,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
           ),
 
@@ -2135,7 +2135,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                                 'Coba ubah kata kunci pencarian judul di atas.',
                                 style: TextStyle(
                                   color: widget.isDark ? Colors.white38 : Colors.black38,
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                 ),
                               ),
                             ],
@@ -2154,7 +2154,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                               color: widget.isDark
                                   ? Colors.white.withValues(alpha: 0.04)
                                   : Colors.black.withValues(alpha: 0.02),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               border: Border.all(
                                 color: widget.isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
                                 width: 0.8,
@@ -2163,7 +2163,7 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                             child: Row(
                               children: [
                                 ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                   child: SizedBox(
                                     width: 48,
                                     height: 68,
@@ -2171,10 +2171,10 @@ class _ServerComicMatchModalState extends State<_ServerComicMatchModal> {
                                         ? Image.network(
                                             item.thumb!,
                                             fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade800),
+                                            errorBuilder: (_, __, ___) => Container(color: AppColors.darkSurfaceAlt),
 cacheWidth: 1080,
 )
-                                        : Container(color: Colors.grey.shade800),
+                                        : Container(color: AppColors.darkSurfaceAlt),
                                   ),
                                 ),
                                 const SizedBox(width: 12),
@@ -2188,7 +2188,7 @@ cacheWidth: 1080,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontWeight: FontWeight.w700,
-                                          fontSize: 13.5,
+                                          fontSize: 14,
                                           color: widget.isDark ? Colors.white : Colors.black,
                                         ),
                                       ),
@@ -2200,13 +2200,13 @@ cacheWidth: 1080,
                                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                               margin: const EdgeInsets.only(right: 6),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFF2E51A2).withValues(alpha: 0.15),
-                                                borderRadius: BorderRadius.circular(4),
+                                                color: AppColors.malBlue.withValues(alpha: 0.15),
+                                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                               ),
                                               child: Text(
                                                 item.type!,
                                                 style: const TextStyle(
-                                                  color: Color(0xFF2E51A2),
+                                                  color: AppColors.malBlue,
                                                   fontSize: 10,
                                                   fontWeight: FontWeight.bold,
                                                 ),
@@ -2247,15 +2247,15 @@ cacheWidth: 1080,
                                   icon: const Icon(CupertinoIcons.link, size: 14),
                                   label: const Text(
                                     'Hubungkan',
-                                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                                   ),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF2E51A2),
+                                    backgroundColor: AppColors.malBlue,
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                     ),
                                   ),
                                 ),

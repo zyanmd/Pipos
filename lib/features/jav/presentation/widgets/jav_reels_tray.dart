@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import '../../../../shared/widgets/app_network_image.dart';
 import '../../../../shared/widgets/bouncy_tap.dart';
@@ -37,7 +38,7 @@ class JavReelsTray extends StatelessWidget {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textPrimary = isDark ? Colors.white : AppColors.darkSurface;
-    final textMuted = isDark ? Colors.white60 : const Color(0xFF8E8E93);
+    final textMuted = isDark ? Colors.white60 : AppColors.lightTextMuted;
 
     return Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 8),
@@ -56,14 +57,14 @@ class JavReelsTray extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
+                          colors: [AppColors.primary, AppColors.primary],
                         ),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(CupertinoIcons.play_rectangle_fill, size: 11, color: Colors.white),
+                          Icon(CupertinoIcons.play_rectangle_fill, size: 12, color: Colors.white),
                           SizedBox(width: 4),
                           Text(
                             'REELS',
@@ -106,7 +107,7 @@ class JavReelsTray extends StatelessWidget {
                       const SizedBox(width: 2),
                       Icon(
                         CupertinoIcons.chevron_forward,
-                        size: 13,
+                        size: 14,
                         color: textMuted,
                       ),
                     ],
@@ -149,7 +150,7 @@ cacheExtent: 400,
                           child: Container(
                             width: 115,
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
@@ -159,7 +160,7 @@ cacheExtent: 400,
                               ],
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
@@ -173,7 +174,7 @@ cacheExtent: 400,
                                     )
                                   else
                                     Container(
-                                      color: isDark ? const Color(0xFF1A1A22) : AppColors.lightSurfaceAlt,
+                                      color: isDark ? AppColors.darkSurface : AppColors.lightSurfaceAlt,
                                     ),
 
                  // Gradient Overlay
@@ -200,11 +201,11 @@ cacheExtent: 400,
                                       width: 32,
                                       height: 32,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFFFB43A).withValues(alpha: 0.88),
+                                        color: AppColors.primary.withValues(alpha: 0.88),
                                         shape: BoxShape.circle,
                                         boxShadow: [
                                           BoxShadow(
-                                            color: const Color(0xFFFFB43A).withValues(alpha: 0.4),
+                                            color: AppColors.primary.withValues(alpha: 0.4),
                                             blurRadius: 8,
                                           ),
                                         ],
@@ -226,7 +227,7 @@ cacheExtent: 400,
                                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                                         decoration: BoxDecoration(
                                           color: Colors.black.withValues(alpha: 0.65),
-                                          borderRadius: BorderRadius.circular(4),
+                                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                         ),
                                         child: Text(
                                           item.duration.isNotEmpty ? item.duration : item.quality,
@@ -250,7 +251,7 @@ cacheExtent: 400,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         color: Colors.white,
-                                        fontSize: 10.5,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.bold,
                                         height: 1.2,
                                         shadows: [

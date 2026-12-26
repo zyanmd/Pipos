@@ -111,7 +111,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           ? _buildEmptyView(isDark)
                           : RefreshIndicator(
                               onRefresh: _loadLeaderboard,
-                              color: const Color(0xFFFF9500),
+                              color: AppColors.primary,
                               child: CustomScrollView(
                                 physics: const AlwaysScrollableScrollPhysics(
                                   parent: BouncingScrollPhysics(),
@@ -201,7 +201,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       (key: 'weekly', label: 'Minggu Ini', icon: CupertinoIcons.flame_fill),
     ];
 
-    final containerBg = isDark ? const Color(0xFF18181E) : Colors.white;
+    final containerBg = isDark ? AppColors.primary : Colors.white;
 
     return Container(
       height: 48,
@@ -263,7 +263,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                               letterSpacing: -0.2,
                               color: isSelected
@@ -302,7 +302,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               rank: 2,
               height: 124,
               badgeColor: const Color(0xFF9E9E9E),
-              gradientColors: [const Color(0xFFB0B0B8), const Color(0xFF8E8E93)],
+              gradientColors: [const Color(0xFFB0B0B8), AppColors.lightTextMuted],
               isDark: isDark,
             ),
           ),
@@ -314,8 +314,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               user: first,
               rank: 1,
               height: 156,
-              badgeColor: const Color(0xFFFF9500),
-              gradientColors: [const Color(0xFFFFB300), const Color(0xFFFF8F00)],
+              badgeColor: AppColors.primary,
+              gradientColors: [AppColors.primary, AppColors.primary],
               isCenter: true,
               isDark: isDark,
             ),
@@ -328,7 +328,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               user: third,
               rank: 3,
               height: 108,
-              badgeColor: const Color(0xFFCD7F32),
+              badgeColor: AppColors.primaryDark,
               gradientColors: [const Color(0xFFD78848), const Color(0xFFB86B28)],
               isDark: isDark,
             ),
@@ -409,7 +409,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             child: Text(
               'Lv. ${user.level}',
               style: TextStyle(
-                fontSize: 10.5,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: isDark ? Colors.white70 : Colors.black87,
               ),
@@ -432,7 +432,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               ),
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(AppMetrics.cardRadius),
-                bottom: Radius.circular(14),
+                bottom: Radius.circular(AppMetrics.tileRadius),
               ),
               border: Border.all(
                 color: badgeColor.withValues(alpha: 0.42),
@@ -515,10 +515,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         radius: AppMetrics.cardRadius,
         color: isMe
-            ? (const Color(0xFFFF9500).withValues(alpha: isDark ? 0.16 : 0.08))
+            ? (AppColors.primary.withValues(alpha: isDark ? 0.16 : 0.08))
             : null,
         borderColor: isMe
-            ? const Color(0xFFFF9500).withValues(alpha: 0.45)
+            ? AppColors.primary.withValues(alpha: 0.45)
             : null,
         onTap: () {
           HapticFeedback.lightImpact();
@@ -566,7 +566,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 14.5,
+                            fontSize: 15,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.2,
                             color: isDark ? Colors.white : Colors.black,
@@ -575,14 +575,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                       ),
                       if (user.verifiedBadge) ...[
                         const SizedBox(width: 5),
-                        const Icon(CupertinoIcons.checkmark_seal_fill, size: 15, color: Color(0xFFFFB43A)),
+                        const Icon(CupertinoIcons.checkmark_seal_fill, size: 16, color: AppColors.primary),
                       ],
                       if (isMe) ...[
                         const SizedBox(width: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFF9500),
+                            color: AppColors.primary,
                             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
                           child: const Text(
@@ -605,7 +605,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                         child: Text(
                           'Lv. ${user.level}',
                           style: TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: isDark ? Colors.white70 : Colors.black87,
                           ),
@@ -618,7 +618,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w500,
                             color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                           ),
@@ -641,7 +641,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(CupertinoIcons.bolt_fill, size: 13, color: Color(0xFFFF9500)),
+                  const Icon(CupertinoIcons.bolt_fill, size: 14, color: AppColors.primary),
                   const SizedBox(width: 4),
                   Text(
                     '${user.xp}',
@@ -664,7 +664,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return Container(
       padding: EdgeInsets.fromLTRB(16, 14, 16, MediaQuery.of(context).padding.bottom + 14),
       decoration: BoxDecoration(
-        color: (isDark ? const Color(0xFF1A1A22) : Colors.white).withValues(alpha: 0.96),
+        color: (isDark ? AppColors.darkSurface : Colors.white).withValues(alpha: 0.96),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
         border: Border.all(
           color: isDark ? Colors.white12 : Colors.black12,
@@ -686,12 +686,12 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             height: 44,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFFFF9500), Color(0xFFFF5E3A)],
+                colors: [AppColors.primary, AppColors.coral],
               ),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFF9500).withValues(alpha: 0.35),
+                  color: AppColors.primary.withValues(alpha: 0.35),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -721,7 +721,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     const Text(
                       'Peringkat Kamu',
                       style: TextStyle(
-                        fontSize: 14.5,
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.2,
                       ),
@@ -730,15 +730,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFF9500).withValues(alpha: 0.16),
+                        color: AppColors.primary.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       ),
                       child: Text(
                         'Lv. ${myRank.level}',
                         style: const TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFFFF9500),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -767,7 +767,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             child: Text(
               '${myRank.xp} XP',
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w800,
                 color: isDark ? Colors.white : Colors.black87,
               ),
@@ -824,9 +824,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             height: 76,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.amber.withValues(alpha: 0.14),
+              color: AppColors.primary.withValues(alpha: 0.14),
             ),
-            child: Icon(CupertinoIcons.exclamationmark_triangle, size: 36, color: Colors.amber[700]),
+            child: Icon(CupertinoIcons.exclamationmark_triangle, size: 36, color: AppColors.amberDeep),
           ),
           const SizedBox(height: 12),
           Text(

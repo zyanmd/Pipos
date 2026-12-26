@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -223,10 +224,10 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF1C1628) : AppColors.lightBackground;
-    final cardBg = isDark ? const Color(0xFF16161F) : Colors.white;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF221A33);
-    final textMuted = isDark ? Colors.white60 : const Color(0xFF8E8E93);
+    final bg = isDark ? AppColors.darkSurfaceRaised : AppColors.lightBackground;
+    final cardBg = isDark ? AppColors.darkSurface : Colors.white;
+    final textPrimary = isDark ? Colors.white : AppColors.darkCard;
+    final textMuted = isDark ? Colors.white60 : AppColors.lightTextMuted;
 
     if (!AdultContentService.instance.is18Unlocked) {
       return Scaffold(
@@ -257,7 +258,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
         badge: v.quality.isNotEmpty ? v.quality : 'FHD',
         actionIcon: CupertinoIcons.play_fill,
         actionLabel: 'Watch',
-        accentColor: const Color(0xFFFFB43A),
+        accentColor: AppColors.primary,
         onTap: () {
           Navigator.push(
             context,
@@ -296,7 +297,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isDark
@@ -327,9 +328,9 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
                   color: isDark
-                      ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                      ? AppColors.darkSurfaceRaised.withValues(alpha: 0.90)
                       : Colors.white.withValues(alpha: 0.92),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   border: Border.all(
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.14)
@@ -360,8 +361,8 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFB43A),
-                        borderRadius: BorderRadius.circular(999),
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       ),
                       child: const Text(
                         '18+',
@@ -395,7 +396,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                        color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isDark
@@ -415,7 +416,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         child: Icon(
                           CupertinoIcons.play_rectangle_fill,
                           size: 20,
-                          color: Color(0xFFFFB43A),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -441,7 +442,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                        color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isDark
@@ -506,9 +507,9 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? const Color(0xFFFFB43A)
-                                : (isDark ? const Color(0xFF1C1628) : Colors.white),
-                            borderRadius: BorderRadius.circular(999),
+                                ? AppColors.primary
+                                : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             border: Border.all(
                               color: isSelected
                                   ? Colors.transparent
@@ -520,7 +521,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                             boxShadow: isSelected
                                 ? [
                                     BoxShadow(
-                                      color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                                      color: AppColors.primary.withValues(alpha: 0.35),
                                       blurRadius: 8,
                                       offset: const Offset(0, 3),
                                     ),
@@ -571,7 +572,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
               child: Row(
                 children: [
-                  const Icon(CupertinoIcons.film_fill, color: Color(0xFFFFB43A), size: 18),
+                  const Icon(CupertinoIcons.film_fill, color: AppColors.primary, size: 18),
                   const SizedBox(width: 8),
                   Text(
                     _filterItems[_selectedFilterIndex].label,
@@ -609,7 +610,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                     children: [
                       const Icon(
                         CupertinoIcons.exclamationmark_triangle_fill,
-                        color: Color(0xFFFF453A),
+                        color: AppColors.error,
                         size: 40,
                       ),
                       const SizedBox(height: 12),
@@ -624,8 +625,8 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFB43A),
-                            borderRadius: BorderRadius.circular(14),
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                           ),
                           child: const Text(
                             'Muat Ulang',
@@ -688,7 +689,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(CupertinoIcons.heart_fill, color: Color(0xFFFFB43A), size: 18),
+                  const Icon(CupertinoIcons.heart_fill, color: AppColors.primary, size: 18),
                   const SizedBox(width: 8),
                   Text(
                     'Aktris Populer',
@@ -728,10 +729,10 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                         height: 72,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFFFB43A), width: 2),
+                          border: Border.all(color: AppColors.primary, width: 2),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                              color: AppColors.primary.withValues(alpha: 0.35),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
@@ -745,7 +746,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                                   memCacheWidth: 200,
                                 )
                               : Container(
-                                  color: Colors.grey.shade800,
+                                  color: AppColors.darkSurfaceAlt,
                                   child: const Icon(CupertinoIcons.person_fill, color: Colors.white),
                                 ),
                         ),
@@ -760,7 +761,7 @@ class _JavHomeScreenState extends State<JavHomeScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: textPrimary,
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -791,7 +792,7 @@ cacheExtent: 400,
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
           child: Row(
             children: [
-              const Icon(CupertinoIcons.square_grid_2x2_fill, color: Color(0xFFFFB43A), size: 18),
+              const Icon(CupertinoIcons.square_grid_2x2_fill, color: AppColors.primary, size: 18),
               const SizedBox(width: 8),
               Text(
                 'Kategori & Genre',
@@ -829,8 +830,8 @@ cacheExtent: 400,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1A1A24) : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      color: isDark ? AppColors.primary : Colors.white,
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                       ),
@@ -875,7 +876,7 @@ cacheExtent: 400,
       child: Container(
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
@@ -885,7 +886,7 @@ cacheExtent: 400,
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -901,7 +902,7 @@ cacheExtent: 400,
                         memCacheWidth: 350,
                       )
                     else
-                      Container(color: isDark ? const Color(0xFF1F1F28) : AppColors.lightSurfaceAlt),
+                      Container(color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceAlt),
 
           // Duration badge bottom right
                     if (item.duration.isNotEmpty)
@@ -912,13 +913,13 @@ cacheExtent: 400,
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.72),
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
                           child: Text(
                             item.duration,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 9.5,
+                              fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -933,8 +934,8 @@ cacheExtent: 400,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFB43A),
-                            borderRadius: BorderRadius.circular(4),
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
                           child: Text(
                             item.quality,
@@ -960,8 +961,8 @@ cacheExtent: 400,
                           ),
                           child: const Icon(
                             CupertinoIcons.play_circle_fill,
-                            color: Color(0xFFFFB43A),
-                            size: 15,
+                            color: AppColors.primary,
+                            size: 16,
                           ),
                         ),
                       ),
@@ -1002,7 +1003,7 @@ cacheExtent: 400,
                         if (item.timeAgo.isNotEmpty)
                           Text(
                             item.timeAgo,
-                            style: TextStyle(fontSize: 9.5, color: textMuted),
+                            style: TextStyle(fontSize: 10, color: textMuted),
                           ),
                       ],
                     ),
@@ -1026,16 +1027,16 @@ cacheExtent: 400,
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
+                color: AppColors.primary.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
+                  color: AppColors.primary.withValues(alpha: 0.3),
                   width: 2,
                 ),
               ),
               child: const Icon(
                 CupertinoIcons.lock_shield_fill,
-                color: Color(0xFFFFB43A),
+                color: AppColors.primary,
                 size: 56,
               ),
             ),
@@ -1069,12 +1070,12 @@ cacheExtent: 400,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
+                    colors: [AppColors.primary, AppColors.primary],
                   ),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                      color: AppColors.primary.withValues(alpha: 0.35),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),

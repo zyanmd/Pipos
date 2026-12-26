@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../core/utils/responsive.dart';
 import 'package:flutter/gestures.dart';
@@ -176,7 +177,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
         SnackBar(
           behavior: SnackBarBehavior.floating,
           duration: const Duration(milliseconds: 900),
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: AppColors.darkCard,
           content: Text(
             'Kecepatan auto scroll: ${nextSpeed.toStringAsFixed(1)}x',
             style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
@@ -594,7 +595,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
             return Container(
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkSurface : Colors.white,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.cardRadius)),
               ),
               child: Column(
                 children: [
@@ -604,8 +605,8 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
                       width: 40,
                       height: 4.5,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(3),
+                        color: AppColors.lightTextMuted.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       ),
                     ),
                   ),
@@ -748,7 +749,7 @@ class _ComicReaderScreenState extends State<ComicReaderScreen>
       SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 4),
-        backgroundColor: const Color(0xFF1E293B),
+        backgroundColor: AppColors.darkCard,
         content: Row(
           children: [
             const Icon(Icons.bookmark_added_rounded, color: Colors.white, size: 20),
@@ -1040,12 +1041,12 @@ cacheExtent: 400,
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: _resetZoom,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.75),
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                         border: Border.all(color: Colors.white24, width: 0.8),
                         boxShadow: [
                           BoxShadow(
@@ -1086,7 +1087,7 @@ cacheExtent: 400,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.82),
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                       border: Border.all(color: Colors.white24, width: 0.8),
                       boxShadow: [
                         BoxShadow(
@@ -1101,7 +1102,7 @@ cacheExtent: 400,
                       children: [
                         InkWell(
                           onTap: _stopAutoScroll,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           child: const Padding(
                             padding: EdgeInsets.all(4),
                             child: Icon(Icons.pause_circle_filled, color: Colors.white, size: 22),
@@ -1119,18 +1120,18 @@ cacheExtent: 400,
                         const SizedBox(width: 8),
                         InkWell(
                           onTap: _cycleAutoScrollSpeed,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             ),
                             child: Text(
                               '${_autoScrollSpeed.toStringAsFixed(1)}x',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -1185,11 +1186,11 @@ cacheExtent: 400,
   Widget _topBar(bool isDark) {
     return RepaintBoundary(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         child: Container(
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             child: Row(
@@ -1241,11 +1242,11 @@ cacheExtent: 400,
     final curPage = _current + 1;
     return RepaintBoundary(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.65),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             border: Border.all(color: Colors.white12, width: 0.8),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -1294,7 +1295,7 @@ cacheExtent: 400,
                         'Hal $curPage/${totalPages > 0 ? totalPages : 0}',
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1304,7 +1305,7 @@ cacheExtent: 400,
                     onPressed: _toggleAutoScroll,
                     icon: Icon(
                       _isAutoScrolling ? CupertinoIcons.pause_circle_fill : CupertinoIcons.play_circle,
-                      color: _isAutoScrolling ? const Color(0xFFFF3B30) : Colors.white,
+                      color: _isAutoScrolling ? AppColors.error : Colors.white,
                       size: 20,
                     ),
                     tooltip: _isAutoScrolling ? 'Hentikan Auto Scroll' : 'Mulai Auto Scroll',
@@ -1313,7 +1314,7 @@ cacheExtent: 400,
                     onPressed: () {
                       _showResumeToast(curPage, totalPages);
                     },
-                    icon: const Icon(CupertinoIcons.bookmark, color: Colors.white70, size: 17),
+                    icon: const Icon(CupertinoIcons.bookmark, color: Colors.white70, size: 18),
                     tooltip: 'Status Baca',
                   ),
                   IconButton(
@@ -1371,7 +1372,7 @@ cacheExtent: 400,
                       color: isDark ? Colors.white.withValues(alpha: 0.85) : Colors.black87,
                       width: 1.4,
                     ),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                   ),
                   onPressed: _goPrevChapter,
@@ -1397,7 +1398,7 @@ cacheExtent: 400,
                     foregroundColor: isDark ? Colors.black : Colors.white,
                     elevation: 4,
                     shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   ),
                   onPressed: _goNextChapter,
@@ -1486,7 +1487,7 @@ class _KeepAliveComicPageState extends State<_KeepAliveComicPage>
           fadeOutDuration: Duration.zero,
           placeholder: (context, url) => Container(
             height: 480,
-            color: isDark ? const Color(0xFF1A1426) : AppColors.lightBackground,
+            color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
             child: Center(
               child: SizedBox(
                 width: 26,
@@ -1500,16 +1501,16 @@ class _KeepAliveComicPageState extends State<_KeepAliveComicPage>
           ),
           errorWidget: (context, url, error) => Container(
             height: 220,
-            color: isDark ? const Color(0xFF1A1426) : AppColors.lightBackground,
+            color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.broken_image_rounded, color: Colors.grey, size: 36),
+                  const Icon(Icons.broken_image_rounded, color: AppColors.lightTextMuted, size: 36),
                   const SizedBox(height: 6),
                   Text(
                     'Gagal memuat halaman ${widget.pageIndex + 1}',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    style: const TextStyle(fontSize: 12, color: AppColors.lightTextMuted),
                   ),
                 ],
               ),

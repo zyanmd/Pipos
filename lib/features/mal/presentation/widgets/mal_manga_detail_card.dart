@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -161,7 +162,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
           padding: EdgeInsets.fromLTRB(20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 24),
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkCard : Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -173,7 +174,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white24 : Colors.black12,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                 ),
               ),
@@ -185,8 +186,8 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2E51A2),
-                      borderRadius: BorderRadius.circular(6),
+                      color: AppColors.malBlue,
+                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     ),
                     child: Text(
                       'MAL',
@@ -228,12 +229,12 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                             color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(CupertinoIcons.search, size: 13, color: isDark ? Colors.white70 : Colors.black87),
+                              Icon(CupertinoIcons.search, size: 14, color: isDark ? Colors.white70 : Colors.black87),
                               const SizedBox(width: 4),
                               Text(
                                 'Ganti',
@@ -275,21 +276,21 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.red.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
+                            color: AppColors.error.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
+                            border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.link_off, size: 13, color: Colors.redAccent),
+                              const Icon(Icons.link_off, size: 14, color: AppColors.coral),
                               const SizedBox(width: 4),
                               Text(
                                 'Putuskan',
                                 style: GoogleFonts.inter(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: Colors.redAccent,
+                                  color: AppColors.coral,
                                 ),
                               ),
                             ],
@@ -350,7 +351,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                             context: context,
                             builder: (dCtx) => AlertDialog(
                               backgroundColor: isDark ? AppColors.darkCard : Colors.white,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.cardRadius)),
                               title: Text(
                                 'Input Chapter Manual',
                                 style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w700),
@@ -365,7 +366,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                                   labelText: 'Jumlah Chapter Dibaca',
                                   labelStyle: GoogleFonts.inter(fontSize: 13),
                                   hintStyle: GoogleFonts.inter(fontSize: 13),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
                                 ),
                               ),
                               actions: [
@@ -375,7 +376,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                                 ),
                                 CupertinoButton.filled(
                                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                   onPressed: () {
                                     final val = int.tryParse(ctrl.text.trim());
                                     if (val != null && val >= 0) {
@@ -408,7 +409,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
                             color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             border: Border.all(
                               color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
                               width: 0.8,
@@ -426,7 +427,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                                 ),
                               ),
                               const SizedBox(width: 4),
-                              Icon(CupertinoIcons.pencil, size: 13, color: isDark ? Colors.white60 : Colors.black54),
+                              Icon(CupertinoIcons.pencil, size: 14, color: isDark ? Colors.white60 : Colors.black54),
                             ],
                           ),
                         ),
@@ -498,7 +499,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                   ),
                   Row(
                     children: [
-                      const Icon(CupertinoIcons.star_fill, size: 16, color: Color(0xFFFF9500)),
+                      const Icon(CupertinoIcons.star_fill, size: 16, color: AppColors.primary),
                       const SizedBox(width: 4),
                       Text(
                         '$selectedScore / 10',
@@ -517,7 +518,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                 min: 0,
                 max: 10,
                 divisions: 10,
-                activeColor: const Color(0xFF2E51A2),
+                activeColor: AppColors.malBlue,
                 onChanged: (val) => setModalState(() => selectedScore = val.round()),
               ),
               const SizedBox(height: 14),
@@ -526,7 +527,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
               BubbleCta(
                 icon: CupertinoIcons.checkmark_alt,
                 label: 'Simpan ke MyAnimeList',
-                gradient: const [Color(0xFF2E51A2), Color(0xFF3F63BE)],
+                gradient: const [AppColors.malBlue, AppColors.malBlue],
                 foreground: Colors.white,
                 loading: _isUpdating,
                 onTap: () async {
@@ -577,7 +578,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.07),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           border: Border.all(
             color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.10),
             width: 0.6,
@@ -606,11 +607,11 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: active
-              ? const Color(0xFF2E51A2)
+              ? AppColors.malBlue
               : (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05)),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           border: Border.all(
-            color: active ? const Color(0xFF2E51A2) : Colors.transparent,
+            color: active ? AppColors.malBlue : Colors.transparent,
           ),
         ),
         child: Text(
@@ -639,7 +640,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
         return Container(
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkCard : Colors.white,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             border: Border.all(
               color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
               width: 0.6,
@@ -655,7 +656,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
               onTap: () {
                 HapticFeedback.selectionClick();
                 if (!isConnected) {
@@ -678,11 +679,11 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2E51A2),
-                        borderRadius: BorderRadius.circular(13),
+                        color: AppColors.malBlue,
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF2E51A2).withValues(alpha: isDark ? 0.35 : 0.20),
+                            color: AppColors.malBlue.withValues(alpha: isDark ? 0.35 : 0.20),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -726,15 +727,15 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFF9500).withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(6),
+                                    color: AppColors.primary.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                   ),
                                   child: Text(
                                     'Cari Manual',
                                     style: GoogleFonts.inter(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
-                                      color: const Color(0xFFFF9500),
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                 ),
@@ -743,20 +744,20 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFF9500).withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(6),
+                                    color: AppColors.primary.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      const Icon(CupertinoIcons.star_fill, size: 9.5, color: Color(0xFFFF9500)),
+                                      const Icon(CupertinoIcons.star_fill, size: 10, color: AppColors.primary),
                                       const SizedBox(width: 3),
                                       Text(
                                         scoreStr,
                                         style: GoogleFonts.inter(
-                                          fontSize: 10.5,
+                                          fontSize: 11,
                                           fontWeight: FontWeight.w800,
-                                          color: const Color(0xFFFF9500),
+                                          color: AppColors.primary,
                                         ),
                                       ),
                                     ],
@@ -777,10 +778,10 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.inter(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: _malManga?.myListStatus != null ? FontWeight.w600 : FontWeight.w400,
                               color: _malManga?.myListStatus != null
-                                  ? (isDark ? const Color(0xFF6EE7B7) : const Color(0xFF059669))
+                                  ? (isDark ? AppColors.primary : AppColors.success)
                                   : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
                             ),
                           ),
@@ -797,24 +798,24 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                           margin: const EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2E51A2).withValues(alpha: isDark ? 0.20 : 0.10),
-                            borderRadius: BorderRadius.circular(10),
+                            color: AppColors.malBlue.withValues(alpha: isDark ? 0.20 : 0.10),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             border: Border.all(
-                              color: const Color(0xFF2E51A2).withValues(alpha: isDark ? 0.35 : 0.20),
+                              color: AppColors.malBlue.withValues(alpha: isDark ? 0.35 : 0.20),
                               width: 0.6,
                             ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(CupertinoIcons.plus, size: 11, color: Color(0xFF2E51A2)),
+                              const Icon(CupertinoIcons.plus, size: 12, color: AppColors.malBlue),
                               const SizedBox(width: 3),
                               Text(
                                 '1 Ch',
                                 style: GoogleFonts.inter(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: isDark ? const Color(0xFF7A9EFF) : const Color(0xFF2E51A2),
+                                  color: isDark ? AppColors.primary : AppColors.malBlue,
                                 ),
                               ),
                             ],
@@ -827,7 +828,7 @@ class _MalMangaDetailCardState extends State<MalMangaDetailCard> {
                       _malManga == null && isConnected
                           ? CupertinoIcons.search
                           : CupertinoIcons.chevron_right,
-                      size: 13,
+                      size: 14,
                       color: isDark ? Colors.white30 : Colors.black26,
                     ),
                   ],
@@ -910,7 +911,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
       padding: EdgeInsets.fromLTRB(16, 14, 16, media.viewInsets.bottom + 16),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -922,7 +923,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
               height: 4,
               decoration: BoxDecoration(
                 color: isDark ? Colors.white24 : Colors.black12,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
             ),
           ),
@@ -937,10 +938,10 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2E51A2),
-                      borderRadius: BorderRadius.circular(8),
+                      color: AppColors.malBlue,
+                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     ),
-                    child: const Icon(CupertinoIcons.search, size: 15, color: Colors.white),
+                    child: const Icon(CupertinoIcons.search, size: 16, color: Colors.white),
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -1018,7 +1019,7 @@ class _MalMangaSearchModalState extends State<_MalMangaSearchModal> {
                           return ListTile(
                             contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                             leading: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                               child: item.mainPicture != null
                                   ? Image.network(
                                       item.mainPicture!,
@@ -1045,7 +1046,7 @@ cacheWidth: 160,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
-                                fontSize: 13.5,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? Colors.white : Colors.black,
                               ),
@@ -1071,7 +1072,7 @@ cacheWidth: 160,
                                         style: GoogleFonts.inter(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w700,
-                                          color: const Color(0xFFFF9500),
+                                          color: AppColors.primary,
                                         ),
                                       ),
                                     ],
@@ -1080,15 +1081,15 @@ cacheWidth: 160,
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
-                                          borderRadius: BorderRadius.circular(4),
+                                          color: AppColors.primary.withValues(alpha: 0.15),
+                                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                         ),
                                         child: Text(
                                           'Ch ${item.myListStatus!.numChaptersRead}',
                                           style: GoogleFonts.inter(
-                                            fontSize: 9.5,
+                                            fontSize: 10,
                                             fontWeight: FontWeight.w700,
-                                            color: const Color(0xFFFFB43A),
+                                            color: AppColors.primary,
                                           ),
                                         ),
                                       ),
@@ -1099,8 +1100,8 @@ cacheWidth: 160,
                             ),
                             trailing: CupertinoButton(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                              color: const Color(0xFF2E51A2),
-                              borderRadius: BorderRadius.circular(10),
+                              color: AppColors.malBlue,
+                              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                               minimumSize: const Size(0, 30),
                               onPressed: () => widget.onSelected(item),
                               child: Text(

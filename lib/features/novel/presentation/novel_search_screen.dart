@@ -193,12 +193,12 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? const Color(0xFFFFB43A)
-                                    : (isDark ? const Color(0xFF181822) : Colors.white),
+                                    ? AppColors.primary
+                                    : (isDark ? AppColors.darkSurface : Colors.white),
                                 borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 border: Border.all(
                                   color: isSelected
-                                      ? const Color(0xFFFFB43A)
+                                      ? AppColors.primary
                                       : (isDark
                                           ? Colors.white.withValues(alpha: 0.12)
                                           : Colors.black.withValues(alpha: 0.08)),
@@ -207,7 +207,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                                 boxShadow: isSelected
                                     ? [
                                         BoxShadow(
-                                          color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                                          color: AppColors.primary.withValues(alpha: 0.35),
                                           blurRadius: 8,
                                           offset: const Offset(0, 2),
                                         ),
@@ -261,13 +261,13 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                                             width: 58,
                                             height: 58,
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
+                                              color: AppColors.primary.withValues(alpha: 0.12),
                                               shape: BoxShape.circle,
                                             ),
                                             child: const Icon(
                                               CupertinoIcons.book_fill,
                                               size: 28,
-                                              color: Color(0xFFFFB43A),
+                                              color: AppColors.primary,
                                             ),
                                           ),
                                           const SizedBox(height: 14),
@@ -278,7 +278,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                               color: isDark ? Colors.white : Colors.black87,
-                                              fontSize: 14.5,
+                                              fontSize: 15,
                                               fontWeight: FontWeight.w600,
                                             ),
                                           ),
@@ -288,7 +288,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                               color: isDark ? Colors.white38 : Colors.black45,
-                                              fontSize: 12.5,
+                                              fontSize: 13,
                                             ),
                                           ),
                                         ],
@@ -365,7 +365,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                       item.type,
                       style: TextStyle(
                         color: isDark ? Colors.white : Colors.black,
-                        fontSize: 10.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -376,7 +376,7 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 15,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.2,
                       color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
@@ -390,19 +390,19 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                       ),
                     ),
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(Icons.star_rounded, size: 15, color: Colors.amber),
+                      const Icon(Icons.star_rounded, size: 16, color: AppColors.primary),
                       const SizedBox(width: 4),
                       Text(
                         item.rating.toStringAsFixed(1),
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w800,
                           color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                         ),
@@ -411,10 +411,10 @@ class _NovelSearchScreenState extends State<NovelSearchScreen> {
                       Text(
                         item.status,
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 12,
                           color: item.status.toLowerCase().contains('ongoing')
                               ? AppColors.brandGreen
-                              : Colors.orange,
+                              : AppColors.primary,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

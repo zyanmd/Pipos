@@ -31,7 +31,7 @@ class ChatBubbleStyle {
   static const double metaSize = 11.0;
 
  // ── Palette ──────────────────────────────────────────────────────────────
-  static const Color highlight = Color(0xFFFFB43A);
+  static const Color highlight = AppColors.primary;
 
   static Color background({
     required bool isOwner,

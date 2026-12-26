@@ -173,7 +173,7 @@ class _MokoBottomNavBarState extends State<MokoBottomNavBar> {
                     key: _barKey,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFA1C1628)
+                          ? AppColors.darkSurfaceRaised98
                           : const Color(0xFAFFFFFF),
                       borderRadius:
                           BorderRadius.circular(AppMetrics.pillRadius),
@@ -301,7 +301,7 @@ class _ThemeToggleBubble extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFA1C1628) : const Color(0xFAFFFFFF),
+          color: isDark ? AppColors.darkSurfaceRaised98 : const Color(0xFAFFFFFF),
           shape: BoxShape.circle,
           border: Border.all(
             color: isDark
@@ -386,7 +386,7 @@ class _BottomNavItem extends StatelessWidget {
                   active ? activeIcon : icon,
                   size: 26,
                   color: active
-                      ? (isDark ? AppColors.primary : const Color(0xFF9A620F))
+                      ? (isDark ? AppColors.primary : AppColors.amberDeep)
                       : (isDark ? Colors.white54 : Colors.black45),
                 ),
               ),
@@ -464,7 +464,7 @@ class _BottomProfileNavItem extends StatelessWidget {
                               width: 8,
                               height: 8,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFF3B30),
+                                color: AppColors.error,
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: isDark

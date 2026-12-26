@@ -223,7 +223,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                         child: Text(
                           '$currentListLength',
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w800,
                             color: isDark ? Colors.white : Colors.black,
                           ),
@@ -248,7 +248,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                   child: Container(
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF181820)
+                          ? AppColors.primary
                           : Colors.white,
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
@@ -442,7 +442,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                               child: GestureDetector(
                                 onTap: () => _removeAnime(a),
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   child: Container(
                                     width: 28,
                                     height: 28,
@@ -512,7 +512,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                               child: GestureDetector(
                                 onTap: () => _removeComic(c),
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   child: Container(
                                     width: 28,
                                     height: 28,
@@ -586,7 +586,7 @@ class _UnifiedBookmarksScreenState extends State<UnifiedBookmarksScreen> {
                               child: GestureDetector(
                                 onTap: () => _removeNovel(n),
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   child: Container(
                                     width: 28,
                                     height: 28,

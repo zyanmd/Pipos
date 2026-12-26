@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -56,7 +57,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
           content: Text(msg),
           duration: const Duration(seconds: 2),
         ),
@@ -72,7 +73,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: const [
-            Icon(CupertinoIcons.sparkles, color: Color(0xFFFF9500), size: 20),
+            Icon(CupertinoIcons.sparkles, color: AppColors.primary, size: 20),
             SizedBox(width: 6),
             Text('Check-in Berhasil!'),
           ],
@@ -87,13 +88,13 @@ class _LevelXpCardState extends State<LevelXpCard> {
                 style: const TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFFFF9500),
+                  color: AppColors.primary,
                   letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'Streak Aktif: $streak Hari berturut-turut 🔥\nJaga streak-mu untuk bonus XP lebih besar besok!',
+                'Streak Aktif: $streak Hari berturut-turut\nJaga streak-mu untuk bonus XP lebih besar besok!',
                 style: TextStyle(
                   fontSize: 13,
                   color: isDark ? Colors.white70 : Colors.black87,
@@ -134,7 +135,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           border: Border.all(
             color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
             width: 0.8,
@@ -147,9 +148,9 @@ class _LevelXpCardState extends State<LevelXpCard> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFFF9500), Color(0xFFFF5E3A)],
+                  colors: [AppColors.primary, AppColors.coral],
                 ),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
               ),
               child: Text(
                 'Lv. $level',
@@ -173,7 +174,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
             Text(
               '${user.xp} XP',
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: isDark ? Colors.white70 : Colors.black54,
               ),
@@ -184,7 +185,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
     }
 
     return GlassContainer(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
       padding: const EdgeInsets.all(16),
       blur: 10,
       border: Border.all(
@@ -202,12 +203,12 @@ class _LevelXpCardState extends State<LevelXpCard> {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4.5),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFFF9500), Color(0xFFFF3B30)],
+                      colors: [AppColors.primary, AppColors.error],
                     ),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFF9500).withValues(alpha: 0.35),
+                        color: AppColors.primary.withValues(alpha: 0.35),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -240,7 +241,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
                       Text(
                         rank,
                         style: TextStyle(
-                          fontSize: 14.5,
+                          fontSize: 15,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.3,
                           color: isDark ? Colors.white : AppColors.darkSurface,
@@ -264,24 +265,24 @@ class _LevelXpCardState extends State<LevelXpCard> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF9500).withValues(alpha: isDark ? 0.15 : 0.1),
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppColors.primary.withValues(alpha: isDark ? 0.15 : 0.1),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
-                        color: const Color(0xFFFF9500).withValues(alpha: 0.3),
+                        color: AppColors.primary.withValues(alpha: 0.3),
                         width: 0.7,
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('🔥', style: TextStyle(fontSize: 12)),
+                        const Icon(CupertinoIcons.flame_fill, size: 12, color: AppColors.coral),
                         const SizedBox(width: 4),
                         Text(
                           '$streak Hari',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFFF9500),
+                            color: AppColors.primary,
                           ),
                         ),
                       ],
@@ -294,7 +295,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
 
             // ── PROGRESS BAR ──
             ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
               child: Stack(
                 children: [
                   Container(
@@ -310,9 +311,9 @@ class _LevelXpCardState extends State<LevelXpCard> {
                       height: 8,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFFF9500), Color(0xFFFF5E3A)],
+                          colors: [AppColors.primary, AppColors.coral],
                         ),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       ),
                     ),
                   ),
@@ -329,7 +330,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
                 Text(
                   '$currentLevelXp / $spanXp XP',
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white70 : Colors.black87,
                   ),
@@ -375,7 +376,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.06)
                             : Colors.black.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         border: Border.all(
                           color: isDark ? Colors.white12 : Colors.black12,
                           width: 0.6,
@@ -386,14 +387,14 @@ class _LevelXpCardState extends State<LevelXpCard> {
                         children: [
                           Icon(
                             CupertinoIcons.rosette,
-                            size: 15,
+                            size: 16,
                             color: isDark ? Colors.white : Colors.black87,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             'Papan Peringkat',
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.2,
                               color: isDark ? Colors.white : Colors.black87,
@@ -416,13 +417,13 @@ class _LevelXpCardState extends State<LevelXpCard> {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          const Color(0xFFFF9500).withValues(alpha: isDark ? 0.25 : 0.15),
-                          const Color(0xFFFF5E3A).withValues(alpha: isDark ? 0.20 : 0.12),
+                          AppColors.primary.withValues(alpha: isDark ? 0.25 : 0.15),
+                          AppColors.coral.withValues(alpha: isDark ? 0.20 : 0.12),
                         ],
                       ),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
-                        color: const Color(0xFFFF9500).withValues(alpha: 0.4),
+                        color: AppColors.primary.withValues(alpha: 0.4),
                         width: 0.8,
                       ),
                     ),
@@ -435,7 +436,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
                           const Icon(
                             CupertinoIcons.gift_fill,
                             size: 14,
-                            color: Color(0xFFFF9500),
+                            color: AppColors.primary,
                           ),
                         const SizedBox(width: 5),
                         const Text(
@@ -443,7 +444,7 @@ class _LevelXpCardState extends State<LevelXpCard> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFFF9500),
+                            color: AppColors.primary,
                           ),
                         ),
                       ],

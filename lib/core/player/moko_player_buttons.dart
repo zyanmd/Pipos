@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import '../theme/app_metrics.dart';
+import '../constants/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Bahasa visual kontrol player bersama MOKO (rombak 10140).
@@ -20,12 +22,12 @@ BoxDecoration _glassCircleDecoration({required bool active}) {
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
-        const Color(0xFF14101D).withValues(alpha: active ? 0.72 : 0.52),
-        const Color(0xFF1C1628).withValues(alpha: active ? 0.58 : 0.40),
+        AppColors.darkBackground.withValues(alpha: active ? 0.72 : 0.52),
+        AppColors.darkSurfaceRaised.withValues(alpha: active ? 0.58 : 0.40),
       ],
     ),
     border: Border.all(
-      color: active ? const Color(0xFFFFB43A).withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.14),
+      color: active ? AppColors.primary.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.14),
       width: 1,
     ),
     boxShadow: _kPlayerShadow,
@@ -140,7 +142,7 @@ class MokoPlayPauseButton extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.white, Color(0xFFE8E8ED)],
+            colors: [Colors.white, AppColors.lightSurfaceAlt],
           ),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.85),
@@ -164,7 +166,7 @@ class MokoPlayPauseButton extends StatelessWidget {
             isPlaying ? pauseIcon : playIcon,
             key: ValueKey<bool>(isPlaying),
             size: size * 0.42,
-            color: const Color(0xFF111114),
+            color: AppColors.darkBackground,
           ),
         ),
       ),
@@ -195,7 +197,7 @@ class MokoPlayerPillButton extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 36),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -219,7 +221,7 @@ class MokoPlayerPillButton extends StatelessWidget {
               label,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.2,
               ),
@@ -246,7 +248,7 @@ class MokoPlayerSpeedCapsule extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -270,7 +272,7 @@ class MokoPlayerSpeedCapsule extends StatelessWidget {
             label,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.2,
             ),

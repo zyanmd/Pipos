@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../../core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -48,7 +49,7 @@ class AnnouncementBanner extends StatefulWidget {
     AnnouncementRepository.instance.markPopupAsSeen(item.id);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primaryColor = isDark ? Colors.white : Colors.black;
-    final cardBg = isDark ? const Color(0xFF2E2447) : Colors.white;
+    final cardBg = isDark ? AppColors.darkSurfaceAlt : Colors.white;
 
     showGeneralDialog(
       context: context,
@@ -117,7 +118,7 @@ class AnnouncementBanner extends StatefulWidget {
                     child: Text(
                       item.badge.isNotEmpty ? item.badge.toUpperCase() : 'PENGUMUMAN BARU',
                       style: GoogleFonts.inter(
-                        fontSize: 10.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
                         color: isDark ? Colors.white70 : Colors.black87,
@@ -147,7 +148,7 @@ class AnnouncementBanner extends StatefulWidget {
                         item.content,
                         textAlign: TextAlign.center,
                         style: GoogleFonts.inter(
-                          fontSize: 13.5,
+                          fontSize: 14,
                           height: 1.5,
                           color: isDark ? Colors.white70 : Colors.black87,
                         ),
@@ -180,7 +181,7 @@ class AnnouncementBanner extends StatefulWidget {
                     variant: BubbleButtonVariant.secondary,
                     expanded: true,
                     height: 46,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     onPressed: () {
                       HapticFeedback.lightImpact();
                       Navigator.pop(ctx);
@@ -225,7 +226,7 @@ class AnnouncementBanner extends StatefulWidget {
       builder: (ctx) {
         return Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF131318) : Colors.white,
+            color: isDark ? AppColors.primary : Colors.white,
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(AppMetrics.sheetRadius),
             ),
@@ -274,7 +275,7 @@ class AnnouncementBanner extends StatefulWidget {
                     child: Text(
                       item.badge.toUpperCase(),
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
                         color: isDark ? Colors.white70 : Colors.black87,
@@ -306,7 +307,7 @@ class AnnouncementBanner extends StatefulWidget {
               Text(
                 item.content,
                 style: TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 15,
                   height: 1.5,
                   color: isDark ? Colors.white70 : Colors.black54,
                 ),
@@ -450,7 +451,7 @@ class _AnnouncementBannerState extends State<AnnouncementBanner> {
                                         .trim()
                                         .toUpperCase(),
                                     style: TextStyle(
-                                      fontSize: 9.5,
+                                      fontSize: 10,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 0.3,
                                       color: isDark

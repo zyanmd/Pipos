@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../constants/app_colors.dart';
 import 'dart:io' show Platform;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -411,8 +412,8 @@ class OneSignalService {
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark
-                        ? const Color(0xFF8E8E93)
-                        : const Color(0xFF6C6C70),
+                        ? AppColors.darkTextMuted
+                        : AppColors.lightTextMuted,
                   ),
                 ),
                 trailing: isSelected
@@ -444,7 +445,7 @@ class OneSignalService {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
                         color: color,
@@ -461,8 +462,8 @@ class OneSignalService {
               ),
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF111115)
-                    : const Color(0xFFF7F7FA),
+                    ? AppColors.darkBackground
+                    : AppColors.lightBackground,
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(AppMetrics.sheetRadius),
                 ),
@@ -483,7 +484,7 @@ class OneSignalService {
                       width: 44,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.3),
+                        color: AppColors.lightTextMuted.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(
                           AppMetrics.pillRadius,
                         ),
@@ -504,7 +505,7 @@ class OneSignalService {
                             ),
                             child: const Icon(
                               CupertinoIcons.bell_fill,
-                              color: Color(0xFFFF9500),
+                              color: AppColors.primary,
                               size: 20,
                             ),
                           ),
@@ -536,10 +537,10 @@ class OneSignalService {
                         child: Text(
                           'Atur notifikasi anime, komik, dan ulang tahun yang muncul di layar HP.',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13,
                             color: isDark
-                                ? const Color(0xFF8E8E93)
-                                : const Color(0xFF6C6C70),
+                                ? AppColors.darkTextMuted
+                                : AppColors.lightTextMuted,
                           ),
                         ),
                       ),
@@ -559,7 +560,7 @@ class OneSignalService {
                           buildSectionHeader(
                             'NOTIFIKASI ANIME',
                             CupertinoIcons.play_rectangle_fill,
-                            const Color(0xFFFFB43A),
+                            AppColors.primary,
                           ),
                           BubbleCard(
                             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -571,7 +572,7 @@ class OneSignalService {
                                   subtitle:
                                       'Terima notifikasi untuk semua anime yang baru rilis',
                                   icon: CupertinoIcons.bell_fill,
-                                  color: const Color(0xFFFFB43A),
+                                  color: AppColors.primary,
                                   isSelected: animeMode == 'all',
                                   onTap: () async {
                                     await instance.setAnimeNotifMode('all');
@@ -592,7 +593,7 @@ class OneSignalService {
                                   subtitle:
                                       'Hanya anime yang sudah Anda simpan di daftar Bookmark',
                                   icon: CupertinoIcons.bookmark_fill,
-                                  color: const Color(0xFFFF9500),
+                                  color: AppColors.primary,
                                   isSelected: animeMode == 'bookmarked',
                                   onTap: () async {
                                     await instance.setAnimeNotifMode(
@@ -615,7 +616,7 @@ class OneSignalService {
                                   subtitle:
                                       'Tidak menerima notifikasi push untuk rilisan anime',
                                   icon: CupertinoIcons.bell_slash_fill,
-                                  color: const Color(0xFF8E8E93),
+                                  color: AppColors.lightTextMuted,
                                   isSelected: animeMode == 'off',
                                   onTap: () async {
                                     await instance.setAnimeNotifMode('off');
@@ -635,7 +636,7 @@ class OneSignalService {
                           buildSectionHeader(
                             'NOTIFIKASI KOMIK',
                             CupertinoIcons.book_fill,
-                            const Color(0xFFFFB43A),
+                            AppColors.primary,
                           ),
                           BubbleCard(
                             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -647,7 +648,7 @@ class OneSignalService {
                                   subtitle:
                                       'Terima notifikasi untuk semua komik yang baru rilis',
                                   icon: CupertinoIcons.bell_fill,
-                                  color: const Color(0xFFFFB43A),
+                                  color: AppColors.primary,
                                   isSelected: comicMode == 'all',
                                   onTap: () async {
                                     await instance.setComicNotifMode('all');
@@ -668,7 +669,7 @@ class OneSignalService {
                                   subtitle:
                                       'Hanya komik yang sudah Anda simpan di daftar Bookmark',
                                   icon: CupertinoIcons.bookmark_fill,
-                                  color: const Color(0xFFFF9500),
+                                  color: AppColors.primary,
                                   isSelected: comicMode == 'bookmarked',
                                   onTap: () async {
                                     await instance.setComicNotifMode(
@@ -691,7 +692,7 @@ class OneSignalService {
                                   subtitle:
                                       'Tidak menerima notifikasi push untuk rilisan komik',
                                   icon: CupertinoIcons.bell_slash_fill,
-                                  color: const Color(0xFF8E8E93),
+                                  color: AppColors.lightTextMuted,
                                   isSelected: comicMode == 'off',
                                   onTap: () async {
                                     await instance.setComicNotifMode('off');
@@ -711,7 +712,7 @@ class OneSignalService {
                           buildSectionHeader(
                             'NOTIFIKASI ULANG TAHUN',
                             Icons.cake_rounded,
-                            const Color(0xFFFFB43A),
+                            AppColors.primary,
                           ),
                           BubbleCard(
                             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -723,7 +724,7 @@ class OneSignalService {
                                   subtitle:
                                       'Terima ucapan ulang tahun & info ulang tahun teman di Moko',
                                   icon: Icons.cake_rounded,
-                                  color: const Color(0xFFFFB43A),
+                                  color: AppColors.primary,
                                   isSelected: birthdayEnabled,
                                   onTap: () async {
                                     await instance.setBirthdayNotifEnabled(
@@ -746,7 +747,7 @@ class OneSignalService {
                                   subtitle:
                                       'Tidak menerima pemberitahuan push untuk ulang tahun',
                                   icon: CupertinoIcons.bell_slash_fill,
-                                  color: const Color(0xFF8E8E93),
+                                  color: AppColors.lightTextMuted,
                                   isSelected: !birthdayEnabled,
                                   onTap: () async {
                                     await instance.setBirthdayNotifEnabled(

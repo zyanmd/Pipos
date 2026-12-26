@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../core/constants/app_colors.dart';
 import '../../core/theme/app_metrics.dart';
 
 /// Reusable iOS Capsule Text Field matching the iOS Search Bar aesthetic:
-/// - Smooth rounded pill shape (BorderRadius.circular(22))
+/// - Smooth rounded pill shape (BorderRadius.circular(AppMetrics.cardRadius))
 /// - Native iOS dark (#1C1C1E) and light (#E5E5EA) background
 /// - Optional leading icon (CupertinoIcons)
 /// - Optional trailing widget (e.g. toggle password, clear)
@@ -49,7 +50,7 @@ class IosCapsuleTextField extends StatelessWidget {
 
     final capsuleBg = backgroundColor ??
         (isDark
-            ? const Color(0xFF1C1628)
+            ? AppColors.darkSurfaceRaised
             : Colors.white);
 
     final borderColor = isDark
@@ -58,12 +59,12 @@ class IosCapsuleTextField extends StatelessWidget {
 
     final iconColor = isDark
         ? Colors.white.withValues(alpha: 0.60)
-        : const Color(0xFF8E8E93);
+        : AppColors.lightTextMuted;
 
     final textColor = isDark ? Colors.white : Colors.black;
     final hintColor = isDark
         ? Colors.white.withValues(alpha: 0.38)
-        : const Color(0xFF8E8E93);
+        : AppColors.lightTextMuted;
 
     final isSingleLine = maxLines == 1;
 
@@ -108,9 +109,9 @@ class IosCapsuleTextField extends StatelessWidget {
               keyboardType: keyboardType,
               textCapitalization: textCapitalization,
               maxLines: maxLines,
-              cursorColor: const Color(0xFFFFB43A), // iOS System Blue
+              cursorColor: AppColors.primary, // iOS System Blue
               cursorWidth: 2.0,
-              cursorRadius: const Radius.circular(1.5),
+              cursorRadius: const Radius.circular(AppMetrics.pillRadius),
               style: style ??
                   TextStyle(
                     fontSize: 15,
@@ -121,7 +122,7 @@ class IosCapsuleTextField extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 15,
                   fontWeight: FontWeight.w400,
                   color: hintColor,
                   letterSpacing: -0.2,

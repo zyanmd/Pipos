@@ -14,8 +14,8 @@ import '../../data/models/leaderboard_user_model.dart';
 import '../leaderboard_screen.dart';
 
 /// Aksen XP (identik dengan LevelXpCard) untuk tema Moko Bubble.
-const Color _accent = Color(0xFFFF9500);
-const Color _accentDeep = Color(0xFFFF5E3A);
+const Color _accent = AppColors.primary;
+const Color _accentDeep = AppColors.coral;
 
 class DailyXpStreakBanner extends StatefulWidget {
   final VoidCallback? onClaimSuccess;
@@ -157,7 +157,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
           content: Text(msg),
           duration: const Duration(seconds: 2),
         ),
@@ -179,11 +179,11 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
           children: [
             Icon(
               isGrand ? CupertinoIcons.gift_fill : CupertinoIcons.sparkles,
-              color: isGrand ? const Color(0xFFFFD60A) : const Color(0xFFFF9500),
+              color: isGrand ? AppColors.primary : AppColors.primary,
               size: 22,
             ),
             const SizedBox(width: 6),
-            Text(isGrand ? '🎉 HADIAH BESAR STREAK!' : 'Check-in Berhasil!'),
+            Text(isGrand ? 'HADIAH BESAR STREAK!' : 'Check-in Berhasil!'),
           ],
         ),
         content: Padding(
@@ -196,18 +196,18 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
                 decoration: BoxDecoration(
                   gradient: isGrand
                       ? const LinearGradient(
-                          colors: [Color(0xFFFF9500), Color(0xFFFFB43A)],
+                          colors: [AppColors.primary, AppColors.primary],
                         )
                       : null,
-                  color: isGrand ? null : const Color(0xFFFF9500).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(16),
+                  color: isGrand ? null : AppColors.primary.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                 ),
                 child: Text(
                   '+$bonus XP',
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.w900,
-                    color: isGrand ? Colors.white : const Color(0xFFFF9500),
+                    color: isGrand ? Colors.white : AppColors.primary,
                     letterSpacing: -0.5,
                   ),
                 ),
@@ -215,8 +215,8 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
               const SizedBox(height: 10),
               Text(
                 isGrand
-                    ? 'Luar biasa! Kamu berhasil mempertahankan streak selama 7 hari berturut-turut! Hadiah jackpot +$bonus XP telah masuk ke akunmu 🔥'
-                    : 'Streak aktif: $streak Hari berturut-turut 🔥\nJaga streak-mu setiap hari agar mendapatkan Hadiah Besar +150 XP di Hari ke-7!',
+                    ? 'Luar biasa! Kamu berhasil mempertahankan streak selama 7 hari berturut-turut! Hadiah jackpot +$bonus XP telah masuk ke akunmu'
+                    : 'Streak aktif: $streak Hari berturut-turut\nJaga streak-mu setiap hari agar mendapatkan Hadiah Besar +150 XP di Hari ke-7!',
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.4,
@@ -368,7 +368,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w500,
                   height: 1.25,
                   color: _muted(isDark),
@@ -402,7 +402,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(CupertinoIcons.flame_fill, size: 13, color: _accent),
+          const Icon(CupertinoIcons.flame_fill, size: 14, color: _accent),
           const SizedBox(width: 4),
           Text(
             '$streak',
@@ -441,7 +441,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
           children: [
             const Icon(
               CupertinoIcons.chart_bar_alt_fill,
-              size: 13,
+              size: 14,
               color: _accent,
             ),
             const SizedBox(width: 5),
@@ -573,7 +573,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 14.5,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.1,
               color: fg,
@@ -660,7 +660,7 @@ class _DailyXpStreakBannerState extends State<DailyXpStreakBanner>
         children: [
           const Icon(
             CupertinoIcons.checkmark_alt,
-            size: 15,
+            size: 16,
             color: AppColors.success,
           ),
           const SizedBox(width: 7),
@@ -744,7 +744,7 @@ class _DayBubble extends StatelessWidget {
       captionColor = _accent;
       bg = _accent.withValues(alpha: isDark ? 0.14 : 0.10);
       border = _accent.withValues(alpha: 0.35);
-      center = const Icon(CupertinoIcons.gift, size: 15, color: _accent);
+      center = const Icon(CupertinoIcons.gift, size: 16, color: _accent);
     } else {
       captionColor = isDark ? Colors.white54 : Colors.black45;
       bg = isDark
@@ -756,7 +756,7 @@ class _DayBubble extends StatelessWidget {
       center = Text(
         '+$reward',
         style: TextStyle(
-          fontSize: 10.5,
+          fontSize: 11,
           fontWeight: FontWeight.w700,
           color: isDark ? Colors.white60 : Colors.black54,
         ),

@@ -161,9 +161,9 @@ class _YurinimeSearchScreenState extends State<YurinimeSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF1C1628) : AppColors.lightBackground;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF221A33);
-    final textMuted = isDark ? Colors.white60 : const Color(0xFF8E8E93);
+    final bg = isDark ? AppColors.darkSurfaceRaised : AppColors.lightBackground;
+    final textPrimary = isDark ? Colors.white : AppColors.darkCard;
+    final textMuted = isDark ? Colors.white60 : AppColors.lightTextMuted;
 
     return Scaffold(
       backgroundColor: bg,

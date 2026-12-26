@@ -156,10 +156,10 @@ class _JavActressScreenState extends State<JavActressScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF1C1628) : AppColors.lightBackground;
-    final cardBg = isDark ? const Color(0xFF16161E) : Colors.white;
+    final bg = isDark ? AppColors.darkSurfaceRaised : AppColors.lightBackground;
+    final cardBg = isDark ? AppColors.primary : Colors.white;
     final textPrimary = isDark ? Colors.white : AppColors.darkSurface;
-    final textMuted = isDark ? Colors.white60 : const Color(0xFF8E8E93);
+    final textMuted = isDark ? Colors.white60 : AppColors.lightTextMuted;
 
     if (!AdultContentService.instance.is18Unlocked) {
       return AmbientBackground(
@@ -180,18 +180,18 @@ class _JavActressScreenState extends State<JavActressScreen> {
                       height: 68,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFFFFB43A).withValues(alpha: 0.14),
+                        color: AppColors.primary.withValues(alpha: 0.14),
                       ),
                       child: const Icon(
                         CupertinoIcons.lock_shield_fill,
-                        color: Color(0xFFFFB43A),
+                        color: AppColors.primary,
                         size: 32,
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text('Mode 18+ Terkunci', style: TextStyle(color: textPrimary, fontSize: 18, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 8),
-                    Text('Aktifkan Mode 18+ di Profil untuk melihat profil ini.', textAlign: TextAlign.center, style: TextStyle(color: textMuted, fontSize: 13.5)),
+                    Text('Aktifkan Mode 18+ di Profil untuk melihat profil ini.', textAlign: TextAlign.center, style: TextStyle(color: textMuted, fontSize: 14)),
                     const SizedBox(height: 22),
                     BubbleButton(
                       label: 'Tutup',
@@ -275,10 +275,10 @@ class _JavActressScreenState extends State<JavActressScreen> {
                           height: 86,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: const Color(0xFFFFB43A), width: 2.5),
+                            border: Border.all(color: AppColors.primary, width: 2.5),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFFFFB43A).withValues(alpha: 0.4),
+                                color: AppColors.primary.withValues(alpha: 0.4),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
                               ),
@@ -291,7 +291,7 @@ class _JavActressScreenState extends State<JavActressScreen> {
                                     fit: BoxFit.cover,
                                   )
                                 : Container(
-                                    color: Colors.grey.shade800,
+                                    color: AppColors.darkSurfaceAlt,
                                     child: const Icon(CupertinoIcons.person_fill, color: Colors.white54, size: 40),
                                   ),
                           ),
@@ -325,7 +325,7 @@ class _JavActressScreenState extends State<JavActressScreen> {
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
-                                          color: const Color(0xFFFFB43A),
+                                          color: AppColors.primary,
                                         ),
                                       ),
                                     if (_detail!.videosCount.isNotEmpty) ...[
@@ -366,13 +366,13 @@ class _JavActressScreenState extends State<JavActressScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFFFFB43A)
-                              : (isDark ? const Color(0xFF1E1E28) : Colors.white),
-                          borderRadius: BorderRadius.circular(16),
+                              ? AppColors.primary
+                              : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                                    color: AppColors.primary.withValues(alpha: 0.35),
                                     blurRadius: 8,
                                     offset: const Offset(0, 3),
                                   ),
@@ -410,7 +410,7 @@ class _JavActressScreenState extends State<JavActressScreen> {
                 child: Center(
                   child: Column(
                     children: [
-                      const Icon(CupertinoIcons.exclamationmark_triangle_fill, color: Color(0xFFFF453A), size: 36),
+                      const Icon(CupertinoIcons.exclamationmark_triangle_fill, color: AppColors.error, size: 36),
                       const SizedBox(height: 10),
                       Text(_errorMessage!, style: TextStyle(color: textPrimary, fontSize: 13)),
                       const SizedBox(height: 12),
@@ -419,8 +419,8 @@ class _JavActressScreenState extends State<JavActressScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFB43A),
-                            borderRadius: BorderRadius.circular(14),
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                           ),
                           child: const Text('Coba Lagi', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                         ),
@@ -482,7 +482,7 @@ class _JavActressScreenState extends State<JavActressScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
@@ -492,7 +492,7 @@ class _JavActressScreenState extends State<JavActressScreen> {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -508,7 +508,7 @@ class _JavActressScreenState extends State<JavActressScreen> {
                         memCacheWidth: 350,
                       )
                     else
-                      Container(color: isDark ? const Color(0xFF1F1F28) : AppColors.lightSurfaceAlt),
+                      Container(color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceAlt),
 
           // Duration badge bottom right
                     if (item.duration.isNotEmpty)
@@ -519,13 +519,13 @@ class _JavActressScreenState extends State<JavActressScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.72),
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
                           child: Text(
                             item.duration,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 9.5,
+                              fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -540,8 +540,8 @@ class _JavActressScreenState extends State<JavActressScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFB43A),
-                            borderRadius: BorderRadius.circular(4),
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                           ),
                           child: Text(
                             item.quality,

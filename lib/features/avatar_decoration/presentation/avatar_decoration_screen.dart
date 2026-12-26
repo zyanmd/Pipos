@@ -302,8 +302,8 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isError ? CupertinoColors.destructiveRed : const Color(0xFFFFB43A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: isError ? AppColors.error : AppColors.primary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
         content: Row(
           children: [
             Icon(
@@ -315,7 +315,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13.5),
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
               ),
             ),
           ],
@@ -351,8 +351,8 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                   label: 'Lepas',
                   height: 38,
                   expanded: false,
-                  background: CupertinoColors.destructiveRed.withValues(alpha: 0.14),
-                  foreground: CupertinoColors.destructiveRed,
+                  background: AppColors.error.withValues(alpha: 0.14),
+                  foreground: AppColors.error,
                   onTap: _actionLoading ? null : _removeDecoration,
                 ),
               ),
@@ -398,7 +398,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
       margin: const EdgeInsets.fromLTRB(16, 6, 16, 4),
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1628) : Colors.white,
+        color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
         borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
         border: Border.all(
           color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
@@ -456,21 +456,21 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                     height: 44,
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
+                      color: AppColors.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
-                      border: Border.all(color: const Color(0xFFFFB43A), width: AppMetrics.borderWidth),
+                      border: Border.all(color: AppColors.primary, width: AppMetrics.borderWidth),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(CupertinoIcons.checkmark_seal_fill, color: Color(0xFFFFB43A), size: 17),
+                        Icon(CupertinoIcons.checkmark_seal_fill, color: AppColors.primary, size: 18),
                         SizedBox(width: 6),
                         Text(
                           'Sedang Digunakan',
                           style: TextStyle(
-                            color: Color(0xFFFFB43A),
+                            color: AppColors.primary,
                             fontWeight: FontWeight.w700,
-                            fontSize: 13.5,
+                            fontSize: 14,
                           ),
                         ),
                       ],
@@ -565,7 +565,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
           decoration: BoxDecoration(
             color: isSelected
                 ? (isDark ? Colors.white : Colors.black)
-                : (isDark ? const Color(0xFF181822) : Colors.white),
+                : (isDark ? AppColors.darkSurface : Colors.white),
             borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             border: Border.all(
               color: isSelected
@@ -601,7 +601,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
           placeholder: 'Cari nama bingkai...',
           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           style: TextStyle(
-            fontSize: 14.5,
+            fontSize: 15,
             color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
           ),
           onSubmitted: (_) {
@@ -700,13 +700,13 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                       borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isSelected
                             ? (isDark ? Colors.white : Colors.black)
                             : (isEquipped
-                                ? const Color(0xFFFFB43A)
+                                ? AppColors.primary
                                 : (isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.08))),
                         width: isSelected ? 2.0 : AppMetrics.borderWidth,
                       ),
@@ -762,7 +762,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                                   color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
                                 ),
@@ -779,7 +779,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(3),
                               decoration: const BoxDecoration(
-                                color: Color(0xFFFFB43A),
+                                color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -799,12 +799,12 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                               decoration: BoxDecoration(
                                 color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                               ),
                               child: Text(
                                 'Milik',
                                 style: TextStyle(
-                                  fontSize: 8.5,
+                                  fontSize: 9,
                                   fontWeight: FontWeight.bold,
                                   color: isDark ? Colors.white : Colors.black,
                                 ),
@@ -835,8 +835,8 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                     Text(
                       'Memuat bingkai lainnya...',
                       style: TextStyle(
-                        fontSize: 12.5,
-                        color: CupertinoColors.systemGrey,
+                        fontSize: 13,
+                        color: AppColors.lightTextMuted,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -853,7 +853,7 @@ class _AvatarDecorationScreenState extends State<AvatarDecorationScreen> {
                 child: CupertinoButton(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   onPressed: _loadMore,
                   child: Text(
                     remaining > 0

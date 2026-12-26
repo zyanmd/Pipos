@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import 'app_network_image.dart';
@@ -69,7 +70,7 @@ class PosterCard extends StatelessWidget {
               tag: heroTag ?? 'poster_${title}_${imageUrl.hashCode}',
               child: Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
                   border: Border.all(
                     color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
@@ -84,7 +85,7 @@ class PosterCard extends StatelessWidget {
                   ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(21.2),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -124,7 +125,7 @@ class PosterCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: AppColors.primary,
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.22),
                                 width: 0.6,
@@ -141,7 +142,7 @@ class PosterCard extends StatelessWidget {
                               score!.replaceAll('★', '').trim(),
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.2,
                               ),
@@ -157,7 +158,7 @@ class PosterCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                             decoration: BoxDecoration(
                               color: AppColors.iosRed.withValues(alpha: 0.90),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.25),
                                 width: 0.5,
@@ -203,7 +204,7 @@ class PosterCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 12.5,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: -0.2,
                                   height: 1.22,
@@ -217,7 +218,7 @@ class PosterCard extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.88),
-                                    fontSize: 10.5,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w500,
                                     letterSpacing: -0.1,
                                   ),
@@ -253,7 +254,7 @@ class PosterCard extends StatelessWidget {
                 child: Container(
                   width: width,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
                       color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                       width: 0.5,
@@ -267,7 +268,7 @@ class PosterCard extends StatelessWidget {
                     ],
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(17.5),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     child: AspectRatio(
                       aspectRatio: aspectRatio,
                       child: Stack(
@@ -292,7 +293,7 @@ class PosterCard extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: AppColors.iosRed.withValues(alpha: 0.90),
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   border: Border.all(
                                     color: Colors.white.withValues(alpha: 0.25),
                                     width: 0.5,
@@ -328,7 +329,7 @@ class PosterCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.2,
                   color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
@@ -393,7 +394,7 @@ class ScheduleCard extends StatelessWidget {
                 width: width,
                 height: height,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
                   border: Border.all(
                     color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
@@ -408,7 +409,7 @@ class ScheduleCard extends StatelessWidget {
                   ],
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(17.5),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -440,7 +441,7 @@ class ScheduleCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                             decoration: BoxDecoration(
                               color: AppColors.iosRed.withValues(alpha: 0.90),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                               border: Border.all(
                                 color: Colors.white.withValues(alpha: 0.25),
                                 width: 0.5,
@@ -457,7 +458,7 @@ class ScheduleCard extends StatelessWidget {
                               time!,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 9.5,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: -0.1,
                               ),
@@ -521,7 +522,7 @@ class FeaturedHeroCard extends StatelessWidget {
           tag: 'featured_${title}_${imageUrl.hashCode}',
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
               color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
@@ -536,7 +537,7 @@ class FeaturedHeroCard extends StatelessWidget {
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(15.5),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -577,7 +578,7 @@ class FeaturedHeroCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                 decoration: BoxDecoration(
                                   color: Colors.black.withValues(alpha: 0.70),
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   border: Border.all(
                                     color: Colors.white.withValues(alpha: 0.20),
                                     width: 0.5,
@@ -595,8 +596,8 @@ class FeaturedHeroCard extends StatelessWidget {
                                   children: [
                                     const Icon(
                                       CupertinoIcons.star_fill,
-                                      size: 11,
-                                      color: Color(0xFFFFD60A),
+                                      size: 12,
+                                      color: AppColors.primary,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
@@ -618,7 +619,7 @@ class FeaturedHeroCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
                                   color: AppColors.iosRed.withValues(alpha: 0.90),
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   border: Border.all(
                                     color: Colors.white.withValues(alpha: 0.25),
                                     width: 0.5,

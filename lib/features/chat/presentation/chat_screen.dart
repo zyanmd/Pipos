@@ -619,7 +619,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.film, size: 20, color: Color(0xFFFFB43A)),
+                Icon(CupertinoIcons.film, size: 20, color: AppColors.primary),
                 SizedBox(width: 8),
                 Text('Tag Anime 🎬', style: TextStyle(fontWeight: FontWeight.w600)),
               ],
@@ -633,7 +633,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.book, size: 20, color: Color(0xFF8E44AD)),
+                Icon(CupertinoIcons.book, size: 20, color: AppColors.coral),
                 SizedBox(width: 8),
                 Text('Tag Komik 📚', style: TextStyle(fontWeight: FontWeight.w600)),
               ],
@@ -647,7 +647,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.sparkles, size: 20, color: Color(0xFFFF9500)),
+                Icon(CupertinoIcons.sparkles, size: 20, color: AppColors.primary),
                 SizedBox(width: 8),
                 Text('GIPHY & Stiker GIF ✨', style: TextStyle(fontWeight: FontWeight.w600)),
               ],
@@ -661,7 +661,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.photo, size: 20, color: Color(0xFFFFB43A)),
+                Icon(CupertinoIcons.photo, size: 20, color: AppColors.primary),
                 SizedBox(width: 8),
                 Text('Pilih dari Galeri', style: TextStyle(fontWeight: FontWeight.w600)),
               ],
@@ -675,7 +675,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CupertinoIcons.camera, size: 20, color: Color(0xFFFFB43A)),
+                Icon(CupertinoIcons.camera, size: 20, color: AppColors.primary),
                 SizedBox(width: 8),
                 Text('Ambil Foto Kamera', style: TextStyle(fontWeight: FontWeight.w600)),
               ],
@@ -1187,7 +1187,7 @@ class _ChatScreenState extends State<ChatScreen> {
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(CupertinoIcons.trash, size: 18, color: CupertinoColors.destructiveRed),
+                  Icon(CupertinoIcons.trash, size: 18, color: AppColors.error),
                   SizedBox(width: 8),
                   Text('Hapus Pesan'),
                 ],
@@ -1371,12 +1371,12 @@ class _ChatScreenState extends State<ChatScreen> {
                                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                                     decoration: BoxDecoration(
                                       color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(CupertinoIcons.sparkles, size: 13, color: isDark ? Colors.white54 : Colors.black45),
+                                        Icon(CupertinoIcons.sparkles, size: 14, color: isDark ? Colors.white54 : Colors.black45),
                                         const SizedBox(width: 6),
                                         Text(
                                           'Awal Percakapan Komunitas',
@@ -1531,7 +1531,7 @@ cacheExtent: 400,
                               width: 8,
                               height: 8,
                               decoration: const BoxDecoration(
-                                color: Color(0xFFFFB43A),
+                                color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -1556,7 +1556,7 @@ cacheExtent: 400,
                     padding: EdgeInsets.zero,
                     color: isDark ? AppColors.darkSurface : Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     ),
                     onSelected: (value) {
                       if (value == 'background') {
@@ -1597,7 +1597,7 @@ cacheExtent: 400,
                       ),
                       child: Icon(
                         CupertinoIcons.ellipsis,
-                        size: 19,
+                        size: 20,
                         color: isDark ? Colors.white : Colors.black87,
                       ),
                     ),
@@ -1657,7 +1657,7 @@ cacheExtent: 400,
                   ),
                   child: Icon(
                     _isSearchOpen ? CupertinoIcons.xmark : CupertinoIcons.search,
-                    size: 15,
+                    size: 16,
                     color: _isSearchOpen
                         ? (isDark ? Colors.black : Colors.white)
                         : (isDark ? Colors.white70 : Colors.black87),
@@ -1711,7 +1711,7 @@ cacheExtent: 400,
                     Text(
                       f['label'] as String,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                         color: isSelected
                             ? (isDark ? Colors.black : Colors.white)
@@ -1829,7 +1829,7 @@ cacheExtent: 400,
         child: Text(
           dateStr,
           style: TextStyle(
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.1,
             color: isDark ? Colors.white70 : Colors.black54,
@@ -2061,7 +2061,7 @@ cacheExtent: 400,
                                       const Icon(
                                         CupertinoIcons.checkmark_seal_fill,
                                         size: 11.5,
-                                        color: Color(0xFFFFB43A),
+                                        color: AppColors.primary,
                                       ),
                                     ],
                                     if (resolvedAuthor?.genreRole != null) ...[
@@ -2112,7 +2112,7 @@ cacheExtent: 400,
                                         child: const Icon(
                                           CupertinoIcons.checkmark_seal_fill,
                                           size: 11.5,
-                                          color: Color(0xFFFFB43A),
+                                          color: AppColors.primary,
                                         ),
                                       ),
                                     ],
@@ -2144,7 +2144,7 @@ cacheExtent: 400,
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                   decoration: BoxDecoration(
                                     color: Colors.black.withValues(alpha: 0.22),
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                                     border: Border(
                                       left: BorderSide(
                                         color: isOwner ? Colors.white : (isDark ? Colors.white : Colors.black),
@@ -2167,7 +2167,7 @@ cacheExtent: 400,
                                             child: Text(
                                               msg.replyTo!.username,
                                               style: TextStyle(
-                                                fontSize: 10.5,
+                                                fontSize: 11,
                                                 fontWeight: FontWeight.w700,
                                                 color: isOwner ? Colors.white70 : (isDark ? Colors.white : Colors.black),
                                               ),
@@ -2179,7 +2179,7 @@ cacheExtent: 400,
                                             const Icon(
                                               CupertinoIcons.checkmark_seal_fill,
                                               size: 10.5,
-                                              color: Color(0xFFFFB43A),
+                                              color: AppColors.primary,
                                             ),
                                           ],
                                           if (resolvedReply?.genreRole != null) ...[
@@ -2213,7 +2213,7 @@ cacheExtent: 400,
                               GestureDetector(
                                 onTap: () => _viewFullPhoto(context, msg.fullMediaUrl!),
                                 child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   child: Container(
                                     constraints: const BoxConstraints(maxHeight: 220, maxWidth: 280),
                                     child: (msg.mediaType == 'gif' || msg.fullMediaUrl!.toLowerCase().endsWith('.gif'))
@@ -2262,7 +2262,7 @@ cacheExtent: 400,
                                     Text(
                                       'diedit • ',
                                       style: TextStyle(
-                                        fontSize: 9.5,
+                                        fontSize: 10,
                                         color: effectiveTextColor.withValues(alpha: 0.6),
                                       ),
                                     ),
@@ -2377,7 +2377,7 @@ cacheExtent: 400,
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                   decoration: BoxDecoration(
                     color: textColor.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
                       color: textColor.withValues(alpha: 0.32),
                       width: 0.5,
@@ -2415,11 +2415,11 @@ cacheExtent: 400,
                       backgroundColor: AppColors.darkSurfaceAlt,
                       content: Row(
                         children: [
-                          const Icon(CupertinoIcons.info_circle, color: Color(0xFFFF453A), size: 16),
+                          const Icon(CupertinoIcons.info_circle, color: AppColors.error, size: 16),
                           const SizedBox(width: 8),
                           Text(
                             '@$rawUsername belum terdaftar',
-                            style: const TextStyle(fontSize: 12.5, color: Colors.white),
+                            style: const TextStyle(fontSize: 13, color: Colors.white),
                           ),
                         ],
                       ),
@@ -2431,10 +2431,10 @@ cacheExtent: 400,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFF453A).withValues(alpha: isDark ? 0.2 : 0.1),
-                      borderRadius: BorderRadius.circular(5),
+                      color: AppColors.error.withValues(alpha: isDark ? 0.2 : 0.1),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
-                        color: const Color(0xFFFF453A).withValues(alpha: 0.4),
+                        color: AppColors.error.withValues(alpha: 0.4),
                         width: 0.5,
                       ),
                     ),
@@ -2444,7 +2444,7 @@ cacheExtent: 400,
                         fontSize: 13,
                         height: 1.25,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFFF453A),
+                        color: AppColors.error,
                       ),
                     ),
                   ),
@@ -2531,7 +2531,7 @@ cacheExtent: 400,
                   '@${u.username}',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     color: isDark ? Colors.white : Colors.black87,
                   ),
                 ),
@@ -2539,8 +2539,8 @@ cacheExtent: 400,
                   const SizedBox(width: 4),
                   const Icon(
                     CupertinoIcons.checkmark_seal_fill,
-                    size: 13,
-                    color: Color(0xFFFFB43A),
+                    size: 14,
+                    color: AppColors.primary,
                   ),
                 ],
               ],
@@ -2564,7 +2564,7 @@ cacheExtent: 400,
       padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurface : Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark
               ? Colors.white.withValues(alpha: 0.10)
@@ -2580,7 +2580,7 @@ cacheExtent: 400,
             margin: const EdgeInsets.only(right: 10),
             decoration: BoxDecoration(
               color: isDark ? Colors.white : Colors.black,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
           ),
           Expanded(
@@ -2594,7 +2594,7 @@ cacheExtent: 400,
                     Text(
                       'Membalas ${rep.username}',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: isDark ? Colors.white : Colors.black,
                       ),
@@ -2604,7 +2604,7 @@ cacheExtent: 400,
                       const Icon(
                         CupertinoIcons.checkmark_seal_fill,
                         size: 12,
-                        color: Color(0xFFFFB43A),
+                        color: AppColors.primary,
                       ),
                     ],
                   ],
@@ -2616,7 +2616,7 @@ cacheExtent: 400,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     color: isDark ? Colors.white60 : Colors.black54,
                   ),
                 ),
@@ -2637,8 +2637,8 @@ cacheExtent: 400,
     final isAnime = tag.type == 'anime';
     final badgeLabel = isAnime ? '🎬 ANIME' : '📚 KOMIK';
     final accentColor = isAnime
-        ? (isDark || isOwner ? const Color(0xFFFF5277) : const Color(0xFFFFB43A))
-        : (isDark || isOwner ? const Color(0xFFC778F4) : const Color(0xFFFFB43A));
+        ? (isDark || isOwner ? AppColors.coral : AppColors.primary)
+        : (isDark || isOwner ? AppColors.coral : AppColors.primary);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -2667,7 +2667,7 @@ cacheExtent: 400,
           color: isOwner
               ? (isDark ? Colors.white.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.18))
               : (isDark ? AppColors.darkCardElevated : AppColors.lightBackground),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
             color: isOwner
                 ? Colors.white.withValues(alpha: 0.20)
@@ -2680,7 +2680,7 @@ cacheExtent: 400,
           children: [
       // Poster thumbnail
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               child: Container(
                 width: 44,
                 height: 60,
@@ -2717,7 +2717,7 @@ cacheExtent: 400,
                     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
                     decoration: BoxDecoration(
                       color: accentColor.withValues(alpha: isOwner ? 0.26 : (isDark ? 0.20 : 0.12)),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       border: Border.all(
                         color: accentColor.withValues(alpha: isOwner ? 0.50 : (isDark ? 0.40 : 0.28)),
                         width: 0.6,
@@ -2726,7 +2726,7 @@ cacheExtent: 400,
                     child: Text(
                       badgeLabel,
                       style: TextStyle(
-                        fontSize: 9.5,
+                        fontSize: 10,
                         fontWeight: FontWeight.w800,
                         color: accentColor,
                         letterSpacing: 0.4,
@@ -2739,7 +2739,7 @@ cacheExtent: 400,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: isOwner
                           ? Colors.white
@@ -2754,7 +2754,7 @@ cacheExtent: 400,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 10.5,
+                        fontSize: 11,
                         color: isOwner
                             ? Colors.white70
                             : (isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary),
@@ -2799,7 +2799,7 @@ cacheExtent: 400,
             Row(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   child: SizedBox(
                     width: 48,
                     height: 48,
@@ -2858,11 +2858,11 @@ cacheExtent: 400,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCard : AppColors.lightCard,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 border: Border.all(
                   color: _stagedTaggedContent!.type == 'anime'
-                      ? const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.45 : 0.35)
-                      : const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.45 : 0.35),
+                      ? AppColors.primary.withValues(alpha: isDark ? 0.45 : 0.35)
+                      : AppColors.primary.withValues(alpha: isDark ? 0.45 : 0.35),
                   width: 0.8,
                 ),
                 boxShadow: [
@@ -2876,7 +2876,7 @@ cacheExtent: 400,
               child: Row(
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     child: Container(
                       width: 32,
                       height: 42,
@@ -2912,8 +2912,8 @@ cacheExtent: 400,
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
                             color: _stagedTaggedContent!.type == 'anime'
-                                ? (isDark ? const Color(0xFFFF5277) : const Color(0xFFFFB43A))
-                                : (isDark ? const Color(0xFFC778F4) : const Color(0xFFFFB43A)),
+                                ? (isDark ? AppColors.coral : AppColors.primary)
+                                : (isDark ? AppColors.coral : AppColors.primary),
                           ),
                         ),
                         Text(
@@ -2986,7 +2986,7 @@ cacheExtent: 400,
             Text(
               'Tulis Pesan',
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.1,
                 color: isDark ? Colors.black : Colors.white,
@@ -3011,7 +3011,7 @@ cacheExtent: 400,
         padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkSurface : Colors.white,
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
           border: Border.all(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.11)
@@ -3060,7 +3060,7 @@ cacheExtent: 400,
                 child: Icon(
                   CupertinoIcons.paperclip,
                   color: isDark ? Colors.white70 : Colors.black54,
-                  size: 19,
+                  size: 20,
                 ),
               ),
             ),
@@ -3107,7 +3107,7 @@ cacheExtent: 400,
                     : Icon(
                         CupertinoIcons.arrow_up,
                         color: isDark ? Colors.black : Colors.white,
-                        size: 19,
+                        size: 20,
                       ),
               ),
             ),
@@ -3310,7 +3310,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> with SingleTic
                                       const Icon(
                                         CupertinoIcons.checkmark_seal_fill,
                                         size: 12,
-                                        color: Color(0xFFFFB43A),
+                                        color: AppColors.primary,
                                       ),
                                     ],
                                   ],
@@ -3405,7 +3405,7 @@ class _NotificationsSheetState extends State<_NotificationsSheet> with SingleTic
                                       const Icon(
                                         CupertinoIcons.checkmark_seal_fill,
                                         size: 12,
-                                        color: Color(0xFFFFB43A),
+                                        color: AppColors.primary,
                                       ),
                                     ],
                                   ],
@@ -3615,7 +3615,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
         return Container(
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
           ),
           child: Column(
             children: [
@@ -3626,7 +3626,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                 height: 4.5,
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white24 : Colors.black12,
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 ),
               ),
 
@@ -3638,8 +3638,8 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                     Icon(
                       _tabController.index == 0 ? CupertinoIcons.film : CupertinoIcons.book,
                       color: _tabController.index == 0
-                          ? (isDark ? const Color(0xFFFF5277) : const Color(0xFFFFB43A))
-                          : (isDark ? const Color(0xFFC778F4) : const Color(0xFFFFB43A)),
+                          ? (isDark ? AppColors.coral : AppColors.primary)
+                          : (isDark ? AppColors.coral : AppColors.primary),
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -3666,13 +3666,13 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 decoration: BoxDecoration(
                   color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 ),
                 child: TabBar(
                   controller: _tabController,
                   indicator: BoxDecoration(
                     color: isDark ? AppColors.darkCardElevated : Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     border: Border.all(
                       color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                       width: 0.5,
@@ -3724,7 +3724,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                   style: TextStyle(color: text),
                   placeholderStyle: TextStyle(color: subtext),
                   backgroundColor: isDark ? AppColors.darkCardElevated : AppColors.lightSurfaceAlt,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   onChanged: _onSearchChanged,
                 ),
               ),
@@ -3768,7 +3768,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
           dense: true,
           contentPadding: EdgeInsets.zero,
           leading: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
             child: Container(
               width: 44,
               height: 56,
@@ -3789,7 +3789,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 13.5,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
             ),
@@ -3801,14 +3801,14 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                   item.episode!,
                   style: TextStyle(
                     fontSize: 11,
-                    color: isDark ? const Color(0xFFFF5277) : const Color(0xFFFFB43A),
+                    color: isDark ? AppColors.coral : AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(width: 6),
               ],
               if (item.score != null && item.score!.isNotEmpty) ...[
-                const Icon(CupertinoIcons.star_fill, size: 10, color: Color(0xFFFFB300)),
+                const Icon(CupertinoIcons.star_fill, size: 10, color: AppColors.primary),
                 const SizedBox(width: 3),
                 Text(
                   item.score!,
@@ -3820,19 +3820,19 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.22 : 0.12),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.12),
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
               border: Border.all(
-                color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.45 : 0.30),
+                color: AppColors.primary.withValues(alpha: isDark ? 0.45 : 0.30),
                 width: 0.6,
               ),
             ),
             child: Text(
               'Tag',
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: isDark ? const Color(0xFFFF6482) : const Color(0xFFFFB43A),
+                color: isDark ? AppColors.coral : AppColors.primary,
               ),
             ),
           ),
@@ -3878,7 +3878,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
           dense: true,
           contentPadding: EdgeInsets.zero,
           leading: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
             child: Container(
               width: 44,
               height: 56,
@@ -3899,7 +3899,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 13.5,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
             ),
@@ -3911,7 +3911,7 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
                   item.latestChapter!,
                   style: TextStyle(
                     fontSize: 11,
-                    color: isDark ? const Color(0xFFC778F4) : const Color(0xFFFFB43A),
+                    color: isDark ? AppColors.coral : AppColors.primary,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -3927,19 +3927,19 @@ class _TagContentModalState extends State<_TagContentModal> with SingleTickerPro
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.22 : 0.12),
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.primary.withValues(alpha: isDark ? 0.22 : 0.12),
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
               border: Border.all(
-                color: const Color(0xFFFFB43A).withValues(alpha: isDark ? 0.45 : 0.30),
+                color: AppColors.primary.withValues(alpha: isDark ? 0.45 : 0.30),
                 width: 0.6,
               ),
             ),
             child: Text(
               'Tag',
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: isDark ? const Color(0xFFD084F7) : const Color(0xFFFFB43A),
+                color: isDark ? AppColors.primary : AppColors.primary,
               ),
             ),
           ),

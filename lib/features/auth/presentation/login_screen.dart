@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.cardRadius)),
             content: Text(err),
           ),
         );
@@ -87,7 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       height: 80,
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkSurface : Colors.white,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                         border: Border.all(
                           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                           width: 0.8,
@@ -148,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                      color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                       borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isDark
@@ -164,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         _buildFeatureRow(
                           icon: CupertinoIcons.cloud_fill,
-                          iconColor: const Color(0xFFFFB43A),
+                          iconColor: AppColors.primary,
                           title: 'Sinkronisasi Cloud',
                           subtitle: 'Bookmark, favorit, dan riwayat tontonan aman tersimpan',
                           isDark: isDark,
@@ -179,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         _buildFeatureRow(
                           icon: CupertinoIcons.sparkles,
-                          iconColor: const Color(0xFFFF9500),
+                          iconColor: AppColors.primary,
                           title: 'Koleksi & Kustomisasi',
                           subtitle: 'Bingkai avatar, tema komentar, dan lencana profil',
                           isDark: isDark,
@@ -194,7 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         _buildFeatureRow(
                           icon: CupertinoIcons.chat_bubble_2_fill,
-                          iconColor: const Color(0xFFFFB43A),
+                          iconColor: AppColors.primary,
                           title: 'Komunitas Penggemar',
                           subtitle: 'Komentar di setiap episode dan obrolan grup interaktif',
                           isDark: isDark,
@@ -222,9 +222,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       icon: const Icon(CupertinoIcons.arrow_down_circle, size: 16),
                       label: const Text('Cek Pembaruan'),
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFFFFB43A),
+                        foregroundColor: AppColors.primary,
                         textStyle: const TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -278,7 +278,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.2,
                   color: isDark ? Colors.white : Colors.black,

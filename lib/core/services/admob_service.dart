@@ -79,8 +79,8 @@ class AdMobService {
     if (!isSupportedPlatform) return null;
 
     final bgColor = isDark ? AppColors.chatChromeDark : Colors.white;
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B);
-    final secondaryTextColor = isDark ? Colors.white70 : const Color(0xFF64748B);
+    final textColor = isDark ? Colors.white : AppColors.darkCard;
+    final secondaryTextColor = isDark ? Colors.white70 : AppColors.lightTextMuted;
 
     return NativeAd(
       adUnitId: adUnitId ?? nativeUnitId,
@@ -95,7 +95,7 @@ class AdMobService {
         cornerRadius: 14.0,
         callToActionTextStyle: NativeTemplateTextStyle(
           textColor: Colors.white,
-          backgroundColor: const Color(0xFFFFB43A),
+          backgroundColor: AppColors.primary,
           style: NativeTemplateFontStyle.bold,
           size: 14.0,
         ),

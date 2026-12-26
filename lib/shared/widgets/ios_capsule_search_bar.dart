@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_metrics.dart';
@@ -75,7 +76,7 @@ class _IosCapsuleSearchBarState extends State<IosCapsuleSearchBar> {
 
     final capsuleBg = widget.backgroundColor ??
         (isDark
-            ? const Color(0xFF1C1628)
+            ? AppColors.darkSurfaceRaised
             : Colors.white);
 
     final borderColor = isDark
@@ -84,18 +85,18 @@ class _IosCapsuleSearchBarState extends State<IosCapsuleSearchBar> {
 
     final iconColor = isDark
         ? Colors.white.withValues(alpha: 0.65)
-        : const Color(0xFF8E8E93);
+        : AppColors.lightTextMuted;
 
     final clearIconColor = isDark
         ? Colors.white.withValues(alpha: 0.60)
-        : const Color(0xFF8E8E93);
+        : AppColors.lightTextMuted;
 
     final textColor = isDark ? Colors.white : Colors.black;
     final hintColor = isDark
         ? Colors.white.withValues(alpha: 0.40)
-        : const Color(0xFF8E8E93);
+        : AppColors.lightTextMuted;
 
-    final cancelBtnColor = widget.cancelColor ?? const Color(0xFFFFB43A); // iOS System Blue
+    final cancelBtnColor = widget.cancelColor ?? AppColors.primary; // iOS System Blue
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -128,7 +129,7 @@ class _IosCapsuleSearchBarState extends State<IosCapsuleSearchBar> {
                     padding: const EdgeInsets.only(left: 12, right: 8),
                     child: Icon(
                       CupertinoIcons.search,
-                      size: 21,
+                      size: 22,
                       color: iconColor,
                     ),
                   ),
@@ -141,11 +142,11 @@ class _IosCapsuleSearchBarState extends State<IosCapsuleSearchBar> {
                     focusNode: widget.focusNode,
                     autofocus: widget.autoFocus,
                     textInputAction: TextInputAction.search,
-                    cursorColor: widget.cursorColor ?? const Color(0xFFFFB43A),
+                    cursorColor: widget.cursorColor ?? AppColors.primary,
                     cursorWidth: 2.0,
-                    cursorRadius: const Radius.circular(1.5),
+                    cursorRadius: const Radius.circular(AppMetrics.pillRadius),
                     style: TextStyle(
-                      fontSize: 15.5,
+                      fontSize: 16,
                       fontWeight: FontWeight.w400,
                       color: textColor,
                       letterSpacing: -0.2,

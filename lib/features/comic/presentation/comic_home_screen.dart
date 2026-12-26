@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -381,7 +382,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
           child: GlassContainer(
             width: 44,
             height: 44,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             blur: 10,
             border: Border.all(
               color: isDark
@@ -427,7 +428,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
             builder: (_) => ComicDetailScreen(slug: c.slug, comic: c),
           ),
         ),
-        accentColor: isNew ? const Color(0xFFFFB43A) : const Color(0xFFFFD60A),
+        accentColor: isNew ? AppColors.primary : AppColors.primary,
         onTap: () => Navigator.push(
           context,
           CupertinoPageRoute(
@@ -472,11 +473,11 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                   alignment: Alignment.centerLeft,
                   child: GlassContainer(
                     height: 44,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     blur: 18,
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     color: isDark
-                        ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                        ? AppColors.darkSurfaceRaised.withValues(alpha: 0.90)
                         : Colors.white.withValues(alpha: 0.92),
                     border: Border.all(
                       color: isDark
@@ -568,8 +569,8 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF14141A) : const Color(0xFFF5F5F7),
-                        borderRadius: BorderRadius.circular(22),
+                        color: isDark ? AppColors.darkBackground : AppColors.lightSurfaceAlt,
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(
                           color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                           width: 0.5,
@@ -580,13 +581,13 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                           Container(
                             padding: const EdgeInsets.all(7),
                             decoration: BoxDecoration(
-                              color: Colors.blueAccent.withValues(alpha: isDark ? 0.2 : 0.12),
+                              color: AppColors.primary.withValues(alpha: isDark ? 0.2 : 0.12),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
                               CupertinoIcons.text_quote,
                               size: 16,
-                              color: Colors.blueAccent,
+                              color: AppColors.primary,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -599,7 +600,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                     Text(
                                       'Web Novel',
                                       style: TextStyle(
-                                        fontSize: 13.5,
+                                        fontSize: 14,
                                         fontWeight: FontWeight.w600,
                                         color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
                                       ),
@@ -608,15 +609,15 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                       decoration: BoxDecoration(
-                                        color: Colors.blueAccent.withValues(alpha: 0.15),
-                                        borderRadius: BorderRadius.circular(6),
+                                        color: AppColors.primary.withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                       ),
                                       child: const Text(
                                         'BARU',
                                         style: TextStyle(
                                           fontSize: 9,
                                           fontWeight: FontWeight.bold,
-                                          color: Colors.blueAccent,
+                                          color: AppColors.primary,
                                         ),
                                       ),
                                     ),
@@ -626,7 +627,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                 Text(
                                   'Jelajahi ribuan novel terjemahan Bahasa Indonesia',
                                   style: TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: 12,
                                     color: isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight,
                                   ),
                                   maxLines: 1,
@@ -637,7 +638,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                           ),
                           Icon(
                             CupertinoIcons.chevron_right,
-                            size: 15,
+                            size: 16,
                             color: isDark ? Colors.white38 : Colors.black38,
                           ),
                         ],
@@ -682,7 +683,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                 color: isDark
                                     ? Colors.white.withValues(alpha: 0.08)
                                     : Colors.black.withValues(alpha: 0.05),
-                                borderRadius: BorderRadius.circular(999),
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 border: Border.all(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.10)
@@ -696,7 +697,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                   Text(
                                     'Lihat Semua',
                                     style: TextStyle(
-                                      fontSize: 12.8,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w600,
                                       color: isDark ? Colors.white : Colors.black87,
                                       letterSpacing: -0.2,
@@ -705,7 +706,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                   const SizedBox(width: 4),
                                   Icon(
                                     CupertinoIcons.chevron_right,
-                                    size: 13,
+                                    size: 14,
                                     color: isDark ? Colors.white70 : Colors.black87,
                                   ),
                                 ],
@@ -743,7 +744,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                       color: isDark
                                           ? AppColors.darkSurface.withValues(alpha: 0.65)
                                           : Colors.white.withValues(alpha: 0.75),
-                                      borderRadius: BorderRadius.circular(999),
+                                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                       border: Border.all(
                                         color: isDark
                                             ? Colors.white.withValues(alpha: 0.15)
@@ -762,7 +763,7 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                                   child: Text(
                                     g['name']!,
                                     style: TextStyle(
-                                      fontSize: 13.5,
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w600,
                                       letterSpacing: -0.2,
                                       color: isDark
@@ -801,14 +802,14 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                           colors: isDark
                               ? [
                                   AppColors.iosCardDark,
-                                  const Color(0xFF1F1B2E),
+                                  AppColors.primary,
                                 ]
                               : [
                                   Colors.white,
-                                  const Color(0xFFF3F0FA),
+                                  AppColors.lightBackground,
                                 ],
                         ),
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(
                           color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                           width: 0.5,
@@ -830,9 +831,9 @@ class _ComicHomeScreenState extends State<ComicHomeScreen> {
                               gradient: LinearGradient(
                                 colors: isDark
                                     ? const [Colors.white, AppColors.lightSurfaceAlt]
-                                    : const [Color(0xFF000000), AppColors.darkSurfaceAlt],
+                                    : const [Colors.black, AppColors.darkSurfaceAlt],
                               ),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               boxShadow: [
                                 BoxShadow(
                                   color: (isDark ? Colors.white : Colors.black).withValues(alpha: isDark ? 0.15 : 0.35),
@@ -990,20 +991,20 @@ cacheExtent: 400,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFF3B30).withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(12),
+                                    color: AppColors.error.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                                   ),
                                   child: const Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(CupertinoIcons.clear_circled_solid, size: 12, color: Color(0xFFFF3B30)),
+                                      Icon(CupertinoIcons.clear_circled_solid, size: 12, color: AppColors.error),
                                       SizedBox(width: 4),
                                       Text(
                                         'Reset',
                                         style: TextStyle(
-                                          fontSize: 11.5,
+                                          fontSize: 12,
                                           fontWeight: FontWeight.w600,
-                                          color: Color(0xFFFF3B30),
+                                          color: AppColors.error,
                                         ),
                                       ),
                                     ],
@@ -1017,7 +1018,7 @@ cacheExtent: 400,
 
             // Tipe Segmented Control (Semua, Manga, Manhwa, Manhua)
                         GlassContainer(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           padding: const EdgeInsets.all(3.5),
                           blur: 10,
                           border: Border.all(
@@ -1110,7 +1111,7 @@ cacheExtent: 400,
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(
                           color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                           width: 0.5,
@@ -1146,7 +1147,7 @@ cacheExtent: 400,
                           CupertinoButton(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                             color: isDark ? Colors.white : Colors.black,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             onPressed: _resetAllFilters,
                             child: Text(
                               'Reset Filter',
@@ -1202,7 +1203,7 @@ cacheExtent: 400,
                         child: Text(
                           'Semua komik telah ditampilkan',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13,
                             color: isDark ? AppColors.iosTextTertiaryDark : AppColors.iosTextTertiaryLight,
                             letterSpacing: -0.2,
                           ),
@@ -1241,7 +1242,7 @@ cacheExtent: 400,
             color: isSelected
                 ? (isDark ? AppColors.darkSurfaceAlt : Colors.white)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
@@ -1283,11 +1284,11 @@ cacheExtent: 400,
       scaleDown: 0.94,
       onTap: onTap,
       child: GlassContainer(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6.5),
         color: isActive
             ? (isDark ? Colors.white : Colors.black)
-            : (isDark ? const Color(0x331C1C1E) : const Color(0xB8FFFFFF)),
+            : (isDark ? AppColors.glassShadow : const Color(0xB8FFFFFF)),
         border: Border.all(
           color: isActive
               ? (isDark ? Colors.white : Colors.black)
@@ -1300,7 +1301,7 @@ cacheExtent: 400,
           children: [
             Icon(
               icon,
-              size: 13,
+              size: 14,
               color: isActive
                   ? (isDark ? Colors.black : Colors.white)
                   : (isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight),
@@ -1309,7 +1310,7 @@ cacheExtent: 400,
             Text(
               label,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 color: isActive
                     ? (isDark ? Colors.black : Colors.white)
@@ -1323,7 +1324,7 @@ cacheExtent: 400,
                 onTap: onClear,
                 child: Icon(
                   CupertinoIcons.clear_circled_solid,
-                  size: 13,
+                  size: 14,
                   color: isActive ? (isDark ? Colors.black54 : Colors.white70) : (isDark ? Colors.white54 : Colors.black54),
                 ),
               ),
@@ -1392,7 +1393,7 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
       ),
       decoration: BoxDecoration(
         color: widget.isDark ? AppColors.darkSurface : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       child: Column(
         children: [
@@ -1406,7 +1407,7 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
                 color: widget.isDark
                     ? Colors.white.withValues(alpha: 0.25)
                     : Colors.black.withValues(alpha: 0.20),
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
             ),
           ),
@@ -1434,7 +1435,7 @@ class _GenrePickerModalState extends State<_GenrePickerModal> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFFF3B30),
+                        color: AppColors.error,
                       ),
                     ),
                   ),

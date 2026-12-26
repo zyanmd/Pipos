@@ -49,7 +49,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Episode 1"
-                android:textColor="#D1D1D6"
+                android:textColor="#CFC4DE"
                 android:textSize="10sp"
                 android:maxLines="1"
                 android:ellipsize="end" />
@@ -84,7 +84,7 @@
         android:background="@drawable/widget_item_play_bg"
         android:gravity="center"
         android:text="▶"
-        android:textColor="#FF6B6B"
+        android:textColor="#FFB43A"
         android:textSize="11sp" />
 
 </LinearLayout>

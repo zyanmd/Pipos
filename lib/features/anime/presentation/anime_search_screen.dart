@@ -48,15 +48,15 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
 
   static const String _historyKey = 'recent_anime_searches';
   static const List<Map<String, dynamic>> _popularGenres = [
-    {'name': 'Action', 'icon': CupertinoIcons.flame_fill, 'color': Color(0xFFEF4444)},
-    {'name': 'Romance', 'icon': CupertinoIcons.heart_fill, 'color': Color(0xFFEC4899)},
-    {'name': 'Fantasy', 'icon': CupertinoIcons.sparkles, 'color': Color(0xFFFFB43A)},
-    {'name': 'Comedy', 'icon': CupertinoIcons.smiley_fill, 'color': Color(0xFFF59E0B)},
-    {'name': 'Isekai', 'icon': CupertinoIcons.arrow_2_circlepath, 'color': Color(0xFFFFB43A)},
-    {'name': 'Slice of Life', 'icon': CupertinoIcons.leaf_arrow_circlepath, 'color': Color(0xFFFFB43A)},
-    {'name': 'Supernatural', 'icon': CupertinoIcons.bolt_fill, 'color': Color(0xFFFFB43A)},
-    {'name': 'Adventure', 'icon': CupertinoIcons.compass_fill, 'color': Color(0xFFF0A030)},
-    {'name': 'Drama', 'icon': CupertinoIcons.film_fill, 'color': Color(0xFFF97316)},
+    {'name': 'Action', 'icon': CupertinoIcons.flame_fill, 'color': AppColors.error},
+    {'name': 'Romance', 'icon': CupertinoIcons.heart_fill, 'color': AppColors.coral},
+    {'name': 'Fantasy', 'icon': CupertinoIcons.sparkles, 'color': AppColors.primary},
+    {'name': 'Comedy', 'icon': CupertinoIcons.smiley_fill, 'color': AppColors.primary},
+    {'name': 'Isekai', 'icon': CupertinoIcons.arrow_2_circlepath, 'color': AppColors.primary},
+    {'name': 'Slice of Life', 'icon': CupertinoIcons.leaf_arrow_circlepath, 'color': AppColors.primary},
+    {'name': 'Supernatural', 'icon': CupertinoIcons.bolt_fill, 'color': AppColors.primary},
+    {'name': 'Adventure', 'icon': CupertinoIcons.compass_fill, 'color': AppColors.primary},
+    {'name': 'Drama', 'icon': CupertinoIcons.film_fill, 'color': AppColors.primary},
     {'name': 'Sci-Fi', 'icon': CupertinoIcons.rocket_fill, 'color': Color(0xFF3B82F6)},
   ];
 
@@ -303,13 +303,13 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                     width: 30,
                     height: 30,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFB43A).withValues(alpha: 0.16),
+                      color: AppColors.primary.withValues(alpha: 0.16),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       CupertinoIcons.clock_fill,
-                      size: 15,
-                      color: Color(0xFFFFB43A),
+                      size: 16,
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -358,7 +358,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 9, 10, 9),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF181822) : Colors.white,
+                    color: isDark ? AppColors.darkSurface : Colors.white,
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
                       color: isDark
@@ -372,14 +372,14 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                     children: [
                       Icon(
                         CupertinoIcons.search,
-                        size: 13,
+                        size: 14,
                         color: isDark ? Colors.white54 : Colors.black45,
                       ),
                       const SizedBox(width: 7),
                       Text(
                         item,
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: isDark ? Colors.white : Colors.black87,
                         ),
@@ -391,7 +391,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                           padding: const EdgeInsets.all(3),
                           child: Icon(
                             CupertinoIcons.xmark,
-                            size: 13,
+                            size: 14,
                             color: isDark ? Colors.white38 : Colors.black45,
                           ),
                         ),
@@ -412,13 +412,13 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
               width: 30,
               height: 30,
               decoration: BoxDecoration(
-                color: const Color(0xFFF97316).withValues(alpha: 0.16),
+                color: AppColors.primary.withValues(alpha: 0.16),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 CupertinoIcons.flame_fill,
-                size: 15,
-                color: Color(0xFFF97316),
+                size: 16,
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(width: 10),
@@ -461,13 +461,13 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(icon, size: 15, color: color),
+                    Icon(icon, size: 16, color: color),
                     const SizedBox(width: 7),
                     Text(
                       name,
                       style: TextStyle(
                         color: isDark ? Colors.white : Colors.black87,
-                        fontSize: 13.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -484,7 +484,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
           padding: const EdgeInsets.all(18),
           radius: AppMetrics.cardRadius,
           borderColor: isDark
-              ? const Color(0xFFFFB43A).withValues(alpha: 0.22)
+              ? AppColors.primary.withValues(alpha: 0.22)
               : null,
           child: Row(
             children: [
@@ -493,12 +493,12 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                 height: 46,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
+                    colors: [AppColors.primary, AppColors.primary],
                   ),
                   borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFB43A).withValues(alpha: 0.3),
+                      color: AppColors.primary.withValues(alpha: 0.3),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),
@@ -519,7 +519,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                       'Pencarian Cerdas & Cepat',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 14.5,
+                        fontSize: 15,
                         color: isDark ? Colors.white : Colors.black87,
                       ),
                     ),
@@ -527,7 +527,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                     Text(
                       'Ketik judul anime bahasa Jepang/Inggris, nama karakter, atau klik tag genre populer di atas.',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         height: 1.4,
                         color: isDark ? Colors.white60 : Colors.black54,
                       ),
@@ -554,10 +554,10 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFB43A).withValues(alpha: 0.14),
+                  color: AppColors.primary.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   border: Border.all(
-                    color: const Color(0xFFFFB43A).withValues(alpha: 0.30),
+                    color: AppColors.primary.withValues(alpha: 0.30),
                     width: AppMetrics.borderWidth,
                   ),
                 ),
@@ -567,15 +567,15 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                     const Icon(
                       CupertinoIcons.sparkles,
                       size: 14,
-                      color: Color(0xFFFFB43A),
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       '${_results.length} Anime Ditemukan',
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFFFB43A),
+                        color: AppColors.primary,
                       ),
                     ),
                   ],
@@ -588,7 +588,7 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: isDark ? Colors.white60 : Colors.black54,
                   ),
@@ -611,13 +611,13 @@ class _AnimeSearchScreenState extends State<AnimeSearchScreen> {
                         width: 60,
                         height: 60,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
+                          color: AppColors.primary.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           CupertinoIcons.search,
                           size: 28,
-                          color: Color(0xFFFFB43A),
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(height: 16),

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
@@ -150,12 +151,12 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark ? const Color(0xFF1C1628) : Colors.white,
+              color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                 width: 1.0,
@@ -230,9 +231,9 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1C1628).withValues(alpha: 0.92)
+                          ? AppColors.darkSurfaceRaised.withValues(alpha: 0.92)
                           : Colors.white.withValues(alpha: 0.94),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
@@ -294,8 +295,8 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? (isDark ? Colors.white : Colors.black)
-                                    : (isDark ? const Color(0xFF1C1628) : Colors.white),
-                                borderRadius: BorderRadius.circular(999),
+                                    : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
+                                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                 border: Border.all(
                                   color: isSelected
                                       ? (isDark ? Colors.white : Colors.black)
@@ -369,7 +370,7 @@ class _AnimeScheduleScreenState extends State<AnimeScheduleScreen> {
                                         color: isSelected
                                             ? (isDark ? Colors.black.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.25))
                                             : (isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.08)),
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                       ),
                                       child: Text(
                                         '${day.items.length}',

@@ -38,7 +38,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     gradient: LinearGradient(
                       colors: isDark
                           ? [AppColors.darkSurface, AppColors.darkSurfaceAlt]
-                          : [Colors.white, const Color(0xFFF9F9FB)],
+                          : [Colors.white, AppColors.lightBackground],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -64,14 +64,14 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       height: 58,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)],
+                          colors: [AppColors.primary, AppColors.primary],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFFFB43A).withValues(alpha: 0.35),
+                            color: AppColors.primary.withValues(alpha: 0.35),
                             blurRadius: 8,
                             offset: const Offset(0, 4),
                           ),
@@ -109,7 +109,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       ),
                       child: Text(
                         'Diperbarui: Oktober 2026',
@@ -131,7 +131,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.info_circle_fill,
-                iconColor: const Color(0xFFFFB43A),
+                iconColor: AppColors.primary,
                 title: '1. Pendahuluan',
                 content:
                     'Selamat datang di MOKO! Privasi dan perlindungan data pribadi Anda adalah prioritas utama kami. Dokumen Kebijakan Privasi ini menjelaskan bagaimana MOKO mengumpulkan, menggunakan, menyimpan, dan melindungi informasi pribadi Anda saat menggunakan aplikasi kami di seluruh platform (Android, Web, dan Desktop).',
@@ -141,7 +141,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.person_crop_circle_fill_badge_checkmark,
-                iconColor: const Color(0xFFFFB43A),
+                iconColor: AppColors.primary,
                 title: '2. Data yang Kami Kumpulkan',
                 content:
                     'Kami mengumpulkan informasi yang minimal dan relevan semata-mata untuk mengoptimalkan pengalaman Anda:\n\n'
@@ -155,7 +155,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.sparkles,
-                iconColor: const Color(0xFFFF9500),
+                iconColor: AppColors.primary,
                 title: '3. Tujuan Penggunaan Data',
                 content:
                     'Data yang dikumpulkan digunakan untuk:\n\n'
@@ -170,7 +170,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.lock_shield_fill,
-                iconColor: const Color(0xFFFFB43A),
+                iconColor: AppColors.primary,
                 title: '4. Keamanan & Perlindungan Data',
                 content:
                     'Kami menerapkan langkah-langkah keamanan berstandar industri:\n\n'
@@ -183,7 +183,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.link,
-                iconColor: const Color(0xFFFFB43A),
+                iconColor: AppColors.primary,
                 title: '5. Layanan Pihak Ketiga & Iklan',
                 content:
                     'Aplikasi MOKO berintegrasi dengan beberapa mitra tepercaya:\n\n'
@@ -196,7 +196,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.trash_circle_fill,
-                iconColor: const Color(0xFFFF3B30),
+                iconColor: AppColors.error,
                 title: '6. Hak Pengguna & Hapus Akun',
                 content:
                     'Anda memegang kendali penuh atas data Anda:\n\n'
@@ -208,7 +208,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 context: context,
                 isDark: isDark,
                 icon: CupertinoIcons.envelope_fill,
-                iconColor: const Color(0xFFFFB43A),
+                iconColor: AppColors.primary,
                 title: '7. Kontak & Pengaduan',
                 content:
                     'Apabila Anda memiliki pertanyaan, saran, atau permintaan terkait privasi data Anda, silakan hubungi tim pengembang MOKO melalui kanal komunitas atau kirimkan dukungan melalui platform Sociabuzz.',
@@ -221,14 +221,14 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFFF0000), Color(0xFFD60000)],
+                    colors: [AppColors.error, AppColors.coral],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFF0000).withValues(alpha: 0.3),
+                      color: AppColors.error.withValues(alpha: 0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -244,7 +244,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                       ),
                       child: const Icon(
                         CupertinoIcons.heart_fill,
-                        color: Color(0xFFFF0000),
+                        color: AppColors.error,
                         size: 22,
                       ),
                     ),
@@ -275,12 +275,12 @@ class PrivacyPolicyScreen extends StatelessWidget {
                     CupertinoButton(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       onPressed: () => DonationService.openDonation(context),
                       child: const Text(
                         'Donasi',
                         style: TextStyle(
-                          color: Color(0xFFFF0000),
+                          color: AppColors.error,
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                         ),
@@ -358,11 +358,11 @@ class PrivacyPolicyScreen extends StatelessWidget {
           Text(
             content,
             style: TextStyle(
-              fontSize: 13.5,
+              fontSize: 14,
               height: 1.55,
               color: isDark
                   ? Colors.white.withValues(alpha: 0.82)
-                  : const Color(0xFF3C3C43),
+                  : AppColors.darkDivider,
             ),
           ),
         ],

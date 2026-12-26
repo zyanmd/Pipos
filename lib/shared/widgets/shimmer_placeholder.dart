@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_metrics.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../core/constants/app_colors.dart';
 
@@ -54,8 +55,8 @@ class AnimeCardSkeleton extends StatelessWidget {
               width: width,
               height: width * 1.4,
               decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(12),
+                color: AppColors.lightTextMuted,
+                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               ),
             ),
             const SizedBox(height: 8),
@@ -63,8 +64,8 @@ class AnimeCardSkeleton extends StatelessWidget {
               width: width * 0.85,
               height: 12,
               decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(4),
+                color: AppColors.lightTextMuted,
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
             ),
             const SizedBox(height: 4),
@@ -72,8 +73,8 @@ class AnimeCardSkeleton extends StatelessWidget {
               width: width * 0.5,
               height: 10,
               decoration: BoxDecoration(
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(4),
+                color: AppColors.lightTextMuted,
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
               ),
             ),
           ],
@@ -93,8 +94,8 @@ class HeroSkeleton extends StatelessWidget {
       highlightColor: isDark ? AppColors.darkCardElevated : Colors.white,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.grey,
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.lightTextMuted,
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         ),
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -64,7 +65,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: Color(0xFFFF3B30),
+        backgroundColor: AppColors.error,
         content: Row(
           children: [
             Icon(CupertinoIcons.trash_fill, color: Colors.white, size: 18),
@@ -178,7 +179,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
     final bool useGoogleAuth = _useGoogleMode ?? isGoogleUser;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
       backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
       elevation: 16,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -195,16 +196,16 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFF3B30).withValues(alpha: 0.14),
+                    color: AppColors.error.withValues(alpha: 0.14),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFFFF3B30).withValues(alpha: 0.35),
+                      color: AppColors.error.withValues(alpha: 0.35),
                       width: 1.5,
                     ),
                   ),
                   child: const Icon(
                     CupertinoIcons.exclamationmark_triangle_fill,
-                    color: Color(0xFFFF3B30),
+                    color: AppColors.error,
                     size: 28,
                   ),
                 ),
@@ -244,7 +245,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.05)
                         : Colors.black.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
                       color: isDark ? Colors.white10 : Colors.black12,
                     ),
@@ -260,7 +261,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                             child: Text(
                               'Konfirmasi Akun Google',
                               style: TextStyle(
-                                fontSize: 13.5,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? Colors.white : Colors.black87,
                               ),
@@ -274,7 +275,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                             ? 'Tidak perlu kata sandi. Cukup samakan dan login dengan akun Google yang sesuai ($email) untuk konfirmasi penghapusan.'
                             : 'Tidak perlu kata sandi. Cukup login dan pastikan akun Google yang Anda pilih sesuai untuk konfirmasi penghapusan.',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           color: isDark ? Colors.white70 : Colors.black87,
                           height: 1.35,
                         ),
@@ -288,13 +289,13 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 ElevatedButton(
                   onPressed: _isLoading ? null : _handleDeleteWithGoogle,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF3B30),
+                    backgroundColor: AppColors.error,
                     foregroundColor: Colors.white,
                     elevation: 3,
-                    shadowColor: const Color(0xFFFF3B30).withValues(alpha: 0.35),
+                    shadowColor: AppColors.error.withValues(alpha: 0.35),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     ),
                   ),
                   child: _isLoading
@@ -345,7 +346,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 Text(
                   'Masukkan kata sandi untuk konfirmasi:',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white70 : Colors.black87,
                   ),
@@ -386,15 +387,15 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       borderSide: BorderSide(
                         color: isDark ? Colors.white12 : Colors.black12,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       borderSide: const BorderSide(
-                        color: Color(0xFFFF3B30),
+                        color: AppColors.error,
                         width: 1.5,
                       ),
                     ),
@@ -408,13 +409,13 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 ElevatedButton(
                   onPressed: _isLoading ? null : _handleDeleteWithPassword,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFF3B30),
+                    backgroundColor: AppColors.error,
                     foregroundColor: Colors.white,
                     elevation: 3,
-                    shadowColor: const Color(0xFFFF3B30).withValues(alpha: 0.35),
+                    shadowColor: AppColors.error.withValues(alpha: 0.35),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     ),
                   ),
                   child: _isLoading
@@ -451,7 +452,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     ),
                   ),
                   child: Row(
@@ -473,18 +474,18 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFF3B30).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.error.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   ),
                   child: Row(
                     children: [
-                      const Icon(CupertinoIcons.exclamationmark_circle, color: Color(0xFFFF3B30), size: 16),
+                      const Icon(CupertinoIcons.exclamationmark_circle, color: AppColors.error, size: 16),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _errorMessage!,
                           style: const TextStyle(
-                            color: Color(0xFFFF3B30),
+                            color: AppColors.error,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),

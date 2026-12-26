@@ -1067,16 +1067,16 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
     HapticFeedback.selectionClick();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final hairlineColor = isDark
-        ? const Color(0x1FFFFFFF)
-        : const Color(0x0F000000);
+        ? AppColors.hairlineDark
+        : AppColors.hairlineLight;
     final qualities = _streams.map((s) => s.displayQuality).toList()
       ..sort((a, b) => _resolutionNumber(b).compareTo(_resolutionNumber(a)));
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? const Color(0xFF221A33) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkCard : Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -1092,7 +1092,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
                       color: isDark ? Colors.white24 : Colors.black26,
-                      borderRadius: BorderRadius.circular(2.5),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
                 ),
@@ -1131,7 +1131,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                             : (isDark
                                   ? Colors.white10
                                   : Colors.black.withValues(alpha: 0.06)),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       ),
                       child: Text(
                         q,
@@ -1202,8 +1202,8 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
     HapticFeedback.selectionClick();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final hairlineColor = isDark
-        ? const Color(0x1FFFFFFF)
-        : const Color(0x0F000000);
+        ? AppColors.hairlineDark
+        : AppColors.hairlineLight;
     final servers = <({String code, String label, _Server server})>[
       (code: 'S1', label: 'Server Utama', server: _Server.s1),
       (code: 'S2', label: 'Server Cadangan', server: _Server.s2),
@@ -1211,9 +1211,9 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? const Color(0xFF221A33) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkCard : Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -1229,7 +1229,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
                       color: isDark ? Colors.white24 : Colors.black26,
-                      borderRadius: BorderRadius.circular(2.5),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
                 ),
@@ -1268,7 +1268,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                             : (isDark
                                   ? Colors.white10
                                   : Colors.black.withValues(alpha: 0.06)),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       ),
                       child: Text(
                         s.code,
@@ -1319,9 +1319,9 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? const Color(0xFF221A33) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkCard : Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       builder: (ctx) {
         return DraggableScrollableSheet(
@@ -1338,7 +1338,7 @@ class _YurinimePlayerScreenState extends State<YurinimePlayerScreen>
                   height: 5,
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white24 : Colors.black26,
-                    borderRadius: BorderRadius.circular(2.5),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                 ),
                 Padding(
@@ -1425,9 +1425,9 @@ cacheExtent: 400,
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF1C1628) : AppColors.lightBackground;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF221A33);
-    final textMuted = isDark ? Colors.white60 : const Color(0xFF8E8E93);
+    final bg = isDark ? AppColors.darkSurfaceRaised : AppColors.lightBackground;
+    final textPrimary = isDark ? Colors.white : AppColors.darkCard;
+    final textMuted = isDark ? Colors.white60 : AppColors.lightTextMuted;
 
     if (!AdultContentService.instance.is18Unlocked) {
       return Scaffold(
@@ -1690,7 +1690,7 @@ cacheExtent: 400,
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xCC1C1628),
+          color: AppColors.darkSurfaceRaised80,
           shape: BoxShape.circle,
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.20),
@@ -1771,8 +1771,8 @@ cacheExtent: 400,
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xEE16161A),
-        borderRadius: BorderRadius.circular(20),
+        color: AppColors.darkSurfaceRaised98,
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
         boxShadow: [
           BoxShadow(
@@ -1787,7 +1787,7 @@ cacheExtent: 400,
         children: [
           const Icon(
             CupertinoIcons.exclamationmark_triangle_fill,
-            color: Color(0xFFFF3B30),
+            color: AppColors.error,
             size: 28,
           ),
           const SizedBox(height: 8),
@@ -1807,7 +1807,7 @@ cacheExtent: 400,
             label: 'Coba Lagi',
             expanded: false,
             height: AppMetrics.compactHeight,
-            background: const Color(0xFFFF3B30),
+            background: AppColors.error,
             foreground: Colors.white,
             onTap: () {
               _retryCurrent();
@@ -1834,7 +1834,7 @@ cacheExtent: 400,
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0xCC1C1628),
+          color: AppColors.darkSurfaceRaised80,
           shape: BoxShape.circle,
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.20),
@@ -2016,7 +2016,7 @@ cacheExtent: 400,
                 children: [
                   Icon(
                     CupertinoIcons.square_stack_3d_up_fill,
-                    size: 15,
+                    size: 16,
                     color: textPrimary,
                   ),
                   const SizedBox(width: 6),
@@ -2146,15 +2146,15 @@ cacheExtent: 400,
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(999),
+                          color: AppColors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
                         child: Text(
                           g.name,
                           style: const TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFFFB43A),
+                            color: AppColors.primary,
                           ),
                         ),
                       ),
@@ -2171,8 +2171,8 @@ cacheExtent: 400,
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFB43A).withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 ),
                 child: Text(
                   d!.adultWarning,
@@ -2203,11 +2203,11 @@ cacheExtent: 400,
               child: Text(
                 d!.synopsis,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   height: 1.6,
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.8)
-                      : const Color(0xFF3A3A44),
+                      : AppColors.darkDivider,
                 ),
               ),
             ),

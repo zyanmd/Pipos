@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -183,7 +184,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
             height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark ? const Color(0xFF1C1628) : Colors.white,
+              color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                 width: 1.0,
@@ -191,7 +192,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
             ),
             child: Icon(
               icon,
-              size: 17,
+              size: 18,
               color: isDark ? AppColors.iosTextPrimaryDark : AppColors.iosTextPrimaryLight,
             ),
           ),
@@ -217,7 +218,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
         actionLabel: 'Baca',
         secondaryActionLabel: 'Detail',
         onSecondaryTap: () => _openDetail(n),
-        accentColor: const Color(0xFFFFB43A),
+        accentColor: AppColors.primary,
         onTap: () => _openDetail(n),
       );
     }).toList();
@@ -270,11 +271,11 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                       alignment: Alignment.centerLeft,
                       child: GlassContainer(
                         height: 44,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         blur: 18,
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         color: isDark
-                            ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                            ? AppColors.darkSurfaceRaised.withValues(alpha: 0.90)
                             : Colors.white.withValues(alpha: 0.92),
                         border: Border.all(
                           color: isDark
@@ -406,13 +407,13 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFB43A).withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(6),
+                                  color: AppColors.primary.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                 ),
                                 child: const Text(
                                   'LIVE',
                                   style: TextStyle(
-                                    color: Color(0xFFFFB43A),
+                                    color: AppColors.primary,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 0.5,
@@ -429,7 +430,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.08)
                                   : Colors.black.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                               border: Border.all(
                                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                                 width: 0.5,
@@ -461,7 +462,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.06)
                                       : Colors.black.withValues(alpha: 0.04),
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   border: Border.all(
                                     color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                                     width: 0.5,
@@ -472,7 +473,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                                     Icon(
                                       CupertinoIcons.textformat_abc,
                                       size: 18,
-                                      color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFFFB43A),
+                                      color: isDark ? AppColors.primary : AppColors.primary,
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
@@ -492,7 +493,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                                           Text(
                                             '350+ judul lengkap berdasarkan abjad dan tipe',
                                             style: TextStyle(
-                                              fontSize: 11.5,
+                                              fontSize: 12,
                                               color: isDark ? AppColors.iosTextTertiaryDark : AppColors.iosTextTertiaryLight,
                                             ),
                                           ),
@@ -501,7 +502,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                                     ),
                                     Icon(
                                       CupertinoIcons.chevron_right,
-                                      size: 13,
+                                      size: 14,
                                       color: isDark ? AppColors.iosTextTertiaryDark : AppColors.iosTextTertiaryLight,
                                     ),
                                   ],
@@ -546,7 +547,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                               Icon(
                                 CupertinoIcons.exclamationmark_triangle,
                                 size: 48,
-                                color: Colors.orange.shade400,
+                                color: AppColors.primary,
                               ),
                               const SizedBox(height: 16),
                               Text(
@@ -560,7 +561,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                               const SizedBox(height: 18),
                               CupertinoButton(
                                 color: isDark ? Colors.white : Colors.black,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                                 onPressed: () => _loadInitialData(forceRefresh: true),
                                 child: Text(
                                   'Coba Lagi',
@@ -739,7 +740,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                     Text(
                       'Lihat Semua',
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: isDark ? Colors.white70 : Colors.black87,
                         letterSpacing: -0.2,
@@ -773,8 +774,8 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                     decoration: BoxDecoration(
                       color: isDark
                           ? AppColors.darkSurface
-                          : const Color(0xFFF1E9DB),
-                      borderRadius: BorderRadius.circular(20),
+                          : AppColors.lightSurfaceAlt,
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
@@ -789,12 +790,12 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                         Text(
                           g.name,
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.2,
                             color: isDark
                                 ? Colors.white
-                                : const Color(0xFF1D1D1F),
+                                : AppColors.lightTextPrimary,
                           ),
                         ),
                         if (g.count > 0) ...[
@@ -805,12 +806,12 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.14)
                                   : Colors.black.withValues(alpha: 0.07),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             ),
                             child: Text(
                               '${g.count}',
                               style: TextStyle(
-                                fontSize: 9.5,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? Colors.white70 : Colors.black54,
                               ),
@@ -840,7 +841,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
             children: [
               Row(
                 children: [
-                  const Icon(CupertinoIcons.bookmark_fill, size: 16, color: Colors.amber),
+                  const Icon(CupertinoIcons.bookmark_fill, size: 16, color: AppColors.primary),
                   const SizedBox(width: 8),
                   Text(
                     'Bookmark Saya',
@@ -874,7 +875,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
                     Text(
                       'Semua (${_bookmarks.length})',
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: isDark ? Colors.white70 : Colors.black87,
                       ),
@@ -925,7 +926,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
         children: [
           Row(
             children: [
-              const Icon(CupertinoIcons.flame_fill, size: 16, color: Colors.orangeAccent),
+              const Icon(CupertinoIcons.flame_fill, size: 16, color: AppColors.primary),
               const SizedBox(width: 8),
               Text(
                 'Populer & Rekomendasi',
@@ -991,7 +992,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
             color: isSelected
                 ? (isDark ? AppColors.darkSurfaceAlt : Colors.white)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
@@ -1008,7 +1009,7 @@ class _NovelHomeScreenState extends State<NovelHomeScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: isSelected
                     ? (isDark ? Colors.white : Colors.black)

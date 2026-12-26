@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -361,7 +362,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(CupertinoIcons.lock_shield_fill, color: Color(0xFFFFB43A), size: 54),
+                const Icon(CupertinoIcons.lock_shield_fill, color: AppColors.primary, size: 54),
                 const SizedBox(height: 16),
                 const Text('Mode 18+ Terkunci', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
@@ -398,7 +399,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
         }
 
         final isDark = Theme.of(context).brightness == Brightness.dark;
-        final bg = isDark ? const Color(0xFF1C1628) : AppColors.lightBackground;
+        final bg = isDark ? AppColors.darkSurfaceRaised : AppColors.lightBackground;
 
         final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
         final isFullscreenActive = isLandscape || _isFullscreen;
@@ -546,7 +547,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
             children: [
               const Icon(
                 CupertinoIcons.exclamationmark_triangle_fill,
-                color: Color(0xFFFF453A),
+                color: AppColors.error,
                 size: 38,
               ),
               const SizedBox(height: 12),
@@ -564,8 +565,8 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFB43A),
-                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
                   child: const Text(
                     'Coba Lagi',
@@ -667,7 +668,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(0xCC1C1628),
+                  color: AppColors.darkSurfaceRaised80,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.20),
@@ -693,9 +694,9 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
   }
 
   Widget _buildDetailsList(bool isDark) {
-    final textPrimary = isDark ? Colors.white : const Color(0xFF221A33);
-    final textMuted = isDark ? Colors.white54 : const Color(0xFF8E8E93);
-    final cardBg = isDark ? const Color(0xFF15151D) : Colors.white;
+    final textPrimary = isDark ? Colors.white : AppColors.darkCard;
+    final textMuted = isDark ? Colors.white54 : AppColors.lightTextMuted;
+    final cardBg = isDark ? AppColors.darkBackground : Colors.white;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
@@ -720,12 +721,12 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
             if ((_detail?.code ?? _currentVideo.code).isNotEmpty)
               _buildBadge(
                 _detail?.code ?? _currentVideo.code,
-                const Color(0xFFFFB43A),
+                AppColors.primary,
               ),
             if (_currentVideo.quality.isNotEmpty)
-              _buildBadge(_currentVideo.quality, const Color(0xFFFFB43A)),
+              _buildBadge(_currentVideo.quality, AppColors.primary),
             if ((_detail?.duration ?? _currentVideo.duration).isNotEmpty)
-              _buildBadge(_detail?.duration ?? _currentVideo.duration, const Color(0xFFFFB43A)),
+              _buildBadge(_detail?.duration ?? _currentVideo.duration, AppColors.primary),
             if ((_detail?.views ?? _currentVideo.views).isNotEmpty)
               _buildBadge(
                 _detail?.views ?? _currentVideo.views,
@@ -774,7 +775,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
                       color: cardBg,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                       ),
@@ -855,7 +856,7 @@ class _JavPlayerScreenState extends State<JavPlayerScreen>
           const SizedBox(height: 28),
           Row(
             children: [
-              const Icon(CupertinoIcons.flame_fill, color: Color(0xFFFFB43A), size: 18),
+              const Icon(CupertinoIcons.flame_fill, color: AppColors.primary, size: 18),
               const SizedBox(width: 6),
               Text(
                 'Video Terkait',
@@ -894,7 +895,7 @@ cacheExtent: 400,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
       ),
       child: Text(
         text,
@@ -921,8 +922,8 @@ cacheExtent: 400,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E1E28) : AppColors.lightSurfaceAlt,
-          borderRadius: BorderRadius.circular(16),
+          color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceAlt,
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         ),
         child: Text(
           '# $text',
@@ -948,7 +949,7 @@ cacheExtent: 400,
       child: Container(
         decoration: BoxDecoration(
           color: cardBg,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           border: Border.all(
             color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
           ),
@@ -965,7 +966,7 @@ cacheExtent: 400,
                     imageUrl: item.thumbnail,
                     fit: BoxFit.cover,
                     placeholder: (_, __) => Container(
-                      color: isDark ? const Color(0xFF1E1E28) : AppColors.lightSurfaceAlt,
+                      color: isDark ? AppColors.darkSurfaceRaised : AppColors.lightSurfaceAlt,
                     ),
                     errorWidget: (_, __, ___) => const Center(
                       child: Icon(CupertinoIcons.film, color: Colors.white24),
@@ -979,7 +980,7 @@ cacheExtent: 400,
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.75),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: Text(
                           item.duration,

@@ -1,4 +1,6 @@
 import 'dart:ui';
+import '../../core/theme/app_metrics.dart';
+import '../../core/constants/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -172,8 +174,8 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
                   painter: _ShockwavePainter(
                     progress: _shockwaveAnimation.value,
                     color: widget.isFullscreen
-                        ? const Color(0xFFFFB43A)
-                        : const Color(0xFFFFB43A),
+                        ? AppColors.primary
+                        : AppColors.primary,
                   ),
                 ),
               ),
@@ -184,7 +186,7 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
                   child: CustomPaint(
                     painter: _ViewfinderPainter(
                       progress: _bracketExpandAnimation.value,
-                      color: const Color(0xFFFFB43A),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -214,15 +216,15 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
 
   Widget _buildHudPill() {
     final isEnter = widget.isFullscreen;
-    final primaryColor = isEnter ? const Color(0xFFFFB43A) : const Color(0xFFFF9500);
+    final primaryColor = isEnter ? AppColors.primary : AppColors.primary;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(30),
+      borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
       child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.68),
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
             border: Border.all(
               color: primaryColor.withValues(alpha: 0.45),
               width: 1.2,
@@ -271,7 +273,7 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
                       ? CupertinoIcons.fullscreen_exit
                       : CupertinoIcons.fullscreen,
                   color: Colors.white,
-                  size: 17,
+                  size: 18,
                 ),
               ),
               const SizedBox(width: 10),
@@ -298,7 +300,7 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                         decoration: BoxDecoration(
                           color: primaryColor.withValues(alpha: 0.20),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           border: Border.all(
                             color: primaryColor.withValues(alpha: 0.40),
                             width: 0.8,
@@ -321,7 +323,7 @@ class _CinematicFullscreenWrapperState extends State<CinematicFullscreenWrapper>
                     isEnter ? 'Rotasi otomatis & kontrol sentuh aktif' : 'Tampilan vertikal standar',
                     style: GoogleFonts.inter(
                       color: Colors.white.withValues(alpha: 0.65),
-                      fontSize: 10.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -477,7 +479,7 @@ class _AnimatedFullscreenButtonState extends State<AnimatedFullscreenButton> {
             ),
             boxShadow: [
               BoxShadow(
-                color: (widget.isFullscreen ? const Color(0xFFFFB43A) : Colors.black)
+                color: (widget.isFullscreen ? AppColors.primary : Colors.black)
                     .withValues(alpha: widget.isFullscreen ? 0.35 : 0.25),
                 blurRadius: 8,
                 spreadRadius: widget.isFullscreen ? 1 : 0,
@@ -493,7 +495,7 @@ class _AnimatedFullscreenButtonState extends State<AnimatedFullscreenButton> {
                 widget.isFullscreen
                     ? Icons.fullscreen_exit_rounded
                     : Icons.fullscreen_rounded,
-                color: widget.isFullscreen ? const Color(0xFFFFB43A) : Colors.white,
+                color: widget.isFullscreen ? AppColors.primary : Colors.white,
                 size: widget.iconSize,
               ),
             ),

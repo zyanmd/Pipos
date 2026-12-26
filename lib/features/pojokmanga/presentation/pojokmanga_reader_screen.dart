@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../core/theme/app_metrics.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
@@ -216,7 +217,7 @@ class _PojokmangaReaderScreenState extends State<PojokmangaReaderScreen>
         SnackBar(
           behavior: SnackBarBehavior.floating,
           duration: const Duration(milliseconds: 900),
-          backgroundColor: const Color(0xFF1E293B),
+          backgroundColor: AppColors.darkCard,
           content: Text(
             'Kecepatan auto scroll: ${nextSpeed.toStringAsFixed(1)}x',
             style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
@@ -599,7 +600,7 @@ class _PojokmangaReaderScreenState extends State<PojokmangaReaderScreen>
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkSurface : Colors.white,
                 borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(20),
+                  top: Radius.circular(AppMetrics.cardRadius),
                 ),
               ),
               child: Column(
@@ -610,8 +611,8 @@ class _PojokmangaReaderScreenState extends State<PojokmangaReaderScreen>
                       width: 40,
                       height: 4.5,
                       decoration: BoxDecoration(
-                        color: Colors.grey.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(3),
+                        color: AppColors.lightTextMuted.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       ),
                     ),
                   ),
@@ -834,7 +835,7 @@ cacheExtent: 400,
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: _resetZoom,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -842,7 +843,7 @@ cacheExtent: 400,
                       ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.75),
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                         border: Border.all(
                           color: Colors.white24,
                           width: 0.8,
@@ -889,7 +890,7 @@ cacheExtent: 400,
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.82),
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                       border: Border.all(color: Colors.white24, width: 0.8),
                       boxShadow: [
                         BoxShadow(
@@ -904,7 +905,7 @@ cacheExtent: 400,
                       children: [
                         InkWell(
                           onTap: _stopAutoScroll,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           child: const Padding(
                             padding: EdgeInsets.all(4),
                             child: Icon(Icons.pause_circle_filled, color: Colors.white, size: 22),
@@ -922,18 +923,18 @@ cacheExtent: 400,
                         const SizedBox(width: 8),
                         InkWell(
                           onTap: _cycleAutoScrollSpeed,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             ),
                             child: Text(
                               '${_autoScrollSpeed.toStringAsFixed(1)}x',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -991,11 +992,11 @@ cacheExtent: 400,
   Widget _topBar(bool isDark) {
     return RepaintBoundary(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         child: Container(
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             child: Row(
@@ -1047,11 +1048,11 @@ cacheExtent: 400,
     final curPage = _current + 1;
     return RepaintBoundary(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         child: Container(
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.65),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
               border: Border.all(color: Colors.white12, width: 0.8),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -1107,7 +1108,7 @@ cacheExtent: 400,
                           'Hal $curPage/${totalPages > 0 ? totalPages : 0}',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -1117,7 +1118,7 @@ cacheExtent: 400,
                       onPressed: _toggleAutoScroll,
                       icon: Icon(
                         _isAutoScrolling ? CupertinoIcons.pause_circle_fill : CupertinoIcons.play_circle,
-                        color: _isAutoScrolling ? const Color(0xFFFF3B30) : Colors.white,
+                        color: _isAutoScrolling ? AppColors.error : Colors.white,
                         size: 20,
                       ),
                       tooltip: _isAutoScrolling ? 'Hentikan Auto Scroll' : 'Mulai Auto Scroll',
@@ -1180,7 +1181,7 @@ cacheExtent: 400,
                       width: 1.4,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 18,
@@ -1211,7 +1212,7 @@ cacheExtent: 400,
                     elevation: 4,
                     shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                     ),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
@@ -1305,7 +1306,7 @@ class _PojokmangaPageViewState extends State<_PojokmangaPageView>
           fadeOutDuration: Duration.zero,
           placeholder: (context, url) => Container(
             height: 480,
-            color: isDark ? const Color(0xFF1A1426) : AppColors.lightBackground,
+            color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
             child: Center(
               child: SizedBox(
                 width: 26,
@@ -1319,20 +1320,20 @@ class _PojokmangaPageViewState extends State<_PojokmangaPageView>
           ),
           errorWidget: (context, url, error) => Container(
             height: 220,
-            color: isDark ? const Color(0xFF1A1426) : AppColors.lightBackground,
+            color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
             child: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(
                     Icons.broken_image_rounded,
-                    color: Colors.grey,
+                    color: AppColors.lightTextMuted,
                     size: 36,
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Gagal memuat halaman ${widget.pageIndex + 1}',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    style: const TextStyle(fontSize: 12, color: AppColors.lightTextMuted),
                   ),
                   const SizedBox(height: 10),
                   OutlinedButton(

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -167,19 +168,19 @@ class _NovelGenreListScreenState extends State<NovelGenreListScreen> {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.inter(
-                                            fontSize: 14.5,
+                                            fontSize: 15,
                                             fontWeight: FontWeight.w800,
                                             letterSpacing: -0.2,
                                             color: isDark
                                                 ? Colors.white
-                                                : const Color(0xFF1D1D1F),
+                                                : AppColors.lightTextPrimary,
                                           ),
                                         ),
                                         const SizedBox(height: 3),
                                         Text(
                                           g.count > 0 ? '${g.count} Novel' : 'Koleksi Novel',
                                           style: GoogleFonts.inter(
-                                            fontSize: 11.5,
+                                            fontSize: 12,
                                             fontWeight: FontWeight.w500,
                                             color: isDark
                                                 ? Colors.white54
@@ -191,7 +192,7 @@ class _NovelGenreListScreenState extends State<NovelGenreListScreen> {
                                   ),
                                   Icon(
                                     CupertinoIcons.chevron_right,
-                                    size: 15,
+                                    size: 16,
                                     color: isDark
                                         ? Colors.white38
                                         : Colors.black26,

@@ -45,7 +45,7 @@
             android:layout_weight="1"
             android:gravity="end"
             android:text="Riwayat &amp; Bookmark"
-            android:textColor="#8E8E93"
+            android:textColor="#9A8FB0"
             android:textSize="10sp" />
     </LinearLayout>
 
@@ -63,7 +63,7 @@
         android:layout_height="match_parent"
         android:gravity="center"
         android:text="Belum ada riwayat tontonan."
-        android:textColor="#8E8E93"
+        android:textColor="#9A8FB0"
         android:textSize="12sp"
         android:visibility="gone" />
 

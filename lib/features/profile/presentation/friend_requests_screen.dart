@@ -176,7 +176,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
       SnackBar(
         content: Text(msg),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -185,7 +185,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1C1628) : Colors.white;
+    final cardBg = isDark ? AppColors.darkSurfaceRaised : Colors.white;
     final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textSecondary = isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
@@ -231,8 +231,8 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                   dividerColor: Colors.transparent,
                   labelColor: isDark ? Colors.black : Colors.white,
                   unselectedLabelColor: textMuted,
-                  labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5),
-                  unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+                  labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                  unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
                   tabs: [
                     Tab(text: 'Teman (${_friends.length})'),
                     Tab(text: 'Masuk (${_incoming.length})'),
@@ -332,7 +332,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                           ),
                           if (f.verifiedBadge) ...[
                             const SizedBox(width: 4),
-                            const Icon(CupertinoIcons.checkmark_seal_fill, size: 15, color: Color(0xFFFFB43A)),
+                            const Icon(CupertinoIcons.checkmark_seal_fill, size: 16, color: AppColors.primary),
                           ],
                         ],
                       ),
@@ -343,7 +343,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                             f.bio!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12.5, color: textSecondary),
+                            style: TextStyle(fontSize: 13, color: textSecondary),
                           ),
                         ),
                     ],
@@ -434,7 +434,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                                 ),
                                 if (u?.verifiedBadge == true) ...[
                                   const SizedBox(width: 4),
-                                  const Icon(CupertinoIcons.checkmark_seal_fill, size: 15, color: Color(0xFFFFB43A)),
+                                  const Icon(CupertinoIcons.checkmark_seal_fill, size: 16, color: AppColors.primary),
                                 ],
                               ],
                             ),
@@ -444,7 +444,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                                 child: Text(
                                   '"${req.message}"',
                                   style: TextStyle(
-                                    fontSize: 12.5,
+                                    fontSize: 13,
                                     fontStyle: FontStyle.italic,
                                     color: textSecondary,
                                   ),
@@ -463,7 +463,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                       child: ElevatedButton(
                         onPressed: () => _acceptRequest(req),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFB43A),
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           minimumSize: const Size(0, 42),
@@ -476,7 +476,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                           children: [
                             Icon(CupertinoIcons.checkmark_alt, size: 16),
                             SizedBox(width: 6),
-                            Text('Terima', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                            Text('Terima', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
                           ],
                         ),
                       ),
@@ -503,7 +503,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                           children: [
                             Icon(CupertinoIcons.xmark, size: 14),
                             SizedBox(width: 6),
-                            Text('Tolak', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                            Text('Tolak', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
                           ],
                         ),
                       ),
@@ -590,7 +590,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                           ),
                           if (u?.verifiedBadge == true) ...[
                             const SizedBox(width: 4),
-                            const Icon(CupertinoIcons.checkmark_seal_fill, size: 15, color: Color(0xFFFFB43A)),
+                            const Icon(CupertinoIcons.checkmark_seal_fill, size: 16, color: AppColors.primary),
                           ],
                         ],
                       ),
@@ -598,20 +598,20 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3.5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF9500).withValues(alpha: isDark ? 0.18 : 0.12),
+                          color: AppColors.primary.withValues(alpha: isDark ? 0.18 : 0.12),
                           borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(CupertinoIcons.clock_fill, size: 11, color: isDark ? const Color(0xFFFFB340) : const Color(0xFFD97706)),
+                            Icon(CupertinoIcons.clock_fill, size: 12, color: isDark ? AppColors.primary : AppColors.primary),
                             const SizedBox(width: 4),
                             Text(
                               'Menunggu konfirmasi',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? const Color(0xFFFFB340) : const Color(0xFFD97706),
+                                color: isDark ? AppColors.primary : AppColors.primary,
                               ),
                             ),
                           ],
@@ -671,7 +671,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: textPrimary,
-                fontSize: 15.5,
+                fontSize: 16,
                 letterSpacing: -0.2,
               ),
             ),
@@ -681,7 +681,7 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen>
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: textSecondary,
-                fontSize: 12.5,
+                fontSize: 13,
                 height: 1.35,
               ),
             ),

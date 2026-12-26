@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -266,10 +267,10 @@ class _YurinimeBrowseScreenState extends State<YurinimeBrowseScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF1C1628) : AppColors.lightBackground;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF221A33);
-    final textMuted = isDark ? Colors.white60 : const Color(0xFF8E8E93);
-    final cardBg = isDark ? const Color(0xFF16161F) : Colors.white;
+    final bg = isDark ? AppColors.darkSurfaceRaised : AppColors.lightBackground;
+    final textPrimary = isDark ? Colors.white : AppColors.darkCard;
+    final textMuted = isDark ? Colors.white60 : AppColors.lightTextMuted;
+    final cardBg = isDark ? AppColors.darkSurface : Colors.white;
 
     return Scaffold(
       backgroundColor: bg,
@@ -304,7 +305,7 @@ class _YurinimeBrowseScreenState extends State<YurinimeBrowseScreen> {
                       return ChoiceChip(
                         label: Text(m.$2),
                         selected: selected,
-                        selectedColor: const Color(0xFFFFB43A),
+                        selectedColor: AppColors.primary,
                         backgroundColor: cardBg,
                         labelStyle: TextStyle(
                           fontSize: 13,
@@ -448,7 +449,7 @@ class _YurinimeBrowseScreenState extends State<YurinimeBrowseScreen> {
                         'Reset filter',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFFFFB43A),
+                          color: AppColors.primary,
                         ),
                       ),
                     ),
@@ -562,7 +563,7 @@ class _YurinimeBrowseScreenState extends State<YurinimeBrowseScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             decoration: BoxDecoration(
               color: cardBg,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
             ),
             child: Row(
               children: [
@@ -582,15 +583,15 @@ class _YurinimeBrowseScreenState extends State<YurinimeBrowseScreen> {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFB43A).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(999),
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                   child: Text(
                     '${item.count}',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFFFFB43A),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -641,7 +642,7 @@ class _YurinimeBrowseScreenState extends State<YurinimeBrowseScreen> {
                 const Spacer(),
                 Text(
                   '${_items.length} judul',
-                  style: TextStyle(fontSize: 12.5, color: textMuted),
+                  style: TextStyle(fontSize: 13, color: textMuted),
                 ),
               ],
             ),
@@ -716,10 +717,10 @@ class _YurinimeBrowseScreenState extends State<YurinimeBrowseScreen> {
         return FilterChip(
           label: Text(labels[i]),
           selected: isSel,
-          selectedColor: const Color(0xFFFFB43A),
+          selectedColor: AppColors.primary,
           backgroundColor: cardBg,
           labelStyle: TextStyle(
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: isSel ? Colors.white : textPrimary,
           ),
@@ -751,10 +752,10 @@ class _YurinimeBrowseScreenState extends State<YurinimeBrowseScreen> {
         return ChoiceChip(
           label: Text(o),
           selected: isSel,
-          selectedColor: const Color(0xFFFFB43A),
+          selectedColor: AppColors.primary,
           backgroundColor: cardBg,
           labelStyle: TextStyle(
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: FontWeight.w600,
             color: isSel ? Colors.white : textPrimary,
           ),

@@ -1,6 +1,7 @@
 import 'dart:async' show Timer;
 import 'dart:io' show Platform, HttpServer, HttpRequest, HttpStatus, ContentType, InternetAddress;
 import 'package:flutter/cupertino.dart';
+import '../../../../core/theme/app_metrics.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -125,7 +126,7 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
       height: MediaQuery.of(context).size.height * 0.90,
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : AppColors.lightCard,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       child: Column(
         children: [
@@ -136,7 +137,7 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
             height: 4.5,
             decoration: BoxDecoration(
               color: isDark ? Colors.white24 : Colors.black12,
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
           ),
 
@@ -195,7 +196,7 @@ class _MalOAuthWebViewState extends State<MalOAuthWebView> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(CupertinoIcons.exclamationmark_circle, size: 48, color: Colors.redAccent),
+                          const Icon(CupertinoIcons.exclamationmark_circle, size: 48, color: AppColors.coral),
                           const SizedBox(height: 12),
                           Text(
                             _errorMessage!,
@@ -320,7 +321,7 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
       height: MediaQuery.of(context).size.height * 0.90,
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : AppColors.lightCard,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       child: Column(
         children: [
@@ -330,7 +331,7 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
             height: 4.5,
             decoration: BoxDecoration(
               color: isDark ? Colors.white24 : Colors.black12,
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             ),
           ),
           Padding(
@@ -386,7 +387,7 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
                       width: 64,
                       height: 64,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2E51A2).withValues(alpha: 0.15),
+                        color: AppColors.malBlue.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
                       child: const Center(
@@ -412,7 +413,7 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
                     'Klik "Allow" / "Authorize" di sana, aplikasi akan otomatis mendeteksi dan menyelesaikan login.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       height: 1.5,
                       color: isDark ? Colors.white60 : Colors.black54,
                     ),
@@ -422,7 +423,7 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
                     Text(
                       'Belum ada balasan dari Chrome? Pastikan redirect URI moko://mal-callback sudah terdaftar di pengaturan aplikasi MAL, atau pakai tombol WebView di bawah.',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.orangeAccent, fontSize: 12),
+                      style: const TextStyle(color: AppColors.primary, fontSize: 12),
                     ),
                   ],
                   const SizedBox(height: 22),
@@ -431,10 +432,10 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
                     icon: const Icon(CupertinoIcons.compass, size: 16),
                     label: const Text('Buka Ulang Chrome'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF2E51A2),
-                      side: const BorderSide(color: Color(0xFF2E51A2)),
+                      foregroundColor: AppColors.malBlue,
+                      side: const BorderSide(color: AppColors.malBlue),
                       padding: const EdgeInsets.symmetric(vertical: 13),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.smallRadius)),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -447,7 +448,7 @@ class _MobileMalAuthSheetState extends State<_MobileMalAuthSheet> {
                     Text(
                       _errorMessage!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                      style: const TextStyle(color: AppColors.coral, fontSize: 12),
                     ),
                   ],
                 ],
@@ -640,7 +641,7 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
         width: 440,
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkCard : AppColors.lightCard,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
             color: isDark ? Colors.white12 : Colors.black12,
             width: 0.8,
@@ -665,10 +666,10 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2E51A2).withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(10),
+                      color: AppColors.malBlue.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     ),
-                    child: const Icon(CupertinoIcons.link, color: Color(0xFF2E51A2), size: 20),
+                    child: const Icon(CupertinoIcons.link, color: AppColors.malBlue, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -686,7 +687,7 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
                         Text(
                           'Login via browser default Anda',
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             color: isDark ? Colors.white54 : Colors.black54,
                           ),
                         ),
@@ -713,12 +714,12 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
                       width: 64,
                       height: 64,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2E51A2).withValues(alpha: 0.15),
+                        color: AppColors.malBlue.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
                       child: Center(
                         child: _isLoading
-                            ? const CircularProgressIndicator(strokeWidth: 3, color: Color(0xFF2E51A2))
+                            ? const CircularProgressIndicator(strokeWidth: 3, color: AppColors.malBlue)
                             : const CupertinoActivityIndicator(radius: 16),
                       ),
                     ),
@@ -739,7 +740,7 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
                     'Cukup klik "Allow" / "Authorize" di browser, aplikasi akan otomatis mendeteksi dan menyelesaikan login.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       height: 1.5,
                       color: isDark ? Colors.white60 : Colors.black54,
                     ),
@@ -750,10 +751,10 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
                     icon: const Icon(CupertinoIcons.compass, size: 16),
                     label: const Text('Buka Ulang Browser'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF2E51A2),
-                      side: const BorderSide(color: Color(0xFF2E51A2)),
+                      foregroundColor: AppColors.malBlue,
+                      side: const BorderSide(color: AppColors.malBlue),
                       padding: const EdgeInsets.symmetric(vertical: 13),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.smallRadius)),
                     ),
                   ),
                   if (_errorMessage != null) ...[
@@ -761,7 +762,7 @@ class _DesktopMalAuthDialogState extends State<DesktopMalAuthDialog> {
                     Text(
                       _errorMessage!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                      style: const TextStyle(color: AppColors.coral, fontSize: 12),
                     ),
                   ],
                 ],

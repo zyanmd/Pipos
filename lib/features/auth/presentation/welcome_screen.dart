@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
+import '../../../core/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../update/services/app_update_service.dart';
@@ -115,7 +117,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     _PosterItem(
       title: 'Hunter x Hunter',
       imageUrl: 'https://cdn.myanimelist.net/images/anime/1337/99013.jpg',
-      accentColor: Color(0xFF352A52),
+      accentColor: AppColors.darkDivider,
     ),
     _PosterItem(
       title: 'Sword Art Online',
@@ -191,10 +193,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
-        systemNavigationBarColor: const Color(0xFF14101D),
+        systemNavigationBarColor: AppColors.darkBackground,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFF14101D),
+        backgroundColor: AppColors.darkBackground,
         body: Stack(
           children: [
       // 1. LATAR BELAKANG POSTER ANIME BERGERAK (KINETIC SLANTED MULTI-COLUMN)
@@ -215,8 +217,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         Colors.black.withValues(alpha: 0.55),
                         Colors.transparent,
                         Colors.black.withValues(alpha: 0.45),
-                        const Color(0xFF14101D).withValues(alpha: 0.92),
-                        const Color(0xFF14101D),
+                        AppColors.darkBackground.withValues(alpha: 0.92),
+                        AppColors.darkBackground,
                       ],
                     ),
                   ),
@@ -274,7 +276,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                     slide.subtitle,
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      fontSize: 14.5,
+                                      fontSize: 15,
                                       fontWeight: FontWeight.w400,
                                       letterSpacing: -0.2,
                                       color: Colors.white.withValues(alpha: 0.88),
@@ -310,9 +312,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             height: 6,
                             decoration: BoxDecoration(
                               color: isActive
-                                  ? const Color(0xFFFFB43A)
+                                  ? AppColors.primary
                                   : Colors.white.withValues(alpha: 0.35),
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                               boxShadow: isActive
                                   ? [
                                       BoxShadow(
@@ -336,11 +338,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         child: ElevatedButton(
                           onPressed: _onGetStarted,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFFFB43A),
-                            foregroundColor: const Color(0xFF1D1405),
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.onPrimary,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
+                              borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                             ),
                           ),
                           child: Text(
@@ -349,7 +351,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
-                              color: Color(0xFF1D1405),
+                              color: AppColors.onPrimary,
                             ),
                           ),
                         ),
@@ -396,7 +398,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFFFFB43A).withValues(alpha: 0.95),
+                                color: AppColors.primary.withValues(alpha: 0.95),
                                 letterSpacing: -0.2,
                               ),
                             ),
@@ -558,8 +560,8 @@ class _AnimePosterCard extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: const Color(0xFF2E2447),
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.darkSurfaceAlt,
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: Colors.white.withValues(alpha: 0.12),
           width: 0.8,
@@ -573,7 +575,7 @@ class _AnimePosterCard extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(15.2),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         child: Image.network(
           poster.imageUrl,
           fit: BoxFit.cover,
@@ -606,7 +608,7 @@ class _AnimePosterCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             poster.accentColor,
-            const Color(0xFF1C1628),
+            AppColors.darkSurfaceRaised,
             Colors.black,
           ],
         ),
@@ -623,12 +625,12 @@ class _AnimePosterCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 ),
                 child: const Text(
                   'ANIME',
                   style: TextStyle(
-                    fontSize: 8.5,
+                    fontSize: 9,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.5,
                     color: Colors.white,

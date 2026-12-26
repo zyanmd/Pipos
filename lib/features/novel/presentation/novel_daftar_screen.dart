@@ -1,4 +1,5 @@
 import 'dart:ui';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -267,7 +268,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
@@ -288,8 +289,8 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                borderRadius: BorderRadius.circular(999),
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
@@ -337,7 +338,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
                 border: Border.all(
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.14)
@@ -381,8 +382,8 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? const Color(0xFF1C1628) : Colors.white),
-                borderRadius: BorderRadius.circular(999),
+                    : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isSelected
                       ? (isDark ? Colors.white : Colors.black)
@@ -395,7 +396,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
               child: Text(
                 opt['label']!,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   color: isSelected
                       ? (isDark ? Colors.black : Colors.white)
@@ -438,8 +439,8 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? (isDark ? Colors.white : Colors.black)
-                    : (isDark ? const Color(0xFF1C1628) : Colors.white),
-                borderRadius: BorderRadius.circular(999),
+                    : (isDark ? AppColors.darkSurfaceRaised : Colors.white),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isSelected
                       ? (isDark ? Colors.white : Colors.black)
@@ -483,12 +484,12 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
                 : Colors.black.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
           ),
           child: Text(
             '$count novel',
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: isDark ? AppColors.iosTextSecondaryDark : AppColors.iosTextSecondaryLight,
             ),
@@ -525,7 +526,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(CupertinoIcons.exclamationmark_triangle_fill, size: 48, color: Colors.amber),
+              const Icon(CupertinoIcons.exclamationmark_triangle_fill, size: 48, color: AppColors.primary),
               const SizedBox(height: 12),
               Text(
                 _error!,
@@ -544,7 +545,7 @@ class _NovelDaftarScreenState extends State<NovelDaftarScreen> {
                   backgroundColor: isDark ? Colors.white : Colors.black,
                   foregroundColor: isDark ? Colors.black : Colors.white,
                   elevation: 4,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
               ),
@@ -629,7 +630,7 @@ cacheExtent: 400,
       itemBuilder: (context, i) {
         final item = items[i];
         final isLN = item.type.toLowerCase().contains('light');
-        final badgeColor = isLN ? const Color(0xFFFFB43A) : const Color(0xFFFFB43A);
+        final badgeColor = isLN ? AppColors.primary : AppColors.primary;
 
         return GestureDetector(
           onTap: () => _openDetail(item),
@@ -637,7 +638,7 @@ cacheExtent: 400,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                 width: 0.5,
@@ -647,7 +648,7 @@ cacheExtent: 400,
               children: [
         // Cover thumbnail
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   child: SizedBox(
                     width: 54,
                     height: 76,
@@ -690,7 +691,7 @@ cacheExtent: 400,
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
                               color: badgeColor.withValues(alpha: isDark ? 0.18 : 0.1),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                               border: Border.all(
                                 color: badgeColor.withValues(alpha: 0.3),
                                 width: 0.5,
@@ -699,7 +700,7 @@ cacheExtent: 400,
                             child: Text(
                               item.type,
                               style: TextStyle(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: badgeColor,
                               ),
@@ -753,7 +754,7 @@ cacheExtent: 400,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         border: Border.all(
                           color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                           width: 0.5,
@@ -771,7 +772,7 @@ cacheExtent: 400,
                           Text(
                             'Sebelumnya',
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: isDark ? Colors.white : Colors.black,
                             ),
@@ -789,7 +790,7 @@ cacheExtent: 400,
                     color: isDark
                         ? Colors.white.withValues(alpha: 0.08)
                         : Colors.black.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   ),
                   child: Text(
                     'Hal $_currentPage / $_totalPages',
@@ -812,7 +813,7 @@ cacheExtent: 400,
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.iosCardDark : AppColors.iosCardLight,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         border: Border.all(
                           color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                           width: 0.5,
@@ -824,7 +825,7 @@ cacheExtent: 400,
                           Text(
                             'Selanjutnya',
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: isDark ? Colors.white : Colors.black,
                             ),

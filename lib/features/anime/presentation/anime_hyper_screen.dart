@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
@@ -66,12 +67,12 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
           onTap: onTap,
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark ? const Color(0xFF1C1628) : Colors.white,
+              color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
               border: Border.all(
                 color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                 width: 1.0,
@@ -107,9 +108,9 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
   }
 
   Color _getRankColor(int rank, bool isDark) {
-    if (rank == 1) return const Color(0xFFFFD60A); // Gold
+    if (rank == 1) return AppColors.primary; // Gold
     if (rank == 2) return const Color(0xFFC0C0C0); // Silver
-    if (rank == 3) return const Color(0xFFCD7F32); // Bronze
+    if (rank == 3) return AppColors.primaryDark; // Bronze
     return isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
   }
 
@@ -215,9 +216,9 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                     alignment: Alignment.centerLeft,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1C1628).withValues(alpha: 0.92)
+                          ? AppColors.darkSurfaceRaised.withValues(alpha: 0.92)
                           : Colors.white.withValues(alpha: 0.94),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.14)
@@ -282,7 +283,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.08)
                                 : Colors.black.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             border: Border.all(
                               color: isDark ? AppColors.iosHairlineDark : AppColors.iosHairlineLight,
                               width: 0.5,
@@ -332,7 +333,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                           CupertinoButton(
                             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 9),
                             color: isDark ? Colors.white : Colors.black,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                             onPressed: _load,
                             child: Text(
                               'Coba Lagi',
@@ -419,7 +420,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: isDark ? AppColors.iosCardDark : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
         border: Border.all(
           color: isTop3
               ? rankAccent.withValues(alpha: isDark ? 0.35 : 0.40)
@@ -437,7 +438,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           onTap: () => _openDetail(
             anime.title,
             anime.cover,
@@ -454,7 +455,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
 
         // Poster
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   child: SizedBox(
                     width: 60,
                     height: 84,
@@ -464,7 +465,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                             fit: BoxFit.cover,
                           )
                         : Container(
-                            color: isDark ? AppColors.darkSurfaceAlt : Colors.grey.shade200,
+                            color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                             child: Icon(
                               CupertinoIcons.film,
                               color: isDark ? Colors.white24 : Colors.black26,
@@ -486,7 +487,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 14.5,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.3,
                           color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
@@ -500,16 +501,16 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: (isDark ? const Color(0xFFFFB43A) : const Color(0xFFFFB43A))
+                                color: (isDark ? AppColors.primary : AppColors.primary)
                                     .withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                               ),
                               child: Text(
                                 '${anime.popularityPercent!.toStringAsFixed(0)}% Populer',
                                 style: TextStyle(
-                                  fontSize: 10.5,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFFFB43A),
+                                  color: isDark ? AppColors.primary : AppColors.primary,
                                 ),
                               ),
                             ),
@@ -542,7 +543,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
         // Trailing chevron
                 Icon(
                   CupertinoIcons.chevron_forward,
-                  size: 15,
+                  size: 16,
                   color: isDark ? Colors.white30 : Colors.black26,
                 ),
               ],
@@ -571,7 +572,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
       ),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           border: isTop3
               ? Border.all(color: rankAccent.withValues(alpha: 0.5), width: 1.0)
               : null,
@@ -584,7 +585,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -595,7 +596,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                       fit: BoxFit.cover,
                     )
                   : Container(
-                      color: isDark ? AppColors.darkSurface : Colors.grey.shade300,
+                      color: isDark ? AppColors.darkSurface : AppColors.lightDivider,
                       child: Icon(
                         CupertinoIcons.film,
                         color: isDark ? Colors.white30 : Colors.black26,
@@ -630,7 +631,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                     color: isTop3
                         ? rankAccent
                         : Colors.black.withValues(alpha: 0.70),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                     boxShadow: const [
                       BoxShadow(
                         color: Colors.black38,
@@ -642,7 +643,7 @@ class _AnimeHyperScreenState extends State<AnimeHyperScreen> {
                   child: Text(
                     '#$rank',
                     style: TextStyle(
-                      fontSize: 10.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w800,
                       color: isTop3 ? Colors.black : Colors.white,
                     ),

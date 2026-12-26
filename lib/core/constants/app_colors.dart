@@ -13,6 +13,16 @@ class AppColors {
   static const Color amber = Color(0xFFFFB43A);
   static const Color coral = Color(0xFFFF6B6B);
   static const Color onPrimary = Color(0xFF1D1405);
+  /// Amber gelap untuk teks/ikon amber di tema terang (kontras cukup).
+  static const Color amberDeep = Color(0xFF9A620F);
+  /// Biru brand MyAnimeList, hanya permukaan MAL.
+  static const Color malBlue = Color(0xFF2E51A2);
+  /// Tint amber 20% untuk overlay/pressed.
+  static const Color primaryTint = Color(0x33FFB43A);
+  /// Garis rambut pemisah di permukaan gelap/terang.
+  static const Color hairlineDark = Color(0x1FFFFFFF);
+  static const Color hairlineLight = Color(0x0F000000);
+  static const Color hairlineLightStrong = Color(0x1F000000);
 
  // ── Bubble surface tokens (solid, tanpa blur) ────────────────────────────
   static const Color glassLight = Color(0xB3FFFFFF);
@@ -62,6 +72,10 @@ class AppColors {
  // ───── Dark Theme (arang keunguan)
   static const Color darkBackground = Color(0xFF14101D);
   static const Color darkSurface = Color(0xFF1A1426);
+  /// Permukaan identitas #1C1628 (chrome melayang, sheet, nav).
+  static const Color darkSurfaceRaised = Color(0xFF1C1628);
+  static const Color darkSurfaceRaised80 = Color(0xCC1C1628);
+  static const Color darkSurfaceRaised98 = Color(0xFA1C1628);
   static const Color darkSurfaceAlt = Color(0xFF2A2140);
   static const Color darkCard = Color(0xFF221A33);
   static const Color darkCardElevated = Color(0xFF2A2140);

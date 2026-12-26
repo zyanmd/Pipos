@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -56,7 +57,7 @@ class _CommentBackgroundSettingsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
           content: Text('Format .$ext tidak didukung. Gunakan PNG, JPG, GIF, atau WebP.'),
         ),
       );
@@ -70,7 +71,7 @@ class _CommentBackgroundSettingsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
           content: const Text('Ukuran file terlalu besar! Maksimal 5MB.'),
         ),
       );
@@ -91,7 +92,7 @@ class _CommentBackgroundSettingsScreenState
           SnackBar(
             backgroundColor: AppColors.iosGreen,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
             content: const Text('Background komentar kustom berhasil diunggah!'),
           ),
         );
@@ -99,9 +100,9 @@ class _CommentBackgroundSettingsScreenState
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: Colors.redAccent,
+            backgroundColor: AppColors.coral,
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
             content: const Text('Gagal mengunggah ke server. Silakan coba beberapa saat lagi.'),
           ),
         );
@@ -111,7 +112,7 @@ class _CommentBackgroundSettingsScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
             content: Text('Gagal mengunggah: $e'),
           ),
         );
@@ -131,7 +132,7 @@ class _CommentBackgroundSettingsScreenState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
         content: const Text('Background komentar telah dikembalikan ke standar.'),
       ),
     );
@@ -142,7 +143,7 @@ class _CommentBackgroundSettingsScreenState
     if (!auth.isAuthenticated) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          backgroundColor: Colors.orange,
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
           content: Text('Silakan login terlebih dahulu untuk menyimpan background.'),
         ),
@@ -161,7 +162,7 @@ class _CommentBackgroundSettingsScreenState
         SnackBar(
           backgroundColor: AppColors.iosGreen,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
           content: const Row(
             children: [
               Icon(CupertinoIcons.checkmark_circle_fill, color: Colors.white, size: 18),
@@ -174,9 +175,9 @@ class _CommentBackgroundSettingsScreenState
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.coral,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
           content: const Text('Gagal menyimpan ke server. Pastikan backend aktif dan coba lagi.'),
         ),
       );
@@ -221,8 +222,8 @@ class _CommentBackgroundSettingsScreenState
             child: const Text(
               'Reset',
               style: TextStyle(
-                color: Colors.grey,
-                fontSize: 14.5,
+                color: AppColors.lightTextMuted,
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -296,7 +297,7 @@ class _CommentBackgroundSettingsScreenState
                       elevation: 4,
                       shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                       ),
                     ),
                     child: _saving
@@ -308,7 +309,7 @@ class _CommentBackgroundSettingsScreenState
                         : Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(CupertinoIcons.cloud_upload_fill, size: 19),
+                              const Icon(CupertinoIcons.cloud_upload_fill, size: 20),
                               const SizedBox(width: 8),
                               Text(
                                 'Terapkan & Simpan ke Server',
@@ -386,8 +387,8 @@ class _CommentBackgroundSettingsScreenState
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1A1426) : AppColors.lightBackground,
-        borderRadius: BorderRadius.circular(18),
+        color: isDark ? AppColors.darkSurface : AppColors.lightBackground,
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           width: 0.5,
@@ -401,14 +402,14 @@ class _CommentBackgroundSettingsScreenState
             children: [
               Icon(
                 CupertinoIcons.eye_fill,
-                size: 13,
+                size: 14,
                 color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
               ),
               const SizedBox(width: 6),
               Text(
                 'Tampilan di episode player:',
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                 ),
@@ -418,17 +419,17 @@ class _CommentBackgroundSettingsScreenState
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFFFFB43A), Color(0xFFFFB43A)]),
-                    borderRadius: BorderRadius.circular(6),
+                    gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primary]),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.animation_rounded, size: 11, color: Colors.white),
+                      Icon(Icons.animation_rounded, size: 12, color: Colors.white),
                       SizedBox(width: 3),
                       Text(
                         'GIF CARD AKTIF',
-                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: Colors.white),
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white),
                       ),
                     ],
                   ),
@@ -441,7 +442,7 @@ class _CommentBackgroundSettingsScreenState
           Container(
             decoration: decoration,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(13.5),
+              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
               child: Stack(
                 children: [
          // Active Image / GIF Background
@@ -521,7 +522,7 @@ cacheWidth: 1080,
                                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                                       decoration: BoxDecoration(
                                         color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                                        borderRadius: BorderRadius.circular(5),
+                                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                       ),
                                       child: Text(
                                         'VIP',
@@ -546,7 +547,7 @@ cacheWidth: 1080,
                           ),
                           const Icon(
                             CupertinoIcons.heart,
-                            size: 15,
+                            size: 16,
                             color: Colors.white60,
                           ),
                         ],
@@ -569,7 +570,7 @@ cacheWidth: 1080,
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
@@ -578,7 +579,7 @@ cacheWidth: 1080,
                             SizedBox(width: 5),
                             Text(
                               'Media Komentar Terlampir (GIF/Gambar)',
-                              style: TextStyle(fontSize: 10.5, color: Colors.white70),
+                              style: TextStyle(fontSize: 11, color: Colors.white70),
                             ),
                           ],
                         ),
@@ -600,7 +601,7 @@ cacheWidth: 1080,
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : AppColors.lightSurface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           width: 0.5,
@@ -632,13 +633,13 @@ cacheWidth: 1080,
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        borderRadius: BorderRadius.circular(9),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         border: Border.all(
                           color: preset.borderColor.withValues(alpha: 0.8),
                           width: 1.2,
                         ),
                       ),
-                      child: Icon(preset.icon, size: 17, color: preset.accentColor),
+                      child: Icon(preset.icon, size: 18, color: preset.accentColor),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -661,7 +662,7 @@ cacheWidth: 1080,
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                                   decoration: BoxDecoration(
                                     color: preset.accentColor.withValues(alpha: 0.18),
-                                    borderRadius: BorderRadius.circular(5),
+                                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                     border: Border.all(
                                       color: preset.accentColor.withValues(alpha: 0.5),
                                       width: 0.8,
@@ -670,7 +671,7 @@ cacheWidth: 1080,
                                   child: Text(
                                     'GIF',
                                     style: TextStyle(
-                                      fontSize: 9.5,
+                                      fontSize: 10,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 0.5,
                                       color: preset.accentColor,
@@ -684,7 +685,7 @@ cacheWidth: 1080,
                           Text(
                             preset.description,
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                             ),
                           ),
@@ -726,7 +727,7 @@ cacheWidth: 1080,
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : AppColors.lightSurface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isCustomSelected
               ? (isDark ? Colors.white : Colors.black)
@@ -745,7 +746,7 @@ cacheWidth: 1080,
                 height: 36,
                 decoration: BoxDecoration(
                   color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 ),
                 child: Icon(
                   CupertinoIcons.photo_on_rectangle,
@@ -770,7 +771,7 @@ cacheWidth: 1080,
                     Text(
                       'Format: PNG, JPG, GIF, WebP (Maksimal 5MB)',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                       ),
                     ),
@@ -800,7 +801,7 @@ cacheWidth: 1080,
               style: OutlinedButton.styleFrom(
                 foregroundColor: isDark ? Colors.white : Colors.black,
                 side: BorderSide(color: isDark ? Colors.white24 : Colors.black26, width: 1.0),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
               ),
             ),
           ),
@@ -828,8 +829,8 @@ cacheWidth: 1080,
                   child: const Text(
                     'Hapus Media',
                     style: TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 12.5,
+                      color: AppColors.coral,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -847,7 +848,7 @@ cacheWidth: 1080,
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : AppColors.lightSurface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           width: 0.5,
@@ -880,7 +881,7 @@ cacheWidth: 1080,
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                           decoration: BoxDecoration(
                             color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(5),
+                            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                             border: Border.all(
                               color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.3),
                               width: 0.8,
@@ -901,7 +902,7 @@ cacheWidth: 1080,
                     Text(
                       'Putar animasi GIF di latar belakang kartu komentar',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                       ),
                     ),
@@ -944,7 +945,7 @@ cacheWidth: 1080,
                     Text(
                       'Atur tempo animasi agar tenang dan nyaman dilihat',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                       ),
                     ),
@@ -1016,7 +1017,7 @@ cacheWidth: 1080,
           Text(
             'Gelapkan latar agar teks komentar tetap terbaca jelas',
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: 12,
               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
             ),
           ),
@@ -1057,7 +1058,7 @@ cacheWidth: 1080,
                     Text(
                       'Tampilkan border halus dengan warna aksen tema',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                       ),
                     ),
@@ -1102,7 +1103,7 @@ cacheWidth: 1080,
                     Text(
                       'Gaya latar belakang aktif otomatis ke seluruh komentar di pemutar episode',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                       ),
                     ),
@@ -1113,7 +1114,7 @@ cacheWidth: 1080,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.iosGreen.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   border: Border.all(
                     color: AppColors.iosGreen.withValues(alpha: 0.3),
                     width: 0.8,

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -320,7 +321,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                     (isLiked ? 'Disukai dan dipajang di profil!' : 'Dihapus dari favorit profil'),
               ),
               behavior: SnackBarBehavior.floating,
-              backgroundColor: isLiked ? const Color(0xFFFFB43A) : null,
+              backgroundColor: isLiked ? AppColors.primary : null,
             ),
           );
         }
@@ -359,7 +360,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
         content: const Row(
           children: [
             Icon(CupertinoIcons.checkmark_alt_circle_fill, color: Colors.white, size: 20),
@@ -516,7 +517,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                 icon: _isProfileLiked == true
                     ? CupertinoIcons.heart_fill
                     : CupertinoIcons.heart,
-                iconColor: _isProfileLiked == true ? const Color(0xFFFFB43A) : Colors.white70,
+                iconColor: _isProfileLiked == true ? AppColors.primary : Colors.white70,
                 loading: _profileLikedLoading,
                 onTap: () => _toggleProfileLiked(d),
               ),
@@ -563,7 +564,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 16.5,
+                      fontSize: 17,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.4,
                       color: isDark ? Colors.white : AppColors.lightTextPrimary,
@@ -642,7 +643,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                         width: 114,
                         height: 164,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           border: Border.all(
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.20)
@@ -658,7 +659,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                           ],
                         ),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(21),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           child: cleanThumb != null
                               ? Image.network(
                                   cleanThumb,
@@ -713,8 +714,8 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                                     decoration: BoxDecoration(
-                                      color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                                      borderRadius: BorderRadius.circular(999),
+                                      color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                                       border: Border.all(
                                         color: isDark
                                             ? Colors.white.withValues(alpha: 0.14)
@@ -726,7 +727,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                                       g,
                                       style: TextStyle(
                                         color: isDark ? Colors.white : Colors.black,
-                                        fontSize: 10.5,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -763,7 +764,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               fontWeight: FontWeight.w500,
                               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                             ),
@@ -776,24 +777,24 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFF9500).withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(8),
+                                color: AppColors.primary.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                 border: Border.all(
-                                  color: const Color(0xFFFF9500).withValues(alpha: 0.35),
+                                  color: AppColors.primary.withValues(alpha: 0.35),
                                   width: 0.7,
                                 ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(CupertinoIcons.star_fill, size: 12, color: Color(0xFFFF9500)),
+                                  const Icon(CupertinoIcons.star_fill, size: 12, color: AppColors.primary),
                                   const SizedBox(width: 4),
                                   Text(
                                     '${d.rating} / 10',
                                     style: const TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w800,
-                                      color: Color(0xFFFF9500),
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                 ],
@@ -834,9 +835,9 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                               ? CupertinoIcons.heart_fill
                               : CupertinoIcons.heart,
                           isActive: _isProfileLiked == true,
-                          activeColor: const Color(0xFFFFB43A),
+                          activeColor: AppColors.primary,
                           activeTextColor: Colors.white,
-                          iconColor: _isProfileLiked == true ? Colors.white : const Color(0xFFFFB43A),
+                          iconColor: _isProfileLiked == true ? Colors.white : AppColors.primary,
                           isDark: isDark,
                           onTap: () => _toggleProfileLiked(d),
                         ),
@@ -894,7 +895,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                     decoration: BoxDecoration(
                       color: isDark ? AppColors.darkCard : Colors.white,
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                         width: 0.6,
@@ -912,7 +913,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                         _buildStatsCol(
                           top: '★ ${d.rating ?? '-'}',
                           label: 'SKOR',
-                          topColor: const Color(0xFFFF9500),
+                          topColor: AppColors.primary,
                           isDark: isDark,
                         ),
                         _buildVerticalHairline(isDark),
@@ -927,7 +928,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                           label: 'STATUS',
                           topColor: (d.status?.toLowerCase().contains('selesai') == true ||
                                   d.status?.toLowerCase().contains('completed') == true)
-                              ? const Color(0xFFFFB43A)
+                              ? AppColors.primary
                               : (isDark ? Colors.white : Colors.black),
                           isDark: isDark,
                         ),
@@ -951,7 +952,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkCard : Colors.white,
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(
                           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                           width: 0.6,
@@ -977,7 +978,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                     Container(
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkCard : Colors.white,
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(
                           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                           width: 0.6,
@@ -1046,12 +1047,12 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                               color: isDark
                                   ? Colors.white.withValues(alpha: 0.08)
                                   : Colors.black.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             ),
                             child: Text(
                               '${d.chapters.length}',
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
                               ),
@@ -1068,7 +1069,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                   Container(
                     decoration: BoxDecoration(
                       color: isDark ? AppColors.darkCard : Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(
                         color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                         width: 0.6,
@@ -1082,7 +1083,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                       ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(19),
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       child: chapters.isEmpty
                           ? Padding(
                               padding: const EdgeInsets.all(28.0),
@@ -1202,7 +1203,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
         onTap: () => _showSortActionSheet(context),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -1210,7 +1211,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
             color: isDark
                 ? Colors.white.withValues(alpha: 0.08)
                 : Colors.black.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.12)
@@ -1223,14 +1224,14 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
             children: [
               Icon(
                 CupertinoIcons.arrow_up_arrow_down,
-                size: 13,
+                size: 14,
                 color: isDark ? Colors.white : Colors.black,
               ),
               const SizedBox(width: 5),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: isDark ? Colors.white : AppColors.lightTextPrimary,
                   letterSpacing: -0.2,
@@ -1239,7 +1240,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
               const SizedBox(width: 3),
               Icon(
                 CupertinoIcons.chevron_down,
-                size: 11,
+                size: 12,
                 color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
               ),
             ],
@@ -1375,13 +1376,13 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   onTap: onLoadMore,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: BoxDecoration(
                       color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.3),
                         width: 0.8,
@@ -1395,7 +1396,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                         Text(
                           'Muat $nextBatch Lagi',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: isDark ? Colors.white : Colors.black,
                           ),
@@ -1409,7 +1410,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   onTap: onShowAll,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -1417,7 +1418,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                       color: isDark
                           ? Colors.white.withValues(alpha: 0.06)
                           : Colors.black.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.12)
@@ -1428,7 +1429,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                     child: Text(
                       'Tampilkan Semua',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: isDark ? Colors.white70 : AppColors.lightTextPrimary,
                       ),
@@ -1477,7 +1478,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 14.5,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
               color: topColor ?? (isDark ? Colors.white : AppColors.darkSurface),
               letterSpacing: -0.3,
@@ -1487,7 +1488,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
           Text(
             label,
             style: TextStyle(
-              fontSize: 9.5,
+              fontSize: 10,
               fontWeight: FontWeight.w600,
               color: isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted,
               letterSpacing: 0.2,
@@ -1528,7 +1529,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: FontWeight.w500,
                   color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
                 ),
@@ -1541,7 +1542,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: isDark ? Colors.white : AppColors.lightTextPrimary,
                   ),
@@ -1573,7 +1574,7 @@ class _ComicDetailScreenState extends State<ComicDetailScreen> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xCC1C1628),
+              color: AppColors.darkSurfaceRaised80,
               shape: BoxShape.circle,
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.20),
@@ -1686,7 +1687,7 @@ class _AppleChapterTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const amberAccent = Color(0xFFFFB43A);
+    const amberAccent = AppColors.primary;
     final chNum = _chapterNumber;
     final hasProgress = savedPageIndex != null && savedPageIndex! > 0;
     final double progressRatio = (hasProgress && totalPages != null && totalPages! > 0)
@@ -1711,7 +1712,7 @@ class _AppleChapterTile extends StatelessWidget {
                       : (isDark
                           ? Colors.white.withValues(alpha: 0.08)
                           : Colors.black.withValues(alpha: 0.05)),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   border: Border.all(
                     color: isRead
                         ? amberAccent.withValues(alpha: isDark ? 0.40 : 0.30)
@@ -1727,7 +1728,7 @@ class _AppleChapterTile extends StatelessWidget {
                     maxLines: 1,
                     style: TextStyle(
                       color: isRead
-                          ? (isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030))
+                          ? (isDark ? AppColors.primary : AppColors.primary)
                           : (isDark ? Colors.white : Colors.black),
                       fontSize: chNum.length >= 4 ? 11 : (chNum.length >= 3 ? 13 : 16),
                       fontWeight: isRead ? FontWeight.w800 : FontWeight.w700,
@@ -1765,7 +1766,7 @@ class _AppleChapterTile extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2),
                             decoration: BoxDecoration(
                               color: amberAccent.withValues(alpha: isDark ? 0.12 : 0.09),
-                              borderRadius: BorderRadius.circular(5),
+                              borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                               border: Border.all(
                                 color: amberAccent.withValues(alpha: isDark ? 0.35 : 0.25),
                                 width: 0.6,
@@ -1776,16 +1777,16 @@ class _AppleChapterTile extends StatelessWidget {
                               children: [
                                 Icon(
                                   CupertinoIcons.checkmark_alt,
-                                  size: 9.5,
-                                  color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030),
+                                  size: 10,
+                                  color: isDark ? AppColors.primary : AppColors.primary,
                                 ),
                                 const SizedBox(width: 2.5),
                                 Text(
                                   'Dibaca',
                                   style: TextStyle(
-                                    fontSize: 9.5,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w600,
-                                    color: isDark ? const Color(0xFFFFB43A) : const Color(0xFFF0A030),
+                                    color: isDark ? AppColors.primary : AppColors.primary,
                                     letterSpacing: -0.1,
                                     height: 1.1,
                                   ),
@@ -1859,7 +1860,7 @@ class _AppleChapterTile extends StatelessWidget {
                     if (hasProgress && progressRatio > 0) ...[
                       const SizedBox(height: 6),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         child: Container(
                           height: 3,
                           width: double.infinity,

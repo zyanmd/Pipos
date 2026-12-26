@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -402,7 +403,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
           ),
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkSurface : Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.cardRadius)),
           ),
           child: SafeArea(
             top: false,
@@ -418,7 +419,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                     height: 5,
                     decoration: BoxDecoration(
                       color: isDark ? Colors.white24 : Colors.black26,
-                      borderRadius: BorderRadius.circular(2.5),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
                   Padding(
@@ -429,7 +430,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Icon(CupertinoIcons.slider_horizontal_3, color: isDark ? Colors.white : Colors.black, size: 18),
                         ),
@@ -447,7 +448,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Divider(height: 1, color: isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000)),
+                  Divider(height: 1, color: isDark ? AppColors.hairlineDark : AppColors.hairlineLight),
                   ...widget.qualities.map((quality) {
                     final active = (_currentSelectedQuality.isNotEmpty ? _currentSelectedQuality : widget.selectedQuality)
                             .toLowerCase()
@@ -517,7 +518,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
           ),
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkSurface : Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppMetrics.cardRadius)),
           ),
           child: SafeArea(
             top: false,
@@ -532,7 +533,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                     height: 5,
                     decoration: BoxDecoration(
                       color: isDark ? Colors.white24 : Colors.black26,
-                      borderRadius: BorderRadius.circular(2.5),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
                   Padding(
@@ -543,7 +544,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Icon(CupertinoIcons.speedometer, color: isDark ? Colors.white : Colors.black, size: 18),
                         ),
@@ -561,7 +562,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Divider(height: 1, color: isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000)),
+                  Divider(height: 1, color: isDark ? AppColors.hairlineDark : AppColors.hairlineLight),
                   ...speeds.map((s) {
                     final active = (_currentPlaybackSpeed - s).abs() < 0.05;
                     return InkWell(
@@ -691,7 +692,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.72),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       ),
                       child: const Column(
                         mainAxisSize: MainAxisSize.min,
@@ -865,7 +866,7 @@ class _AnimePlayerCustomControlsState extends State<AnimePlayerCustomControls> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.inter(
-                                          fontSize: 11.5,
+                                          fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                           color: Colors.white70,
                                         ),

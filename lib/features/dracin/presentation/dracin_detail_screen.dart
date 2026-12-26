@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
@@ -164,12 +165,12 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                 end: Alignment.bottomCenter,
                 colors: isDark
                     ? [
-                        const Color(0xFF14101D).withValues(alpha: 0.78),
-                        const Color(0xFF14101D)
+                        AppColors.darkBackground.withValues(alpha: 0.78),
+                        AppColors.darkBackground
                       ]
                     : [
                         Colors.white.withValues(alpha: 0.82),
-                        const Color(0xFFF7F3EC)
+                        AppColors.lightBackground
                       ],
               ),
             ),
@@ -190,7 +191,7 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                       child: GlassContainer(
                         height: 40,
                         width: 40,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         blur: 16,
                         color: isDark
                             ? Colors.black.withValues(alpha: 0.35)
@@ -227,7 +228,7 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                             Icon(
                               CupertinoIcons.exclamationmark_triangle,
                               size: 48,
-                              color: Colors.orange.shade400,
+                              color: AppColors.primary,
                             ),
                             const SizedBox(height: 16),
                             Text(
@@ -240,7 +241,7 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                             const SizedBox(height: 18),
                             CupertinoButton(
                               color: isDark ? Colors.white : Colors.black,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               onPressed: _loadDetail,
                               child: Text(
                                 'Coba Lagi',
@@ -284,7 +285,7 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                 child: AppNetworkImage(
                   url: poster,
                   width: 132,
@@ -316,13 +317,13 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                       children: [
                         _Pill(
                           label: '${detail.episodeCount} Episode',
-                          color: const Color(0xFFFFB43A),
+                          color: AppColors.primary,
                           isDark: isDark,
                         ),
                         ...detail.tags.take(4).map(
                               (t) => _Pill(
                                   label: t,
-                                  color: const Color(0xFFFFB43A),
+                                  color: AppColors.primary,
                                   isDark: isDark),
                             ),
                       ],
@@ -342,9 +343,9 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                       child: Container(
                         height: 46,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFFFB43A), Color(0xFFFF6B81)],
+                            colors: [AppColors.primary, AppColors.primary],
                           ),
                         ),
                         child: Center(
@@ -393,7 +394,7 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
               maxLines: _synopsisExpanded ? null : 4,
               overflow: _synopsisExpanded ? null : TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: 14,
                 height: 1.5,
                 color: isDark
                     ? AppColors.iosTextSecondaryDark
@@ -411,7 +412,7 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFFFFB43A),
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
@@ -465,11 +466,11 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                   child: Container(
                     decoration: BoxDecoration(
                       color: isLastWatched
-                          ? const Color(0xFFFFB43A).withValues(alpha: 0.22)
+                          ? AppColors.primary.withValues(alpha: 0.22)
                           : isDark
                               ? Colors.white.withValues(alpha: 0.09)
                               : Colors.black.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                       border: Border.all(
                         color: isDark
                             ? AppColors.iosHairlineDark
@@ -481,7 +482,7 @@ class _DracinDetailScreenState extends State<DracinDetailScreen> {
                       child: Text(
                         ep.displayLabel,
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: isDark
                               ? AppColors.iosTextPrimaryDark
@@ -524,7 +525,7 @@ cacheExtent: 400,
                         BouncyTap(
                           onTap: () => _openRelated(related),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             child: AppNetworkImage(
                               url: related.poster,
                               width: 116,
@@ -540,7 +541,7 @@ cacheExtent: 400,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             height: 1.2,
                             color: isDark
@@ -573,13 +574,13 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: color.withValues(alpha: isDark ? 0.25 : 0.14),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         border: Border.all(color: color.withValues(alpha: 0.35), width: 0.5),
       ),
       child: Text(
         label,
         style: TextStyle(
-          fontSize: 10.5,
+          fontSize: 11,
           fontWeight: FontWeight.w600,
           color: color,
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -87,10 +88,10 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF1C1628) : AppColors.lightBackground;
-    final textPrimary = isDark ? Colors.white : const Color(0xFF221A33);
-    final textMuted = isDark ? Colors.white60 : const Color(0xFF8E8E93);
-    final cardBg = isDark ? const Color(0xFF16161F) : Colors.white;
+    final bg = isDark ? AppColors.darkSurfaceRaised : AppColors.lightBackground;
+    final textPrimary = isDark ? Colors.white : AppColors.darkCard;
+    final textMuted = isDark ? Colors.white60 : AppColors.lightTextMuted;
+    final cardBg = isDark ? AppColors.darkSurface : Colors.white;
 
     if (!AdultContentService.instance.is18Unlocked) {
       return Scaffold(
@@ -146,7 +147,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                   stretch: true,
                   automaticallyImplyLeading: false,
                   backgroundColor: (isDark
-                          ? const Color(0xFF1C1628)
+                          ? AppColors.darkSurfaceRaised
                           : Colors.white)
                       .withValues(alpha: 0.85),
                   surfaceTintColor: Colors.transparent,
@@ -188,7 +189,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 16.5,
+                              fontSize: 17,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.4,
                               color: textPrimary,
@@ -255,7 +256,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                               width: 114,
                               height: 164,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(18),
+                                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                 border: Border.all(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.20)
@@ -273,7 +274,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                 ],
                               ),
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(17),
+                                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                 child: AppNetworkImage(
                                   url: d.poster,
                                   fit: BoxFit.cover,
@@ -302,10 +303,10 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                             ),
                                             decoration: BoxDecoration(
                                               color: isDark
-                                                  ? const Color(0xFF1C1628)
+                                                  ? AppColors.darkSurfaceRaised
                                                   : Colors.white,
                                               borderRadius:
-                                                  BorderRadius.circular(999),
+                                                  BorderRadius.circular(AppMetrics.pillRadius),
                                               border: Border.all(
                                                 color: isDark
                                                     ? Colors.white.withValues(
@@ -321,7 +322,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                               g.name,
                                               style: TextStyle(
                                                 color: textPrimary,
-                                                fontSize: 10.5,
+                                                fontSize: 11,
                                                 fontWeight: FontWeight.w700,
                                               ),
                                             ),
@@ -350,7 +351,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 12.5,
+                                        fontSize: 13,
                                         color: textMuted,
                                       ),
                                     ),
@@ -369,7 +370,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w500,
                                       color: textMuted,
                                     ),
@@ -379,7 +380,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                     Text(
                                       '${d.followers} pengikut',
                                       style: TextStyle(
-                                        fontSize: 12.5,
+                                        fontSize: 13,
                                         color: textMuted,
                                       ),
                                     ),
@@ -394,7 +395,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: AppColors.primary,
-                                        borderRadius: BorderRadius.circular(8),
+                                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                         border: Border.all(
                                           color: Colors.white.withValues(
                                             alpha: 0.25,
@@ -405,7 +406,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                       child: const Text(
                                         'UNCEN',
                                         style: TextStyle(
-                                          fontSize: 11.5,
+                                          fontSize: 12,
                                           fontWeight: FontWeight.w800,
                                           color: Colors.white,
                                         ),
@@ -456,7 +457,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: cardBg,
-                            borderRadius: BorderRadius.circular(22),
+                            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                             border: Border.all(
                               color: isDark
                                   ? AppColors.darkBorder
@@ -504,7 +505,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: cardBg,
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                               border: Border.all(
                                 color: isDark
                                     ? AppColors.darkBorder
@@ -531,9 +532,9 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                       ? TextOverflow.visible
                                       : TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 13.5,
+                                    fontSize: 14,
                                     height: 1.6,
-                                    color: isDark ? Colors.white.withValues(alpha: 0.8) : const Color(0xFF3A3A44),
+                                    color: isDark ? Colors.white.withValues(alpha: 0.8) : AppColors.darkDivider,
                                   ),
                                 ),
                                 CupertinoButton(
@@ -547,7 +548,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                         : 'Baca selengkapnya',
                                     style: const TextStyle(
                                       fontSize: 13,
-                                      color: Color(0xFFFFB43A),
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                 ),
@@ -583,12 +584,12 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                             color: isDark
                                 ? Colors.white.withValues(alpha: 0.08)
                                 : Colors.black.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: Text(
                             '${d.episodes.length}',
                             style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: textMuted,
                             ),
@@ -604,7 +605,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkCard : Colors.white,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(
                           color: isDark
                               ? AppColors.darkBorder
@@ -622,7 +623,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                         ],
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(19),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         child: d.episodes.isEmpty
                             ? Padding(
                                 padding: const EdgeInsets.all(28.0),
@@ -673,7 +674,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                                       alpha: 0.05,
                                                     ),
                                               borderRadius:
-                                                  BorderRadius.circular(16),
+                                                  BorderRadius.circular(AppMetrics.cardRadius),
                                             ),
                                             child: Center(
                                               child: Text(
@@ -699,7 +700,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   style: TextStyle(
-                                                    fontSize: 13.5,
+                                                    fontSize: 14,
                                                     fontWeight: FontWeight.w600,
                                                     color: textPrimary,
                                                   ),
@@ -713,7 +714,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
                                                     child: Text(
                                                       '${ep.sub} • ${ep.date}',
                                                       style: TextStyle(
-                                                        fontSize: 11.5,
+                                                        fontSize: 12,
                                                         color: textMuted,
                                                       ),
                                                     ),
@@ -845,7 +846,7 @@ class _YurinimeDetailScreenState extends State<YurinimeDetailScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 17, color: textMuted),
+          Icon(icon, size: 18, color: textMuted),
           const SizedBox(width: 12),
           SizedBox(
             width: 104,

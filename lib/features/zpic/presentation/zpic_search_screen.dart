@@ -66,7 +66,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1C1628) : Colors.white;
+    final cardBg = isDark ? AppColors.darkSurfaceRaised : Colors.white;
     final textPrimary = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final textMuted = isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
 
@@ -161,13 +161,13 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                 width: 30,
                 height: 30,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.16),
+                  color: AppColors.primary.withValues(alpha: 0.16),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   CupertinoIcons.flame_fill,
-                  size: 15,
-                  color: Color(0xFFF59E0B),
+                  size: 16,
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(width: 10),
@@ -197,10 +197,10 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.14 : 0.09),
+                    color: AppColors.primary.withValues(alpha: isDark ? 0.14 : 0.09),
                     borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     border: Border.all(
-                      color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.30 : 0.22),
+                      color: AppColors.primary.withValues(alpha: isDark ? 0.30 : 0.22),
                       width: AppMetrics.borderWidth,
                     ),
                   ),
@@ -213,7 +213,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                         s['title']!,
                         style: TextStyle(
                           color: isDark ? Colors.white : Colors.black87,
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -229,7 +229,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
             padding: const EdgeInsets.all(18),
             radius: AppMetrics.cardRadius,
             borderColor: isDark
-                ? const Color(0xFFF59E0B).withValues(alpha: 0.22)
+                ? AppColors.primary.withValues(alpha: 0.22)
                 : null,
             child: Row(
               children: [
@@ -238,7 +238,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                   height: 46,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+                      colors: [AppColors.primary, AppColors.primary],
                     ),
                     borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
@@ -257,7 +257,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                         'Pencarian Video zPic',
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
-                          fontSize: 14.5,
+                          fontSize: 15,
                           color: isDark ? Colors.white : Colors.black87,
                         ),
                       ),
@@ -265,7 +265,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                       Text(
                         'Temukan ribuan klip dan video pilihan berdasarkan judul atau kata kunci.',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           height: 1.4,
                           color: isDark ? Colors.white60 : Colors.black54,
                         ),
@@ -291,13 +291,13 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
                 width: 58,
                 height: 58,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                  color: AppColors.primary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   CupertinoIcons.play_rectangle,
                   size: 28,
-                  color: Color(0xFFF59E0B),
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 14),
@@ -312,7 +312,7 @@ class _ZpicSearchScreenState extends State<ZpicSearchScreen> {
               const SizedBox(height: 6),
               Text(
                 'Coba gunakan kata kunci pencarian yang lain.',
-                style: TextStyle(color: textMuted, fontSize: 12.5),
+                style: TextStyle(color: textMuted, fontSize: 13),
               ),
             ],
           ),
@@ -439,7 +439,7 @@ cacheExtent: 400,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: textPrimary,
                   height: 1.28,

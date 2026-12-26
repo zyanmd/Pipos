@@ -2515,7 +2515,7 @@ class _AnimeEpisodePlayerScreenState extends State<AnimeEpisodePlayerScreen> wit
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Hapus', style: TextStyle(color: Colors.redAccent)),
+            child: const Text('Hapus', style: TextStyle(color: AppColors.coral)),
           ),
         ],
       ),
@@ -2875,7 +2875,7 @@ class _AnimeEpisodePlayerScreenState extends State<AnimeEpisodePlayerScreen> wit
                                 color: isDark ? AppColors.chatChromeDark : Colors.white,
                                 border: Border(
                                   left: BorderSide(
-                                    color: isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000),
+                                    color: isDark ? AppColors.hairlineDark : AppColors.hairlineLight,
                                     width: 1,
                                   ),
                                 ),
@@ -2892,7 +2892,7 @@ class _AnimeEpisodePlayerScreenState extends State<AnimeEpisodePlayerScreen> wit
                   final bottomInset = MediaQuery.paddingOf(context).bottom;
                   return Scaffold(
                     resizeToAvoidBottomInset: true,
-                    backgroundColor: isDark ? const Color(0xFF000000) : AppColors.lightBackground,
+                    backgroundColor: isDark ? Colors.black : AppColors.lightBackground,
                     body: SafeArea(
                       bottom: false,
                       top: true,
@@ -3160,7 +3160,7 @@ class _AnimeEpisodePlayerScreenState extends State<AnimeEpisodePlayerScreen> wit
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.82),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.16),
             width: 0.8,
@@ -3195,7 +3195,7 @@ class _AnimeEpisodePlayerScreenState extends State<AnimeEpisodePlayerScreen> wit
             SizedBox(
               width: 130,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(5),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 child: LinearProgressIndicator(
                   value: feedback.progress,
                   minHeight: 5,
@@ -3402,7 +3402,7 @@ class _AnimeEpisodePlayerScreenState extends State<AnimeEpisodePlayerScreen> wit
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.28),
                 width: 0.8,
@@ -3422,7 +3422,7 @@ class _AnimeEpisodePlayerScreenState extends State<AnimeEpisodePlayerScreen> wit
                   '${speedStr}X Kecepatan',
                   style: GoogleFonts.inter(
                     color: Colors.white,
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.2,
                   ),
@@ -3452,14 +3452,14 @@ class _AnimeEpisodePlayerScreenState extends State<AnimeEpisodePlayerScreen> wit
   void _showPlaybackSpeedPicker(BuildContext context) {
     final speeds = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hairlineColor = isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000);
+    final hairlineColor = isDark ? AppColors.hairlineDark : AppColors.hairlineLight;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? const Color(0xFF221A33) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkCard : Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
@@ -3477,7 +3477,7 @@ class _AnimeEpisodePlayerScreenState extends State<AnimeEpisodePlayerScreen> wit
                   height: 5,
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white24 : Colors.black26,
-                    borderRadius: BorderRadius.circular(2.5),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                 ),
               ),
@@ -3519,7 +3519,7 @@ class _AnimeEpisodePlayerScreenState extends State<AnimeEpisodePlayerScreen> wit
                           color: isSelected
                               ? (isDark ? Colors.white : Colors.black)
                               : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: Text(
                           '${s}x',
@@ -3603,7 +3603,7 @@ cacheExtent: 400,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
           border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
           boxShadow: [
             BoxShadow(
@@ -3660,7 +3660,7 @@ cacheExtent: 400,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.75),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
           border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
           boxShadow: [
             BoxShadow(
@@ -3752,7 +3752,7 @@ cacheExtent: 400,
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.65),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
                   boxShadow: [
                     BoxShadow(
@@ -3764,7 +3764,7 @@ cacheExtent: 400,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.high_quality_rounded, color: Colors.white, size: 15),
+                    const Icon(Icons.high_quality_rounded, color: Colors.white, size: 16),
                     const SizedBox(width: 4),
                     Text(
                       _selectedQuality,
@@ -3998,7 +3998,7 @@ cacheExtent: 400,
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         border: Border.all(color: Colors.white24, width: 0.5),
                       ),
                       child: Text(
@@ -4256,8 +4256,8 @@ cacheExtent: 400,
                 ? Container(
                     padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xEE16161A),
-                      borderRadius: BorderRadius.circular(20),
+                      color: AppColors.darkSurfaceRaised98,
+                      borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
                       boxShadow: [
                         BoxShadow(
@@ -4270,7 +4270,7 @@ cacheExtent: 400,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(CupertinoIcons.exclamationmark_triangle_fill, color: Color(0xFFFF3B30), size: 28),
+                        const Icon(CupertinoIcons.exclamationmark_triangle_fill, color: AppColors.error, size: 28),
                         const SizedBox(height: 8),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -4291,7 +4291,7 @@ cacheExtent: 400,
                           label: 'Pilih Server Lain',
                           expanded: false,
                           height: AppMetrics.compactHeight,
-                          background: const Color(0xFFFF3B30),
+                          background: AppColors.error,
                           foreground: Colors.white,
                           onTap: () => _showServerPickerModalSheet(context),
                         ),
@@ -4542,7 +4542,7 @@ cacheExtent: 400,
                 children: [
                   Icon(
                     CupertinoIcons.square_stack_3d_up_fill,
-                    size: 15,
+                    size: 16,
                     color: isDark ? Colors.white70 : Colors.black87,
                   ),
                   const SizedBox(width: 6),
@@ -4639,9 +4639,9 @@ cacheExtent: 400,
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? const Color(0xFF221A33) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkCard : Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       builder: (ctx) {
         return DraggableScrollableSheet(
@@ -4659,7 +4659,7 @@ cacheExtent: 400,
                   height: 5,
                   decoration: BoxDecoration(
                     color: isDark ? Colors.white24 : Colors.black26,
-                    borderRadius: BorderRadius.circular(2.5),
+                    borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   ),
                 ),
                 Padding(
@@ -4740,14 +4740,14 @@ cacheExtent: 400,
 
   void _showQualityPickerModal(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hairlineColor = isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000);
+    final hairlineColor = isDark ? AppColors.hairlineDark : AppColors.hairlineLight;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? const Color(0xFF221A33) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkCard : Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -4763,7 +4763,7 @@ cacheExtent: 400,
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
                       color: isDark ? Colors.white24 : Colors.black26,
-                      borderRadius: BorderRadius.circular(2.5),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
                 ),
@@ -4817,7 +4817,7 @@ cacheExtent: 400,
                         color: active
                             ? (isDark ? Colors.white : Colors.black)
                             : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                       ),
                       child: Text(
                         q,
@@ -4864,14 +4864,14 @@ cacheExtent: 400,
   void _showServerPickerModalSheet(BuildContext context) {
     final servers = _getCurrentQualityServers();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final hairlineColor = isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000);
+    final hairlineColor = isDark ? AppColors.hairlineDark : AppColors.hairlineLight;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: isDark ? const Color(0xFF221A33) : Colors.white,
+      backgroundColor: isDark ? AppColors.darkCard : Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppMetrics.sheetRadius)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -4887,7 +4887,7 @@ cacheExtent: 400,
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
                       color: isDark ? Colors.white24 : Colors.black26,
-                      borderRadius: BorderRadius.circular(2.5),
+                      borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                     ),
                   ),
                 ),
@@ -4929,7 +4929,7 @@ cacheExtent: 400,
                           color: active
                               ? (isDark ? Colors.white : Colors.black)
                               : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06)),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         ),
                         child: Text(
                           'S${idx + 1}',
@@ -4975,10 +4975,10 @@ cacheExtent: 400,
       height: 48,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF131317) : Colors.white,
+        color: isDark ? AppColors.darkBackground : Colors.white,
         border: Border(
           bottom: BorderSide(
-            color: isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000),
+            color: isDark ? AppColors.hairlineDark : AppColors.hairlineLight,
             width: 0.5,
           ),
         ),
@@ -4989,7 +4989,7 @@ cacheExtent: 400,
           Tooltip(
             message: 'Kembali (Esc)',
             child: InkWell(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
               onTap: () {
                 _pausePlayer();
                 Navigator.maybePop(context);
@@ -5036,7 +5036,7 @@ cacheExtent: 400,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.inter(
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: isDark ? Colors.white70 : Colors.black87,
                     ),
@@ -5046,7 +5046,7 @@ cacheExtent: 400,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Icon(
                     CupertinoIcons.chevron_right,
-                    size: 11,
+                    size: 12,
                     color: isDark ? Colors.white38 : Colors.black38,
                   ),
                 ),
@@ -5054,7 +5054,7 @@ cacheExtent: 400,
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
                     color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                   ),
                   child: Text(
                     epLabel,
@@ -5107,7 +5107,7 @@ cacheExtent: 400,
   }
 
   Widget _buildDesktopEpisodeSidebar(bool isDark) {
-    final hairlineColor = isDark ? const Color(0x1FFFFFFF) : const Color(0x0F000000);
+    final hairlineColor = isDark ? AppColors.hairlineDark : AppColors.hairlineLight;
 
     final filteredEpisodes = _desktopEpisodeFilter.isEmpty
         ? _episodes
@@ -5125,7 +5125,7 @@ cacheExtent: 400,
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
                   color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                 ),
                 child: Icon(
                   CupertinoIcons.square_stack_3d_up_fill,
@@ -5183,8 +5183,8 @@ cacheExtent: 400,
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1C1628) : Colors.white,
-                borderRadius: BorderRadius.circular(999),
+                color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08),
                   width: 1.0,
@@ -5202,7 +5202,7 @@ cacheExtent: 400,
                     child: TextField(
                       onChanged: (val) => setState(() => _desktopEpisodeFilter = val.trim().toLowerCase()),
                       style: GoogleFonts.inter(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         color: isDark ? Colors.white : Colors.black,
                       ),
                       decoration: InputDecoration(
@@ -5281,7 +5281,7 @@ cacheExtent: 400,
                             onTap: () => _playEpisode(ep, originalIndex != -1 ? originalIndex : idx),
                             hoverColor:
                                 isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                               decoration: BoxDecoration(
@@ -5290,7 +5290,7 @@ cacheExtent: 400,
                                         ? Colors.white.withValues(alpha: 0.15)
                                         : Colors.black.withValues(alpha: 0.08))
                                     : Colors.transparent,
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                 border: isSelected
                                     ? Border.all(
                                         color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.6), width: 1,)
@@ -5305,7 +5305,7 @@ cacheExtent: 400,
                                       color: isSelected
                                           ? (isDark ? Colors.white : Colors.black)
                                           : (isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05)),
-                                      borderRadius: BorderRadius.circular(8),
+                                      borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                                     ),
                                     alignment: Alignment.center,
                                     child: isSelected
@@ -5381,12 +5381,12 @@ cacheExtent: 400,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFF3B30).withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFFF3B30).withValues(alpha: 0.35), width: 0.8),
+        color: AppColors.error.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.35), width: 0.8),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFFF3B30).withValues(alpha: 0.08),
+            color: AppColors.error.withValues(alpha: 0.08),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -5398,7 +5398,7 @@ cacheExtent: 400,
         children: [
           Row(
             children: [
-              const Icon(CupertinoIcons.exclamationmark_triangle_fill, color: Color(0xFFFF3B30), size: 18),
+              const Icon(CupertinoIcons.exclamationmark_triangle_fill, color: AppColors.error, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -5406,7 +5406,7 @@ cacheExtent: 400,
                   style: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFFFF3B30),
+                    color: AppColors.error,
                   ),
                 ),
               ),
@@ -5414,15 +5414,15 @@ cacheExtent: 400,
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFF3B30).withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.error.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                   ),
                   child: const Text(
                     'FALLBACK',
                     style: TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFFFF3B30),
+                      color: AppColors.error,
                     ),
                   ),
                 ),
@@ -5453,7 +5453,7 @@ cacheExtent: 400,
                 label: 'Coba Lagi',
                 expanded: false,
                 height: AppMetrics.compactHeight,
-                background: const Color(0xFFFF3B30),
+                background: AppColors.error,
                 foreground: Colors.white,
                 onTap: () {
                   if (_lastStreamUrl != null) {
@@ -5510,7 +5510,7 @@ cacheExtent: 400,
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
                         color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       ),
                       child: Text(
                         _commentsCount > 0 ? '$_commentsCount komentar' : 'Belum ada',
@@ -5550,7 +5550,7 @@ cacheExtent: 400,
                                 : (isDark
                                     ? Colors.white.withValues(alpha: 0.08)
                                     : Colors.black.withValues(alpha: 0.05)),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                             border: Border.all(
                               color: _commentSort == sort['id']
                                   ? (isDark ? Colors.white : Colors.black)
@@ -5563,7 +5563,7 @@ cacheExtent: 400,
                             children: [
                               Icon(
                                 sort['icon'] as IconData,
-                                size: 13,
+                                size: 14,
                                 color: _commentSort == sort['id']
                                     ? (isDark ? Colors.black : Colors.white)
                                     : (isDark ? Colors.white54 : Colors.black45),
@@ -5594,7 +5594,7 @@ cacheExtent: 400,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkCard : AppColors.lightSurfaceAlt,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
                       color: isDark ? AppColors.darkBorder : Colors.black12,
                       width: 0.6,
@@ -5602,7 +5602,7 @@ cacheExtent: 400,
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.lock_outline_rounded, size: 20, color: Colors.grey),
+                      const Icon(Icons.lock_outline_rounded, size: 20, color: AppColors.lightTextMuted),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -5621,7 +5621,7 @@ cacheExtent: 400,
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.chatChromeDark : AppColors.chatChromeLight,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                     border: Border.all(
                       color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.06),
                       width: 0.5,
@@ -5636,7 +5636,7 @@ cacheExtent: 400,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                           decoration: BoxDecoration(
                             color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -5692,17 +5692,17 @@ cacheExtent: 400,
                                   color: isDark ? Colors.white30 : Colors.black38,
                                 ),
                                 filled: true,
-                                fillColor: isDark ? AppColors.darkSurfaceAlt : const Color(0xFFF1F1F4),
+                                fillColor: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   borderSide: BorderSide.none,
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   borderSide: BorderSide.none,
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                   borderSide: BorderSide.none,
                                 ),
                                 isDense: true,
@@ -5739,7 +5739,7 @@ cacheExtent: 400,
                         Stack(
                           children: [
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                               child: Image.file(
                                 _stagedCommentMediaFile!,
                                 width: 80,
@@ -5774,18 +5774,18 @@ cacheExtent: 400,
                             children: [
                               InkWell(
                                 onTap: _pickCommentMedia,
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                   decoration: BoxDecoration(
                                     color: _stagedCommentMediaFile != null
                                         ? (isDark ? Colors.white : Colors.black).withValues(alpha: 0.15)
                                         : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(16),
+                                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                     border: Border.all(
                                       color: _stagedCommentMediaFile != null
                                           ? (isDark ? Colors.white : Colors.black)
-                                          : Colors.grey.withValues(alpha: 0.3),
+                                          : AppColors.lightTextMuted.withValues(alpha: 0.3),
                                     ),
                                   ),
                                   child: Row(
@@ -5793,10 +5793,10 @@ cacheExtent: 400,
                                     children: [
                                       Icon(
                                         CupertinoIcons.photo_fill,
-                                        size: 13,
+                                        size: 14,
                                         color: _stagedCommentMediaFile != null
                                             ? (isDark ? Colors.white : Colors.black)
-                                            : Colors.grey,
+                                            : AppColors.lightTextMuted,
                                       ),
                                       const SizedBox(width: 4),
                                       Text(
@@ -5806,7 +5806,7 @@ cacheExtent: 400,
                                           fontWeight: FontWeight.w600,
                                           color: _stagedCommentMediaFile != null
                                               ? (isDark ? Colors.white : Colors.black)
-                                              : Colors.grey,
+                                              : AppColors.lightTextMuted,
                                         ),
                                       ),
                                     ],
@@ -5818,16 +5818,16 @@ cacheExtent: 400,
                                 onTap: () {
                                   setState(() => _commentIsSpoiler = !_commentIsSpoiler);
                                 },
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                   decoration: BoxDecoration(
                                     color: _commentIsSpoiler
-                                        ? Colors.redAccent.withValues(alpha: 0.15)
+                                        ? AppColors.coral.withValues(alpha: 0.15)
                                         : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(16),
+                                    borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                                     border: Border.all(
-                                      color: _commentIsSpoiler ? Colors.redAccent : Colors.grey.withValues(alpha: 0.3),
+                                      color: _commentIsSpoiler ? AppColors.coral : AppColors.lightTextMuted.withValues(alpha: 0.3),
                                     ),
                                   ),
                                   child: Row(
@@ -5835,8 +5835,8 @@ cacheExtent: 400,
                                     children: [
                                       Icon(
                                         _commentIsSpoiler ? Icons.warning_amber_rounded : Icons.visibility_off_outlined,
-                                        size: 13,
-                                        color: _commentIsSpoiler ? Colors.redAccent : Colors.grey,
+                                        size: 14,
+                                        color: _commentIsSpoiler ? AppColors.coral : AppColors.lightTextMuted,
                                       ),
                                       const SizedBox(width: 4),
                                       Text(
@@ -5844,7 +5844,7 @@ cacheExtent: 400,
                                         style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
-                                          color: _commentIsSpoiler ? Colors.redAccent : Colors.grey,
+                                          color: _commentIsSpoiler ? AppColors.coral : AppColors.lightTextMuted,
                                         ),
                                       ),
                                     ],
@@ -6069,12 +6069,12 @@ cacheExtent: 400,
                               overflow: TextOverflow.ellipsis,
                               style: (fontModel != null
                                   ? fontModel.textStyle(
-                                      fontSize: 12.5,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                       color: cardTextColor,
                                     )
                                   : TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                       color: cardTextColor,
                                     )),
@@ -6086,7 +6086,7 @@ cacheExtent: 400,
                           const Icon(
                             CupertinoIcons.checkmark_seal_fill,
                             size: 13.5,
-                            color: Color(0xFFFFB43A),
+                            color: AppColors.primary,
                           ),
                         ],
                         if ((comment.user?.genreRole ?? resolved?.genreRole) != null) ...[
@@ -6103,7 +6103,7 @@ cacheExtent: 400,
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                             decoration: BoxDecoration(
                               color: (cardIsDark ? Colors.white : Colors.black).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -6136,7 +6136,7 @@ cacheExtent: 400,
               ),
               if (isOwner)
                 IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, size: 16, color: Colors.redAccent),
+                  icon: const Icon(Icons.delete_outline_rounded, size: 16, color: AppColors.coral),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   onPressed: () => _deleteComment(comment.id),
@@ -6149,24 +6149,24 @@ cacheExtent: 400,
               onTap: () {
                 setState(() => _revealedSpoilers.add(comment.id));
               },
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                 decoration: BoxDecoration(
-                  color: Colors.redAccent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.redAccent.withValues(alpha: 0.3)),
+                  color: AppColors.coral.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
+                  border: Border.all(color: AppColors.coral.withValues(alpha: 0.3)),
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.visibility_off_rounded, size: 15, color: Colors.redAccent),
+                    Icon(Icons.visibility_off_rounded, size: 16, color: AppColors.coral),
                     SizedBox(width: 6),
                     Text(
                       'Peringatan Spoiler - Ketuk untuk melihat',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.redAccent,
+                        color: AppColors.coral,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -6180,12 +6180,12 @@ cacheExtent: 400,
               textAlign: comment.content.length > 35 ? TextAlign.justify : TextAlign.start,
               style: (fontModel != null
                   ? fontModel.textStyle(
-                      fontSize: 14.5,
+                      fontSize: 15,
                       height: 1.32,
                       color: cardSubtitleColor,
                     )
                   : TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 15,
                       height: 1.32,
                       color: cardSubtitleColor,
                     )),
@@ -6195,14 +6195,14 @@ cacheExtent: 400,
             GestureDetector(
               onTap: () => _viewFullMedia(context, comment.fullMediaUrl!),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 child: Stack(
                   children: [
                     Container(
                       constraints: const BoxConstraints(maxHeight: 220, maxWidth: 300),
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightSurfaceAlt,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                         border: Border.all(
                           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                           width: 0.5,
@@ -6224,9 +6224,9 @@ cacheExtent: 400,
                                 child: const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.broken_image_rounded, size: 18, color: Colors.grey),
+                                    Icon(Icons.broken_image_rounded, size: 18, color: AppColors.lightTextMuted),
                                     SizedBox(width: 6),
-                                    Text('Gagal memuat media', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                                    Text('Gagal memuat media', style: TextStyle(fontSize: 11, color: AppColors.lightTextMuted)),
                                   ],
                                 ),
                               ),
@@ -6253,9 +6253,9 @@ cacheExtent: 400,
                                     child: const Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(Icons.broken_image_rounded, size: 18, color: Colors.grey),
+                                        Icon(Icons.broken_image_rounded, size: 18, color: AppColors.lightTextMuted),
                                         SizedBox(width: 6),
-                                        Text('Gagal memuat media', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                                        Text('Gagal memuat media', style: TextStyle(fontSize: 11, color: AppColors.lightTextMuted)),
                                       ],
                                     ),
                                   ),
@@ -6272,9 +6272,9 @@ cacheExtent: 400,
                                     child: const Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Icon(Icons.broken_image_rounded, size: 18, color: Colors.grey),
+                                        Icon(Icons.broken_image_rounded, size: 18, color: AppColors.lightTextMuted),
                                         SizedBox(width: 6),
-                                        Text('Gagal memuat media', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                                        Text('Gagal memuat media', style: TextStyle(fontSize: 11, color: AppColors.lightTextMuted)),
                                       ],
                                     ),
                                   ),
@@ -6288,13 +6288,13 @@ cacheExtent: 400,
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.75),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                           ),
                           child: const Text(
                             'GIF',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 9.5,
+                              fontSize: 10,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.5,
                             ),
@@ -6311,15 +6311,15 @@ cacheExtent: 400,
             children: [
               InkWell(
                 onTap: () => _toggleLike(comment),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   child: Row(
                     children: [
                       Icon(
                         comment.isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                        size: 15,
-                        color: comment.isLiked ? Colors.redAccent : cardMutedColor,
+                        size: 16,
+                        color: comment.isLiked ? AppColors.coral : cardMutedColor,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -6327,7 +6327,7 @@ cacheExtent: 400,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: comment.isLiked ? Colors.redAccent : cardMutedColor,
+                          color: comment.isLiked ? AppColors.coral : cardMutedColor,
                         ),
                       ),
                     ],
@@ -6343,7 +6343,7 @@ cacheExtent: 400,
                   });
                   _commentFocusNode.requestFocus();
                 },
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   child: Row(
@@ -6370,7 +6370,7 @@ cacheExtent: 400,
                 const SizedBox(width: 12),
                 InkWell(
                   onTap: () => _toggleReplies(comment),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Row(
@@ -6450,7 +6450,7 @@ cacheExtent: 400,
 
                     final replyCardBg = hasMediaBg
                         ? Colors.black.withValues(alpha: 0.38)
-                        : (isDark ? Colors.white.withValues(alpha: 0.06) : const Color(0xFFF2F3F6));
+                        : (isDark ? Colors.white.withValues(alpha: 0.06) : AppColors.lightSurfaceAlt);
                     final replyCardBorder = hasMediaBg
                         ? Colors.white.withValues(alpha: 0.16)
                         : (isDark ? Colors.white.withValues(alpha: 0.10) : Colors.black.withValues(alpha: 0.07));
@@ -6474,7 +6474,7 @@ cacheExtent: 400,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: replyCardBg,
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                           border: Border.all(
                             color: replyCardBorder,
                             width: 0.8,
@@ -6542,7 +6542,7 @@ cacheExtent: 400,
                                         const Icon(
                                           CupertinoIcons.checkmark_seal_fill,
                                           size: 12,
-                                          color: Color(0xFFFFB43A),
+                                          color: AppColors.primary,
                                         ),
                                       ],
                                       if ((reply.user?.genreRole ?? replyResolved?.genreRole) != null) ...[
@@ -6566,7 +6566,7 @@ cacheExtent: 400,
                                 ),
                                 if (replyIsOwner)
                                   IconButton(
-                                    icon: const Icon(Icons.delete_outline_rounded, size: 15, color: Colors.redAccent),
+                                    icon: const Icon(Icons.delete_outline_rounded, size: 16, color: AppColors.coral),
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
                                     onPressed: () => _deleteComment(reply.id, isReply: true),
@@ -6604,7 +6604,7 @@ cacheExtent: 400,
       return Container(
         decoration: cardDecoration,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(13.5),
+          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
           child: Stack(
             children: [
               Positioned.fill(

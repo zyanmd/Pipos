@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/responsive.dart';
@@ -117,7 +118,7 @@ class _DracinBrowseScreenState extends State<DracinBrowseScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B0B0F) : const Color(0xFFF7F3EC);
+    final bg = isDark ? AppColors.darkBackground : AppColors.lightBackground;
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
@@ -163,7 +164,7 @@ class _DracinBrowseScreenState extends State<DracinBrowseScreen> {
               Icon(
                 CupertinoIcons.exclamationmark_triangle,
                 size: 44,
-                color: Colors.orange.shade400,
+                color: AppColors.primary,
               ),
               const SizedBox(height: 14),
               Text(
@@ -177,7 +178,7 @@ class _DracinBrowseScreenState extends State<DracinBrowseScreen> {
               const SizedBox(height: 16),
               CupertinoButton(
                 color: isDark ? Colors.white : Colors.black,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                 onPressed: _refresh,
                 child: Text(
                   'Coba Lagi',
@@ -310,7 +311,7 @@ class _DracinTaxonomyScreenState extends State<DracinTaxonomyScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? const Color(0xFF0B0B0F) : const Color(0xFFF7F3EC);
+    final bg = isDark ? AppColors.darkBackground : AppColors.lightBackground;
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
@@ -355,7 +356,7 @@ class _DracinTaxonomyScreenState extends State<DracinTaxonomyScreen> {
                       const SizedBox(height: 16),
                       CupertinoButton(
                         color: isDark ? Colors.white : Colors.black,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         onPressed: _load,
                         child: Text(
                           'Coba Lagi',
@@ -402,7 +403,7 @@ class _DracinTaxonomyScreenState extends State<DracinTaxonomyScreen> {
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.06)
                               : Colors.white,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                           border: Border.all(
                             color: isDark
                                 ? AppColors.iosHairlineDark
@@ -416,7 +417,7 @@ class _DracinTaxonomyScreenState extends State<DracinTaxonomyScreen> {
                               child: Text(
                                 item.name,
                                 style: TextStyle(
-                                  fontSize: 14.5,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: isDark
                                       ? AppColors.iosTextPrimaryDark
@@ -426,7 +427,7 @@ class _DracinTaxonomyScreenState extends State<DracinTaxonomyScreen> {
                             ),
                             Icon(
                               CupertinoIcons.chevron_right,
-                              size: 15,
+                              size: 16,
                               color: isDark
                                   ? AppColors.iosTextTertiaryDark
                                   : AppColors.iosTextTertiaryLight,

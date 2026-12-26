@@ -29,7 +29,7 @@ class SegmentedControl<T> extends StatelessWidget {
       height: height,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1628) : Colors.white,
+        color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
         borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
         border: Border.all(
           color: isDark
@@ -52,7 +52,7 @@ class SegmentedControl<T> extends StatelessWidget {
                   color: selected
                       ? (isDark ? AppColors.darkSurfaceAlt : Colors.white)
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                   boxShadow: selected
                       ? [
                           BoxShadow(
@@ -72,7 +72,7 @@ class SegmentedControl<T> extends StatelessWidget {
                         size: 16,
                         color: selected
                             ? (isDark ? Colors.white : Colors.black87)
-                            : (isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93)),
+                            : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                       ),
                       const SizedBox(width: 5),
                     ],
@@ -84,7 +84,7 @@ class SegmentedControl<T> extends StatelessWidget {
                         letterSpacing: -0.2,
                         color: selected
                             ? (isDark ? Colors.white : Colors.black87)
-                            : (isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93)),
+                            : (isDark ? AppColors.darkTextMuted : AppColors.lightTextMuted),
                       ),
                     ),
                   ],
@@ -132,8 +132,8 @@ class EmptyState extends StatelessWidget {
               icon,
               size: 36,
               color: isDark
-                  ? const Color(0xFF8E8E93)
-                  : const Color(0xFF636366),
+                  ? AppColors.darkTextMuted
+                  : AppColors.lightTextSecondary,
             ),
           ),
           const SizedBox(height: 16),
@@ -144,7 +144,7 @@ class EmptyState extends StatelessWidget {
               fontSize: 17,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.3,
-              color: isDark ? Colors.white : const Color(0xFF000000),
+              color: isDark ? Colors.white : Colors.black,
             ),
           ),
           if (subtitle != null) ...[
@@ -154,7 +154,7 @@ class EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 13,
-                color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF636366),
+                color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary,
                 height: 1.4,
               ),
             ),
@@ -163,21 +163,6 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: onAction,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark ? Colors.white : Colors.black,
-                foregroundColor: isDark ? Colors.black : Colors.white,
-                elevation: 4,
-                shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                textStyle: GoogleFonts.outfit(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.3,
-                ),
-              ),
               child: Text(actionLabel!),
             ),
           ],
@@ -226,7 +211,7 @@ class ErrorState extends StatelessWidget {
               fontSize: 17,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.3,
-              color: isDark ? Colors.white : const Color(0xFF000000),
+              color: isDark ? Colors.white : Colors.black,
             ),
           ),
           const SizedBox(height: 6),
@@ -235,7 +220,7 @@ class ErrorState extends StatelessWidget {
             textAlign: TextAlign.center,
             style: GoogleFonts.inter(
               fontSize: 13,
-              color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF636366),
+              color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary,
               height: 1.4,
             ),
           ),
@@ -273,7 +258,7 @@ class SectionHeader extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 22, 18, 12),
+      padding: const EdgeInsets.fromLTRB(AppMetrics.pagePadding, 22, AppMetrics.pagePadding, 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -288,7 +273,7 @@ class SectionHeader extends StatelessWidget {
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.6,
-                    color: isDark ? Colors.white : const Color(0xFF000000),
+                    color: isDark ? Colors.white : Colors.black,
                     height: 1.15,
                   ),
                 ),
@@ -297,9 +282,9 @@ class SectionHeader extends StatelessWidget {
                   Text(
                     subtitle!,
                     style: GoogleFonts.inter(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       letterSpacing: -0.1,
-                      color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF636366),
+                      color: isDark ? AppColors.darkTextMuted : AppColors.lightTextSecondary,
                     ),
                   ),
                 ],
@@ -314,7 +299,7 @@ class SectionHeader extends StatelessWidget {
                 onPressed: onSeeAll,
                 variant: BubbleButtonVariant.secondary,
                 height: 36,
-                fontSize: 12.5,
+                fontSize: 13,
                 trailingIcon: CupertinoIcons.chevron_right,
               ),
             ),
@@ -337,8 +322,8 @@ class Grabber extends StatelessWidget {
       height: 5,
       margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF38383A) : const Color(0xFFC6C6C8),
-        borderRadius: BorderRadius.circular(2.5),
+        color: isDark ? AppColors.darkDivider : AppColors.lightDivider,
+        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -85,7 +86,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
             content: const Text('Gagal membuka tautan pembaruan.'),
           ),
         );
@@ -184,7 +185,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       final shouldOpenSettings = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.cardRadius)),
           title: const Text('Izin Pembaruan Diperlukan'),
           content: const Text(
             'Untuk menginstal pembaruan Moko secara otomatis, aktifkan izin "Instal aplikasi tidak dikenal" untuk Moko di pengaturan.',
@@ -197,7 +198,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
               ),
               child: const Text('Buka Pengaturan'),
             ),
@@ -217,7 +218,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         SnackBar(
           content: const Text('Installer tertutup atau dibatalkan. Ketuk "Pasang Sekarang" untuk mengulang.'),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.tileRadius)),
         ),
       );
     }
@@ -249,7 +250,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         constraints: const BoxConstraints(maxWidth: 380),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkCard : AppColors.lightCard,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           border: Border.all(
             color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
             width: 0.5,
@@ -263,7 +264,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           ],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(21.5),
+          borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -277,7 +278,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                       height: 52,
                       decoration: BoxDecoration(
                         color: isDark ? AppColors.darkSurfaceAlt : AppColors.lightBackground,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                         border: Border.all(
                           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                           width: 0.5,
@@ -307,8 +308,8 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                   ? AppColors.iosRed.withValues(alpha: 0.15)
                                   : (isUpToDate
                                       ? AppColors.iosGreen.withValues(alpha: 0.15)
-                                      : const Color(0xFFFFB43A).withValues(alpha: 0.15)),
-                              borderRadius: BorderRadius.circular(12),
+                                      : AppColors.primary.withValues(alpha: 0.15)),
+                              borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -322,7 +323,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                   size: 10,
                                   color: isMandatory
                                       ? AppColors.iosRed
-                                      : (isUpToDate ? AppColors.iosGreen : const Color(0xFFFFB43A)),
+                                      : (isUpToDate ? AppColors.iosGreen : AppColors.primary),
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
@@ -334,7 +335,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                                   style: TextStyle(
                                     color: isMandatory
                                         ? AppColors.iosRed
-                                        : (isUpToDate ? AppColors.iosGreen : const Color(0xFFFFB43A)),
+                                        : (isUpToDate ? AppColors.iosGreen : AppColors.primary),
                                     fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.4,
@@ -375,7 +376,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                           ),
                           child: Icon(
                             CupertinoIcons.xmark,
-                            size: 15,
+                            size: 16,
                             color: isDark
                                 ? AppColors.darkTextSecondary
                                 : AppColors.lightTextSecondary,
@@ -399,7 +400,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
                         color: (isDark ? Colors.white : Colors.black).withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                       ),
                       child: Text(
                         widget.update.version,
@@ -419,7 +420,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.08)
                               : Colors.black.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppMetrics.smallRadius),
                         ),
                         child: Text(
                           widget.update.fileSize!,
@@ -427,7 +428,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                             color: isDark
                                 ? AppColors.darkTextSecondary
                                 : AppColors.lightTextSecondary,
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -440,7 +441,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                         color: isDark
                             ? AppColors.darkTextMuted
                             : AppColors.lightTextMuted,
-                        fontSize: 11.5,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -506,13 +507,13 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                             elevation: 4,
                             shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
+                              borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                             ),
                           ),
                           child: const Text(
                             'Tutup',
                             style: TextStyle(
-                              fontSize: 15.5,
+                              fontSize: 16,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.3,
                             ),
@@ -528,7 +529,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                             onPressed: _startInAppUpdate,
                             style: TextButton.styleFrom(
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
                               ),
                             ),
                             child: Text(
@@ -558,13 +559,13 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                             elevation: 4,
                             shadowColor: isDark ? Colors.white.withValues(alpha: 0.35) : Colors.black.withValues(alpha: 0.25),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
+                              borderRadius: BorderRadius.circular(AppMetrics.sheetRadius),
                             ),
                           ),
                           child: const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(CupertinoIcons.arrow_down_circle_fill, size: 19),
+                              Icon(CupertinoIcons.arrow_down_circle_fill, size: 20),
                               SizedBox(width: 8),
                               Text(
                                 'Update Sekarang',
@@ -659,7 +660,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppMetrics.cardRadius),
         border: Border.all(
           color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
           width: 0.5,
@@ -712,7 +713,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           ),
           const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
             child: LinearProgressIndicator(
               value: _progress > 0 ? _progress : null,
               minHeight: 6,
@@ -741,7 +742,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   child: Text(
                     'Batalkan',
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: AppColors.iosRed,
                       fontWeight: FontWeight.w700,
                     ),
@@ -764,11 +765,11 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           child: ElevatedButton(
             onPressed: () => _triggerInstall(_downloadedFilePath!),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFFFB43A),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               elevation: 4,
-              shadowColor: const Color(0xFFFFB43A).withValues(alpha: 0.35),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+              shadowColor: AppColors.primary.withValues(alpha: 0.35),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.sheetRadius)),
             ),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -801,7 +802,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.iosRed.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
         border: Border.all(color: AppColors.iosRed.withValues(alpha: 0.25), width: 0.5),
       ),
       child: Column(
@@ -814,7 +815,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               Expanded(
                 child: Text(
                   _errorMessage ?? 'Gagal mengunduh pembaruan.',
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.iosRed, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 12, color: AppColors.iosRed, fontWeight: FontWeight.w600),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -837,7 +838,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   foregroundColor: isDark ? Colors.black : Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   minimumSize: Size.zero,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppMetrics.smallRadius)),
                 ),
                 child: const Text('Coba Lagi', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
               ),
@@ -885,7 +886,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             child: Text(
               displayText,
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: textPrimary,
                 letterSpacing: -0.2,
@@ -913,7 +914,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   child: Text(
                     displayText,
                     style: TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       color: textSecondary,
                       height: 1.35,
                       letterSpacing: -0.1,
@@ -930,7 +931,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           child: Text(
             displayText,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 13,
               color: textSecondary,
               height: 1.35,
             ),

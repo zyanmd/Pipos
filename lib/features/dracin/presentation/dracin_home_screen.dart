@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../../core/theme/app_metrics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
@@ -170,7 +171,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
             height: 44,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isDark ? const Color(0xFF1C1628) : Colors.white,
+              color: isDark ? AppColors.darkSurfaceRaised : Colors.white,
               border: Border.all(
                 color: isDark
                     ? AppColors.iosHairlineDark
@@ -180,7 +181,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
             ),
             child: Icon(
               icon,
-              size: 17,
+              size: 18,
               color: isDark
                   ? AppColors.iosTextPrimaryDark
                   : AppColors.iosTextPrimaryLight,
@@ -216,7 +217,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
             poster: h.poster,
             provider: h.provider,
             bookId: h.bookId,),
-        accentColor: const Color(0xFFFFB43A),
+        accentColor: AppColors.primary,
         onTap: () => _openDetail(h.slug,
             title: h.displayTitle,
             poster: h.poster,
@@ -257,11 +258,11 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                       alignment: Alignment.centerLeft,
                       child: GlassContainer(
                         height: 44,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                         blur: 18,
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         color: isDark
-                            ? const Color(0xFF1C1628).withValues(alpha: 0.90)
+                            ? AppColors.darkSurfaceRaised.withValues(alpha: 0.90)
                             : Colors.white.withValues(alpha: 0.92),
                         border: Border.all(
                           color: isDark
@@ -327,7 +328,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                               Icon(
                                 CupertinoIcons.exclamationmark_triangle,
                                 size: 48,
-                                color: Colors.orange.shade400,
+                                color: AppColors.primary,
                               ),
                               const SizedBox(height: 16),
                               Text(
@@ -341,7 +342,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                               const SizedBox(height: 18),
                               CupertinoButton(
                                 color: isDark ? Colors.white : Colors.black,
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                                 onPressed: () =>
                                     _loadInitialData(forceRefresh: true),
                                 child: Text(
@@ -405,7 +406,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                                 Icon(
                                   CupertinoIcons.exclamationmark_triangle,
                                   size: 48,
-                                  color: Colors.orange.shade400,
+                                  color: AppColors.primary,
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
@@ -419,7 +420,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                                 const SizedBox(height: 18),
                                 CupertinoButton(
                                   color: isDark ? Colors.white : Colors.black,
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                                   onPressed: () {
                                     final key = _selectedProvider;
                                     if (key != null) {
@@ -485,7 +486,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                     : (isDark
                         ? Colors.white.withValues(alpha: 0.08)
                         : Colors.black.withValues(alpha: 0.05)),
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isDark
                       ? AppColors.iosHairlineDark
@@ -507,7 +508,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                     Text(
                       p.name,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                         color: active
                             ? (isDark ? Colors.black : Colors.white)
@@ -658,7 +659,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                 color: isDark
                     ? Colors.white.withValues(alpha: 0.08)
                     : Colors.black.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppMetrics.pillRadius),
                 border: Border.all(
                   color: isDark
                       ? AppColors.iosHairlineDark
@@ -671,7 +672,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                 children: [
                   Icon(
                     menu.$2,
-                    size: 15,
+                    size: 16,
                     color: isDark
                         ? AppColors.iosTextPrimaryDark
                         : AppColors.iosTextPrimaryLight,
@@ -681,7 +682,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                     child: Text(
                       menu.$1,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: isDark
                             ? AppColors.iosTextPrimaryDark
@@ -727,7 +728,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                 child: Text(
                   'Hapus Semua',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: isDark
                         ? AppColors.iosTextSecondaryDark
@@ -763,7 +764,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                             bookId: item.bookId,
                           ),
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(AppMetrics.tileRadius),
                             child: AppNetworkImage(
                               url: item.poster,
                               width: 126,
@@ -794,7 +795,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                               ),
                               child: const Icon(
                                 CupertinoIcons.xmark,
-                                size: 13,
+                                size: 14,
                                 color: Colors.white,
                               ),
                             ),
@@ -806,14 +807,14 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                           bottom: 0,
                           child: ClipRRect(
                             borderRadius: const BorderRadius.vertical(
-                              bottom: Radius.circular(14),
+                              bottom: Radius.circular(AppMetrics.tileRadius),
                             ),
                             child: LinearProgressIndicator(
                               value: item.progress,
                               minHeight: 4,
                               backgroundColor: Colors.white24,
                               valueColor: const AlwaysStoppedAnimation(
-                                Color(0xFFFFB43A),
+                                AppColors.primary,
                               ),
                             ),
                           ),
@@ -889,7 +890,7 @@ class _DracinHomeScreenState extends State<DracinHomeScreen> {
                 child: Text(
                   'Lihat Semua',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: isDark
                         ? AppColors.iosTextSecondaryDark
